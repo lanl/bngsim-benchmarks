@@ -102,4 +102,16 @@ units and a truncated distrib distribution), #90 (closed; areEqualSubtrees after
 copasi/COPASI; no commit there has touched copasi/MIRIAM since 2026-07-21 (b93cd6cd5, "Bug 3342 Improved Common
 Name resolution"). tracker.copasi.org not searched (login required): search "vCard", "toXmlNode" and "creator"
 there before filing.
+Filed 2026-12-09 as bug 3374, with the text above; the cause there is our reading of the code.
+Cause confirmed the same day, after filing, in a debug build of COPASI's source (develop ed16778, macOS
+arm64, AddressSanitizer; docs/evidence/pappalardo2016_antimony_copasi_crash.md, "Where it crashes"). The guess
+above holds: a tree node gets a second parent and is freed twice, and the walk order follows pointers. What puts
+the node there: COPASI writes none of the vCard 4 triplets, so each creator's blank node has nothing to write,
+isResourceOnly() writes it as rdf:resource="CopasiIdN", and on the next pass a new blank node reuses that ID
+and the lookups, which match on the ID string alone, confuse the two.
+Fix: copasi/COPASI#22 (opened 2026-12-09, base release/Version-4.49, open), with tests/test_rdf_blank_nodes.cpp
+and tests/test-data/vcard4-creators.xml. Commented on bug 3374 with the cause and a link to the pull request,
+2026-12-09. Same source with and without the fix, repro.py through each build's Python bindings, 100 imports
+each: vCard 4 42 crashed, then none; libAntimony's SBML 19, then none; vCard 3.0 and the file as published
+none either way. With the fix, COPASI drops creators in vCard 4 form (it cannot read them).
 -->

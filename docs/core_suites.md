@@ -416,12 +416,15 @@ left were removed, their sources' stay). Two members still choke a reference:
   writes for the model: 10 of 12 loads crash, each in a fresh process with nothing else
   loaded, where 12 of 12 loads of the pinned SBML (ode-sbml 2) succeed. The cause is the
   model history. libantimony writes the model's three creators in vCard 4 form (the pinned
-  file has vCard 3.0), and on several vCard 4 creators COPASI's MIRIAM save frees an
-  invalid pointer. Whether an import crashes depends on the process, which is why the
-  0.19.0 run's import got through
+  file has vCard 3.0), and on several vCard 4 creators COPASI's MIRIAM save frees a node
+  of its RDF tree twice. Whether an import crashes depends on heap addresses, which is why
+  the 0.19.0 run's import got through
   ([evidence](evidence/pappalardo2016_antimony_copasi_crash.md); the upstream kit
-  `copasi/sbml-import-vcard4-creators`). libRoadRunner and AMICI agree with BNGsim (5.2e-5
-  and 1.2e-5 of a species' peak), and the cross-format check passes.
+  `copasi/sbml-import-vcard4-creators`, filed as COPASI
+  [bug 3374](https://tracker.copasi.org/show_bug.cgi?id=3374); fix proposed in
+  [copasi/COPASI#22](https://github.com/copasi/COPASI/pull/22)). libRoadRunner and AMICI
+  agree with BNGsim (5.2e-5 and 1.2e-5 of a species' peak), and the cross-format check
+  passes.
 
 ### Conversion
 

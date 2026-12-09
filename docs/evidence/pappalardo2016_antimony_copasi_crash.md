@@ -11,8 +11,9 @@ that SBML in some processes and not in others:
 - In the published 0.19.0 run (harness 29c9a88), it passed. It agreed with BNGsim to
   2.3e-5 of a species' peak, as libRoadRunner 2.11.0 and AMICI did.
 
-The crash is COPASI's. It is a memory error in COPASI's SBML import, reached when the model
-history lists several creators in vCard 4 form. That is the form libSBML writes creators in
+The crash is COPASI's ([bug 3374](https://tracker.copasi.org/show_bug.cgi?id=3374); fix
+proposed in [copasi/COPASI#22](https://github.com/copasi/COPASI/pull/22)). It is a memory error
+in COPASI's SBML import, reached when the model history lists several creators in vCard 4 form. That is the form libSBML writes creators in
 for SBML Level 3 Version 2, and so the form libantimony's SBML has. The harness hands COPASI
 the same bytes under both commits, so the 0.19.0 pass was an import that happened to get
 through. [core_suites.md](../core_suites.md#ode-antimony-ode-on-antimony-converted-from-the-other-two-ode-suites)
@@ -84,7 +85,7 @@ uses python-copasi alone. Each form was imported 24 times, in two batches on the
 On Linux x86_64, the minimal model with one vCard 4 creator never crashed in 24 imports,
 whichever vCard fields it had. With two creators, 1 of 24 imports crashed.
 
-## Where it crashes, and why it comes and goes
+## Where it crashes
 
 The crash happens in the MIRIAM save at the end of the import. On macOS, malloc catches a
 bad `free`: `CDataModel::importSBMLFromString` → `CDataModel::commonAfterLoad` →
@@ -92,18 +93,34 @@ bad `free`: `CDataModel::importSBMLFromString` → `CDataModel::commonAfterLoad`
 `TreeNode::~TreeNode` (four or five levels deep) → `free_tiny_botch`. glibc on aarch64
 aborts with `free(): invalid pointer`, and on x86_64 the process segfaults.
 
-A reading of COPASI's `copasi/MIRIAM/CRDFGraph.cpp`, not traced further:
+We traced it in a debug build of COPASI's source (`develop` at ed16778, macOS arm64, with
+AddressSanitizer). `toXmlNode` builds a tree of `TreeNode`s from the graph's triplets, and
+`~TreeNode` deletes its children. During an import, COPASI writes the model's RDF out and reads
+it back more than once (in `CRDFGraphConverter::SBML2Copasi`, then in `CMIRIAMInfo::save`). The
+crash comes from three steps across those passes:
 
-- `toXmlNode` builds a tree of `TreeNode`s from the graph's triplets.
-- `~TreeNode` deletes its children.
-- `toXmlNode` attaches a node it finds through `nodeMap` or `searchTreeByResource` to a
-  new parent without checking whether the node already has one. A node under two parents
-  is freed twice by `delete rootNode`.
-- The triplets are a `std::set<CRDFTriplet>` ordered by predicate and then by the
-  `pSubject` and `pObject` pointers. So the order they are walked in, and the tree that
-  comes out, can change with heap addresses.
+1. COPASI has no vCard 4 terms, so `toXmlNode` writes none of the creators' vCard 4 triplets,
+   and each creator's blank node is left with nothing to write. `TreeNode::isResourceOnly()`
+   is true for such a node, so it is written as `rdf:resource="CopasiId2"`: the blank node's
+   ID, written as if it were a URI.
+2. When that RDF is read back, the parser gives the new blank nodes the same IDs
+   (`CopasiId2`, `CopasiId3`, ...). `searchTreeByResource` and `nodeMap` match a node on that
+   string alone, so the lookup for the blank node `_:CopasiId4` can return the resource
+   `<CopasiId4>`, which is already in the tree. That node then has two parents, and
+   `delete rootNode` frees it twice. AddressSanitizer reports a heap-use-after-free in
+   `TreeNode::~TreeNode`, under `delete rootNode`.
+3. The triplets are a `std::set<CRDFTriplet>` ordered by predicate URI and then by the
+   `pSubject` and `pObject` pointers. So whether the lookup finds the wrong node changes
+   with heap addresses. One creator leaves no ID for another to collide with, which is why
+   one never crashed. Creators in vCard 3.0 form keep children that COPASI writes, so they
+   are never written as resources.
 
-Whatever the mechanism, the rate depends on the process, not only the file:
+When the import does not crash, COPASI keeps the creators as nested `rdf:Bag`s of
+`rdf:resource="CopasiIdN"` links, so the creators are lost either way.
+
+### Why it comes and goes
+
+The rate depends on the process, not only the file:
 
 - On the Mac, the job's SBML crashed 11 of 24, 2 of 24, 0 of 24, 1 of 48 and 4 of 24
   times in five batches of fresh processes, all on the same day. The kit's minimal model
@@ -118,16 +135,45 @@ Whatever the mechanism, the rate depends on the process, not only the file:
 So a change elsewhere in the harness can move the rate on one node, as #137's A/B saw,
 without changing anything COPASI reads.
 
+## The fix
+
+We sent COPASI a fix, [copasi/COPASI#22](https://github.com/copasi/COPASI/pull/22) (open,
+against `release/Version-4.49`), and linked it from bug 3374. It changes only
+`copasi/MIRIAM/CRDFGraph.cpp`:
+
+- A blank node is never written as `rdf:resource`.
+- Lookups match blank node IDs only against blank nodes, and URIs only against resources,
+  so a file that already has `rdf:resource="CopasiIdN"` links is safe too.
+- A tree node gets at most one parent, and `toXmlNode` deletes every node it created, from
+  the `toBeDeleted` list it already kept, instead of each node deleting its children.
+
+We built `develop` at ed16778 with and without the fix (macOS arm64, Apple clang 21) and ran
+the kit's repro.py, unchanged, through each build's Python bindings, 100 imports of each file,
+each in a new process:
+
+| file | without the fix | with the fix |
+|---|---|---|
+| minimal model, three creators in vCard 4 form | 42 crashed (SIGABRT) | none crashed |
+| BIOMD0000000666 after libantimony's round trip (the job's SBML) | 19 crashed | none crashed |
+| the same files with the creators in vCard 3.0 form | none crashed | none crashed |
+
+With the fix, COPASI drops creators in vCard 4 form, since it cannot read them. For the 19
+`.xml` and `.cps` files in COPASI's `tests/test-data` and for BIOMD0000000666 as published,
+COPASI saves the same MIRIAM annotations with and without the fix, apart from the order of
+elements and the numbers in object keys, which change from run to run anyway. The pull request
+adds three C++ tests (`tests/test_rdf_blank_nodes.cpp`), which fail without the fix and pass
+with it.
+
 ## Attribution
 
 COPASI's bug. The group `copasi/sbml-import-vcard4-creators` in
 [upstream/groups.yaml](../../upstream/groups.yaml) covers this member's COPASI crash rows
-(killed by signal 6 or 11). Its kit holds the issue for COPASI's tracker
-(tracker.copasi.org, filed by hand). Once the issue is filed (`tools/upstream_kits.py
-record`), the ledger links it from those rows. The harness keeps handing COPASI the SBML
-libantimony writes, as it hands it to every reference that reads SBML. Where the import
-crashes, the row stays REFERENCE_FAILED. The published 0.19.0 row, where it got through,
-stays PASS.
+(killed by signal 6 or 11). Its kit holds the issue as filed on COPASI's tracker,
+[bug 3374](https://tracker.copasi.org/show_bug.cgi?id=3374), which
+[upstream/filed.yaml](../../upstream/filed.yaml) records, so the ledger links it from those
+rows. The harness keeps handing COPASI the SBML libantimony writes, as it hands it to every
+reference that reads SBML. Until a COPASI release has the fix, where the import crashes the row
+stays REFERENCE_FAILED. The published 0.19.0 row, where it got through, stays PASS.
 
 Seen on the way, not in any row: on macOS, libantimony 3.3.0's `loadAntimonyString` dies of a
 bus error in its Markdown notes parser (`maddy::FindProtectedSpans` under
