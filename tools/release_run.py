@@ -532,15 +532,26 @@ _PROBE = 'grep -m1 "^model name" /proc/cpuinfo; uname -m; uname -s'
 
 
 def local_node_type(row: dict[str, Any]) -> str | None:
-    """The node type read here, when this node is one of ``row``'s nodes."""
+    """The node type read here, when this node is one of ``row``'s nodes. The CPU model
+    is read where bench.env reads it (the driver does not import the harness): from
+    /proc/cpuinfo, or on macOS, which has no /proc, from sysctl."""
     if socket.gethostname().split(".")[0] not in row.get("node_names", []):
         return None
-    try:
-        cpuinfo = Path("/proc/cpuinfo").read_text(encoding="utf-8", errors="replace")
-    except OSError:
-        return None
-    line = next((ln for ln in cpuinfo.splitlines() if re.match(r"model name\s*:", ln)), "")
     u = os.uname()
+    if u.sysname == "Darwin":
+        try:
+            done = SHELL.run(["sysctl", "-n", "machdep.cpu.brand_string"], check=False,
+                             timeout=10)
+        except (DriverError, OSError, subprocess.SubprocessError):
+            return None
+        line = f"model name\t: {done.out.strip()}" if done.returncode == 0 else ""
+    else:
+        try:
+            cpuinfo = Path("/proc/cpuinfo").read_text(encoding="utf-8", errors="replace")
+        except OSError:
+            return None
+        line = next((ln for ln in cpuinfo.splitlines() if re.match(r"model name\s*:", ln)),
+                    "")
     return node_type_from(f"{line}\n{u.machine}\n{u.sysname}")
 
 

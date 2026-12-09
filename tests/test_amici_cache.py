@@ -746,6 +746,30 @@ def test_a_timing_compile_past_its_budget_stops_what_it_started(sbml, tmp_path, 
     assert _gone(int(pidfile.read_text()), 10.0)
 
 
+def test_a_child_past_its_budget_is_stopped_with_its_children_where_there_is_no_proc(
+        tmp_path, monkeypatch):
+    # macOS has no /proc, so the process tree is read from ps there. /proc is hidden
+    # here, so a run on Linux checks that path too.
+    from bench.capabilities import _common
+
+    listdir = os.listdir
+
+    def no_proc(path="."):
+        if str(path) == "/proc":
+            raise FileNotFoundError(2, "No such file or directory", str(path))
+        return listdir(path)
+
+    monkeypatch.setattr(_common.os, "listdir", no_proc)
+    pidfile = tmp_path / "sleep.pid"
+
+    def fn(stage):
+        SpawningCompiler(pidfile)("m", tmp_path)
+
+    out = _common.run_isolated(fn, 1.0, tmp_path / "child")
+    assert out["error"].startswith("TIMEOUT")
+    assert _gone(int(pidfile.read_text()), 10.0)
+
+
 def test_a_timing_job_that_finds_the_entry_after_its_lock_wait_imports_it(sbml, tmp_path):
     # The entry was stored while this timing job waited for the key's lock: it imports
     # it, labelled, rather than compile for up to its bound with every other job

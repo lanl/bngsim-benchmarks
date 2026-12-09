@@ -5,6 +5,7 @@ pure parts (sampling, the sensitivity-set cap, SBML rate parameters) do what the
 from __future__ import annotations
 
 import json
+import time
 from pathlib import Path
 
 import numpy as np
@@ -1155,6 +1156,16 @@ def test_a_suite_timing_keeps_its_rule():
         assert "ci_half_width" not in mod.TIMING_PROTOCOL
 
 
+def _after_a_tick(value):
+    """``value``, once ``time.perf_counter`` has moved on. A stub solve that returns at
+    once can read zero seconds where that clock is coarse (41.7 ns on Apple silicon), and
+    a timing record refuses a zero time, as it should: a real solve never takes none."""
+    t0 = time.perf_counter()
+    while time.perf_counter() == t0:
+        pass
+    return value
+
+
 def test_a_sweep_timing_record_says_how_many_rounds_ran_and_why(monkeypatch, tmp_path):
     from types import SimpleNamespace
 
@@ -1168,7 +1179,7 @@ def test_a_sweep_timing_record_says_how_many_rounds_ran_and_why(monkeypatch, tmp
 
     class Engine:
         def run(self):
-            return "raw"
+            return _after_a_tick("raw")
 
         def tensors(self, raw):
             return S, X
@@ -1182,7 +1193,8 @@ def test_a_sweep_timing_record_says_how_many_rounds_ran_and_why(monkeypatch, tmp
     monkeypatch.setattr(pair_sens, "prepare", lambda p, ctx: prep)
     monkeypatch.setattr(pair_sens, "_bngsim", lambda prep, method="staggered": Engine())
     monkeypatch.setattr(pair_sens, "_amici", lambda prep, w: Engine())
-    monkeypatch.setattr(pair_sens, "_AmiciPlain", lambda am: SimpleNamespace(run=lambda: X))
+    monkeypatch.setattr(pair_sens, "_AmiciPlain",
+                        lambda am: SimpleNamespace(run=lambda: _after_a_tick(X)))
     sw = sweeps.SWEEPS["amici-net"]
     # The rule a job carries, with an interval no timing can miss: it stops at round 5.
     timing = {**sweeps.timing_protocol(sw, pair_sens.TIMING_PROTOCOL), "ci_half_width": 1e9}
