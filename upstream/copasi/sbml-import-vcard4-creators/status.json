@@ -1,0 +1,63 @@
+{
+ "schema": 1,
+ "kit": "copasi/sbml-import-vcard4-creators",
+ "engine": "copasi",
+ "repo": "tracker.copasi.org",
+ "triage": "bug",
+ "found_on": "4.49.312 (BASICO 0.93)",
+ "rows": [],
+ "covers": {
+  "about": "copasi",
+  "suites": [
+   "ode-antimony"
+  ],
+  "problems": [
+   "pi3k_akt_mapk_melanoma_pappalardo2016_antimony"
+  ],
+  "error": "killed by signal (6|11)"
+ },
+ "verify": {
+  "env": "bench",
+  "run": [
+   "python",
+   "-I",
+   "repro.py"
+  ]
+ },
+ "confirmed": [
+  {
+   "version": "4.49.312",
+   "date": "2026-12-09",
+   "platform": "macOS arm64, Python 3.12",
+   "reproduced": true,
+   "summary": "minimal L3V2 model, three creators, two batches of 24 imports: vCard 4 11, then 7 crashed (SIGABRT in free_tiny_botch, one SIGSEGV), vCard 3.0 none; BIOMD0000000666 as published none, after libAntimony 3.3.0's round trip (sha256 d1ad6a9a577aaf2f) 11, then 4"
+  },
+  {
+   "version": "4.49.312",
+   "date": "2026-12-09",
+   "platform": "Linux x86_64 (emulated container), glibc 2.39, Python 3.12",
+   "reproduced": true,
+   "summary": "minimal L3V2 model, three creators, two batches of 24 imports: vCard 4 14, then 2 crashed (SIGSEGV), vCard 3.0 none; BIOMD0000000666 as published none, after libAntimony 3.3.0's round trip 14, then 17"
+  },
+  {
+   "version": "4.49.312",
+   "date": "2026-12-09",
+   "platform": "Linux aarch64, glibc 2.39, Python 3.12",
+   "reproduced": true,
+   "summary": "minimal L3V2 model, three creators, two batches of 24 imports: vCard 4 6, then 21 crashed (SIGABRT, free(): invalid pointer, or SIGSEGV), vCard 3.0 none; part 2's round trip skipped (no antimony wheel for aarch64)"
+  },
+  {
+   "version": "4.49.313",
+   "date": "2026-12-09",
+   "platform": "Linux aarch64, glibc 2.39, Python 3.12",
+   "reproduced": true,
+   "summary": "minimal L3V2 model, three creators, two batches of 24 imports: vCard 4 7, then 22 crashed (SIGABRT or SIGSEGV), vCard 3.0 none"
+  }
+ ],
+ "filed": {
+  "url": "https://tracker.copasi.org/show_bug.cgi?id=3374",
+  "date": "2026-12-09",
+  "kind": "issue"
+ },
+ "layer": "COPASI core (SBML import: CMIRIAMInfo::save -> CRDFGraph::toXmlNode, at the end of CDataModel::commonAfterLoad); reproduced with the python-copasi API alone, no BASICO"
+}

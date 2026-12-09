@@ -76,6 +76,16 @@ groups:
       engine: "copasi"
       suites: ["ssa-sbml"]
       problems: ["telomere_uncapping_checkpoint_proctor2007"]
+  - id: "copasi/sbml-import-vcard4-creators"
+    title: "SBML import crashes, freeing an invalid pointer in CRDFGraph::toXmlNode, on a model history with several creators in vCard 4 form"
+    repo: "tracker.copasi.org"
+    triage: "bug"
+    match:
+      engine: "copasi"
+      suites: ["ode-antimony"]
+      problems: ["pi3k_akt_mapk_melanoma_pappalardo2016_antimony"]
+      kinds: ["crash"]
+      error: "killed by signal (6|11)"
   - id: "amici/initial-assignment-reads-rate-ruled-compartment"
     title: "SBML import fails when an initial assignment reads a rate-ruled compartment"
     repo: "AMICI-dev/AMICI"
