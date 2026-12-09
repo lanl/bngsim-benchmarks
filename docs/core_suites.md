@@ -414,9 +414,14 @@ left were removed, their sources' stay). Two members still choke a reference:
   species, was our harness's: [COPASI and fixed species](#copasi-and-fixed-species).)
 - **Pappalardo 2016 (2): COPASI segfaults** in `importSBML` on the SBML libantimony
   writes for the model: 10 of 12 loads crash, each in a fresh process with nothing else
-  loaded, where 12 of 12 loads of the pinned SBML (ode-sbml 2) succeed. libRoadRunner and
-  AMICI agree with BNGsim (5.2e-5 and 1.2e-5 of a species' peak), and the cross-format
-  check passes.
+  loaded, where 12 of 12 loads of the pinned SBML (ode-sbml 2) succeed. The cause is the
+  model history. libantimony writes the model's three creators in vCard 4 form (the pinned
+  file has vCard 3.0), and on several vCard 4 creators COPASI's MIRIAM save frees an
+  invalid pointer. Whether an import crashes depends on the process, which is why the
+  0.19.0 run's import got through
+  ([evidence](evidence/pappalardo2016_antimony_copasi_crash.md); the upstream kit
+  `copasi/sbml-import-vcard4-creators`). libRoadRunner and AMICI agree with BNGsim (5.2e-5
+  and 1.2e-5 of a species' peak), and the cross-format check passes.
 
 ### Conversion
 
