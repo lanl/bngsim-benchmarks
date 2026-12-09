@@ -1007,6 +1007,23 @@ def test_node_types_come_from_the_configs_a_probe_or_this_node(tmp_path, monkeyp
     assert rr.local_node_type({"node_names": ["o2"]}) is None
 
 
+def test_this_node_s_type_is_read_from_sysctl_on_macos(monkeypatch, shell):
+    # macOS has no /proc/cpuinfo: the CPU model is read from sysctl, as bench.env reads
+    # it there. The OS is faked, so a run on Linux checks that path too.
+    from types import SimpleNamespace
+
+    monkeypatch.setattr(rr.socket, "gethostname", lambda: "o1")
+    monkeypatch.setattr(rr.os, "uname",
+                        lambda: SimpleNamespace(sysname="Darwin", machine="arm64"))
+    shell.on(lambda a: a == ["sysctl", "-n", "machdep.cpu.brand_string"],
+             lambda a, kw: rr.Done(0, "Apple M4 Max\n"))
+    assert rr.local_node_type({"node_names": ["o1"]}) == "Apple M4 Max | arm64 | Darwin"
+    # A sysctl that fails gives no type, so the node type is probed instead.
+    shell.handlers.clear()
+    shell.on(lambda a: a[0] == "sysctl", lambda a, kw: rr.Done(1, "", "unknown oid"))
+    assert rr.local_node_type({"node_names": ["o1"]}) is None
+
+
 def test_a_probed_node_type_is_kept_for_later_runs(tmp_path, shell):
     fake_probe(shell)
     nt = rr.probe_node_type("Y", "other-nodes", TIMING_CFG, tmp_path)
