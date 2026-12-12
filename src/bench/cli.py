@@ -44,6 +44,13 @@ ROOT = Path.cwd()
 EXIT_CUT = 3
 
 
+def run_exit_status(summary) -> int:
+    """The process status of a finished run: a worker failure, a deadline cut, or clean."""
+    if summary.failed:
+        return 1
+    return EXIT_CUT if summary.cut else 0
+
+
 def _packing_options(ap: argparse.ArgumentParser) -> None:
     """How ``bench submit`` (and ``bench sweep submit``) packs the jobs into tasks."""
     ap.add_argument("--spread", type=int, metavar="N",
@@ -264,9 +271,7 @@ def cmd_run(args) -> int:
     skipped = Counter(s.skipped.values())
     if skipped:
         print("not run: " + ", ".join(f"{k} {v}" for k, v in sorted(skipped.items())))
-    if s.failed:
-        return 1
-    return EXIT_CUT if s.cut else 0
+    return run_exit_status(s)
 
 
 def cmd_submit(args) -> int:

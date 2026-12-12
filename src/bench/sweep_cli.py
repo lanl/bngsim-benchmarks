@@ -231,7 +231,7 @@ def _deadline(args) -> float | None:
 
 
 def cmd_run(args) -> int:
-    from .cli import memory_config, print_harness
+    from .cli import memory_config, print_harness, run_exit_status
     from .runner import RunConfig, run
 
     _, js = load(args)
@@ -269,7 +269,7 @@ def cmd_run(args) -> int:
     skipped = Counter(s.skipped.values())
     if skipped:
         print("not run: " + ", ".join(f"{k} {v}" for k, v in sorted(skipped.items())))
-    return 1 if s.failed else 0
+    return run_exit_status(s)
 
 
 def cmd_submit(args) -> int:
