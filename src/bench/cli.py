@@ -39,6 +39,17 @@ from . import specs
 
 ROOT = Path.cwd()
 
+# A run that stopped a job at its deadline is not a clean success: the job wrote no
+# result and the next run must pick it up. Slurm and shell automation see this status.
+EXIT_CUT = 3
+
+
+def run_exit_status(summary) -> int:
+    """The process status of a finished run: a worker failure, a deadline cut, or clean."""
+    if summary.failed:
+        return 1
+    return EXIT_CUT if summary.cut else 0
+
 
 def _packing_options(ap: argparse.ArgumentParser) -> None:
     """How ``bench submit`` (and ``bench sweep submit``) packs the jobs into tasks."""
@@ -260,7 +271,7 @@ def cmd_run(args) -> int:
     skipped = Counter(s.skipped.values())
     if skipped:
         print("not run: " + ", ".join(f"{k} {v}" for k, v in sorted(skipped.items())))
-    return 1 if s.failed else 0
+    return run_exit_status(s)
 
 
 def cmd_submit(args) -> int:

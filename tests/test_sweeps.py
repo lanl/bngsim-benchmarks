@@ -86,6 +86,21 @@ def test_amici_and_rr_sweeps_on_one_corpus_have_distinct_jobs(tmp_path):
     assert am[0].definition["protocol"]["parameters"]["max"] == sweeps.SENS_MAX_PARAMETERS
 
 
+def test_amici_sweeps_key_the_patched_build_not_just_its_version(monkeypatch, tmp_path):
+    from bench import env
+
+    label = "1.2.0 + backported fixes (wshlavacek/AMICI v1.2.0-bench.2, abc123)"
+    monkeypatch.setattr(env, "amici_identity", lambda: {"version": "1.2.0"})
+    monkeypatch.setattr(env, "amici_version", lambda: label)
+    root = _corpus(tmp_path, "biomodels", [_sbml_entry(1)])
+
+    _, sens = sweeps.jobs(sweeps.SWEEPS["amici-sbml"], root)
+    assert sens[0].definition["reference_versions"]["amici"] == label
+
+    _, ode = sweeps.jobs(sweeps.SWEEPS["rr-sbml"], root)
+    assert ode[0].definition["arbitration"]["arbiter_versions"]["amici"] == label
+
+
 def test_problem_for_finds_a_sweep_jobs_problem(tmp_path):
     root = _corpus(tmp_path, "biomodels", [_sbml_entry(1)])
     probs, js = sweeps.load_all(root, ["rr-sbml", "amici-sbml"])
@@ -309,6 +324,16 @@ def test_sweep_cli_parses_every_subcommand(tmp_path):
     assert ap.parse_args(["sweep", "plan", "--slurm-config", "x.yaml"]).slurm_config.name == "x.yaml"
     # The batch script passes --problems (bench submit's spelling) for the sweeps root.
     assert ap.parse_args(["sweep", "run", "--problems", "/r"]).root == Path("/r")
+
+
+def test_a_sweep_job_cut_at_the_deadline_is_not_a_clean_exit(monkeypatch, tmp_path):
+    from bench import cli, runner, sweep_cli
+
+    monkeypatch.setattr(sweep_cli, "load", lambda args: ([], []))
+    monkeypatch.setattr(runner, "run", lambda jobs, cfg: runner.RunSummary(cut=["job"]))
+    assert cli.main(["sweep", "run", "--root", str(tmp_path),
+                     "--results", str(tmp_path / "results"),
+                     "--cache", str(tmp_path / "cache")]) == cli.EXIT_CUT
 
 
 # --------------------------------------------------------------------------- #

@@ -154,6 +154,8 @@ def jobs(problem: Problem, sweep) -> list[Job]:
     }
     if other not in BNGSIM_METHODS:
         base["reference_versions"] = {"nfsim": env.nfsim_identity().get("version")}
+    rm_key = {"version": rm.get("version"), "commit": rm.get("commit"),
+              "sha256": rm.get("sha256"), "built": rm.get("built")}
     est_c, est_t = planning_seconds(problem)
     correctness = Job(
         sweep.name, problem.id, f"{system}-vs-{other}", "auto", CORRECTNESS,
@@ -162,7 +164,7 @@ def jobs(problem: Problem, sweep) -> list[Job]:
                                     "arbiters": list(sweep.arbiters),
                                     "cross_checks": list(sweep.cross_checks),
                                     "fresh_seed_offset": FRESH_SEED_OFFSET,
-                                    "arbiter_versions": {"rulemonkey": rm.get("version")}}},
+                                    "arbiter_versions": {"rulemonkey": rm_key}}},
         est_seconds=est_c, timeout_seconds=max(1800.0, 4.0 * est_c, 8 * _budget({})),
     )
     timing = Job(
