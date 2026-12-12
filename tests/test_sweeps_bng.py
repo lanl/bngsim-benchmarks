@@ -121,6 +121,18 @@ def test_bngsim_nfsim_jobs_put_bngsims_nfsim_against_standalone_nfsim(tmp_path):
     assert "reference_versions" not in rc.definition
 
 
+@pytest.mark.parametrize("name", ["bngsim-nfsim", "rm-nfsim"])
+def test_nf_sweeps_key_rulemonkey_by_commit_and_binary(monkeypatch, tmp_path, name):
+    from bench import env
+
+    identity = {"version": "3.13.0", "commit": "abc123", "sha256": "def456",
+                "built": True}
+    monkeypatch.setattr(env, "rulemonkey_identity", lambda: identity)
+    root = _corpus(tmp_path, "bngl-nf", [_nf_entry(1)])
+    _, (c, _) = sweeps.jobs(sweeps.SWEEPS[name], root)
+    assert c.definition["arbitration"]["arbiter_versions"]["rulemonkey"] == identity
+
+
 def _nf_prep():
     return {"nf": SimpleNamespace(phases=[SimpleNamespace(duration=1.0, n_points=3, sets=[])]),
             "names": ["A"], "text": "", "info": {}}

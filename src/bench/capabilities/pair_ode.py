@@ -118,8 +118,14 @@ def protocol(problem: Problem) -> dict[str, Any]:
 
 def _versions(names) -> dict[str, Any]:
     ids = {"roadrunner": env.roadrunner_identity, "copasi": env.copasi_identity,
-           "amici": env.amici_identity, "run_network": env.bionetgen_identity}
-    return {n: ids[n]().get("version") for n in sorted(set(names)) if n in ids}
+           "run_network": env.bionetgen_identity}
+    names = set(names)
+    versions = {n: ids[n]().get("version") for n in names if n in ids}
+    if "amici" in names:
+        # AMICI's patched build reports the release's version; env.amici_version()
+        # names its source and commit, as the suites' freshness keys do.
+        versions["amici"] = env.amici_version()
+    return {n: versions[n] for n in sorted(versions)}
 
 
 # Engines with no option to cap the integrator's step (``max_step``): the capped-step

@@ -50,6 +50,29 @@ def test_slurm_deadline_outside_an_allocation_is_refused(monkeypatch):
         parse_until("slurm")
 
 
+def _run_with_summary(monkeypatch, tmp_path, summary):
+    from bench import runner
+
+    monkeypatch.setattr(cli, "_load_jobs", lambda args: [])
+    monkeypatch.setattr(runner, "run", lambda jobs, cfg: summary)
+    return cli.main(["run", "--problems", str(tmp_path),
+                     "--results", str(tmp_path / "results"),
+                     "--cache", str(tmp_path / "cache")])
+
+
+def test_a_job_cut_at_the_deadline_is_not_a_clean_exit(monkeypatch, tmp_path):
+    from bench.runner import RunSummary
+
+    assert _run_with_summary(monkeypatch, tmp_path, RunSummary(cut=["job"])) == cli.EXIT_CUT
+
+
+def test_worker_failures_take_precedence_over_the_cut_status(monkeypatch, tmp_path):
+    from bench.runner import RunSummary
+
+    summary = RunSummary(cut=["cut"], failed={"failed": "boom"})
+    assert _run_with_summary(monkeypatch, tmp_path, summary) == 1
+
+
 def _doctor_env():
     """A stand-in env for the doctor load check (native loader, fixed binary)."""
     return types.SimpleNamespace(

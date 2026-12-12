@@ -165,7 +165,9 @@ login node:
 Before submitting, `bench submit` downloads and checks every model the array
 needs, so compute nodes need no network once `pixi install` has run on the login
 node. A job that does not finish within its task's allocation leaves no result;
-`bench plan` shows what is left, and the next `bench submit` picks it up.
+`bench plan` shows what is left, and the next `bench submit` picks it up. An array
+task that stops a job at its deadline exits 3, so Slurm does not report the
+unfinished task as a clean success.
 
 Measuring a new bngsim release (bump the pin, run every suite and every sweep, collect,
 publish) is [docs/release_run.md](docs/release_run.md), driven by `tools/release_run.py`:

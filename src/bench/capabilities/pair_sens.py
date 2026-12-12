@@ -150,7 +150,7 @@ def jobs(problem: Problem, sweep) -> list[Job]:
         "pair": sweep.pair,
         "setting": {"sensitivity_method": "staggered", "codegen": "auto",
                     "parameter_rule": PARAMETER_RULE_VERSION[fmt]},
-        "reference_versions": {"amici": env.amici_identity().get("version")},
+        "reference_versions": {"amici": env.amici_version()},
     }
     # AMICI's whole-run step budget, where a SED-ML sets max_steps (_sens_proto): it
     # keys the correctness job only. A row is timed only after a PASS, whose AMICI
