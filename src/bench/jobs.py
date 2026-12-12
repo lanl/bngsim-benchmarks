@@ -57,6 +57,10 @@ class Job:
     parts: dict[str, float] = field(default_factory=dict)
     # Set on the copy of a job that runs one part only (``as_part``).
     part: str | None = None
+    # Selection only, never part of a key: a job that a run of every job leaves out,
+    # chosen only by a pattern that contains this text (``select``). The N_p sweep's
+    # points (``course-np=``), each a timing of hours, run only when named.
+    opt_in: str | None = None
 
     @property
     def id(self) -> str:
@@ -120,14 +124,22 @@ def jobs_for(problems: list[Problem]) -> list[Job]:
     return sorted(out, key=lambda j: (KINDS.index(j.kind), j.id))
 
 
-def select(jobs: list[Job], patterns: list[str] | None) -> list[Job]:
-    """Jobs whose id contains any of ``patterns`` (all jobs when none are given).
+def select(jobs: list[Job], patterns: list[str] | None, *,
+           every: bool = False) -> list[Job]:
+    """Jobs whose id contains any of ``patterns`` (every job but the opt-in ones when
+    none are given).
 
+    An opt-in job (``Job.opt_in``) is chosen only by a pattern that also contains its
+    opt-in text, so neither no pattern nor its problem's id runs it; with ``every``
+    (``bench gather``, which reports whatever is stored) it is chosen like any job.
     Selecting a timing job also selects the correctness job it requires.
     """
+    def named(j: Job, p: str) -> bool:
+        return p in j.id and (every or j.opt_in is None or j.opt_in in p)
+
     if not patterns:
-        return list(jobs)
-    chosen = {j.id for j in jobs if any(p in j.id for p in patterns)}
+        return [j for j in jobs if every or j.opt_in is None]
+    chosen = {j.id for j in jobs if any(named(j, p) for p in patterns)}
     by_id = {j.id: j for j in jobs}
     for jid in list(chosen):
         req = by_id[jid].requires

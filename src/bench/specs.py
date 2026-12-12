@@ -11,6 +11,7 @@ broken spec is found when the job list is built, not hours into a run.
 
 from __future__ import annotations
 
+import math
 import re
 from dataclasses import dataclass, field
 from pathlib import Path
@@ -545,10 +546,11 @@ def _values(v: Any, where: str, errs: list[str], *, positive: bool = False) -> d
 # may hold: the solves' tolerances, the sensitivity set as the PEtab tables give it
 # (re-derived from them by the harness and a unit test, so a spec cannot drift from
 # the problem), the finite differences' step and tolerances, how long a
-# pre-equilibration may integrate, AMICI's v1.1.0 benchmark log-likelihood, and a
-# seeded sample for a problem too large to compare whole (``_validate_sens_sample``).
+# pre-equilibration may integrate, AMICI's v1.1.0 benchmark log-likelihood, a seeded
+# sample for a problem too large to compare whole (``_validate_sens_sample``), and the
+# N_p sweep of issue #67 (``_validate_np_sweep``).
 _SENS_SBML_KEYS = {"rtol", "atol", "parameters", "fd_step", "fd_rtol", "fd_atol",
-                   "preeq_max_time", "llh_reference", "max_steps", "sample"}
+                   "preeq_max_time", "llh_reference", "max_steps", "sample", "np_sweep"}
 # protocol.sens.sample: the seed, how many simulation conditions the column verdict
 # reads, how many parameters of the sensitivity set the finite differences move
 # (bench.capabilities.sens_sbml.sampled draws them), and which conditions the gradient
@@ -579,6 +581,60 @@ def _validate_sens_sample(s: Any, where: str, errs: list[str]) -> None:
             errs.append(f"{where}.gradient: 'sample' needs a sample of conditions")
 
 
+# protocol.sens.np_sweep (bench.capabilities.sens_np): the seed of the parameter
+# subsets, the points (numbers of parameters, increasing, none above the sensitivity
+# set), and the time-course arm: how many simulation conditions, and its output grid,
+# log-spaced from ``first`` to ``last`` at ``per_decade`` points a decade.
+_NP_SWEEP_KEYS = {"seed", "points", "course"}
+_NP_COURSE_KEYS = {"conditions", "times"}
+_NP_TIMES_KEYS = {"first", "last", "per_decade"}
+
+
+def _validate_np_sweep(s: Any, where: str, errs: list[str], n_set: int | None) -> None:
+    if not isinstance(s, dict):
+        errs.append(f"{where}: must be a mapping")
+        return
+    for k in sorted(set(s) - _NP_SWEEP_KEYS):
+        errs.append(f"{where}: unknown key {k!r}")
+    for k in sorted(_NP_SWEEP_KEYS - set(s)):
+        errs.append(f"{where}: missing {k!r}")
+    if "seed" in s and not _int_in(s["seed"], 0, 2**32 - 1):
+        errs.append(f"{where}.seed: an integer from 0 to 4294967295")
+    points = s.get("points")
+    if "points" in s:
+        if not (isinstance(points, list) and points
+                and all(_int_in(n, 1, 10**6) for n in points)):
+            errs.append(f"{where}.points: a non-empty list of positive integers")
+        elif any(b <= a for a, b in zip(points, points[1:])):
+            errs.append(f"{where}.points: must increase")
+        elif n_set is not None and points[-1] > n_set:
+            errs.append(f"{where}.points: {points[-1]} is more than the {n_set} parameters "
+                        "of the sensitivity set")
+    course = s.get("course")
+    if "course" not in s:
+        return
+    if not isinstance(course, dict):
+        errs.append(f"{where}.course: must be a mapping")
+        return
+    for k in sorted(set(course) - _NP_COURSE_KEYS):
+        errs.append(f"{where}.course: unknown key {k!r}")
+    if not _int_in(course.get("conditions"), 1, 10**6):
+        errs.append(f"{where}.course.conditions: a positive integer")
+    t = course.get("times")
+    if not isinstance(t, dict) or set(t) != _NP_TIMES_KEYS:
+        errs.append(f"{where}.course.times: a mapping of first, last and per_decade")
+        return
+    if not (_positive(t["first"]) and _positive(t["last"]) and t["last"] > t["first"]):
+        errs.append(f"{where}.course.times: first and last positive, last after first")
+    elif not _int_in(t["per_decade"], 1, 1000):
+        errs.append(f"{where}.course.times.per_decade: a positive integer")
+    else:
+        steps = math.log10(t["last"] / t["first"]) * t["per_decade"]
+        if abs(steps - round(steps)) > 1e-9:
+            errs.append(f"{where}.course.times: last is not on the grid from first at "
+                        f"{t['per_decade']} points a decade")
+
+
 def _validate_sens_sbml_protocol(p: Any, where: str, errs: list[str]) -> None:
     if not isinstance(p, dict):
         errs.append(f"{where}: must be a mapping")
@@ -605,6 +661,18 @@ def _validate_sens_sbml_protocol(p: Any, where: str, errs: list[str]) -> None:
         errs.append(f"{where}.max_steps: a positive integer")
     if "sample" in p:
         _validate_sens_sample(p["sample"], f"{where}.sample", errs)
+    if "np_sweep" in p:
+        n_set = len(p["parameters"]) if isinstance(p.get("parameters"), list) else None
+        _validate_np_sweep(p["np_sweep"], f"{where}.np_sweep", errs, n_set)
+        # The arm's conditions lie inside the verdict's sample (sens_np.course_arm draws
+        # them with the sample's seed), so no more of them than the sample has.
+        sample = p.get("sample") if isinstance(p.get("sample"), dict) else {}
+        course = p["np_sweep"].get("course") if isinstance(p["np_sweep"], dict) else None
+        k = course.get("conditions") if isinstance(course, dict) else None
+        if (_int_in(k, 1, 10**6) and _int_in(sample.get("conditions"), 1, 10**6)
+                and k > sample["conditions"]):
+            errs.append(f"{where}.np_sweep.course.conditions: {k} is more than the "
+                        f"{sample['conditions']} conditions of {where}.sample")
 
 
 def _validate_sens_protocol(p: Any, where: str, errs: list[str],

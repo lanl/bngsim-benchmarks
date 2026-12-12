@@ -70,6 +70,22 @@ protocol:
       conditions: 50
       fd_parameters: 20
       gradient: sample
+    # Issue #67: the cost of a log-likelihood gradient against the number of parameters
+    # differentiated, BNGsim's forward sensitivities beside AMICI's forward and adjoint
+    # (bench.capabilities.sens_np). Each point a timing job of its own (course-np=<N_p>),
+    # its parameters drawn from the list below with this seed; the time-course arm runs
+    # 10 of the 50 sampled conditions from t = 0 on 21 output times, 1e-2 to 1e8.
+    # The points are opt-in: a run of every job, or of this problem's id, leaves them
+    # out; `bench run course-np=10/` (or `bench submit course-np=10/`) runs one point.
+    np_sweep:
+      seed: 67
+      points: [10, 30, 100, 300, 1000, 4088]
+      course:
+        conditions: 10
+        times:
+          first: 1.0e-02
+          last: 1.0e+08
+          per_decade: 2
     parameters:
     - weight_proliferation_SP_64_6
     - weight_proliferation_SP_258_6

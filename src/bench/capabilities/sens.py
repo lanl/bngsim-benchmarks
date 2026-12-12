@@ -235,9 +235,11 @@ def jobs(problem: Problem) -> list[Job]:
     # An SBML source is a PEtab problem: the sens-sbml path, with its own engines id
     # (bench.capabilities.sens_sbml).
     if problem.source.get("format") == "sbml":
-        from . import sens_sbml
+        from . import sens_np, sens_sbml
 
-        return sens_sbml.jobs(problem)
+        # Beside the SBML path's own jobs, the N_p sweep's timing jobs where the
+        # protocol names one (bench.capabilities.sens_np).
+        return sens_sbml.jobs(problem) + sens_np.jobs(problem)
     if problem.source.get("format") != "bngl":
         return []
     engines = engines_id()
@@ -2094,11 +2096,27 @@ def run_timing(job: Job, problem: Problem, ctx: dict[str, Any]) -> dict[str, Any
 
 def run(job: Job, problem: Problem, ctx: dict[str, Any]) -> dict[str, Any]:
     if problem.source.get("format") == "sbml":
-        from . import sens_sbml
+        from . import sens_np, sens_sbml
 
+        if sens_np.is_sweep_setting(job.setting):
+            return sens_np.run(job, problem, ctx)
         return sens_sbml.run(job, problem, ctx)
     if job.kind == CORRECTNESS:
         return run_correctness(job, problem, ctx)
     if job.kind == TIMING:
         return run_timing(job, problem, ctx)
     raise ValueError(f"unknown job kind {job.kind!r}")
+
+
+def report_fields(kind: str, m: dict[str, Any]) -> dict[str, Any]:
+    """gather's hook: what a row of the N_p sweep reports (bench.capabilities.sens_np)."""
+    from . import sens_np
+
+    return sens_np.report_fields(kind, m)
+
+
+def report_lines(kind: str, rows: list[dict[str, Any]]) -> list[str]:
+    """gather's hook: the N_p sweep's table (bench.capabilities.sens_np)."""
+    from . import sens_np
+
+    return sens_np.report_lines(kind, rows)

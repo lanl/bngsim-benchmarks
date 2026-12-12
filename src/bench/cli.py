@@ -18,7 +18,9 @@
     bench sweep ...                  pairwise sweeps over whole corpora (bench sweep -h)
 
 PATTERN selects jobs whose id contains it (a problem id, a capability, "timing"),
-or names a core suite ("ode-net"), selecting every job of its members.
+or names a core suite ("ode-net"), selecting every job of its members. An opt-in job
+(marked in ``bench list``) needs its opt-in text in the pattern, "course-np=" for the
+N_p sweep's points; ``bench gather`` reads every job's result.
 """
 
 from __future__ import annotations
@@ -119,7 +121,9 @@ def _expand_suites(patterns: list[str] | None, problems: list[specs.Problem]) ->
     return out
 
 
-def _load_jobs(args) -> list[jobs_mod.Job]:
+def _load_jobs(args, *, every: bool = False) -> list[jobs_mod.Job]:
+    """The jobs ``args`` name (``jobs_mod.select``); ``every`` also takes the opt-in
+    jobs no pattern names (``bench gather``)."""
     problems = specs.load_all(args.problems)
     all_jobs = jobs_mod.jobs_for(problems)
     jobs_from = getattr(args, "jobs_from", None)
@@ -132,7 +136,19 @@ def _load_jobs(args) -> list[jobs_mod.Job]:
             return jobs_mod.select_exact(all_jobs, ids)
         except ValueError as exc:
             raise SystemExit(f"{jobs_from}: {exc}") from exc
-    return jobs_mod.select(all_jobs, _expand_suites(getattr(args, "patterns", None), problems))
+    patterns = _expand_suites(getattr(args, "patterns", None), problems)
+    chosen = jobs_mod.select(all_jobs, patterns, every=every)
+    # A pattern that matched opt-in jobs without naming them: say so, not nothing.
+    ids = {j.id for j in chosen}
+    passed = [j for j in all_jobs if j.opt_in and j.id not in ids
+              and any(p in j.id for p in patterns or [])]
+    if passed:
+        texts = ", ".join(sorted({repr(j.opt_in) for j in passed}))
+        n = len(passed)
+        print(f"note: {n} opt-in job{'' if n == 1 else 's'} the patterns match "
+              f"{'is' if n == 1 else 'are'} left out; a pattern with {texts} names "
+              f"{'it' if n == 1 else 'them'} (bench list marks them)", file=sys.stderr)
+    return chosen
 
 
 _DURATION_RE = re.compile(r"^(?:(\d+)h)?(?:(\d+)m)?(?:(\d+)s)?$")
@@ -196,10 +212,11 @@ def cmd_list(args) -> int:
         print(f"\nsuite {name} ({cap} on {'/'.join(formats)}):")
         for m in members:
             print(f"  {m.suites[name]:>2}  {m.id}")
-    jobs = _load_jobs(args)
+    # Every job, the opt-in ones marked: a run takes them only when a pattern names them.
+    jobs = _load_jobs(args, every=True)
     print(f"\n{len(jobs)} jobs:")
     for j in jobs:
-        print(f"  {j.id}")
+        print(f"  {j.id}" + (f"  (opt-in: a pattern with {j.opt_in!r})" if j.opt_in else ""))
     return 0
 
 
@@ -358,7 +375,9 @@ def cmd_gather(args) -> int:
     from .gather import gather
     from .results import fingerprints_now
 
-    reports = gather(_load_jobs(args), args.results, args.reports, fingerprints_now())
+    # Every stored result, the opt-in jobs' too (the N_p sweep's table).
+    reports = gather(_load_jobs(args, every=True), args.results, args.reports,
+                     fingerprints_now())
     for name, rows in sorted(reports.items()):
         print(f"{name}: {len(rows)} rows -> {args.reports / (name + '.json')}")
     print(f"summary -> {args.reports / 'summary.md'}")

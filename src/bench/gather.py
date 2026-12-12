@@ -421,10 +421,13 @@ def _sens_presim(m: dict[str, Any]) -> dict[str, dict[str, Any]]:
                      "load_seconds": c.get("load_seconds"),
                      "backend": c.get("codegen_backend"), "role": roles.get(name)}
     # A gradient engine runs on the build of the engine it is a view of (BNGsim's
-    # sensitivity build, AMICI's model): its pre-sim cost is that build's.
-    for name, built_by in (("bngsim_gradient", "bngsim"), ("amici_adjoint", "amici")):
-        if name in roles and built_by in out:
-            out[name] = {**out[built_by], "role": roles.get(name)}
+    # sensitivity build, AMICI's model; in the N_p sweep, AMICI's forward gradient's):
+    # its pre-sim cost is that build's.
+    for name, built_by in (("bngsim_gradient", ("bngsim",)),
+                           ("amici_adjoint", ("amici", "amici_gradient"))):
+        source = next((b for b in built_by if b in out), None)
+        if name in roles and source is not None:
+            out[name] = {**out[source], "role": roles.get(name)}
     return out
 
 
@@ -505,6 +508,8 @@ SENS_QUANTITIES = {
     "bngsim": SENSITIVITIES, "bngsim_simultaneous": SENSITIVITIES,
     "amici": SENSITIVITIES, "copasi": SENSITIVITIES,
     "bngsim_gradient": LLH_GRADIENT, "amici_adjoint": LLH_GRADIENT,
+    # The N_p sweep's other rows (bench.capabilities.sens_np).
+    "bngsim_simultaneous_gradient": LLH_GRADIENT, "amici_gradient": LLH_GRADIENT,
     "bngsim_ode": PLAIN_SOLVE, "run_network": PLAIN_SOLVE, "roadrunner": PLAIN_SOLVE,
 }
 # The finite-difference gradient derived from each plain solve: 2N of them. Not the
@@ -1044,8 +1049,10 @@ def _fd_baseline_table(rows: list[dict[str, Any]]) -> list[str]:
 def _gradient_table(rows: list[dict[str, Any]]) -> list[str]:
     """The gradient of a synthetic log-likelihood, timing only (decision D7): BNGsim's
     from its forward sensitivities beside AMICI's adjoint (BNGsim has none), with how
-    far apart the two gradients are. Only rows that passed and timed both."""
-    shown = [r for r in rows if r.get("outcome") == "PASS"
+    far apart the two gradients are. Only rows that passed and timed both, and not the
+    N_p sweep's (another objective, on a time-course arm: its own table,
+    ``sens_np.report_lines``)."""
+    shown = [r for r in rows if r.get("outcome") == "PASS" and not r.get("sweep")
              and {"bngsim_gradient", "amici_adjoint"} <= set(r.get("times") or {})]
     if not shown:
         return []

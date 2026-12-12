@@ -229,6 +229,9 @@ def sampled(names: list[str], k: int | None, seed: int) -> list[str]:
 
 def protocol(problem: Problem) -> dict[str, Any]:
     p = dict(problem.protocol_for(CAPABILITY))
+    # The N_p sweep's own block (bench.capabilities.sens_np) keys only the sweep's jobs,
+    # each point on its own values, so adding or changing it restales no job here.
+    p.pop("np_sweep", None)
     for k, v in {**FD_DEFAULTS, **PREEQ_DEFAULTS}.items():
         p.setdefault(k, v)
     p.setdefault("fd_atol", float(p["atol"]) / 100.0)
@@ -314,11 +317,13 @@ def _course_seconds(rxn: int) -> float:
     return 0.003 + 2e-5 * rxn ** 1.5
 
 
-def engine_build_seconds(problem: Problem) -> dict[str, float]:
-    """Planned seconds for each engine's cold build. Each part of an engine split into
-    parts repeats it: a part runs in a process of its own, with an empty compile cache
-    (bench.worker)."""
-    rxn, n_p, _, _ = _shape(problem)
+def engine_build_seconds(problem: Problem, n_p: int | None = None) -> dict[str, float]:
+    """Planned seconds for each engine's cold build, with the sensitivity set or ``n_p``
+    of its parameters (the N_p sweep, bench.capabilities.sens_np). Each part of an
+    engine split into parts repeats it: a part runs in a process of its own, with an
+    empty compile cache (bench.worker)."""
+    rxn, n_set, _, _ = _shape(problem)
+    n_p = n_set if n_p is None else n_p
     # BNGsim derives its sensitivity right-hand side to the end (SENS_DERIV_BUDGET): on
     # Froehlich (2,686 reactions) the build took 286 s with its 4,088 parameters, and
     # 267 s and 384 s with 1 and 3.

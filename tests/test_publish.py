@@ -434,7 +434,8 @@ def test_a_timing_beside_a_blocking_correctness_is_published_as_withheld(suite, 
     manifest = json.loads((dest / "manifest.json").read_text())
     entry = next(e for e in manifest["jobs"] if e["job_id"] == tim.id)
     assert entry == {"job_id": tim.id, "problem": "model_01", "kind": TIMING,
-                     "outcome": "WITHHELD", "withheld": f"correctness {outcome}"}
+                     "outcome": "WITHHELD", "withheld": f"correctness {outcome}",
+                     "requires": corr.id}
     assert manifest["node_type"] == NODE
     with open(dest / "correctness.csv", encoding="utf-8") as fh:
         assert {r["outcome"] for r in csv.DictReader(fh) if r["problem"] == "model_01"} \

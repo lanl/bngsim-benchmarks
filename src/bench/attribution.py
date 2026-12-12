@@ -53,11 +53,12 @@ KINDS = ("crash", "timeout", "missing output", "wrong answer", "refuted", "DIFF 
          "unsupported")
 
 # The engine a row's name belongs to: a reference variant (run_network@nc=10,
-# run_network_fd, fd_roadrunner, amici_adjoint) is its engine's; BNGsim's own engines
-# and checks (bngsim*, the PSA check against its own exact SSA, the steady state's
-# engine-free checks) are BNGsim's.
+# run_network_fd, fd_roadrunner, amici_adjoint, amici_gradient) is its engine's;
+# BNGsim's own engines and checks (bngsim*, the PSA check against its own exact SSA,
+# the steady state's engine-free checks) are BNGsim's.
 FAMILIES = {"run_network_fd": "run_network", "fd_roadrunner": "roadrunner",
-            "amici_adjoint": "amici", "roadrunner_central_fd": "roadrunner",
+            "amici_adjoint": "amici", "amici_gradient": "amici",
+            "roadrunner_central_fd": "roadrunner",
             "run_network_central_fd": "run_network"}
 BNGSIM_OWN = ("exact", "engine_free")
 # The harness's own checks of BNGsim's answer, computed by our code with no engine: a

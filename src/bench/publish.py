@@ -820,7 +820,9 @@ def snapshot_tables(path: Path) -> tuple[list[dict], list[dict]]:
             (corr_rows if entry["kind"] == CORRECTNESS else time_rows).append(row)
             continue
         if entry.get("withheld"):
-            requires = "/".join([*parts[:-1], CORRECTNESS])
+            # A snapshot committed before the entry named its requirement: the job's
+            # own id with the correctness kind, as every timing then required.
+            requires = entry.get("requires") or "/".join([*parts[:-1], CORRECTNESS])
             rec = json.loads((path / "jobs" / f"{requires}.json").read_text(encoding="utf-8"))
             time_rows.append(withheld_timing_row(suite, problem, rec, entry["withheld"],
                                                  setting))
@@ -1097,8 +1099,12 @@ def publish(
         if job.id in withheld:
             time_rows.append(withheld_timing_row(suite, p, scrubbed[job.requires],
                                                  withheld[job.id], job.setting))
+            # The correctness job it waits on, read back by ``snapshot_tables``: not
+            # always this job's id with another kind (the N_p sweep's points require
+            # the problem's auto correctness job).
             job_entries.append({"job_id": job.id, "problem": job.problem, "kind": job.kind,
-                                "outcome": WITHHELD, "withheld": withheld[job.id]})
+                                "outcome": WITHHELD, "withheld": withheld[job.id],
+                                "requires": job.requires})
             continue
         rec = scrubbed[job.id]
         if job.kind == CORRECTNESS:
