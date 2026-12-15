@@ -332,7 +332,8 @@ def cmd_submit(args) -> int:
           f"longest estimate {longest / 3600:.2f} h of a {cfg.time_limit_seconds / 3600:.2f} h "
           "time limit")
     if p.long:
-        print(f"skipped {len(p.long)} problems too long for one allocation (listed in plan.json)")
+        print(f"skipped {slurm.problems_in(p.long)} problems too long for one allocation "
+              "(listed in plan.json)")
     print(f"wrote {sub.directory}")
     if sub.job_id is None:
         print(f"dry run: submit it with  sbatch {sub.directory / 'submit.sbatch'}")

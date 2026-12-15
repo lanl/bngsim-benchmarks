@@ -10,9 +10,9 @@ and a point at the set's size is the whole set. The other parameters stay at the
 nominal values and are not differentiated. The points are opt-in (``Job.opt_in``): a
 run of every job, or of the problem's id, leaves them out, and a pattern with
 ``course-np=`` names them (``course-np=10/`` one point; ``course-np=10`` would also
-match 100 and 1000). Each requires the problem's auto correctness job, and jobs that
-require one correctness job pack as one Slurm unit, so the points named together pack
-as one.
+match 100 and 1000). Each requires the problem's auto correctness job: submitted with
+it, the points named together pack with it as one Slurm unit; once its result is
+current, each point packs on its own (``bench.slurm.units``).
 
 **The time-course arm** (``ARM``). ``np_sweep.course.conditions`` simulation
 conditions, drawn by ``sampled`` with the seed of the protocol's ``sample`` (so they lie

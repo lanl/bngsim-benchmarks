@@ -91,14 +91,15 @@ protocol:
           last: 1.0e+08
           per_decade: 2
       # Sharded jobs (bench.capabilities.sens_np_shard): BNGsim's forward gradient at
-      # N_p = 4,088 on 20, 40, 60 and 80 cores, one shard of the parameters per core,
-      # each shard a process on a CPU of its own, at most 27 a node (a 28-CPU node less
-      # the job's own), each node's group of shards a job of its own; each job also
-      # times AMICI's adjoint. Opt-in too: `bench run course-shard-np=4088-cores=80-`
-      # runs that core count's three groups.
+      # N_p = 4,088 on 2, 4, 8, ..., 1,024 cores (the 1-core time is the point
+      # course-np=4088's), one shard of the parameters per core, each shard a process
+      # on a CPU of its own, at most 27 a node (a 28-CPU node less the job's own), each
+      # node's group of shards a job of its own: 81 jobs. Each job also times AMICI's
+      # adjoint. Opt-in too: `bench run course-shard-np=4088-cores=64-` runs that core
+      # count's three groups.
       shard:
         points: [4088]
-        cores: [20, 40, 60, 80]
+        cores: [2, 4, 8, 16, 32, 64, 128, 256, 512, 1024]
         node_cpus: 27
     parameters:
     - weight_proliferation_SP_64_6

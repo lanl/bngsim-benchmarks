@@ -10,6 +10,7 @@ running it with bash, with a stand-in for bench that records what it was given.
 
 from __future__ import annotations
 
+import dataclasses
 import heapq
 import json
 import os
@@ -207,6 +208,33 @@ def test_a_problem_too_long_for_one_allocation_is_set_aside():
     packing = slurm.pack(js, cfg_with())
     assert [[j.problem for j in u] for u in packing.long] == [["p000", "p000"]]
     assert [j.problem for t in packing.tasks for j in t.jobs] == ["p001", "p001"]
+
+
+def test_timing_jobs_whose_correctness_result_is_current_pack_on_their_own():
+    # One problem's correctness job (50 s) and three timing jobs that require it (450 s
+    # each), one worker, 1000 s a task. Worked by hand: submitted together they are one
+    # unit of 50 + 3 * 450 = 1400 s, too long for a task. With the correctness result
+    # current (the correctness job not submitted), each timing job is a unit of its own:
+    # two fit a task (900 s), the third has one of its own.
+    corr = Job("sens", "p000", "a-vs-b", "auto", CORRECTNESS, est_seconds=50.0)
+    timing = [Job("sens", "p000", "a-vs-b", f"point={k}", TIMING, est_seconds=450.0,
+                  requires=corr.id) for k in (1, 2, 3)]
+    assert slurm.units([corr, *timing]) == [[corr, *timing]]
+    assert slurm.units(timing) == [[j] for j in timing]
+    together = slurm.pack([corr, *timing], cfg_with())
+    assert not together.tasks and len(together.long) == 1
+    assert {j.id for j in together.long[0]} == {j.id for j in [corr, *timing]}
+    alone = slurm.pack(timing, cfg_with())
+    assert not alone.long and sorted(len(t.jobs) for t in alone.tasks) == [1, 2]
+    assert sorted(j.id for t in alone.tasks for j in t.jobs) == sorted(j.id for j in timing)
+    # A timing job of another problem whose correctness job is submitted stays with it.
+    other = make_jobs([(100.0, 200.0)])
+    mixed = slurm.units([*timing, *other])
+    assert mixed == [[timing[0]], [timing[1]], [timing[2]], other]
+    # Two timing jobs too long for a task, of one problem: two units, one problem.
+    longer = [dataclasses.replace(j, est_seconds=1200.0) for j in timing[:2]]
+    long_units = slurm.pack(longer, cfg_with()).long
+    assert len(long_units) == 2 and slurm.problems_in(long_units) == 1
 
 
 def test_a_task_size_below_the_allocation_gives_more_shorter_tasks():

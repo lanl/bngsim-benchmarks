@@ -79,9 +79,11 @@ def _correctness_passed(env):
 @pytest.mark.parametrize("limit", ["10:00:00", "1-00:00:00", "2-00:00:00"])
 @pytest.mark.parametrize("patterns", [(), (PROBLEM,), (f"sens/{PROBLEM}/",), ("timing",)])
 def test_a_plain_submit_is_accepted_and_lists_no_point(froehlich_alone, limit, patterns):
-    # Oracle: the opt-in rule. Without it the points and the auto timing job pack as one
-    # unit of about 48 h, and this submit fails (exit 2) at 10 h, 1 day and 2 days; a
-    # submit that names no point must be accepted and list none.
+    # Oracle: the opt-in rule. Without it, with correctness due, the points and the auto
+    # timing job pack with the correctness job as one unit of about 48 h, and this submit
+    # fails (exit 2) at 10 h, 1 day and 2 days; with correctness current, each packs on
+    # its own and is listed, or refused (exit 2) if longer than the limit, as the 1000
+    # point is at 10 h. A submit that names no point must be accepted and list none.
     config = froehlich_alone.tmp / "slurm.yaml"
     config.write_text(f'time_limit: "{limit}"\ncpus_per_task: 64\n', encoding="utf-8")
     for due in ("correctness due", "correctness current"):

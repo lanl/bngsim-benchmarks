@@ -1199,8 +1199,10 @@ view (unconfirmed). So:
     it: Graham's list-scheduling bound, sum/w + (1 − 1/w)·max, for the correctness
     jobs on the task's CPUs, then for the timing jobs on its timing workers.
   - That bound stays within the time limit, less a margin and a start-up allowance.
-  - A problem's correctness and timing jobs go to the same task, so a timing job
-    never waits on another task.
+  - A problem's correctness and timing jobs, submitted together, go to the same task,
+    so a timing job does not wait on another task (a correctness job split into parts
+    takes its timing jobs with its longest part). A timing job whose correctness result
+    is already current needs nothing on its node and is packed on its own.
   - `--kind` submits one kind only, so correctness can run on any node and timing on
     the declared timing node type: `--kind correctness` packs no timing job, and
     `--kind timing` packs only timing jobs whose correctness result is current and

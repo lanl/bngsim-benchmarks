@@ -66,7 +66,7 @@ The sweep's sharded points are opt-in as well, by their `course-shard-np=` text.
 needs a node's CPUs to itself (see the README):
 
 ```sh
-bench run course-shard-np=4088-cores=20-
+bench run course-shard-np=4088-cores=64-
 ```
 
 ## Adding a showcase

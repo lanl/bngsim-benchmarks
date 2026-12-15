@@ -13,10 +13,13 @@ limit, writes a submission directory, and hands its batch script to sbatch:
 
 Each array task runs ``bench run --jobs-from tasks/NNNN.txt`` on its node with a
 deadline at the end of its allocation: correctness jobs first, then the timing
-jobs whose correctness job passed, as on a checked-out node. A problem's
-correctness and timing jobs always go to the same task, so a timing job never
-waits on another task. A job that does not finish by the deadline is stopped
-without a result; ``bench plan`` shows it and the next submit picks it up.
+jobs whose correctness job passed, as on a checked-out node. A correctness job
+and the timing jobs that require it, run together, always go to the same task, so
+a timing job does not wait on another task (but for a correctness job split into
+parts: ``split_unit``); a timing job whose correctness result is already current
+needs nothing on its node, and is packed on its own (``units``). A job that does
+not finish by the deadline is stopped without a result; ``bench plan`` shows it
+and the next submit picks it up.
 
 ``--kind`` submits one kind of job only, so the two can run on different nodes:
 ``--kind correctness`` packs no timing job, and ``--kind timing`` packs only the
@@ -439,6 +442,24 @@ def split_unit(unit: list[Job], done_parts: dict[str, set[str]] | None = None
     return [[corr.as_part(p), *(rest if p == longest else [])] for p in todo]
 
 
+def units(jobs: list[Job]) -> list[list[Job]]:
+    """``jobs`` as packing units, in the order of each unit's first job: a correctness
+    job with the timing jobs among ``jobs`` that require it, and every other job on its
+    own -- also a timing job whose correctness job is not among ``jobs`` (its result is
+    current), which can then go to a task, and a node, of its own."""
+    ids = {j.id for j in jobs}
+    grouped: dict[str, list[Job]] = {}
+    for j in jobs:
+        grouped.setdefault(j.requires if j.requires in ids else j.id, []).append(j)
+    return list(grouped.values())
+
+
+def problems_in(units: list[list[Job]]) -> int:
+    """How many problems ``units`` hold: a problem's timing jobs packed on their own
+    (``units``) are a unit each, so a problem can be several units."""
+    return len({(j.capability, j.problem) for u in units for j in u})
+
+
 def pack(jobs: list[Job], cfg: SlurmConfig,
          done_parts: dict[str, set[str]] | None = None, *,
          task_seconds: float | None = None,
@@ -446,7 +467,7 @@ def pack(jobs: list[Job], cfg: SlurmConfig,
     """Pack ``jobs`` (all to be run) into array tasks by first-fit decreasing.
 
     A unit is a correctness job and the timing jobs that require it (or such a
-    timing job alone, when its correctness result is already current). Each
+    timing job alone, when its correctness result is already current: ``units``). Each
     task's bound on its run time stays within ``cfg.capacity_seconds``, and within
     ``task_seconds`` when that is less: a unit longer than ``task_seconds`` then
     has a task (a node) of its own, and the tasks are shorter, so more of them run
@@ -457,18 +478,15 @@ def pack(jobs: list[Job], cfg: SlurmConfig,
     returned in ``long`` and not packed. A unit longer than ``set_aside_seconds``
     (but not too long) is returned in ``set_aside`` and not packed.
     """
-    grouped: dict[str, list[Job]] = {}
-    for j in jobs:
-        grouped.setdefault(j.requires or j.id, []).append(j)
     cap = cfg.capacity_seconds
     fill = min(cap, task_seconds) if task_seconds else cap
-    units: list[list[Job]] = []
-    for unit in grouped.values():
+    packed: list[list[Job]] = []
+    for unit in units(jobs):
         split = (split_unit(unit, done_parts)
                  if Task().bound_with(unit, cfg) > SPLIT_FRACTION * cap else None)
-        units.extend(split or [unit])
-    bounds = {id(u): Task().bound_with(u, cfg) for u in units}
-    ordered = sorted(units, key=lambda u: (-bounds[id(u)], u[0].task_id))
+        packed.extend(split or [unit])
+    bounds = {id(u): Task().bound_with(u, cfg) for u in packed}
+    ordered = sorted(packed, key=lambda u: (-bounds[id(u)], u[0].task_id))
     tasks: list[Task] = []
     long: list[list[Job]] = []
     aside: list[list[Job]] = []
@@ -723,7 +741,7 @@ def submit(
         # waits on), as plan.json's ``long`` lists them; tools/release_run.py reads them.
         names = "\n".join(f"  {' + '.join(j.task_id for j in u)}" for u in packing.long)
         raise SubmitError(
-            f"{len(packing.long)} problems are estimated to take longer than one "
+            f"{problems_in(packing.long)} problems are estimated to take longer than one "
             f"allocation ({cfg.capacity_seconds:g} s of {cfg.time_limit}):\n{names}\n"
             "Run them on a checked-out node with `bench run`, or pass --skip-long "
             "to submit the rest.")

@@ -920,8 +920,10 @@ def report_lines(rows: list[dict[str, Any]]) -> list[str]:
     """The sharded table: per problem, point and core count, once every group has passed,
     the sharded row's wall-clock seconds (``combined``) beside the adjoint's, their
     ratio, the core-seconds, and the agreement; a core count with a group missing says
-    which, one whose groups timed different numbers of conditions says so, and an adjoint or agreement figure that leaves out a group whose adjoint was
-    dropped says how many groups it covers."""
+    which, and one whose groups timed different numbers of conditions says so. When a
+    group's adjoint was dropped, the adjoint's time and the agreement say how many groups
+    they cover; the ratio, the adjoint's core-seconds and its time with the conditions in
+    parallel are taken over the same groups, unmarked."""
     shown = [r for r in rows if r.get("shard") and r.get("outcome") == "PASS"]
     if not shown:
         return []
@@ -975,7 +977,8 @@ def report_lines(rows: list[dict[str, Any]]) -> list[str]:
             if c["adjoint_range"] and c["adjoint_groups"] > 1:
                 adj += f" ({c['adjoint_range'][0]:.4g}-{c['adjoint_range'][1]:.4g})"
             agreement = "" if c["agreement"] is None else f"{c['agreement']:.1e}"
-            # Figures that leave a group out say so.
+            # The adjoint's time and the agreement say when they leave a group out (the
+            # ratio, the adjoint's core-seconds and its parallel time do not).
             if adj and c["adjoint_groups"] < c["groups"]:
                 adj += f" [{c['adjoint_groups']} of {c['groups']} groups]"
             if agreement and c["agreement_groups"] < c["groups"]:

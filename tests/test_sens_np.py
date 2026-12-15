@@ -207,8 +207,8 @@ def _sweep_and_auto_timing():
 
 
 def test_the_six_points_pack_into_one_task_of_a_3_day_allocation():
-    # Its correctness job current, the auto timing job and the sweep's points are one
-    # unit (slurm.pack groups jobs by what they require): it fits one 3-day task.
+    # Its correctness job current, the auto timing job and the sweep's points are each a
+    # unit of their own (slurm.units), and together they fit one 3-day task.
     timing, sweep = _sweep_and_auto_timing()
     assert sum(j.est_seconds for j in sweep) < 48 * 3600
     packing = slurm.pack([timing, *sweep], slurm.validate_config(
@@ -220,10 +220,13 @@ def test_the_six_points_pack_into_one_task_of_a_3_day_allocation():
 FROEHLICH_AUTO = ["sens/pan_cancer_drug_response_froehlich2018/bngsim-vs-amici-fd_roadrunner/"
                   f"auto/{kind}" for kind in ("correctness", "timing")]
 POINT = "sens/pan_cancer_drug_response_froehlich2018/bngsim-vs-amici/course-np={}/timing"
-# The sharded jobs (bench.capabilities.sens_np_shard), opt-in by their own text.
+# The sharded jobs (bench.capabilities.sens_np_shard), opt-in by their own text, in
+# the spec's order; bench lists jobs by kind, then id (bench.jobs.jobs_for), where
+# cores=1024 comes before cores=2 and group=10of38 before group=1of38: sorted(SHARDED).
 SHARDED = ["sens/pan_cancer_drug_response_froehlich2018/bngsim-vs-amici/"
            f"course-shard-np=4088-cores={c}-group={g}of{n}/timing"
-           for c, n in ((20, 1), (40, 2), (60, 3), (80, 3)) for g in range(1, n + 1)]
+           for c, n in ((2, 1), (4, 1), (8, 1), (16, 1), (32, 2), (64, 3), (128, 5), (256, 10),
+                        (512, 19), (1024, 38)) for g in range(1, n + 1)]
 
 
 def test_the_points_are_opt_in_only_a_pattern_with_course_np_runs_them():
@@ -234,7 +237,7 @@ def test_the_points_are_opt_in_only_a_pattern_with_course_np_runs_them():
     # The ids spelled out, not derived from the code under test.
     assert ids(None, every=True) == [*FROEHLICH_AUTO, *(POINT.format(n) for n in
                                                         (10, 100, 1000, 30, 300, 4088)),
-                                     *SHARDED]
+                                     *sorted(SHARDED)]
     # No pattern leaves the showcase out; naming the problem takes its auto jobs.
     assert ids(None) == []
     assert ids(["froehlich2018"]) == FROEHLICH_AUTO
@@ -244,7 +247,7 @@ def test_the_points_are_opt_in_only_a_pattern_with_course_np_runs_them():
     assert ids(["course-np=10"]) == [FROEHLICH_AUTO[0],
                                      *(POINT.format(n) for n in (10, 100, 1000))]
     # ``every`` (bench gather, bench list) takes them with the problem's id too.
-    assert len(ids(["froehlich2018"], every=True)) == 17
+    assert len(ids(["froehlich2018"], every=True)) == 2 + 6 + 81
 
 
 def test_gather_and_list_take_the_points_and_a_run_of_every_job_does_not(tmp_path, monkeypatch,
@@ -269,12 +272,12 @@ def test_gather_and_list_take_the_points_and_a_run_of_every_job_does_not(tmp_pat
     monkeypatch.setattr(results, "fingerprints_now", lambda: {})
     assert cli.cmd_gather(args) == 0
     assert seen == [*FROEHLICH_AUTO, *(POINT.format(n) for n in (10, 100, 1000, 30, 300, 4088)),
-                    *SHARDED]
+                    *sorted(SHARDED)]
     # bench list shows them all, the points and the sharded jobs marked.
     assert cli.cmd_list(args) == 0
     out = capsys.readouterr().out
-    assert "17 jobs:" in out and out.count("opt-in: a pattern with 'course-np='") == 6
-    assert out.count("opt-in: a pattern with 'course-shard-np='") == 9
+    assert "89 jobs:" in out and out.count("opt-in: a pattern with 'course-np='") == 6
+    assert out.count("opt-in: a pattern with 'course-shard-np='") == 81
 
 
 def test_a_pattern_that_matches_the_points_without_naming_them_says_so(tmp_path, capsys):
@@ -293,10 +296,10 @@ def test_a_pattern_that_matches_the_points_without_naming_them_says_so(tmp_path,
     note = ("opt-in jobs the patterns match are left out; a pattern with 'course-np=', "
             "'course-shard-np='")
     # The points' own engines: they alone match (and the sharded jobs), none is named.
-    assert load(["froehlich2018/bngsim-vs-amici/"]) == ([], f"note: 15 {note} names them "
+    assert load(["froehlich2018/bngsim-vs-amici/"]) == ([], f"note: 87 {note} names them "
                                                          "(bench list marks them)\n")
     got, err = load(["froehlich2018"])
-    assert got == FROEHLICH_AUTO and err.startswith(f"note: 15 {note}")
+    assert got == FROEHLICH_AUTO and err.startswith(f"note: 87 {note}")
     # One point named and the 4088 point matched: one job left out.
     got, err = load(["course-np=10/", "np=4088/"])
     assert got == [FROEHLICH_AUTO[0], POINT.format(10)]
@@ -354,12 +357,23 @@ def test_the_crossover_uses_the_current_points_only():
     assert "a gather on another node type marks every point not current" in text
 
 
-def test_on_a_1_day_allocation_the_unit_is_too_long_but_one_point_alone_fits():
+def test_on_a_1_day_allocation_the_points_fit_alone_but_not_with_their_correctness_job():
+    # Together the auto timing job and the points take more than a day (asserted), each
+    # alone less. Its correctness result current, each is a unit of its own, so on a
+    # 1-day allocation they all fit, in two tasks or more; submitted with the correctness
+    # job, they are one unit with its longest part (split_unit), too long for one day.
+    p = _froehlich()
+    corr = sens_sbml.jobs(p)[0]
     timing, sweep = _sweep_and_auto_timing()
     cfg = slurm.validate_config({"time_limit": "1-00:00:00", "cpus_per_task": 36})
-    assert slurm.pack([timing, *sweep], cfg).long
-    for j in sweep:  # submitted one point at a time (a pattern per point)
-        assert not slurm.pack([j], cfg).long
+    assert sum(j.est_seconds for j in [timing, *sweep]) > cfg.capacity_seconds
+    alone = slurm.pack([timing, *sweep], cfg)
+    assert not alone.long and len(alone.tasks) >= 2
+    assert sorted(j.id for t in alone.tasks for j in t.jobs) == \
+        sorted(j.id for j in [timing, *sweep])
+    together = slurm.pack([corr, timing, *sweep], cfg)
+    assert len(together.long) == 1
+    assert {j.id for j in together.long[0]} >= {timing.id, *(j.id for j in sweep)}
 
 
 # --------------------------------------------------------------------------- #

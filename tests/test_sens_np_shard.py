@@ -21,10 +21,12 @@ FROEHLICH = cf.Path(__file__).resolve().parents[1] / "problems" / "core" / \
 PROBLEM = "sens/pan_cancer_drug_response_froehlich2018/bngsim-vs-amici"
 AUTO_CORRECTNESS = ("sens/pan_cancer_drug_response_froehlich2018/bngsim-vs-amici-fd_roadrunner/"
                     "auto/correctness")
-# The sharded jobs' ids, spelled out: 20 cores on one node; 40 and 60 as two and three
-# groups of 20; 80 as three groups of 27, 27 and 26 (at most 27 shards a node).
+# The sharded jobs' ids, spelled out: at most 27 shards a node, so C cores are
+# ceil(C / 27) groups, worked by hand: 2 to 16 cores one, 32 two, 64 three, 128 five
+# (128 / 27 = 4.7), 256 ten (9.5), 512 nineteen (18.96), 1,024 thirty-eight (37.9): 81.
 SHARDED = [f"{PROBLEM}/course-shard-np=4088-cores={c}-group={g}of{n}/timing"
-           for c, n in ((20, 1), (40, 2), (60, 3), (80, 3)) for g in range(1, n + 1)]
+           for c, n in ((2, 1), (4, 1), (8, 1), (16, 1), (32, 2), (64, 3), (128, 5), (256, 10),
+                        (512, 19), (1024, 38)) for g in range(1, n + 1)]
 
 
 def _froehlich() -> specs.Problem:
@@ -125,7 +127,10 @@ def test_froehlich_gets_one_job_per_core_count_and_group():
     d = mine[-1].definition
     assert d["rows"] == ["bngsim_sharded_gradient", "amici_adjoint"]
     assert d["timing"] == sens.TIMING_PROTOCOL  # rounds, though 4,088 > ROUNDS_MAX_NP
-    assert d["sweep"]["shards"] == {"first": 54, "count": 26}
+    # The last group of 1,024: 36 groups of 27 and 2 of 26, the larger first, so it
+    # starts at 36 * 27 + 26 = 998 and holds 26.
+    assert len(mine) == 81
+    assert d["sweep"]["shards"] == {"first": 998, "count": 26}
 
 
 def test_only_a_pattern_with_course_shard_np_runs_the_sharded_jobs():
@@ -137,8 +142,11 @@ def test_only_a_pattern_with_course_shard_np_runs_the_sharded_jobs():
     assert not set(SHARDED) & set(ids(["froehlich2018"]))
     # The sweep's own point does not take them, nor they it.
     assert ids(["course-np=4088/"]) == [AUTO_CORRECTNESS, f"{PROBLEM}/course-np=4088/timing"]
-    assert ids(["course-shard-np=4088-cores=80-"]) == [AUTO_CORRECTNESS, *SHARDED[-3:]]
-    assert ids(["course-shard-np="]) == [AUTO_CORRECTNESS, *SHARDED]
+    # Selection lists jobs by kind, then id: group=10of38 before group=1of38.
+    assert ids(["course-shard-np=4088-cores=1024-"]) == [AUTO_CORRECTNESS, *sorted(SHARDED[-38:])]
+    # The hyphen ends the core count: 2 takes neither 256 nor 512.
+    assert ids(["course-shard-np=4088-cores=2-"]) == [AUTO_CORRECTNESS, SHARDED[0]]
+    assert ids(["course-shard-np="]) == [AUTO_CORRECTNESS, *sorted(SHARDED)]
 
 
 def test_the_shard_block_leaves_every_other_jobs_key_as_it_was(froehlich_with):
@@ -156,12 +164,14 @@ def test_a_sharded_jobs_key_changes_with_its_own_inputs_only(froehlich_with):
     def edited(edit):
         return {j.id: j.definition for j in shard.jobs(froehlich_with(edit))}
     # Another core count added: the others' keys unchanged.
-    more = edited(lambda s: s["np_sweep"]["shard"]["cores"].append(100))
+    more = edited(lambda s: s["np_sweep"]["shard"]["cores"].append(2048))
     assert all(more[k] == v for k, v in base.items())
-    # Fewer shards a node: new groups, new keys.
+    # Fewer shards a node: new groups, new keys, also for 16 cores, one group either way.
     fewer = edited(lambda s: s["np_sweep"]["shard"].update(node_cpus=20))
-    assert fewer[f"{PROBLEM}/course-shard-np=4088-cores=20-group=1of1/timing"] != base[SHARDED[0]]
-    assert f"{PROBLEM}/course-shard-np=4088-cores=80-group=4of4/timing" in fewer
+    sixteen = f"{PROBLEM}/course-shard-np=4088-cores=16-group=1of1/timing"
+    assert fewer[sixteen] != base[sixteen]
+    # 1,024 / 20 = 51.2: 52 groups.
+    assert f"{PROBLEM}/course-shard-np=4088-cores=1024-group=52of52/timing" in fewer
 
 
 @pytest.mark.parametrize("edit, message", [
@@ -171,7 +181,7 @@ def test_a_sharded_jobs_key_changes_with_its_own_inputs_only(froehlich_with):
     (lambda s: s["shard"].update(cores=[40, 20]), "shard.cores: must increase"),
     (lambda s: s["shard"].update(cores=[0]), "shard.cores: a non-empty list"),
     (lambda s: s["shard"].update(points=[5000]), "shard.points: 5000 is more than the 4088"),
-    (lambda s: s["shard"].update(points=[50]), "shard.cores: 80 cores is more than the 50"),
+    (lambda s: s["shard"].update(points=[50]), "shard.cores: 1024 cores is more than the 50"),
     (lambda s: s["shard"].update(node_cpus=0), "shard.node_cpus: a positive integer"),
 ])
 def test_a_bad_shard_block_is_refused(froehlich_with, edit, message):
@@ -182,13 +192,17 @@ def test_a_bad_shard_block_is_refused(froehlich_with, edit, message):
 def test_a_jobs_plan_follows_its_largest_shard():
     p = _froehlich()
     plans = {j.setting: j.est_seconds for j in shard.jobs(p)}
-    # More cores, smaller shards, a shorter job; every group of 80 planned alike
-    # (their largest shard is the layout's, 52).
-    assert plans[shard.setting(4088, 20, 1, 1)] > plans[shard.setting(4088, 40, 1, 2)] \
-        > plans[shard.setting(4088, 80, 1, 3)] == plans[shard.setting(4088, 80, 3, 3)]
-    # The nine fit a one-day allocation one after another.
-    assert sum(plans.values()) < 24 * 3600
-    assert plans[shard.setting(4088, 80, 1, 3)] < sens_np.planning_seconds(p, 4088) / 5
+    # More cores, smaller shards, a shorter job; every group of 1,024 planned alike
+    # (their largest shard is the layout's, 4: 4,088 / 1,024 = 3.99).
+    first = [plans[shard.setting(4088, c, 1, n)] for c, n in
+             ((2, 1), (4, 1), (8, 1), (16, 1), (32, 2), (64, 3), (128, 5), (256, 10),
+              (512, 19), (1024, 38))]
+    assert first == sorted(first, reverse=True) and len(set(first)) == len(first)
+    assert {plans[shard.setting(4088, 1024, g, 38)] for g in range(1, 39)} == {first[-1]}
+    # Each job fits a one-day allocation on its own; the 81 together do not, so they are
+    # packed one to a unit (bench.slurm.units), not one after another.
+    assert max(plans.values()) < 24 * 3600 < sum(plans.values())
+    assert first[-1] < sens_np.planning_seconds(p, 4088) / 5
 
 
 def test_a_shard_arm_is_the_arm_cut_to_its_parameters():
