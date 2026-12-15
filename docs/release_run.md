@@ -404,7 +404,8 @@ in hours, not days:
   allocation, or one an earlier round left without a result, gets a node of its own: an
   array on the timing configs (one model a task, with no throttle; the long timing config
   for one too long for the normal one) whose task runs the model's correctness and then,
-  on the same node, its timing (`bench submit --set-aside-seconds`, `--task-seconds 1`).
+  on the same node, its timing (`bench submit --set-aside-seconds`, `--task-seconds 1`); a
+  model whose correctness result is already current has a task per timing job.
   RUN.json's `own_node` lists them and why. The chain job does not wait for these arrays,
   so a slow model cannot hold the run: the run report comes when the other models are
   timed, with these among the jobs without a current result (resume once their arrays
