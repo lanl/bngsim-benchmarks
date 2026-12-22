@@ -3499,7 +3499,10 @@ def publication_lines(run: Run, args: argparse.Namespace) -> list[str]:
     try:
         repo = Path(git(run.path, "rev-parse", "--path-format=absolute",
                         "--git-common-dir")).parent
-        main = git(repo, "rev-parse", "--verify", f"{args.remote}/main", check=False)
+        # ``go`` prints the status at the end with a Namespace of its own, which carries
+        # no ``remote``: this says what it can rather than raising there.
+        remote = getattr(args, "remote", None) or "origin"
+        main = git(repo, "rev-parse", "--verify", f"{remote}/main", check=False)
     except (DriverError, OSError):
         return []
     rendering = pinned or commit
@@ -3513,7 +3516,7 @@ def publication_lines(run: Run, args: argparse.Namespace) -> list[str]:
     if not ahead or ahead == "0":
         return out
     which = "the commit it renders with" if pinned else "the run's commit"
-    out.append(f"publication: {args.remote}/main is {ahead} commit(s) past {which} "
+    out.append(f"publication: {remote}/main is {ahead} commit(s) past {which} "
                f"({rendering[:12]}); a presentation fix among them reaches this release only "
                f"through `publish-commit {run.manifest['version']} {main[:12]}` (a change to a "
                "verdict or a job's definition must not be pinned: it stales the results)")

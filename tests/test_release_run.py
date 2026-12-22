@@ -2411,6 +2411,11 @@ def test_status_says_what_the_publication_will_render_with(tmp_path, shell, caps
     assert f"publish-commit 0.19.0 {later[:12]}" in out
     assert "stales the results" in out
 
+    # `go` prints the status at the end with a Namespace of its own, which carries no
+    # `remote`: the advisory says what it can there instead of raising (CI caught this).
+    assert rr.publication_lines(rr.Run(home / "run-bngsim-0.19.0").load(),
+                                argparse.Namespace()) is not None
+
     # Once pinned, it says what it renders with, and stops nagging about that commit.
     assert rr.main(["publish-commit", "0.19.0", later, "--home", str(home)]) == 0
     assert rr.main(["status", "0.19.0", *where]) == 0
