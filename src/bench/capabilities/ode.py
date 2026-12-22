@@ -462,12 +462,26 @@ def _copasi_check_steps(dm, proto: dict[str, Any]) -> None:
 #    capabilities. Any other disagreement is still DIFF.
 # 4: outcome rule 3 -- a budget running out is TIMEOUT wherever the budget is, and a
 #    state BNGsim declines is UNSUPPORTED (``_common.OUTCOME_RULE``).
-VERDICT_VERSION = 4
+# 5: a species with no signal above the floor is not judged (``SPECIES_FLOOR_SIGNAL``).
+VERDICT_VERSION = 5
 # How many other references must agree with BNGsim and disagree with a reference for
 # its disagreement to be refuted: two independent engines against one.
 REFUTE_MIN = 2
 SPECIES_TOL = 1e-2
 SPECIES_ATOL_FACTOR = 10.0
+# - SPECIES_FLOOR_SIGNAL = 3. A species whose largest value over the whole run is within a
+#   few multiples of the floor has no signal above the magnitude the floor declares
+#   untrustworthy: one engine holding zero where the other holds noise is then a
+#   full-amplitude error, and the check fails a species it has itself classified as sitting
+#   at the floor. Such a species is not judged. Calibrated over the 5,217 comparisons of the
+#   0.21.0 run that carry this check: of the 98 that fail, 96 do so on a species above ten
+#   floors and 94 above a hundred, and the only two inside three floors are the artifact
+#   (biomd0000000480's s6 at 0.98 floors, err 1.662e-11 against a peak of 1.663e-11, where
+#   the vendored verdict passes; and biomd0000000608's x_52 at 2.02). The nearest real
+#   failure is biomd0000000951's VIIIa at 49.6 floors, a 16x margin, and the 41 comparisons
+#   whose worst species is inside ten floors all pass already, so the rule costs no
+#   detection we make today (bench #293).
+SPECIES_FLOOR_SIGNAL = 3.0
 
 
 def protocol(problem: Problem) -> dict[str, Any]:
@@ -2734,11 +2748,17 @@ def species_check(a: np.ndarray, b: np.ndarray, atol: float, *,
     peak, floor)``, where ``peak`` is its largest magnitude over time on either
     side (so an engine that moves a species the other holds at zero is judged
     against what it moved it to) and ``floor = atol_factor * atol``. A
-    non-finite value against a finite one always fails. Reports the worst species
-    by ``err / allowed`` (its name, error, peak, the floor, and the time of its
-    worst cell), how many species fail and which, and how many sit at the floor
-    (their peak is so small that the floor, not their peak, sets what they may
-    be off by)."""
+    non-finite value against a finite one always fails.
+
+    A species whose ``peak`` is within ``SPECIES_FLOOR_SIGNAL`` floors is **not judged**:
+    its whole range sits at the magnitude the floor declares untrustworthy, so one engine
+    holding zero where the other holds noise would otherwise read as a full-amplitude
+    error.
+
+    Reports the worst judged species by ``err / allowed`` (its name, error, peak, the
+    floor, and the time of its worst cell), how many species fail and which, how many sit
+    at the floor (their peak is so small that the floor, not their peak, sets what they may
+    be off by) and how many were judged at all."""
     a = np.asarray(a, dtype=float)
     b = np.asarray(b, dtype=float)
     if a.shape != b.shape:
@@ -2759,8 +2779,13 @@ def species_check(a: np.ndarray, b: np.ndarray, atol: float, *,
     with np.errstate(divide="ignore", invalid="ignore"):
         score = np.where(err > 0, err / np.where(allowed > 0, allowed, np.inf), 0.0)
     score = np.where(np.isnan(score), np.inf, score)
-    fails = score > 1.0
-    j = int(np.argmax(score))
+    # A species with no signal above the floor is not judged (``SPECIES_FLOOR_SIGNAL``):
+    # there is nothing there to compare, and the worst cell is taken among the species that
+    # are judged, so it names one the check actually decided. Where none is judged, the
+    # worst is still reported for diagnosis and ``n_judged`` is 0.
+    judged = peak > SPECIES_FLOOR_SIGNAL * floor
+    fails = (score > 1.0) & judged
+    j = int(np.argmax(np.where(judged, score, -np.inf)) if judged.any() else np.argmax(score))
     names = list(species) if species is not None else [f"#{k}" for k in range(a.shape[1])]
 
     def name(k: int) -> str:
@@ -2776,6 +2801,7 @@ def species_check(a: np.ndarray, b: np.ndarray, atol: float, *,
     failing = [name(int(k)) for k in np.argsort(-score) if fails[k]]
     return {**out, "passed": not bool(fails.any()), "n_fail": int(fails.sum()),
             "failing": failing[:10], "n_at_floor": int(np.sum(tol * peak < floor)),
+            "floor_signal": float(SPECIES_FLOOR_SIGNAL), "n_judged": int(judged.sum()),
             "worst": worst}
 
 

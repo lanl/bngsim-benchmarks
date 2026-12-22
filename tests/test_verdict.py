@@ -65,13 +65,20 @@ def test_round_off_on_a_species_one_engine_holds_at_zero_cannot_fail():
 
 
 def test_the_floor_is_a_multiple_of_atol():
+    # The species is held at 10 floors: enough signal to be judged at all
+    # (SPECIES_FLOOR_SIGNAL, bench #293) while still low enough that the floor, not
+    # SPECIES_TOL of its peak, is what it may be off by (tol * peak is 0.11 floors).
+    # It used to sit at zero, which this check no longer judges: a species whose whole
+    # range is about one floor is the artifact #293 is about, covered by
+    # test_a_species_with_no_signal_above_the_floor_is_not_judged.
     atol = 1e-9
     floor = ode.SPECIES_ATOL_FACTOR * atol
-    ref = np.zeros((5, 1))
+    ref = np.full((5, 1), 10 * floor)
     assert ode.species_check(ref + 0.99 * floor, ref, atol)["passed"] is True
     c = ode.species_check(ref + 1.01 * floor, ref, atol)
     assert c["passed"] is False and c["floor"] == pytest.approx(floor)
     assert c["worst"]["allowed"] == pytest.approx(floor)
+    assert c["n_judged"] == 1
 
 
 def test_the_tolerance_is_a_fraction_of_each_species_own_peak():
