@@ -277,11 +277,13 @@ telomere_uncapping_checkpoint_proctor2007
   fires the 3600 s event late.
 - **libRoadRunner 2.12.0, member 9**: its ensemble moved slightly. 16 of 53 species
   differ at t = 43200, each by less than 0.05 in its mean. Its DIFF is the one attributed:
-  5 mean cells flagged, the worst recovery at t = 432 (z 59.97, against 59.93). The 0.20.0
-  publication was re-cut on 2026-12-16 after this job ran again, and the snapshot that
-  shipped carries z 59.76 for it, on the same 5 cells; BNGsim's and COPASI's ensembles are
-  the same in both cuts. The 0.21.0 re-check below gives a third value at this one version,
-  which is the point of it.
+  5 mean cells flagged, the worst recovery at t = 432, **z 59.76 in the snapshot that
+  shipped** (2.11.0's was 59.93). The transcript above is the publication cut of 2026-12-15,
+  which recorded 59.97; the publication was re-cut on 12-16 after this job ran again, on the
+  same 5 cells, with BNGsim's and COPASI's ensembles the same in both cuts. Quote 59.76 for
+  this snapshot: 59.97 is the number that got copied into the attribution entry and had to be
+  corrected a release later. The 0.21.0 re-check below gives a third value at this one
+  version, which is the point of it.
 - **COPASI 4.49.313, member 9**: its ensemble and its verdict are 4.49.312's. It still fires
   on whole-number thresholds.
 

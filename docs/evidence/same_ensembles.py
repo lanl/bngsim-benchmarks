@@ -23,9 +23,12 @@ def record(snapshot: Path, problem: str, setting: str) -> dict:
     (``results/``), or a results directory itself."""
     for root in (snapshot / "jobs", snapshot / "results", snapshot):
         found = sorted((root / "ssa" / problem).glob(f"*/{setting}/correctness.json"))
+        if len(found) > 1:
+            raise SystemExit(f"{len(found)} records match ssa/{problem}/*/{setting} under "
+                             f"{snapshot}; name one setting, not a pattern:\n  "
+                             + "\n  ".join(str(p) for p in found))
         if found:
-            [path] = found
-            return json.loads(path.read_text(encoding="utf-8"))
+            return json.loads(found[0].read_text(encoding="utf-8"))
     raise SystemExit(f"no ssa/{problem}/*/{setting}/correctness.json under {snapshot}")
 
 
