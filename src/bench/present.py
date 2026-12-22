@@ -714,6 +714,18 @@ SWEEP_EXCLUDED = {"TIMEOUT": "BNGsim too slow", "EXCEPTION": "BNGsim error",
                   "UNSUPPORTED": "BNGsim declined", "DIFF": "disagreed",
                   "REFERENCE_FAILED": "other simulator failed",
                   "BAD_TEST": "could not be prepared", "NOT_APPLICABLE": "does not apply"}
+# A reference that produced no result inside the budget our harness gave it got nothing
+# wrong, so the row says that rather than counting it as the engine failing: the row's
+# own ``reference_result`` (sweep_report) is what tells them apart (#280).
+SWEEP_TOO_SLOW = "other simulator too slow"
+
+
+def sweep_excluded_label(row: dict) -> str:
+    """Why a sweep row is not in the comparison, in the words its column uses."""
+    outcome = row.get("outcome") or ""
+    if outcome == "REFERENCE_FAILED" and (row.get("reference_result") or "") == "too slow":
+        return SWEEP_TOO_SLOW
+    return SWEEP_EXCLUDED.get(outcome, outcome.lower() or "no outcome")
 # Sweeps whose other simulator is started as a new process for every run.
 FRESH_PROCESS = frozenset({"bngsim-run_network", "bngsim-run_network-ssa", "bngsim-nfsim",
                            "rm-nfsim"})
@@ -739,7 +751,7 @@ class SweepComparison:
     def excluded_text(self) -> str:
         """``18 BNGsim too slow, 1 BNGsim error``: the models left out and why, in
         SWEEP_EXCLUDED's order."""
-        order = [*SWEEP_EXCLUDED.values(), "not timed"]
+        order = [*SWEEP_EXCLUDED.values(), SWEEP_TOO_SLOW, "not timed"]
         keys = sorted(self.excluded, key=lambda k: (order.index(k) if k in order
                                                     else len(order), k))
         return ", ".join(f"{self.excluded[k]} {k}" for k in keys) or "none"
@@ -789,7 +801,7 @@ def sweep_comparisons(sweeps: list[dict[str, Any]],
         for row in rows:
             outcome = row.get("outcome") or ""
             if outcome != "PASS":
-                excluded[SWEEP_EXCLUDED.get(outcome, outcome.lower() or "no outcome")] += 1
+                excluded[sweep_excluded_label(row)] += 1
                 continue
             x, y = S._number(row.get(xkey)), S._number(row.get(ykey))
             if row.get("timing") == "PASS" and x and y and x > 0 and y > 0 \
@@ -1068,7 +1080,7 @@ def landing(idx: dict[str, Any], groups_: list[Group], sweeps: list[SweepCompari
               "More: " + " · ".join(f"[{t}]({p})" for t, p in (
                   ("Correctness, model by model", CORRECTNESS_PAGE),
                   ("Times, model by model", TIMING_PAGE),
-                  ("What the other simulators got wrong", S.REFERENCE_FAILURES),
+                  (S.REFERENCE_SECTION, S.REFERENCE_FAILURES),
                   ("Status", STATUS_PAGE), ("Glossary", GLOSSARY_PAGE),
                   ("All results as JSON", S.INDEX_JSON))), ""]
     key = key_table(idx, groups_)

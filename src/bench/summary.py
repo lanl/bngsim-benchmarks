@@ -132,6 +132,11 @@ RESULT_WORDS = {
 # attribution of its rows never makes the job correct.
 ROWLESS_DIFF = frozenset({"sens"})
 REFERENCE_FAILURES = "reference-failures.md"
+# The section that lists what a reference did on its own, and the anchor that
+# links to it. A run that was only too slow is in it and is not a failure, so the
+# title says both and the counts keep them apart (#280).
+REFERENCE_SECTION = "What the reference engines got wrong, and where they were too slow"
+REFERENCE_ANCHOR = "#" + REFERENCE_SECTION.lower().replace(",", "").replace(" ", "-")
 # Environment versions, not engine labels: ``bionetgen`` is BioNetGen 2's
 # distribution (run_network, NFsim), while BNG3 is the separate 3.x package that
 # happens to share the PyPI/import name. The fitting application is PyBioNetFit
@@ -513,6 +518,8 @@ SIM_RESULTS = ("correct", "wrong answer", "did not converge", "crash", "too slow
 BNGSIM_SIM_RESULT = {"DIFF": "wrong answer", "EXCEPTION": "crash", "TIMEOUT": "too slow",
                      "UNSUPPORTED": "unsupported"}
 # What a reference got wrong (``attribution.kind``) in those words.
+# A reference that produced no result inside our budget (``attribution.kind``).
+TOO_SLOW = "too slow"
 KIND_RESULT = {"refuted": "wrong answer", "DIFF (attributed)": "wrong answer",
                "missing output": "wrong answer", "wrong answer": "wrong answer",
                "did not converge": "did not converge", "crash": "crash",
@@ -916,9 +923,13 @@ def _headline(snap: Snapshot) -> list[str]:
     fails_all = collapse(reference_failures(snap.correctness))
     fails = [f for f in fails_all if not f.get("extra")]
     extra = [f for f in fails_all if f.get("extra")]
-    lines.append(f"- Reference engines: {len(fails)} failure{'s' if len(fails) != 1 else ''} "
-                 "of a reference engine on its own, listed under "
-                 "[What the reference engines got wrong](#what-the-reference-engines-got-wrong)"
+    slow = [f for f in fails if f["kind"] == TOO_SLOW]
+    wrong = len(fails) - len(slow)
+    lines.append(f"- Reference engines: {wrong} failure{'s' if wrong != 1 else ''} "
+                 "of a reference engine on its own"
+                 + (f", and {len(slow)} run{'s' if len(slow) != 1 else ''} that only ran out "
+                    "of the time budget this harness gave it" if slow else "")
+                 + f", listed under [{REFERENCE_SECTION}]({REFERENCE_ANCHOR})"
                  f"; every suite's: [{REFERENCE_FAILURES}](../../{REFERENCE_FAILURES}).")
     if extra:
         lines.append(f"- Non-default modes: {len(extra)} further failure"
@@ -1004,7 +1015,7 @@ def _reference_section(snap: Snapshot, multi: bool) -> list[str]:
     fails_all = collapse(reference_failures(snap.correctness))
     fails = [f for f in fails_all if not f.get("extra")]
     extra = [f for f in fails_all if f.get("extra")]
-    lines = ["", "## What the reference engines got wrong", ""]
+    lines = ["", f"## {REFERENCE_SECTION}", ""]
     if not fails_all:
         return lines + ["Nothing: every reference that applies ran and agreed with BNGsim, "
                         "or disagreed with it where BNGsim is counted wrong above."]
@@ -1020,7 +1031,12 @@ def _reference_section(snap: Snapshot, multi: bool) -> list[str]:
                 rows.append([e, r["position"], r["problem"],
                              *([r.get("setting") or ""] if multi else []),
                              what, r["symptom"], issues_cell(r.get("issue"))])
-        return [f"{len(rs)} failure{'s' if len(rs) != 1 else ''}.",
+        n_slow = sum(1 for r in rs if r["kind"] == TOO_SLOW)
+        n_wrong = len(rs) - n_slow
+        return [f"{n_wrong} failure{'s' if n_wrong != 1 else ''}"
+                + (f", and {n_slow} run{'s' if n_slow != 1 else ''} that were only too slow "
+                   "(no result inside this harness's budget, which the symptom names)"
+                   if n_slow else "") + ".",
                 *_table(["engine", "#", "model", *(["setting"] if multi else []), "what",
                          "symptom", "upstream issue"],
                         "lrl" + ("l" if multi else "") + "lll", rows)]
@@ -1531,7 +1547,10 @@ def index(published: Path, problems: list[specs.Problem], jobs: list, *,
             correctness={"jobs": len(outcomes),
                          "outcomes": dict(sorted(Counter(outcomes).items()))},
             bngsim_result=bngsim_tally(_groups(snap.correctness), m.get("capabilities") or []),
-            reference_failures={"failures": len(fails),
+            # A run that was only too slow is counted apart here as it is in the
+            # ledger, so a reader of the JSON never adds it to the failures (#280).
+            reference_failures={"failures": sum(1 for f in fails if f["kind"] != TOO_SLOW),
+                                "too_slow": sum(1 for f in fails if f["kind"] == TOO_SLOW),
                                 "not_filed": sum(1 for f in fails if not f.get("issue")),
                                 **({"extra_modes": len(extra)} if extra else {})},
             status=staleness.OUT_OF_DATE if reasons else staleness.CURRENT, reasons=reasons,

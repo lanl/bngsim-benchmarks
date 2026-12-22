@@ -56,6 +56,25 @@ def test_committed_corpora_load_and_every_sweep_names_one():
             assert len(src["commit"]) == 40 and len(src["sha256"]) == 64, m["id"]
 
 
+def test_a_sweeps_row_records_why_the_other_simulator_gave_no_result():
+    # The row carries it so a published page can say "too slow" where an engine only ran
+    # out of the budget this harness gave it, instead of counting it as a failure (#280).
+    from bench.sweep_report import reference_result
+
+    budget = "TIMEOUT: no result within the 1200 s per-engine budget (stopped in: build)"
+    nested = ("CodegenBuildError: Failed to build (CodegenBuildError: Codegen compilation "
+              "timed out after 600 s (56.2 MB C source at -O0))")
+    assert reference_result({"amici_error": budget}, "amici") == "too slow"
+    assert reference_result({"amici_error": nested}, "amici") == "too slow"
+    assert reference_result({"amici_error": "UNSUPPORTED: no faithful form"},
+                            "amici") == "declined"
+    assert reference_result({"amici_error": "RuntimeError: status -1"}, "amici") == "failed"
+    assert reference_result({"amici_error": ""}, "amici") == ""
+    assert reference_result(None, "amici") == ""
+    # It is the other simulator's error, never BNGsim's.
+    assert reference_result({"bngsim_error": budget}, "amici") == ""
+
+
 def test_sweep_jobs_are_their_own_and_never_a_suites(tmp_path):
     root = _corpus(tmp_path, "biomodels", [_sbml_entry(1), _sbml_entry(2)])
     probs, js = sweeps.jobs(sweeps.SWEEPS["rr-sbml"], root)

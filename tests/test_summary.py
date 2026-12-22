@@ -415,7 +415,9 @@ def test_the_index_says_why_a_snapshot_is_out_of_date(spec_data, write_spec, tmp
     assert ("- BNGsim was correct in 10 of 10 tests. In 10 of these tests, every reference "
             "simulator agreed with BNGsim.") in text
     assert entry["bngsim_result"]["correct"] == 10 and entry["bngsim_result"]["wrong"] == 0
-    assert entry["reference_failures"] == {"failures": 10, "not_filed": 10}
+    # Every reference row of this fixture is a budget running out, and the index used to
+    # call all ten of them failures. They are counted apart now (#280).
+    assert entry["reference_failures"] == {"failures": 0, "too_slow": 10, "not_filed": 10}
     md = summary.staleness_markdown(idx, shown=False, link_base="https://x/published")
     assert f"[{BNGSIM.snapshot}](https://x/published/ode-net/" in md
     assert "does not show this yet" in md

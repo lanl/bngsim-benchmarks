@@ -30,6 +30,29 @@ def _row(**kw):
             "error": "KeyError: \"['EGF'] not in index\"", **kw}
 
 
+def test_a_reference_that_was_only_too_slow_is_counted_apart_from_the_failures(tmp_path):
+    # Slow is not wrong: an engine that produced nothing inside the budget our harness
+    # gave it is reported as that, with its own column and out of the failure totals,
+    # and the heading no longer calls it something the engine got wrong (#280).
+    notes = attribution.parse({"schema": 1, "screening": []})
+    path, snap = _snap(tmp_path, "ode-sbml", [
+        _row(engine="amici", engine_version="1.1.0", status="timeout",
+             error="TIMEOUT: no result within the 1200 s per-engine budget"),
+        _row()])
+    led = ledger.ledger(tmp_path / "published", {path: snap}, notes)
+    by_label = {e["label"]: e for e in led["engines"]}
+    assert by_label["AMICI 1.1.0"]["too_slow"] == 1
+    assert by_label["AMICI 1.1.0"]["failures"] == 0
+    assert by_label["COPASI 4.48.311 (BASICO 0.92)"] == {
+        "label": "COPASI 4.48.311 (BASICO 0.92)", "failures": 1, "too_slow": 0,
+        "not_filed": 1, "to_check": 0}
+    text = ledger.markdown(led)
+    assert "1 failures, and 1 runs that were only too slow" in text
+    assert "Of the 2 rows," in text
+    assert "| AMICI 1.1.0 | 0 | 1 |" in text
+    assert "A run that was only too slow is not a failure" in text
+
+
 def test_every_failure_has_an_issue_or_says_not_filed_yet(tmp_path):
     notes = attribution.parse({"schema": 1, "screening": [
         {"suite": "ode-sbml", "problem": "gone", "model": "https://x/gone.xml",
@@ -55,10 +78,12 @@ def test_every_failure_has_an_issue_or_says_not_filed_yet(tmp_path):
     assert scr["problem"] == "gone" and scr["issue"] == ["https://github.com/AMICI-dev/AMICI/issues/1"]
     assert [e["problem"] for e in led["bngsim_own"]] == ["bad"]
     assert led["engines"] == [
-        {"label": "COPASI 4.48.311 (BASICO 0.92)", "failures": 1, "not_filed": 1, "to_check": 0},
-        {"label": "AMICI 1.1.0", "failures": 1, "not_filed": 0, "to_check": 0}]
+        {"label": "COPASI 4.48.311 (BASICO 0.92)", "failures": 1, "too_slow": 0,
+         "not_filed": 1, "to_check": 0},
+        {"label": "AMICI 1.1.0", "failures": 1, "too_slow": 0, "not_filed": 0, "to_check": 0}]
     text = ledger.markdown(led)
-    assert "| COPASI 4.48.311 (BASICO 0.92) | 1 | 1 | 0 |" in text
+    # engine | failures | too slow | not filed yet | to check first
+    assert "| COPASI 4.48.311 (BASICO 0.92) | 1 | 0 | 1 | 0 |" in text
     assert "edgepop" not in text  # our harness's failure is not the engine's
     assert "[AMICI-dev/AMICI#1](https://github.com/AMICI-dev/AMICI/issues/1)" in text
     assert "pins AMICI 1.3.0, its latest release" in text
@@ -73,7 +98,10 @@ def test_the_committed_ledger_never_leaves_an_issue_blank():
         assert e["issue"] and all(u == attribution.NOT_FILED or u.startswith("https://")
                                   or u.startswith(attribution.CHECK) for u in e["issue"])
         assert e["kind"] in attribution.KINDS and attribution.is_external(e["engine"])
-    assert sum(e["failures"] for e in led["engines"]) == len(entries)
+    # Every row is counted once, as a failure or as a run that was only too slow (#280).
+    assert sum(e["failures"] + e["too_slow"] for e in led["engines"]) == len(entries)
+    assert sum(e["too_slow"] for e in led["engines"]) == \
+        sum(1 for e in entries if e["kind"] == ledger.TOO_SLOW)
     text = (PUBLISHED / ledger.MARKDOWN).read_text()
     assert "not filed yet" in text
     # Linked from the index and from every snapshot's own section.

@@ -4,7 +4,7 @@ Results for **bngsim 0.20.0** (build `ffa0ddc5ec43`), compared with the other si
 
 **Easier to read:** [the same results as one web page](https://lanl.github.io/bngsim-benchmarks/published/results.html), with tables you can sort and details when you point at a number. The page is the file [results.html](results.html): downloaded, it works without a network connection.
 
-More: [Correctness, model by model](correctness.md) · [Times, model by model](timing.md) · [What the other simulators got wrong](reference-failures.md) · [Status](status.md) · [Glossary](glossary.md) · [All results as JSON](index.json)
+More: [Correctness, model by model](correctness.md) · [Times, model by model](timing.md) · [What the reference engines got wrong, and where they were too slow](reference-failures.md) · [Status](status.md) · [Glossary](glossary.md) · [All results as JSON](index.json)
 
 ## The simulators
 

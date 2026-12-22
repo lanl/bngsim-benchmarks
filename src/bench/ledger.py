@@ -23,7 +23,14 @@ from .attribution import NOT_FILED
 
 MARKDOWN = "reference-failures.md"
 JSON = "reference-failures.json"
-SCHEMA = 1
+# 2: each engine carries ``too_slow`` beside ``failures``, and a run that only ran out
+#    of its time budget is counted there and not as a failure (#280).
+SCHEMA = 2
+
+# A reference that produced no result inside the budget our harness gave it
+# (``attribution.kind``). Slow is not wrong: it is counted and reported apart from
+# what an engine got wrong, and the budget it ran out of is named with it (#280).
+TOO_SLOW = "too slow"
 
 # Which AMICI the environment pins, said wherever its failures are listed: a row
 # names the AMICI it was recorded on, which may be an earlier one.
@@ -145,11 +152,14 @@ def ledger(published: Path, snaps: dict[Path, Any], notes: attribution.Notes,
     counts: dict[str, Counter] = {}
     for e in rows + screened:
         c = counts.setdefault(e["label"], Counter())
-        c["failures"] += 1
+        # An engine that only ran out of its time budget got nothing wrong: counted
+        # apart from the failures, here and in every total (#280).
+        c["too_slow" if e["kind"] == TOO_SLOW else "failures"] += 1
         c["not_filed"] += e["issue"] == [NOT_FILED]
         c["to_check"] += e["issue"][0].startswith(attribution.CHECK)
-    engines = [{"label": label, "failures": c["failures"], "not_filed": c["not_filed"],
-                "to_check": c["to_check"]} for label, c in counts.items()]
+    engines = [{"label": label, "failures": c["failures"], "too_slow": c["too_slow"],
+                "not_filed": c["not_filed"], "to_check": c["to_check"]}
+               for label, c in counts.items()]
     order = {e["label"]: i for i, e in enumerate(sorted(rows + screened, key=_rank))}
     engines.sort(key=lambda e: order[e["label"]])
     return {"schema": SCHEMA, "generated_by": "bench publish --index",
@@ -214,10 +224,12 @@ def markdown(led: dict[str, Any]) -> str:
     total = sum(e["failures"] for e in led["engines"])
     unfiled = sum(e["not_filed"] for e in led["engines"])
     check = sum(e["to_check"] for e in led["engines"])
+    slow = sum(e.get("too_slow") or 0 for e in led["engines"])
     lines = [
         "# Reference-engine failures",
         "",
-        "What the reference engines got wrong on their own, in every suite the results page "
+        "What the reference engines got wrong on their own, and where they only ran out of "
+        "the time our harness gave them, in every suite the results page "
         "shows and while screening candidate members, one row per engine version, "
         "model, setting and kind of failure. BNGsim is the system under test; these engines "
         "are the independent tools that check it, run as their users run them, and each row "
@@ -229,12 +241,16 @@ def markdown(led: dict[str, Any]) -> str:
         "",
         *([f"Versions are those the jobs ran; the environment now pins {pinned}.", ""]
           if pinned else []),
-        f"{total} failures, {unfiled} of them with no upstream issue filed yet, and {check} "
-        "to check before one is (*to check first*: whether the failure is the engine's "
-        "or our adapter's):",
+        f"{total} failures{f', and {slow} runs that were only too slow' if slow else ''}. "
+        f"Of the {total + slow} rows, {unfiled} have no upstream issue filed yet and {check} "
+        "are to check before one is (*to check first*: whether the failure is the engine's "
+        "or our adapter's). A run that was only too slow is not a failure: it is what the "
+        "engine did inside the budget this harness gave it, and its symptom names that "
+        "budget:",
         "",
-        *_table(["engine", "failures", "not filed yet", "to check first"], "lrrr",
-                [[e["label"], str(e["failures"]), str(e["not_filed"]), str(e["to_check"])]
+        *_table(["engine", "failures", "too slow", "not filed yet", "to check first"], "lrrrr",
+                [[e["label"], str(e["failures"]), str(e.get("too_slow") or 0),
+                  str(e["not_filed"]), str(e["to_check"])]
                  for e in led["engines"]]),
         "",
         "*what*: crash (it died or raised an unexpected error), did not converge (the "

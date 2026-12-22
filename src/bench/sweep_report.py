@@ -29,6 +29,7 @@ import numpy as np
 
 from . import arbitration as attr
 from . import attribution as reviewed
+from .capabilities import _common
 from .jobs import CORRECTNESS, TIMING
 from .results import _changed, freshness_key, key_parts, read_result, unmet_requirement
 
@@ -125,7 +126,7 @@ def ratio_column(num: str, den: str) -> str:
 def columns(sw) -> list[str]:
     """A sweep's row columns, in order."""
     out = ["model", "class", "species", "reactions", *structure_cell_columns(sw),
-           "outcome", "compared", "finding",
+           "outcome", "compared", "reference_result", "finding",
            "worst", "attribution", "attributed_wrong", "refuted_by", "reviewed_attribution",
            "reviewed_reason", "evidence", "issue", "bngsim_issue", "timing", "counted",
            *STOP_COLUMNS]
@@ -289,6 +290,23 @@ def engine_cells(trec: dict[str, Any] | None, engine: str, prefix: str, per_traj
     return out
 
 
+def reference_result(crec: dict[str, Any] | None, pair: str) -> str:
+    """Why the other simulator gave no result: ``too slow`` (a budget ran out -- the
+    per-engine budget, or a build wall inside it), ``declined`` (it says it cannot run
+    the model faithfully) or ``failed``; nothing where it answered.
+
+    A sweep's row carries it so the published pages can say "too slow" where an engine
+    was only slow, instead of counting it among the answers an engine got wrong (#280).
+    The record's own error is the evidence, so no row is re-judged by reading it.
+    """
+    err = str((crec or {}).get(f"{pair}_error") or "")
+    if not err:
+        return ""
+    if _common.budget_expired(err):
+        return "too slow"
+    return "declined" if err.startswith("UNSUPPORTED") else "failed"
+
+
 def reviewed_cells(sw, problem, crec: dict[str, Any] | None, notes) -> dict[str, Any]:
     """What ``published/attributions.yaml`` says about the row: a reviewed attribution
     of its DIFF to the other engine (or a convention), our harness's part in its
@@ -442,6 +460,7 @@ def row(sweep, job_c, job_t, results_dir, fps, by_id, problem, notes=None) -> di
         "model": problem.id, "class": problem.verification.get("class"),
         "species": net.get("species"), "reactions": net.get("reactions"),
         "outcome": (crec or {}).get("outcome", "missing"), "compared": compared,
+        "reference_result": reference_result(crec, sweep.pair),
         "finding": _finding(crec, sweep.pair),
         "worst": _worst(crec or {}), "attribution": a.get("status", ""),
         "attributed_wrong": a.get("wrong") or "",

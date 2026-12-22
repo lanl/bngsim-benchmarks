@@ -113,8 +113,8 @@ def test_a_screening_finding_takes_the_filed_issues_that_match_it(tmp_path):
     assert {e["problem"]: e["issue"] for e in led["screening"]} == {
         "osc": ["https://github.com/AMICI-dev/AMICI/issues/8"], "ok": ["not filed yet"]}
     assert [e["issue"] for e in led["bngsim_own"]] == [["https://github.com/lanl/bngsim/issues/6"]]
-    assert led["engines"] == [{"label": "AMICI 1.1.0", "failures": 2, "not_filed": 1,
-                               "to_check": 0}]
+    assert led["engines"] == [{"label": "AMICI 1.1.0", "failures": 2, "too_slow": 0,
+                               "not_filed": 1, "to_check": 0}]
 
 
 def test_filed_issues_live_in_the_registry_not_in_attributions():
