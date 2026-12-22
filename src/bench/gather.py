@@ -275,10 +275,10 @@ def _p_value(v: dict[str, Any]) -> float | None:
 def _species_summary(check: dict[str, Any] | None) -> dict[str, Any] | None:
     if not check:
         return None
-    # ``n_judged`` travels with ``worst``: where it is 0 the check judged no species at all
-    # (every one sits at the floor, ``SPECIES_FLOOR_SIGNAL``) and ``worst`` is the worst cell
-    # of a species the check did not decide, so a reader reconciling a passing comparison
-    # against it has the reason to hand.
+    # ``n_judged`` travels with ``worst`` so a reader can reconcile a pass against the cell
+    # it reports: species under ``ode.SPECIES_FLOOR_SIGNAL`` floors are not judged, and
+    # ``n_judged == 0`` means no species had any magnitude at all (every one identically zero,
+    # or non-finite on both sides) -- the largest species is judged whatever its size.
     return {k: check.get(k) for k in ("passed", "n_fail", "n_species", "n_at_floor", "tol",
                                       "floor", "floor_signal", "n_judged", "failing", "worst")}
 

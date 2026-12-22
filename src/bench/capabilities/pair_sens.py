@@ -808,9 +808,13 @@ class _Judge:
 
 
 def _x_summary(v: dict[str, Any]) -> dict[str, Any]:
+    # ``n_judged``/``n_species`` travel with ``worst``, as in ``pair_ode._summary``: the
+    # trajectory gate can leave a species unjudged (``ode.SPECIES_FLOOR_SIGNAL``), so a row
+    # needs the counts that reconcile a pass with the cell it reports.
     sc = v.get("species_check") or {}
     return {"passed": v.get("passed"), "vendored_passed": v.get("vendored_passed"),
-            "worst": sc.get("worst"), "n_fail": sc.get("n_fail")}
+            "worst": sc.get("worst"), "n_fail": sc.get("n_fail"),
+            "n_judged": sc.get("n_judged"), "n_species": sc.get("n_species")}
 
 
 class NoParameters(ValueError):

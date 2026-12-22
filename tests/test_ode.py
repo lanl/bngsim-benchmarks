@@ -346,10 +346,9 @@ def test_a_species_with_no_signal_above_the_floor_is_not_judged():
 
 
 def test_a_model_whose_every_species_is_at_the_floor_does_not_pass_vacuously():
-    # Found in review of bench #293: with the atol floor as the only axis, two engines
-    # differing by the full amplitude of *every* species judged nothing and so "passed".
-    # A model like that is one whose protocol does not resolve it; its largest species
-    # clears SPECIES_FLOOR_REL of itself, so something is always judged.
+    # Found in review of bench #293: with the floor as the only rule, two engines differing
+    # by the full amplitude of *every* species judged nothing and so "passed". Such a model
+    # is one whose protocol does not resolve it; the largest species is judged regardless.
     atol = 1e-12
     a, b = np.zeros((5, 2)), np.full((5, 2), 2e-11)
     check = ode.species_check(a, b, atol)
@@ -357,9 +356,37 @@ def test_a_model_whose_every_species_is_at_the_floor_does_not_pass_vacuously():
     assert check["n_judged"] >= 1
 
 
+def test_the_artifact_is_skipped_whatever_the_models_dynamic_range():
+    # A relative second axis was tried and failed here: 1e-3 of the model's largest species
+    # stops excluding anything once that species is under ~3000 floors, so the artifact came
+    # back on any model without three decades of range. The floor must stay absolute.
+    atol = 1e-12
+    floor = atol * ode.SPECIES_ATOL_FACTOR
+    for model_max in (1e6, 1e3, 1e2, 1e1):
+        a, b = np.zeros((5, 2)), np.zeros((5, 2))
+        a[:, 0] = b[:, 0] = model_max * floor      # a real species, both engines agree
+        b[:, 1] = 1.663 * floor                    # the artifact: 1.66 floors, zero vs noise
+        check = ode.species_check(a, b, atol)
+        assert check["passed"] is True, model_max
+        assert check["n_judged"] == 1, model_max
+
+
+def test_two_engines_that_both_returned_no_number_have_not_agreed():
+    # nan against nan is a zero difference and contributes no peak, so without a guard the
+    # comparison passes on an empty judgment. Found in review of bench #293.
+    nan = np.full((5, 2), np.nan)
+    check = ode.species_check(nan, nan.copy(), 1e-9)
+    assert check["passed"] is False
+    assert check["n_judged"] == 0
+    assert "number" in check["reason"]
+    # but two engines that both hold every species at zero HAVE agreed
+    zero = ode.species_check(np.zeros((5, 2)), np.zeros((5, 2)), 1e-9)
+    assert zero["passed"] is True
+
+
 def test_a_species_far_above_the_floor_is_judged_however_small_beside_its_neighbours():
-    # The second axis must not swallow a well-resolved species: 1e-6 against an atol of
-    # 1e-12 is 1e5 floors, even though it is 1e-18 of the model's largest species.
+    # The floor is absolute: 1e-6 against an atol of 1e-12 is 1e5 floors and is judged, even
+    # though it is 1e-18 of the model's largest species.
     atol = 1e-12
     a, b = np.zeros((5, 2)), np.zeros((5, 2))
     a[:, 0] = b[:, 0] = 1e12

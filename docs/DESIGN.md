@@ -998,6 +998,15 @@ trajectories (ode) or ensembles (ssa, nf) and rewrites it with the current key,
 keeping a history of the outcomes it replaced. A result that is stale for any other
 reason, or that stored no trajectories, is left to re-run.
 
+**The sweeps are the exception, and it is a large one.** `rescore.rescore_one` re-scores
+only a capability that defines a `rescore` function, and **no sweep capability does** —
+not `pair_ode`, `bngsim_settings` or `pair_sens` — while all three embed
+`ode.VERDICT_VERSION` in their job definitions. So a change to the ODE verdict stales
+every sweep job (tens of thousands of them) and `bench rescore` declines each one,
+reporting "correctness results are not re-scored": they can only be **re-simulated**.
+Plan a verdict change for the gap between one release run and the next, where the next
+run re-runs the sweeps anyway, rather than expecting to re-score them.
+
 ### 6.3 Gathering and publishing
 
 - The primary published artifact is an **absolute time per (engine, problem, setting)**,
@@ -1130,20 +1139,21 @@ later and calibrated on the bngsim 0.21.0 run (bench #293).
   the 98 failures are on a species above ten floors and 94 above a hundred; the nearest real
   failure is at 49.6 floors, a 16× margin, and the 41 comparisons whose worst species is
   inside ten floors all pass already.
-- **1e-3 of the model's largest species (`SPECIES_FLOOR_REL`)** is the second axis, taken
-  from `sens.VERDICT`'s `floor_rel`, which the sensitivity comparison uses for the same
-  purpose — "the two floors stop a negligible column from being judged on its noise". It is
-  what stops a model whose every species sits at the floor from passing vacuously.
+Two guards sit beside them rather than a third threshold. **The largest species is always
+judged**, whatever its magnitude, so "nothing was judged" is never the reason a comparison
+passes; and **a comparison in which neither engine returned a number for any species does not
+pass**, since nan against nan is a zero difference and contributes no peak. A *relative*
+floor was tried instead and does not work: 1e-3 of the model's largest species stops
+excluding anything once that species is under about 3000 floors, which is common, so the
+exclusion silently depends on the model's dynamic range.
 
 **The floor ties the check to the protocol.** A species whose peak sits below the
-protocol's atol is judged only by the floor, and one that is negligible on *both* axes —
-inside `SPECIES_FLOOR_SIGNAL` floors **and** under `SPECIES_FLOOR_REL` of the largest
-species of its own model — is not judged at all. Either axis alone is not enough: a species
-at a hundred floors is well resolved however small it is beside its neighbours, and a model
-whose every species sits at the floor is one whose protocol does not resolve it, where the
-largest species is still judged. That is what keeps "nothing was judged" from being an
-answer the check can give — the largest species of any model clears
-`SPECIES_FLOOR_REL` of itself.
+protocol's atol is judged only by the floor, and one inside `SPECIES_FLOOR_SIGNAL` floors is
+not judged at all — its whole range is at the magnitude the floor calls noise. The floor
+stays absolute: a species is excluded at the same magnitude whatever its neighbours are. A
+model whose every species sits at the floor is one whose protocol does not resolve it, and
+there the largest species is judged regardless, so the comparison cannot pass for want of
+anything to judge.
 
 The protocol must still resolve the model's species, or a disagreement among the species
 that *are* judged measures the tolerance rather than the engines. Nishio 2008 is the one
@@ -1178,8 +1188,11 @@ job's definition only (§6.2). Changing the check, its constants, how the two
 checks combine, or how the verdicts become an outcome (§5.2) bumps it. Version 2
 made a disagreement DIFF even when another reference failed; it had been
 REFERENCE_FAILED, so a wrong answer could be timed (Winter 2017, Smith 2013).
-Version 3 added refutation. Every correctness result then goes stale and is re-scored
-with `bench rescore`, from the trajectories it stored (§6.1).
+Version 3 added refutation. Version 4 made a budget running out a TIMEOUT wherever the
+budget is, and a state BNGsim declines UNSUPPORTED. Version 5 stopped judging a species
+with no signal above the floor (bench #293). Every correctness result then goes stale; the
+**suites** are re-scored with `bench rescore` from the trajectories they stored (§6.1),
+and the **sweeps cannot be** — see the exception in §6.2, they re-simulate.
 
 ## 7. Timing protocol
 
