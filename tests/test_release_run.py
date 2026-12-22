@@ -2382,6 +2382,43 @@ def log_of(repo: Path, ref: str) -> str:
                           capture_output=True, text=True, check=True).stdout
 
 
+def test_status_says_what_the_publication_will_render_with(tmp_path, shell, capsys):
+    # A publication is cut at the run's own commit, so a presentation fix that lands
+    # after the launch reaches it only through publish-commit. Status says so where a
+    # person looks, rather than leaving it to whoever remembers cmd_publish (#280).
+    repo = make_repo(tmp_path, pin="0.19.0")
+    FakeBench(shell, tasks={"correctness": [[C.format(1)]]})
+    home = tmp_path / "home"
+    assert rr.main(launch_args(repo, make_configs(tmp_path), home)) == 0
+    where = ["--home", str(home), "--plan", "none"]
+    shell.on(lambda a: a[0] == "sacct", lambda a, kw: rr.Done(0, ""))
+    shell.on(lambda a: a[0] == "squeue", lambda a, kw: rr.Done(0, ""))
+
+    # Nothing has moved yet: nothing to say.
+    assert rr.main(["status", "0.19.0", *where]) == 0
+    assert "publication:" not in capsys.readouterr().out
+
+    subprocess.run(["git", "-C", str(repo), "commit", "-q", "--allow-empty",
+                    "-m", "a later presentation fix"], check=True)
+    subprocess.run(["git", "-C", str(repo), "update-ref", "refs/remotes/origin/main", "HEAD"],
+                   check=True)
+    later = subprocess.run(["git", "-C", str(repo), "rev-parse", "HEAD"],
+                           capture_output=True, text=True, check=True).stdout.strip()
+
+    assert rr.main(["status", "0.19.0", *where]) == 0
+    out = capsys.readouterr().out
+    assert f"origin/main is 1 commit(s) past the run's commit" in out
+    assert f"publish-commit 0.19.0 {later[:12]}" in out
+    assert "stales the results" in out
+
+    # Once pinned, it says what it renders with, and stops nagging about that commit.
+    assert rr.main(["publish-commit", "0.19.0", later, "--home", str(home)]) == 0
+    assert rr.main(["status", "0.19.0", *where]) == 0
+    out = capsys.readouterr().out
+    assert f"rendered with {later[:12]}" in out
+    assert "past the commit it renders with" not in out
+
+
 def test_publish_can_render_the_results_with_a_later_commit(tmp_path, shell, capsys):
     # A presentation fix that landed after the run began: the results stay the run's,
     # only the code that presents them is newer (bench #280). The publication says so.
