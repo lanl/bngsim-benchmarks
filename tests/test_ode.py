@@ -216,6 +216,41 @@ def test_netgen_joins_a_continued_line_as_bng2pl_does():
     assert "A(b!1).B(a!1) 10" in out
 
 
+def test_netgen_joins_one_line_so_a_blocks_end_survives_a_trailing_backslash():
+    # A block's last statement ending in a backslash, then a blank line, then the
+    # block's end -- common in fitted models written by a generator. Joining the
+    # backslash with *everything* that followed glued `end functions` onto the
+    # statement, and BNG2.pl then refused the model ("begin block before end of
+    # previous block functions") on four rulehub models we recorded as its own
+    # network generation failing (#283).
+    text = MODEL.replace("end model",
+                         "begin functions\n  f() = 1\\\n+2\\\n\nend functions\n"
+                         "begin observables\n  Molecules A A()\nend observables\n"
+                         "end model")
+    out = ode.netgen_bngl(text, NETGEN)
+    assert "f() = 1+2" in out
+    assert "\nend functions\n" in out and "2end functions" not in out
+    assert "begin observables" in out
+
+
+def test_a_bng2pl_failure_is_reported_by_what_it_said_not_where():
+    # BNG2.pl prints the reason and then the location on a line of its own, so the
+    # last line alone is "  at line 49" and says nothing (#270).
+    from bench.capabilities._common import bng2_failure
+
+    out = ("BioNetGen version 2.9.5\nRead 5 parameters.\n"
+           "ABORT: Syntax error (invalid trailing characters) in  0 Ray1() 0\n"
+           "  at line 49\n")
+    said = bng2_failure("", out)
+    assert said.startswith("ABORT: Syntax error") and said.endswith("at line 49")
+    # An ERROR line counts too, and the newest one wins.
+    assert bng2_failure("ERROR: first\nERROR: second\n  at line 2\n", "") == \
+        "ERROR: second at line 2"
+    # With neither marker, the last two lines: a location and what came before it.
+    assert bng2_failure("", "something broke\n  at line 7\n") == "something broke at line 7"
+    assert bng2_failure("", "") == ""
+
+
 def test_read_dat_without_header_names_columns(tmp_path):
     p = tmp_path / "x.cdat"
     p.write_text("0 1 2 3\n")
