@@ -247,6 +247,47 @@ diffs:
       (p 0.59)
     evidence: https://github.com/lanl/bngsim-benchmarks/blob/main/docs/evidence/ssa_sbml_events.md#member-9-proctor-2007-biomd0000000087
 
+  # The bngsim 0.21.0 sweeps, amici-sens-sbml: a sensitivity with respect to the time a
+  # term switches on. Established from the records the run wrote, with no engine re-run
+  # (docs/evidence/sensitivity_at_a_switch_time.md). Two models, two different answers.
+  - suite: amici-sens-sbml
+    problem: biomd0000000117
+    setting: auto
+    engine: amici
+    version: "1.3.0"
+    wrong: convention
+    reason: >-
+      d(z)/d(tstim) is discontinuous at t = tstim, and the two engines report opposite
+      sides of it: BNGsim the left limit, AMICI the right. tstim is an event trigger
+      (time > tstim, value 4), the trajectories agree to 5.97e-07 of an allowed 0.0128,
+      and of 1001 output rows exactly one differs -- at t = 4, where BNGsim gives 0 and
+      AMICI -7.008, while t = 3.99 gives 0 in both and t = 4.01 gives -5.38601 in both
+      (to 6e-10). The values after the event decay -5.39, -3.98, -2.91, extrapolating
+      back to about -7.3, so AMICI's is the right limit. Nothing in SBML says which side
+      to report; a central finite difference returns their mean (-3.34) and so cannot
+      adjudicate
+    evidence: https://github.com/lanl/bngsim-benchmarks/blob/main/docs/evidence/sensitivity_at_a_switch_time.md#biomd0000000117-a-left-limit-against-a-right-limit
+  - suite: amici-sens-sbml
+    problem: biomd0000000075
+    setting: auto
+    engine: amici
+    version: "1.3.0"
+    wrong: reference
+    reason: >-
+      AMICI's sensitivities to the three tau parameters, each the switching time of a
+      piecewise (condition time > tau, active branch exp(-(time - tau)/decay)), have the
+      wrong sign: on DAG_PM/tauPIPsyn_PIPSyn BNGsim ranges [-354.2, 0] and the central
+      finite differences [-354.2, 0] where AMICI gives [0, +426.4]. The finite
+      differences stored by the run's own arbitration agree with BNGsim to 1e-4 on every
+      one of the nine failing pairs they can adjudicate, and disagree with AMICI by
+      0.65 to 1.83; their trajectory agrees with BNGsim's to 2.2e-09 and their columns
+      line up with the judged parameters 22 of 22. The run did not record this because
+      refuted() needs every failing pair vouched and five sit on the output row at the
+      switch time itself (where a central difference returns half) or compare two
+      near-zero series relatively -- both artifacts of the comparison, issues #295 and
+      #293; dropping that one row of 1001 takes those four to exact agreement
+    evidence: https://github.com/lanl/bngsim-benchmarks/blob/main/docs/evidence/sensitivity_at_a_switch_time.md#biomd0000000075-the-finite-differences-back-bngsim
+
   # The bngsim 0.20.0 release run (2026-12-15) ran newer references, libRoadRunner 2.12.0
   # and COPASI 4.49.313, so the entries above no longer apply there. Re-checked from the
   # two published snapshots (docs/evidence/same_ensembles.py): BNGsim 0.20.0's ensembles
