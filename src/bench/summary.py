@@ -144,7 +144,7 @@ REFERENCE_ANCHOR = "#" + REFERENCE_SECTION.lower().replace(",", "").replace(" ",
 # fit tables (``_fit_engine_label``).
 ENGINE_NAMES = {"bionetgen": "BioNetGen 2 distribution", "roadrunner": "libRoadRunner",
                 "copasi": "COPASI", "amici": "AMICI",
-                "bng3": "BioNetGen 3 (BNG3)", "nfsim": "NFsim",
+                "bng3": "BioNetGen 3 (BNG3)", "nfsim": "NFsim", "scipy": "SciPy",
                 "antimony": "Antimony", "petab": "PEtab"}
 
 
@@ -537,9 +537,10 @@ ORACLES = ("analytic",)
 # BNGsim (present.KEY says what each is and how it is run).
 SIMULATORS = {"run_network": "BioNetGen 2 (run_network)", "roadrunner": "libRoadRunner",
               "copasi": "COPASI", "amici": "AMICI", "nfsim": "BioNetGen 2 (NFsim)",
-              "bng3": "BioNetGen 3", "bionetgen": "PyBioNetFit + BioNetGen 2"}
+              "bng3": "BioNetGen 3", "scipy": "SciPy",
+              "bionetgen": "PyBioNetFit + BioNetGen 2"}
 SIMULATOR_ORDER = ("run_network", "roadrunner", "copasi", "amici", "nfsim", "bng3",
-                   "bionetgen")
+                   "scipy", "bionetgen")
 
 
 def _reference_result(row: dict[str, str]) -> str | None:

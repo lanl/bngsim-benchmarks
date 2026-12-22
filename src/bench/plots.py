@@ -29,6 +29,7 @@ FIGURES = {
     "bng3-parity.svg": "BNGsim compared with BioNetGen 3",
     "rr-parity.svg": "BNGsim compared with libRoadRunner",
     "copasi-parity.svg": "BNGsim compared with COPASI",
+    "scipy-parity.svg": "BNGsim compared with SciPy",
     "amici-parity.svg": "BNGsim compared with AMICI",
     "network-free.svg": "BNGsim (RuleMonkey) compared with BNGsim (NFsim) and BioNetGen 2 (NFsim)",
     "settings.svg": "BNGsim's default settings compared with the alternatives",
@@ -45,6 +46,8 @@ FIGURE_FOR = {
     "rr-sbml": "rr-parity.svg",
     "rr-antimony": "rr-parity.svg",
     "copasi-sbml": "copasi-parity.svg",
+    "scipy-net": "scipy-parity.svg",
+    "scipy-bngsim-rhs-net": "scipy-parity.svg",
     "amici-ode-net": "amici-parity.svg",
     "amici-ode-sbml": "amici-parity.svg",
     "amici-ode-antimony": "amici-parity.svg",
@@ -253,6 +256,24 @@ def _copasi(published: Path, version: str | None = None) -> str:
         fig, ax = plt.subplots(figsize=(4.4, 3.6), constrained_layout=True)
         _scatter(ax, points, title="copasi-sbml: BioModels SBML",
                  xlabel="COPASI warm solve (s)", ylabel="BNGsim warm solve (s)")
+    return _svg(fig)
+
+
+def _scipy(published: Path, version: str | None = None) -> str:
+    """SciPy against BNGsim on the same ``.net``: on the network's equations written in
+    NumPy, and on BNGsim's own equations and Jacobian."""
+    panels = [
+        ("scipy-net", "(a) scipy-net: equations in NumPy", "SciPy solve_ivp"),
+        ("scipy-bngsim-rhs-net", "(b) scipy-bngsim-rhs-net: BNGsim's equations",
+         "SciPy odeint"),
+    ]
+    with plt.rc_context(RC):
+        fig, axes = plt.subplots(1, 2, figsize=(7.2, 3.6), constrained_layout=True)
+        for ax, (sweep, title, solver) in zip(axes, panels):
+            _scatter(ax, _points(_rows(published, sweep, version), "other_solve_s",
+                                 "bngsim_solve_s"),
+                     title=title, xlabel=f"{solver} warm solve (s)",
+                     ylabel="BNGsim warm solve (s)")
     return _svg(fig)
 
 
@@ -854,6 +875,7 @@ def generated(published: Path | str, version: str | None = None) -> dict[Path, s
         "bng3-parity.svg": _bng3,
         "rr-parity.svg": _rr,
         "copasi-parity.svg": _copasi,
+        "scipy-parity.svg": _scipy,
         "amici-parity.svg": _amici,
         "network-free.svg": _network_free,
         "settings.svg": _settings,

@@ -31,6 +31,8 @@ When the code disagrees with this note, one of the two is wrong and gets fixed.
 | `bngsim-run_network-ssa` | BNGsim vs run_network, exact SSA | `bngl-ssa` (425) | the `.net`, whole counts | the same `.net` | ensembles of the species | time per trajectory |
 | `bngsim-bng3-net` | BNGsim vs BioNetGen 3 | `bngl-ode` (585) | the BNG-generated `.net` | the same `.net`, through BNG3's BNGL actions | ODE trajectories | BNGsim's warm solve against BNG3 re-reading the `.net` in every solve, first solve, pre-sim (BNGsim's; BNG3's read is inside every solve) |
 | `bngsim-bng3-sbml` | BNGsim vs BioNetGen 3 | `biomodels` (992) | the SBML | the network derived from the SBML for run_network, through BNG3's BNGL actions | ODE trajectories | as `bngsim-bng3-net`; a model with no faithful derived network is `NOT_APPLICABLE`, and, as in every pairwise sweep, timing is on the models where the two engines agree |
+| `scipy-net` | BNGsim vs SciPy | `bngl-ode` (585) | the BNG-generated `.net` | the same `.net`, its equations written in NumPy by the harness | ODE trajectories | warm solve, first solve, pre-sim; a network the harness does not write is `NOT_APPLICABLE` |
+| `scipy-bngsim-rhs-net` | BNGsim vs SciPy | `bngl-ode` (585) | the BNG-generated `.net` | BNGsim's own right-hand side and Jacobian of the same `.net` | ODE trajectories (of the two integrators: the equations are the same code) | warm solve, first solve, pre-sim |
 | `bngsim-nfsim` | BNGsim's NFsim (`nf_reject`) vs standalone NFsim 2.0.2 (driven by BNG2.pl) | `bngl-nf` (227) | BNG-XML | BNG-XML (through BNG2.pl) | ensembles of the observables | time per trajectory of `nf_reject` and NFsim |
 
 The harness now pins BioNetGen 2.9.6 / NFsim 2.0.2. Published snapshots made before
@@ -137,6 +139,29 @@ Why each:
   ([sbml_success.md](sbml_success.md), `tests/test_sbml_success.py`) measures
   BNG3's own SBML conversion (`from_sbml` + `write_net`) beside BNGsim's, and
   every simulator's success with its own denominator.
+- **scipy-net, scipy-bngsim-rhs-net.** SciPy is what a Python user without a simulator
+  solves ODEs with. It has solvers and no models, so what it is given decides both what
+  the comparison means and most of what it costs. The two sweeps are the two ends of
+  that range:
+  - `scipy-net` is SciPy without BNGsim. The harness writes the network's equations in
+    NumPy from the `.net` (`bench.numpy_rhs`, which has no BNGsim code in it), and
+    `scipy.integrate.solve_ivp` integrates them with `method="LSODA"` and no Jacobian.
+    It is an independent check of BNGsim. The harness does not write a network with a
+    `Sat` or `MM` rate law or the function `mratio`; that is 5 of the 585, and each is
+    `NOT_APPLICABLE`, not a SciPy failure.
+  - `scipy-bngsim-rhs-net` is the fastest of the ways of using SciPy tried in
+    [#292](https://github.com/lanl/bngsim-benchmarks/issues/292): BNGsim's C++
+    right-hand side and Jacobian (`Model.rhs`, `Model.jacobian`), given to
+    `scipy.integrate.odeint`, whose loop over the steps is compiled where `solve_ivp`'s
+    is Python. It compares the integrators and the cost of calling through Python. It
+    does **not** check BNGsim's reading of a network, which both sides share.
+
+  Both integrate with LSODA, a method from the same family COPASI uses, at the sweeps'
+  tolerances. SciPy reports success for a solution that is not a finite number, so the
+  harness refuses one. `solve_ivp` returns only LSODA's count of right-hand-side
+  evaluations; `odeint` returns its steps and Jacobians too. Both sweeps are one-off
+  studies (`once`) of the SciPy release that `pixi.toml` pins, run on demand
+  ([#292](https://github.com/lanl/bngsim-benchmarks/issues/292)).
 
 For **every model** a sweep records one **parity finding** and, where the two engines
 agree, each timed engine's absolute times: its one-time *pre-simulation* cost (load,
@@ -285,7 +310,8 @@ unchanged:
   (TIMEOUT, UNSUPPORTED or EXCEPTION, never BAD_TEST or REFERENCE_FAILED). Where the
   other engine is a derived-network reader and the SBML has no faithful BNGL form
   (BNG3 on BioModels), the model is `NOT_APPLICABLE`: no comparison exists, so it
-  is not a BNGsim result, not a BNG3 failure, and its timing is withheld. A record
+  is not a BNGsim result, not a BNG3 failure, and its timing is withheld. The same holds
+  where the harness does not write a network's equations for SciPy (`scipy-net`). A record
   written before this rule (2026-12-06) can carry another label for the same stored
   errors: `bench sweep gather` lists such correctness jobs in `relabel.txt` beside its
   reports (re-run them with `bench sweep run --jobs-from <reports>/relabel.txt
@@ -456,7 +482,8 @@ and COPASI on SBML and Antimony, run_network and COPASI on a `.net`. The COPASI
 sweep, `copasi-sbml`, uses libRoadRunner and AMICI. The BNG3 sweeps
 use libRoadRunner and COPASI on either corpus (on `.net`, both read the SBML exported
 from it), so a disagreement is checked against engines independent of both BNG3 and
-BioNetGen 2. BNG3 can cap its step, so the capped-step re-run applies to it.
+BioNetGen 2. BNG3 can cap its step, so the capped-step re-run applies to it. The SciPy
+sweeps use run_network and COPASI, and SciPy can cap its step.
 
 A third engine agreeing with one side and not the other votes against the other. A
 re-run whose two sides agree gives the converged answer; a side whose protocol run is
@@ -523,8 +550,8 @@ one node type the run's timing uses (DESIGN §7.4), one timing worker per node.
 `tools/sweeps_run.py` does all of that for every release sweep, and
 `tools/release_run.py go VERSION` runs it right after the suites, in the same run
 worktree; its `status` and `publish` cover the sweeps ([release_run.md](release_run.md)).
-A one-off study (`copasi-sbml`) is launched on demand with `bench sweep`, not queued
-by every release.
+A one-off study (`copasi-sbml`, `scipy-net`, `scipy-bngsim-rhs-net`) is launched on
+demand with `bench sweep`, not queued by every release.
 
 ## 6. Pilot and cost
 

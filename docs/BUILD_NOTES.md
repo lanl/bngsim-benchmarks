@@ -688,6 +688,23 @@ A reference ODE engine on both ODE suites (`Bng3ODE` and `Bng3SBML` in
 - **No PSA reference.** BNG3's Python wrapper does not pass `seed` to its PSA or PLA
   methods in 3.0.0a1, so a run cannot be reproduced; it is not used as one.
 
+## SciPy
+
+The other engine of two one-off sweeps ([sweeps.md](sweeps.md), `scipy-net` and
+`scipy-bngsim-rhs-net`; `bench.capabilities.scipy_ode`), and of no suite. It is installed
+from PyPI with no build, at the exact version `pixi.toml` pins. What the adapter has to
+work around, all on SciPy 2.0.0rc1:
+
+- **A success may hold no answer.** Both `solve_ivp` and `odeint` report success when the
+  right-hand side, and then the solution, is NaN. The adapter refuses a trajectory that
+  is not finite.
+- **A blow-up never returns.** On `y' = y**2` past its singularity, `solve_ivp`'s LSODA
+  takes ever smaller steps and does not stop. The job's per-engine budget ends it.
+- **`odeint` stops at 500 steps** between two output times by default (`mxstep`), where
+  `solve_ivp` and BNGsim go on. The adapter raises it to the largest value it takes.
+- **`solve_ivp` returns one counter.** Its LSODA reports right-hand-side evaluations and
+  always 0 Jacobians. `odeint` reports steps, evaluations and Jacobians.
+
 ## Network-free reference: standalone NFsim
 
 The network-free capability (`docs/DESIGN.md` section 5.5) runs one standalone

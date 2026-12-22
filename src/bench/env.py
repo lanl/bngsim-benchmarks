@@ -233,6 +233,20 @@ def copasi_identity() -> dict[str, Any]:
     return ident
 
 
+@lru_cache(maxsize=1)
+def scipy_identity() -> dict[str, Any]:
+    """The installed SciPy, the other engine of the SciPy sweeps
+    (``capabilities/scipy_ode.py``), from package metadata without paying an import.
+    ``{version: None, error}`` when absent -- the environment is pinned to install
+    it, so that is a broken environment, reported as such."""
+    try:
+        from importlib.metadata import version
+
+        return {"version": version("scipy")}
+    except Exception as exc:  # noqa: BLE001 - any failure means "absent/unreadable"
+        return {"version": None, "error": f"{type(exc).__name__}: {exc}"}
+
+
 # AMICI builds the environment may pin that are not releases: a tag of a fork that is
 # an AMICI release plus upstream fixes and nothing else, by the commit the tag names ->
 # the upstream pull requests it backports. Such a build keeps the release's
@@ -1016,6 +1030,7 @@ def environment() -> dict[str, Any]:
         "amici": amici_identity(),
         "bng3": bng3_identity(),
         "nfsim": nfsim_identity(),
+        "scipy": scipy_identity(),
         "loader": glibc_identity(),
         "harness": harness_identity(),
         "harness_source": harness_source(),

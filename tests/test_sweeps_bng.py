@@ -377,7 +377,8 @@ def test_the_committed_ssa_subset_keeps_to_its_rule():
 
 
 @pytest.mark.parametrize("name", ["bngsim-run_network", "bngsim-run_network-ssa",
-                                 "bngsim-bng3-net", "bngsim-bng3-sbml", "bngsim-nfsim"])
+                                 "bngsim-bng3-net", "bngsim-bng3-sbml", "bngsim-nfsim",
+                                 "scipy-net", "scipy-bngsim-rhs-net"])
 def test_the_new_sweeps_are_pairwise_and_have_reports(name):
     from bench import sweep_report
 
@@ -430,6 +431,8 @@ def test_a_ratio_against_a_fresh_process_is_not_called_a_warm_solve():
     S = sweeps.SWEEPS
     assert sr.ratio_label(S["rr-net"], "other", "bngsim") == "warm solve"
     assert sr.ratio_label(S["rm-nfsim"], "nf_reject", "nf_exact") == "warm solve"
+    assert sr.ratio_label(S["scipy-net"], "other", "bngsim") == "warm solve"
+    assert sr.ratio_label(S["scipy-bngsim-rhs-net"], "other", "bngsim") == "warm solve"
     assert sr.ratio_label(S["bngsim-run_network"], "other", "bngsim") == (
         "per solve, run_network a fresh process each (start-up included)")
     assert sr.ratio_label(S["bngsim-run_network-ssa"], "other", "bngsim") == (

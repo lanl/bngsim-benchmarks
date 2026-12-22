@@ -2,9 +2,9 @@
 
 The ODE sweeps (``rr-sbml``, ``rr-net``, ``amici-ode-sbml``, ``amici-ode-net``,
 ``amici-ode-antimony``, ``bngsim-run_network``, ``bngsim-bng3-net``,
-``bngsim-bng3-sbml``; ``bench.sweeps``) compare BNGsim with one reference engine
-over a corpus, reusing the ``ode`` capability's engines, model preparation,
-per-engine isolation and verdict unchanged:
+``bngsim-bng3-sbml``, ``scipy-net``, ``scipy-bngsim-rhs-net``; ``bench.sweeps``)
+compare BNGsim with one reference engine over a corpus, reusing the ``ode``
+capability's engines, model preparation, per-engine isolation and verdict unchanged:
 
 - an SBML corpus model is read as it is, by BNGsim (``Model.from_sbml``) and by the
   other engine, on the model's SED-ML time course; what is compared is every state
@@ -18,7 +18,10 @@ per-engine isolation and verdict unchanged:
   runs ``simulate_ode`` (dense CVODE, a fresh process per solve, so it has no
   pre-simulation cost apart from its solve), with BNGsim holding ``atol`` exactly,
   as run_network does -- or, in ``bngsim-bng3-net``, the same ``.net``, run by
-  BioNetGen 3 through its BNGL actions;
+  BioNetGen 3 through its BNGL actions -- or, in the SciPy sweeps, the same ``.net``
+  as a right-hand side given to SciPy's LSODA (``scipy_ode``): written in NumPy by the
+  harness (``scipy-net``; a network it does not write is NOT_APPLICABLE), or BNGsim's
+  own (``scipy-bngsim-rhs-net``);
 - an Antimony corpus model (the ``ssys`` corpus) is read from its text, as the
   ode-antimony suite reads one: BNGsim with ``Model.from_antimony``, every other
   engine through the SBML libantimony writes from the same text, each recording
@@ -77,11 +80,11 @@ from typing import Any
 import numpy as np
 
 from .. import arbitration as attr
-from .. import env, fetch
+from .. import env, fetch, numpy_rhs
 from ..jobs import CORRECTNESS, TIMING, Job
 from ..specs import Problem
 from ..timing import absolute_time_stats, round_robin_interleaved
-from . import ode
+from . import ode, scipy_ode
 from ._common import READS_INPUT_EACH_RUN, amici_budget_key, bngsim_refused, \
     correctness_failures, engine_role, first_solves, isolated_trial, pair_outcome, \
     prepare_network, progress, reproducibility, run_isolated, threads
@@ -129,8 +132,9 @@ def _versions(names) -> dict[str, Any]:
            "run_network": env.bionetgen_identity,
            # BNG3's PyPI distribution is also named ``bionetgen``; env.bng3_version()
            # refuses a 2.x PyBioNetGen, so the two engines never share a version key.
-           "bng3": env.bng3_identity}
-    names = set(names)
+           "bng3": env.bng3_identity, "scipy": env.scipy_identity}
+    # Both SciPy engines are one SciPy.
+    names = {"scipy" if n in scipy_ode.ENGINES else n for n in names}
     versions = {n: ids[n]().get("version") for n in names if n in ids}
     if "amici" in names:
         # env.amici_version(), as the suites' freshness keys name it: a release by its
@@ -175,6 +179,8 @@ def jobs(problem: Problem, sweep) -> list[Job]:
         "pair": sweep.pair,
         "setting": {"solver": "auto", "codegen": "auto"},
         "reference_versions": _versions([sweep.pair]),
+        **({"numpy_rhs": numpy_rhs.VERSION} if sweep.pair == scipy_ode.WRITES_EQUATIONS
+           else {}),
     }
     # AMICI's whole-run step budget follows from a SED-ML's max_steps (ode's
     # set_amici_max_steps): it keys the jobs AMICI runs in, as the pair's engine or an
@@ -274,6 +280,15 @@ def _derived_not_applicable(prep: dict[str, Any], ctx: dict[str, Any],
     timeout = min(float(ctx.get("subprocess_timeout") or budget), budget)
     found = ode._not_applicable(prep, Path(ctx["workdir"]), budget, timeout)
     return {sweep.pair: found[sweep.pair]} if sweep.pair in found else {}
+
+
+def _not_applicable(prep: dict[str, Any], ctx: dict[str, Any], sweep) -> dict[str, str]:
+    """Why ``sweep``'s other engine does not apply to this model, by its name; empty
+    where it does: it cannot read the network derived from an SBML model
+    (``_derived_not_applicable``), or the harness does not write this network's
+    equations for it (``scipy_ode.refusal``)."""
+    why = scipy_ode.refusal(sweep.pair, prep)
+    return {sweep.pair: why} if why else _derived_not_applicable(prep, ctx, sweep)
 
 
 # --------------------------------------------------------------------------- #
@@ -447,9 +462,10 @@ def run_correctness(job: Job, problem: Problem, ctx: dict[str, Any], sweep) -> d
     info["engine_budget_seconds"] = budget
     timeout = min(float(ctx["subprocess_timeout"]), budget)
     pair = sweep.pair
-    # A derived-network reader (BNG3 on SBML) may not apply to this model. Derive
-    # before BNGsim loads, and record the reason instead of an engine failure.
-    not_applicable = _derived_not_applicable(prep, ctx, sweep)
+    # The other engine may not apply to this model (BNG3 on SBML, SciPy on a network
+    # the harness does not write in NumPy). Ask before BNGsim loads, and record the
+    # reason instead of an engine failure.
+    not_applicable = _not_applicable(prep, ctx, sweep)
 
     def isolated(name: str, fn) -> dict[str, Any]:
         _tag(f"{name}: start (budget {budget:g} s; {threads()} threads)")
@@ -668,7 +684,7 @@ def _run_timing(job: Job, problem: Problem, ctx: dict[str, Any], sweep) -> dict[
     # A timing is of two engines' same answer; where the other engine does not apply
     # there is none, and the correctness job is not a PASS that would require this
     # job. Record it directly rather than building BNGsim alone.
-    not_applicable = _derived_not_applicable(prep, ctx, sweep)
+    not_applicable = _not_applicable(prep, ctx, sweep)
     if not_applicable:
         return {"outcome": "NOT_APPLICABLE", "not_applicable": not_applicable,
                 "measurements": info}
