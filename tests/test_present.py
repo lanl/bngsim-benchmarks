@@ -47,6 +47,22 @@ def test_the_median_of_ratios_is_taken_on_a_log_scale():
     assert P.log_median([]) is None
 
 
+def test_a_sweep_row_says_too_slow_where_the_other_simulator_only_ran_out_of_time():
+    # "other simulator failed" was every REFERENCE_FAILED row, including the ones where
+    # the engine answered nothing because our budget ran out. Slow is not wrong (#280).
+    from bench.present import SWEEP_TOO_SLOW, sweep_excluded_label
+
+    slow = {"outcome": "REFERENCE_FAILED", "reference_result": "too slow"}
+    assert sweep_excluded_label(slow) == SWEEP_TOO_SLOW
+    assert sweep_excluded_label({"outcome": "REFERENCE_FAILED",
+                                 "reference_result": "failed"}) == "other simulator failed"
+    # A row published before the column existed keeps the old wording rather than
+    # claiming to know why.
+    assert sweep_excluded_label({"outcome": "REFERENCE_FAILED"}) == "other simulator failed"
+    assert sweep_excluded_label({"outcome": "DIFF"}) == "disagreed"
+    assert sweep_excluded_label({"outcome": ""}) == "no outcome"
+
+
 def test_every_ratio_is_the_other_simulators_time_over_bngsims():
     s = _group([_line("a", 1.0, 3.0), _line("b", 2.0, 1.0)]).summary(P.REPEAT, "amici")
     assert s.ratios == [0.5, 3.0]
