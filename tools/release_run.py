@@ -4073,6 +4073,72 @@ def free_branch(repo: Path, branch: str, main: str) -> None:
     say(f"deleted the local branch {branch}, which {main} has merged")
 
 
+def cmd_publish_commit(args: argparse.Namespace) -> int:
+    """Record (or clear) the commit whose code renders this run's publication. The
+    autopilot runs ``publish`` with no arguments of its own, so this is how an
+    unattended release is told to present its results with newer code."""
+    version = _version(args.version)
+    path = run_path(args, version)
+    if not (path / MANIFEST).is_file():
+        raise no_run(path, args)
+    run = Run(path).load()
+    commit = run.manifest["commit"]
+    if not args.commit:
+        if run.manifest.pop("publish_commit", None) is None:
+            say(f"the publication of bngsim {version} already renders with the run's own commit "
+                f"{commit[:12]}")
+            return 0
+        run.save()
+        run.event(f"publish renders with the run's own commit {commit[:12]} again")
+        say(f"the publication of bngsim {version} renders with the run's own commit "
+            f"{commit[:12]} again")
+        return 0
+    repo = Path(git(path, "rev-parse", "--path-format=absolute", "--git-common-dir")).parent
+    rendered = git(repo, "rev-parse", "--verify", f"{args.commit}^{{commit}}", check=False)
+    if not rendered:
+        raise DriverError(f"{args.commit}: no such commit in {repo}")
+    run.manifest["publish_commit"] = rendered
+    run.save()
+    run.event(f"publish renders with {rendered[:12]} ({args.commit}), not the run's "
+              f"{commit[:12]}")
+    say(f"the publication of bngsim {version} will render the results measured at "
+        f"{commit[:12]} with the code of {rendered[:12]} ({args.commit})")
+    if git(repo, "merge-base", commit, rendered, check=False) != commit:
+        say(f"note: {rendered[:12]} does not have {commit[:12]} in its history")
+    return 0
+
+
+def publish_commit(repo: Path, base: Any, args: argparse.Namespace) -> str:
+    """The commit whose code renders the publication: the run's own, unless another is
+    asked for with ``--commit`` or carried in the run's manifest (``publish_commit``,
+    set by ``publish-commit``, which is what the autopilot reads since it runs publish
+    with no arguments of its own).
+
+    The results are the run's whatever this is -- a publication worktree holds the
+    run's records and only the code that presents them -- so this is for a presentation
+    fix that landed after the run began. It is not a way to re-judge: newer code that
+    changes a verdict or a job's definition stales the run's results, and `bench
+    publish` then refuses them as not current, which is the right answer and says so.
+    """
+    commit = base.manifest["commit"]
+    ref = getattr(args, "commit", None) or base.manifest.get("publish_commit")
+    if not ref:
+        return commit
+    rendered = git(repo, "rev-parse", "--verify", f"{ref}^{{commit}}", check=False)
+    if not rendered:
+        raise DriverError(f"--commit {ref}: no such commit in {repo}")
+    if rendered == commit:
+        return commit
+    if git(repo, "merge-base", commit, rendered, check=False) != commit:
+        say(f"note: {rendered[:12]} ({ref}) does not have the run's commit {commit[:12]} in its "
+            "history: the code publishing these results is not a later version of the code that "
+            "measured them")
+    say(f"publishing the results measured at {commit[:12]} with the code of {rendered[:12]} "
+        f"({ref}); if a suite is refused as not current, that code judges it differently and the "
+        "override is the wrong tool for it")
+    return rendered
+
+
 def cmd_publish(args: argparse.Namespace) -> int:
     """Every complete suite (``bench publish``), the standards sets, parameter
     sharding and every complete sweep (``bench sweep publish``), on a new branch,
@@ -4119,9 +4185,15 @@ def cmd_publish(args: argparse.Namespace) -> int:
     if run is not None and sweeps is not None and sweeps.manifest.get("commit") != commit:
         say(f"note: the sweeps ran at {str(sweeps.manifest.get('commit'))[:12]}, the suites at "
             f"{commit[:12]}; the branch starts at the suites'")
+    rendered = publish_commit(repo, base, args)
     on_main = sweeps_on_main(repo, f"{args.remote}/main", version) if sweeps is not None else set()
-    git(repo, "worktree", "add", "--quiet", "-b", branch, str(pub), commit)
+    git(repo, "worktree", "add", "--quiet", "-b", branch, str(pub), rendered)
     body: list[str] = []
+    if rendered != commit:
+        body += [f"The results are the run's, measured at `{commit[:12]}`. This publication is "
+                 f"rendered with `{rendered[:12]}`, which the run predates: only how a result is "
+                 "presented differs, never what was measured. Every suite and sweep published "
+                 "here was still judged complete and current under that code.", ""]
     if run is not None:
         body += _publish_suites(run, pub, version, prepared) or []
     pending: list[tuple[str, str]] = []
@@ -4858,8 +4930,22 @@ def main(argv: list[str] | None = None) -> int:
                         "once they are complete after the suites were published")
     p.add_argument("--sweeps", help="comma-separated sweeps to publish (default: every one "
                                     "the run launched)")
+    p.add_argument("--commit", help="render the publication with this commit's code instead of "
+                                    "the run's (the results are the run's either way): for a "
+                                    "presentation fix that landed after the run began. A suite "
+                                    "that code judges differently is refused as not current")
     p.add_argument("--here", action="store_true", help=argparse.SUPPRESS)
     p.set_defaults(fn=cmd_publish)
+
+    p = sub.add_parser(
+        "publish-commit", help="record the commit whose code is to render this run's publication "
+                               "(what publish --commit takes, kept in RUN.json so the autopilot's "
+                               "publish uses it too)")
+    common(p)
+    p.add_argument("version")
+    p.add_argument("commit", nargs="?", help="a commit or ref; omit to go back to the run's own")
+    p.add_argument("--run")
+    p.set_defaults(fn=cmd_publish_commit)
 
     p = sub.add_parser("estimate", help="what a run costs, from the jobs' estimates")
     p.add_argument("--root", default=str(REPO), help="the checkout whose jobs to estimate")
