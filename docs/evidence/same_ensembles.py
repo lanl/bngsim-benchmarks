@@ -1,8 +1,9 @@
-"""Whether two published snapshots of a stochastic job ran the same ensembles.
+"""Whether two runs of a stochastic job ran the same ensembles.
 
-    python3 docs/evidence/same_ensembles.py OLD_SNAPSHOT NEW_SNAPSHOT PROBLEM [SETTING]
+    python3 docs/evidence/same_ensembles.py OLD NEW PROBLEM [SETTING]
 
-Reads each snapshot's ``jobs/ssa/PROBLEM/*/SETTING/correctness.json`` and prints, for each
+Each of OLD and NEW is a published snapshot, a release run's worktree, or a results
+directory. Reads each one's ``ssa/PROBLEM/*/SETTING/correctness.json`` and prints, for each
 engine, its version in both and whether its ensemble's final means and variances are the
 same to the last digit, then each reference's verdict against BNGsim in both (its worst
 cell, z, cells flagged and p). A verdict that is the same to the last digit, beside a
@@ -18,8 +19,17 @@ from pathlib import Path
 
 
 def record(snapshot: Path, problem: str, setting: str) -> dict:
-    [path] = sorted((snapshot / "jobs" / "ssa" / problem).glob(f"*/{setting}/correctness.json"))
-    return json.loads(path.read_text(encoding="utf-8"))
+    """The job's record, under a published snapshot (``jobs/``), a release run's worktree
+    (``results/``), or a results directory itself."""
+    for root in (snapshot / "jobs", snapshot / "results", snapshot):
+        found = sorted((root / "ssa" / problem).glob(f"*/{setting}/correctness.json"))
+        if len(found) > 1:
+            raise SystemExit(f"{len(found)} records match ssa/{problem}/*/{setting} under "
+                             f"{snapshot}; name one setting, not a pattern:\n  "
+                             + "\n  ".join(str(p) for p in found))
+        if found:
+            return json.loads(found[0].read_text(encoding="utf-8"))
+    raise SystemExit(f"no ssa/{problem}/*/{setting}/correctness.json under {snapshot}")
 
 
 def version(rec: dict, engine: str) -> str:
