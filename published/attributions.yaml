@@ -5,6 +5,11 @@
 # bngsim_issue columns, each snapshot's README, published/README.md and
 # published/reference-failures.md). A verdict is never changed by it: a row keeps its
 # status and a job its outcome. Every entry needs evidence a reader can follow.
+#
+# An issue filed in another project is recorded in upstream/filed.yaml, which the
+# ledger reads; an `issues` entry here names one only when it is in this repository
+# -- about how we record a row rather than about an engine -- and so has no kit
+# there. Without a url an entry is a lead, and its `status` says what to check.
 schema: 1
 
 # A DIFF the evidence puts on the reference (wrong: reference) or on a convention the
@@ -309,12 +314,42 @@ issues:
     about: bngsim
     status: "check: reproduce one timeout and one cc1 out-of-memory model; decide whether this is a codegen scaling bug or a resource limit to record"
     error: "CodegenBuildError|cc1: out of memory"
+  # Checked 2026-12-21: AMICI fails the same way on four of the five models
+  # (its status -42 *is* CVODE's CV_FIRST_SRHSFUNC_ERR), so the derivative does not
+  # exist at the initial state and nothing goes upstream. Evidence:
+  # docs/evidence/sensitivity_without_a_derivative.md.
   - summary: >-
       The compiled forward-sensitivity right-hand side returns a non-finite value at
-      t = 0 where the model's rates and species are finite
+      t = 0 where the model's rates and species are finite -- and AMICI's does too,
+      with the same CVODE flag, so the derivative does not exist there
     about: bngsim
-    status: "check: minimize one model (BIOMD0000000053 is the smallest) and file the codegen/sensitivity defect if the finite-rate claim holds"
+    url: https://github.com/lanl/bngsim-benchmarks/issues/285
     error: "CV_FIRST_SRHSFUNC_ERR|compiled sensitivity RHS returned a non-finite"
+  # The same five models in the AMICI sweep. A sweep row carries the *other* engine's
+  # error (sweep_report.reviewed_cells), which here is AMICI's own failure at the same
+  # point, so the pattern above does not reach these rows and this entry names them.
+  - summary: >-
+      The same five models in the AMICI pair, where the row carries AMICI's failure at
+      the same point rather than BNGsim's
+    about: bngsim
+    url: https://github.com/lanl/bngsim-benchmarks/issues/285
+    suites: ["amici-sens-sbml"]
+    problems: ["biomd0000000451", "biomd0000000719", "biomd0000000849",
+               "biomd0000000873", "biomd0000000952"]
+    error: "status -42|status -1|SBML extensions are currently not supported"
+  # The output grid ends exactly on a breakpoint one of the parameters sets, where the
+  # left derivative is 0 and there is no right one: the rate rule is a piecewise over
+  # time windows with no otherwise, so past the last window the model has no value.
+  # A horizon of 9.999 differentiates the same model fine (the evidence file probes
+  # 9.999, 10.0 and 10.01).
+  - summary: >-
+      A forward sensitivity reads nan at the one output point that is exactly the value
+      of the parameter whose column it is, where the rate law branches on time
+    about: bngsim
+    url: https://github.com/lanl/bngsim-benchmarks/issues/285
+    suites: ["settings-sens-sbml", "amici-sens-sbml"]
+    problems: ["biomd0000000527"]
+    error: "Forward sensitivity returned a non-finite value"
   - summary: >-
       The ODE run stops on the surface of a state-dependent rate-law switch
       (the L-type calcium-channel model at t = 18.5 is the repeatable case)

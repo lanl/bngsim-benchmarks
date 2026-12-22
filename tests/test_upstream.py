@@ -117,9 +117,46 @@ def test_a_screening_finding_takes_the_filed_issues_that_match_it(tmp_path):
                                "not_filed": 1, "to_check": 0}]
 
 
+OWN_REPO = "https://github.com/lanl/bngsim-benchmarks/issues/"
+
+
+def test_a_sensitivity_with_no_derivative_names_the_issue_that_explains_it():
+    # Two classes of row where the quantity asked for does not exist at the point asked
+    # for: the sensitivity RHS at t = 0 (AMICI fails identically) and an output point
+    # that is exactly the breakpoint its parameter sets. Until the records say so
+    # themselves, each row names #285 and the evidence beside it (#285, #280's sibling).
+    notes = attribution.load(REPO / "published")
+    issue = "https://github.com/lanl/bngsim-benchmarks/issues/285"
+
+    def seen(suite, problem, engine, error):
+        row = {"suite": suite, "problem": problem, "setting": "auto", "engine": engine,
+               "status": "failed", "error": error}
+        return attribution.annotate(notes, row).get("bngsim_issue")
+
+    assert seen("settings-sens-sbml", "biomd0000000527", "bngsim-settings",
+                "SimulationError: Forward sensitivity returned a non-finite value: 1 nan "
+                "cell(s) at the first affected output point t=10") == issue
+    assert seen("settings-sens-sbml", "biomd0000000719", "bngsim-settings",
+                "SimulationError: CVODE integration failed at t=0.153000 with flag=-42 "
+                "(CV_FIRST_SRHSFUNC_ERR)") == issue
+    # The AMICI pair's row carries AMICI's own failure at the same point.
+    assert seen("amici-sens-sbml", "biomd0000000451", "amici",
+                "RuntimeError: AMICI simulation failed with status -42") == issue
+    assert seen("amici-sens-sbml", "biomd0000000849", "amici",
+                "SBMLException: SBML extensions are currently not supported!") == issue
+    # Another model's unrelated failure is not explained by it.
+    assert seen("settings-sens-sbml", "biomd0000000001", "bngsim-settings",
+                "RuntimeError: something else") is None
+    assert (REPO / "docs" / "evidence" / "sensitivity_without_a_derivative.md").is_file()
+
+
 def test_filed_issues_live_in_the_registry_not_in_attributions():
     data = yaml.safe_load((REPO / "published" / attribution.FILE).read_text(encoding="utf-8"))
-    assert [i for i in data.get("issues") or [] if i.get("url")] == []
+    # An issue filed in another project belongs in upstream/filed.yaml, which the ledger
+    # reads; an issue in this repository -- about how we record a row rather than about
+    # an engine -- has no kit and no place there, so a row may name it here.
+    assert [i for i in data.get("issues") or []
+            if i.get("url") and not str(i["url"]).startswith(OWN_REPO)] == []
     filed = {e["url"] for e in upstream.load_filed(REPO)}
     for s in data.get("screening") or []:
         if str(s.get("issue", "")).startswith("https://"):
