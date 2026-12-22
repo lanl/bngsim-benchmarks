@@ -186,6 +186,17 @@ SWEEPS: dict[str, Sweep] = {s.name: s for s in (
     Sweep("bngsim-bng3-sbml", "BNGsim vs BioNetGen 3: ODE on BioModels SBML, through the "
           "network derived from it", "biomodels", "ode", "bng3",
           arbiters=("roadrunner", "copasi")),
+    # SciPy has solvers and no models, so it is paired twice (capabilities/scipy_ode.py):
+    # on the network's equations written in NumPy by the harness, which checks BNGsim
+    # independently, and on BNGsim's own equations and Jacobian, which does not but is the
+    # fastest way of using SciPy that was tried. Studies of one SciPy release, not part
+    # of a BNGsim release.
+    Sweep("scipy-net", "BNGsim vs SciPy: ODE on BNG .net networks, SciPy's LSODA on their "
+          "equations written in NumPy", "bngl-ode", "ode", "scipy",
+          arbiters=("run_network", "copasi"), once=True),
+    Sweep("scipy-bngsim-rhs-net", "BNGsim vs SciPy: ODE on BNG .net networks, SciPy's LSODA "
+          "on BNGsim's own equations and Jacobian", "bngl-ode", "ode", "scipy_bngsim_rhs",
+          arbiters=("run_network", "copasi"), once=True),
     Sweep("bngsim-nfsim", "BNGsim's NFsim (nf_reject) vs standalone NFsim, as BioNetGen runs "
           "it: network-free on BNG-XML", "bngl-nf", "nf", "nfsim",
           arbiters=("run_network",), cross_checks=("nf_exact",), system="nf_reject"),

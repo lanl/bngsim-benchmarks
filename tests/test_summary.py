@@ -210,6 +210,30 @@ def test_the_copasi_sweep_has_its_own_figure(tmp_path):
     assert "COPASI warm solve (s)" in files[path]
 
 
+def test_the_scipy_sweeps_share_a_figure(tmp_path):
+    ok = {"outcome": "PASS", "timing": "PASS",
+          "other_solve_s": "0.2", "bngsim_solve_s": "0.1"}
+    _sweep_rows(tmp_path, "scipy-net", [ok])
+    _sweep_rows(tmp_path, "scipy-bngsim-rhs-net", [ok])
+    files = plots.generated(tmp_path)
+    path = tmp_path / "sweeps" / plots.FIGURE_DIR / "scipy-parity.svg"
+    assert set(files) == {path}
+    # One panel each, named by whose equations SciPy solves and with which of its solvers.
+    for text in ("scipy-net: equations in NumPy", "scipy-bngsim-rhs-net: BNGsim's equations",
+                 "SciPy solve_ivp warm solve (s)", "SciPy odeint warm solve (s)"):
+        assert text in files[path]
+
+
+def test_the_scipy_sweeps_are_told_apart_in_the_results_table(tmp_path):
+    from bench import present
+
+    pairs = {sweep: (column, what) for sweep, column, _, _, what in present.SWEEP_PAIRS}
+    assert pairs["scipy-net"][0] == pairs["scipy-bngsim-rhs-net"][0] == "scipy"
+    assert "NumPy" in pairs["scipy-net"][1]
+    assert "BNGsim's equations" in pairs["scipy-bngsim-rhs-net"][1]
+    assert present.COLUMNS["scipy"] == "SciPy" and "SciPy" in present.KEY
+
+
 def test_the_amici_figure_plots_plain_ode_from_the_sensitivity_sweeps_until_its_own(
         tmp_path):
     ok = {"outcome": "PASS", "timing": "PASS"}

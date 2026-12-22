@@ -131,6 +131,14 @@ amici = "==1.3.0"
 # BNG3's own solvers (its `native` backend), never its optional BNGsim backend
 # (see ode.py).
 bionetgen = "==3.0.0a1"
+# SciPy, the other engine of the SciPy sweeps (`scipy-net`, `scipy-bngsim-rhs-net`;
+# lanl/bngsim-benchmarks#292): its LSODA, on equations the harness hands it (see
+# capabilities/scipy_ode.py). BASICO already pulls SciPy in, but what the sweeps
+# measure is pinned here, exactly. 2.0.0rc1 (2026-12-20) is a release candidate:
+# move this to 2.0.0 when it is final, before anything measured on it is published.
+# No other engine solves with it: BASICO and PEtab import it, and BNGsim only for a
+# sparse matrix a caller asks for.
+scipy = "==2.0.0rc1"
 # The SWIG every AMICI build in this environment uses: AMICI requires `swig` from
 # PyPI, whose `bin/swig` and `bin/swig4.0` replace the conda ones, so this is the
 # SWIG its core's build finds (CMake takes `swig4.0`; the build is not isolated:

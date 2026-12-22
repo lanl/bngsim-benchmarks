@@ -63,7 +63,7 @@ FIGURE_DIR, FOREST = "figures", "speedups.svg"
 # engine is a column by its family (``attribution.family``); PyBioNetFit's legacy
 # backend runs BioNetGen's run_network, so fit-net's comparison is in that column.
 COLUMNS = {c: S.SIMULATORS[c] for c in ("run_network", "roadrunner", "copasi", "amici",
-                                          "nfsim", "bng3")}
+                                          "nfsim", "bng3", "scipy")}
 COLUMN_OF = {"bionetgen": "run_network"}
 # Any simulator can be the one compared against (the HTML report's "compare against"):
 # BNGsim, or a reference by its column.
@@ -704,6 +704,10 @@ SWEEP_PAIRS = (
      "forward sensitivities"),
     ("bngsim-bng3-net", "bng3", "other_solve_s", "bngsim_solve_s", "ODE"),
     ("bngsim-bng3-sbml", "bng3", "other_solve_s", "bngsim_solve_s", "ODE"),
+    ("scipy-net", "scipy", "other_solve_s", "bngsim_solve_s",
+     "ODE, SciPy's equations in NumPy"),
+    ("scipy-bngsim-rhs-net", "scipy", "other_solve_s", "bngsim_solve_s",
+     "ODE, both on BNGsim's equations"),
 )
 CORPORA = {"biomodels": "BioModels (SBML)", "bngl-ode": "BNGL models (.net)",
            "bngl-ssa": "BNGL models (.net)", "bngl-nf": "BNGL models (BNG-XML)",
@@ -879,6 +883,8 @@ KEY = {
                IN_PROCESS),
     "AMICI": ("amici", "an SBML simulator that compiles each model to C++ (ODE, "
                        "sensitivities, steady state)", IN_PROCESS),
+    "SciPy": ("scipy", "Python's general ODE solvers (LSODA), which read no model: given "
+                       "each network's equations in NumPy, or BNGsim's own", IN_PROCESS),
     "PyBioNetFit + BNGsim": (BNGSIM, "the PyBioNetFit fitting program, with BNGsim "
                                      "simulating the model", "PyBioNetFit's own runs"),
     "PyBioNetFit + BioNetGen 2": ("bionetgen", "the PyBioNetFit fitting program, with "

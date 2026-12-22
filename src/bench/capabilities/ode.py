@@ -2429,6 +2429,15 @@ def run_cross_format(job: Job, problem: Problem, ctx: dict[str, Any]) -> dict[st
     return rec
 
 
+def pair_engines() -> dict[str, type]:
+    """The engines a sweep pairs with BNGsim on a ``.net`` and no suite compares it
+    with (SciPy). Apart from ``REFERENCE_ENGINES``, whose names are every ODE suite
+    job's id (``engines_id``): a new one there reruns every suite's jobs."""
+    from .scipy_ode import ENGINES
+
+    return ENGINES
+
+
 def _build_reference(name: str, prep: dict[str, Any], *, sparse: bool,
                      out_prefix: Path, timeout: float):
     """Construct one reference engine from the prepared artifacts."""
@@ -2440,7 +2449,7 @@ def _build_reference(name: str, prep: dict[str, Any], *, sparse: bool,
         if cls.INPUT == "derived":
             return cls(prep["derived"], prep["proto"], out_prefix, timeout=timeout)
         return cls(prep["sbml"], prep["species_ids"], prep["proto"])
-    cls = REFERENCE_ENGINES[name]
+    cls = REFERENCE_ENGINES.get(name) or pair_engines()[name]
     if cls.INPUT == "net":
         return cls(prep["net"], prep["proto"], out_prefix, sparse=sparse, timeout=timeout)
     return cls(prep["sbml"], prep["species_names"], prep["name_to_id"], prep["proto"])
@@ -2457,6 +2466,8 @@ BUILD_STAGE = {
     "copasi": "SBML load",
     "amici": "SBML import + C++ compile",
     "bng3": "read .net + solve (in-process)",
+    "scipy": "read .net + write its equations in NumPy",
+    "scipy_bngsim_rhs": "BNGsim load + first Jacobian",
 }
 
 

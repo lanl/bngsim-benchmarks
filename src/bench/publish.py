@@ -908,13 +908,14 @@ def snapshot_extra_tables(path: Path) -> dict[str, list[dict]]:
 # Engines every manifest names, from each record's environment.
 ENGINES = ("bionetgen", "roadrunner", "copasi", "amici")
 # Engines a manifest names only where the suite uses them, after ENGINES.
-USED_ENGINES = ("nfsim", "bng3", "antimony", "petab")
+USED_ENGINES = ("nfsim", "bng3", "scipy", "antimony", "petab")
 
 
 def _used_engines(rec: dict[str, Any]) -> dict[str, Any]:
     """The USED_ENGINES one record's job used, with the version it ran: NFsim (the
-    binary BioNetGen bundles) and BNG3 where the job's engines name them, Antimony where its input was converted with it, PEtab where its
-    definition keys on it."""
+    binary BioNetGen bundles), BNG3 and SciPy where the job's engines name them,
+    Antimony where its input was converted with it, PEtab where its definition keys on
+    it."""
     parts = str(rec.get("job_id") or "").split("/")
     named = set(parts[2].split("-")) if len(parts) > 2 else set()
     definition = ((rec.get("key_parts") or {}).get("job") or {}).get("definition") or {}
@@ -925,6 +926,8 @@ def _used_engines(rec: dict[str, Any]) -> dict[str, Any]:
         out["nfsim"] = (environment.get("nfsim") or {}).get("version")
     if "bng3" in named:
         out["bng3"] = (environment.get("bng3") or {}).get("version")
+    if any(attribution.family(n) == "scipy" for n in named):
+        out["scipy"] = (environment.get("scipy") or {}).get("version")
     conversion = definition.get("input")
     if isinstance(conversion, dict) and "antimony" in conversion:
         out["antimony"] = conversion["antimony"]
