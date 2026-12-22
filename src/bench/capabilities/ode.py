@@ -36,8 +36,9 @@ The correctness job records a verdict of BNGsim against *each* reference and
 passes only when BNGsim agrees with every one -- a genuine cross-engine check. A
 reference agrees only when bngsim's own deterministic verdict (``parity_core.differ``,
 vendored unmodified) passes AND a per-species check does, which judges every compared
-species against its own peak, with a floor tied to the protocol's atol (see
-``species_check`` and the constants beside ``VERDICT_VERSION``). The job stores the
+species with signal against its own peak, with a floor tied to the protocol's atol and
+no verdict on a species whose whole range sits at that floor (see ``species_check`` and
+the constants beside ``VERDICT_VERSION``). The job stores the
 trajectories it compared, so a verdict change is re-scored (``rescore``) rather than
 re-simulated. The timing job
 interleaves all the engines round-robin in one drift-cancelling run (``bench.timing``)
@@ -430,9 +431,11 @@ def _copasi_check_steps(dm, proto: dict[str, Any]) -> None:
 # never judged: of the ode-sbml suite it judged 1 of Nishio 2008's 59 compared
 # species and 16 of Smith 2013's 105, and passed AMICI on Smith although AMICI never
 # gave the first of its two insulin doses. The per-species check judges every species
-# on its own scale: its worst disagreement over the run against the larger of
-# SPECIES_TOL of its own peak (over both engines) and SPECIES_ATOL_FACTOR times the
-# protocol's atol.
+# with signal on its own scale: its worst disagreement over the run against the larger
+# of SPECIES_TOL of its own peak (over both engines) and SPECIES_ATOL_FACTOR times the
+# protocol's atol. A species whose peak does not clear SPECIES_FLOOR_SIGNAL floors has
+# no signal to judge and is left out (``n_judged``); a non-finite value is judged
+# whatever its peak, since it has no magnitude to be at the floor with.
 #
 # Calibrated on the ode-net and ode-sbml suites (docs/DESIGN.md §6.4):
 # - SPECIES_TOL = 1e-2, the vendored movement gate's own ceiling, now on every
@@ -2783,7 +2786,11 @@ def species_check(a: np.ndarray, b: np.ndarray, atol: float, *,
     # there is nothing there to compare, and the worst cell is taken among the species that
     # are judged, so it names one the check actually decided. Where none is judged, the
     # worst is still reported for diagnosis and ``n_judged`` is 0.
-    judged = peak > SPECIES_FLOOR_SIGNAL * floor
+    # A non-finite value is always judged: ``peak`` is built from the finite values alone,
+    # so a species the reference reports as nan or inf contributes nothing to its own peak
+    # and would otherwise be skipped as "at the floor" -- it has no magnitude to be at the
+    # floor with, and the rule above this one is that it always fails.
+    judged = (peak > SPECIES_FLOOR_SIGNAL * floor) | ~np.isfinite(err)
     fails = (score > 1.0) & judged
     j = int(np.argmax(np.where(judged, score, -np.inf)) if judged.any() else np.argmax(score))
     names = list(species) if species is not None else [f"#{k}" for k in range(a.shape[1])]
@@ -3042,7 +3049,7 @@ def refute(verdicts: dict[str, Any], refs: dict[str, np.ndarray], configs: dict[
 def _check_summary(check: dict[str, Any]) -> dict[str, Any]:
     """A per-species check as an informational field beside a decision it does
     not take part in (the faithfulness and sparse checks)."""
-    return {k: check.get(k) for k in ("passed", "n_fail", "floor", "tol", "worst")}
+    return {k: check.get(k) for k in ("passed", "n_fail", "floor", "tol", "n_judged", "worst")}
 
 
 def _sparse_species_check(sparse: np.ndarray, dense: np.ndarray, proto: dict[str, Any],

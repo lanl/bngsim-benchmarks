@@ -1082,12 +1082,25 @@ only when two checks both pass.
    run_network and libRoadRunner report round-off of 1e-26 to 1e-25, against an atol
    of 1e-12. That is 100% of the reference's own peak, but it is not a disagreement.
 
+   A third clause follows from the same reasoning: **a species whose peak does not clear
+   3 floors is not judged at all.** Its whole range sits at the magnitude the floor
+   declares untrustworthy, so one engine holding zero where the other holds noise would
+   read as a full-amplitude error — the floor bounds the *difference*, but nothing bounds
+   it against a peak that is itself at the floor. Calibrated over the 5,217 comparisons of
+   the bngsim 0.21.0 run: 96 of the 98 failures are on a species above ten floors and 94
+   above a hundred, the nearest real failure is at 49.6 floors, and the only two inside
+   three floors are the artifact this clause removes (bench #293). A non-finite value is
+   judged whatever its peak, since the peak is built from the finite values alone and a
+   nan has no magnitude to be at the floor with.
+
 Each reference's verdict records both checks:
 
 - the vendored verdict's counts, and its pass as `vendored_passed`;
 - the per-species check's worst species, with its error, its peak, what it was
   allowed, and the time of its worst cell;
-- how many species failed, and how many sat at the floor.
+- how many species failed, how many sat at the floor, and how many were judged at all
+  (`n_judged`, with the `floor_signal` it used). Where `n_judged` is 0 the check decided
+  nothing, and the `worst` beside it is the worst cell of a species it did not judge.
 
 `passed` is true only when both checks pass.
 

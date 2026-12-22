@@ -345,6 +345,22 @@ def test_a_species_with_no_signal_above_the_floor_is_not_judged():
     assert check["worst"]["species"] == "#0"
 
 
+def test_a_non_finite_value_is_judged_whatever_its_peak():
+    # The floor-signal rule must not swallow the rule above it: `peak` is built from the
+    # finite values alone, so a species the reference reports as nan contributes nothing to
+    # its own peak and would be skipped as "at the floor". It has no magnitude to be at the
+    # floor with. Found in review of bench #293.
+    atol = 1e-12
+    for bad in (np.nan, np.inf):
+        a, b = _decay(), _decay()
+        a[:, 1] = 0.0
+        b[:, 1] = bad
+        check = ode.species_check(a, b, atol)
+        assert check["passed"] is False, bad
+        assert check["n_fail"] == 1, bad
+        assert check["worst"]["species"] == "#1", bad
+
+
 def test_a_species_just_above_the_floor_is_still_judged():
     # The rule must not swallow a species with real signal: the nearest real failure in
     # the 0.21.0 run sits at 49.6 floors, so an order of magnitude above the cut must fail.
