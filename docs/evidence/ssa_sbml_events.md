@@ -277,13 +277,87 @@ telomere_uncapping_checkpoint_proctor2007
   fires the 3600 s event late.
 - **libRoadRunner 2.12.0, member 9**: its ensemble moved slightly. 16 of 53 species
   differ at t = 43200, each by less than 0.05 in its mean. Its DIFF is the one attributed:
-  5 mean cells flagged, the worst recovery at t = 432 (z 59.97, against 59.93).
+  5 mean cells flagged, the worst recovery at t = 432 (z 59.97, against 59.93). The 0.20.0
+  publication was re-cut on 2026-12-16 after this job ran again, and the snapshot that
+  shipped carries z 59.76 for it, on the same 5 cells; BNGsim's and COPASI's ensembles are
+  the same in both cuts. The 0.21.0 re-check below gives a third value at this one version,
+  which is the point of it.
 - **COPASI 4.49.313, member 9**: its ensemble and its verdict are 4.49.312's. It still fires
   on whole-number thresholds.
 
 Each DIFF is attributed again for the new reference version in
 [published/attributions.yaml](../../published/attributions.yaml), and the member 9 entries
 name BNGsim 0.20.0.
+
+## Re-check on the bngsim 0.21.0 run
+
+The bngsim 0.21.0 release run (harness de8bcaa, 2026-12-22) ran the same references as
+0.20.0, libRoadRunner 2.12.0 and COPASI 4.49.313, and both members read DIFF again. Member 9
+is the run's one `needs_human`: every reference that runs there disagrees with BNGsim, so the
+member 9 entries hold only for the BNGsim versions they name. `same_ensembles.py` answers
+whether 0.21.0 is one of them, from the published snapshot and the run's own records, with no
+new run:
+
+    python3 docs/evidence/same_ensembles.py published/ssa-sbml/bngsim-0.20.0-ffa0ddc5ec43 \
+        /vast/projects/antigenaut/users/wish/bngsim-release/run-bngsim-0.21.0 \
+        mirna_positive_feedback_osteoarthritis_proctor2017
+    python3 docs/evidence/same_ensembles.py published/ssa-sbml/bngsim-0.20.0-ffa0ddc5ec43 \
+        /vast/projects/antigenaut/users/wish/bngsim-release/run-bngsim-0.21.0 \
+        telomere_uncapping_checkpoint_proctor2007
+
+```
+mirna_positive_feedback_osteoarthritis_proctor2017
+  bngsim 0.20.0 -> 0.21.0: final means and variances the same
+  copasi 4.49.313 -> 4.49.313: final means and variances the same
+  roadrunner 2.12.0 -> 2.12.0: final means and variances the same
+  copasi vs bngsim:
+    old: PASS, worst miR_gene_TF1 mean at t = 4320.0, z 3.002299890495274, flagged 0 mean / 0 variance, p 0.43478260869565216
+    new: PASS, worst miR_gene_TF1 mean at t = 4320.0, z 3.002299890495274, flagged 0 mean / 0 variance, p 0.43478260869565216  (the same)
+  roadrunner vs bngsim:
+    old: DIFF, worst TF1_mRNA mean at t = 3744.0, z 6.411461357402222, flagged 1 mean / 0 variance, p 0.0005
+    new: DIFF, worst TF1_mRNA mean at t = 3744.0, z 6.411461357402222, flagged 1 mean / 0 variance, p 0.0005  (the same)
+telomere_uncapping_checkpoint_proctor2007
+  bngsim 0.20.0 -> 0.21.0: final means and variances the same
+  copasi 4.49.313 -> 4.49.313: final means and variances the same
+  roadrunner 2.12.0 -> 2.12.0: final means and variances DIFFERENT
+  copasi vs bngsim:
+    old: DIFF, worst budscar mean at t = 39744.0, z 86.42974643176315, flagged 2990 mean / 1266 variance, p 0.0005
+    new: DIFF, worst budscar mean at t = 39744.0, z 86.42974643176315, flagged 2990 mean / 1266 variance, p 0.0005  (the same)
+  roadrunner vs bngsim:
+    old: DIFF, worst recovery mean at t = 432.0, z 59.75810105373661, flagged 5 mean / 0 variance, p 0.0005
+    new: DIFF, worst recovery mean at t = 432.0, z 59.83597200362681, flagged 5 mean / 0 variance, p 0.0005
+```
+
+- **BNGsim 0.21.0 ran 0.20.0's ensembles**, on both members: final means and variances the
+  same to the last digit, from the same seeds. 0.21.0 changed BNGsim's codegen defaults, and
+  its SSA sampling on these two models is unchanged by them. So the independent exact SSA's
+  agreement with BNGsim (p 0.14 on member 4, p 0.10 on member 9) holds for 0.21.0, and
+  nothing here needs the SSA run again.
+- **COPASI 4.49.313, member 9**: its ensemble did not change, and its verdict against BNGsim
+  reproduces to the last digit -- budscar at t = 39744, z 86.42974643176315, 2990 of 4284
+  tested mean cells flagged. A verdict identical over that many cells is the strongest
+  statement available without a new reference run that neither its ensemble nor BNGsim's
+  moved anywhere the test looks. It still fires on whole-number thresholds, and budscar, the
+  division count, is still 13.1 where the independent SSA gives 7.77, BNGsim 7.76 and
+  libRoadRunner 7.77, against the curators' 8.
+- **libRoadRunner 2.12.0, member 9**: its ensemble moved again, at a version that did not.
+  The DIFF is the attributed one -- 5 mean cells flagged, the worst `recovery` at t = 432 --
+  and its z is now the third value this one version has given on these seeds: 59.97 (the
+  publication cut of 2026-12-15), 59.76 (the 0.20.0 snapshot that shipped, re-cut 12-16 after
+  the job ran again) and 59.84 (this run). BNGsim's and COPASI's ensembles are identical
+  across all three. An ensemble that moves when the model, the seeds, the engine version and
+  the harness all stay put is reading something outside them, which is what the attribution
+  says it reads: `resetAll()` does not clear a trigger's last value, so each trajectory starts
+  from the state the one before it left behind and the ensemble depends on the order its
+  trajectories ran in. This run is evidence for the cause, not just a re-check of it.
+- **libRoadRunner 2.12.0, member 4**: ensemble and verdict unchanged from the published
+  0.20.0 snapshot (TF1_mRNA at t = 3744, z 6.411461357402222, one cell). It still fires the
+  3600 s event late. COPASI agrees with BNGsim there (p 0.43, unchanged), so that member's
+  entry stands on its own whatever BNGsim returns.
+
+The member 9 entries in [published/attributions.yaml](../../published/attributions.yaml) name
+BNGsim 0.21.0 alongside 0.20.0 on the strength of the first point above. No upstream filing
+is new: both causes were filed from the 0.19.0 run.
 
 ## Upstream
 
