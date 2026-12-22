@@ -60,13 +60,33 @@ def netgen_bngl(text: str, netgen_call: str) -> str:
         text = text[: ends[-1].end()]
     # Join backslash continuations so a multi-line action is removed whole. As
     # BNG2.pl joins them: the next line appended as it is, with no space put in
-    # (a species graph continued after its "." must not be split by one).
-    text = re.sub(r"\\\s*\n", "", text)
+    # (a species graph continued after its "." must not be split by one), and
+    # *one* line, never the blank line after it and whatever follows that. A
+    # trailing backslash on a block's last statement is common ("...\", blank
+    # line, "end functions"), and swallowing both newlines glued `end functions`
+    # onto the statement -- BNG2.pl then said "begin block before end of previous
+    # block functions", which we recorded as its network generation failing
+    # (bench #283).
+    text = re.sub(r"\\[^\S\n]*\n", "", text)
     kept = [
         ln for ln in text.splitlines()
         if not _ACTION_LINE_RE.match(ln.strip()) or _KEEP_SETOPTION_RE.match(ln)
     ]
     return "\n".join(kept).rstrip() + "\n" + netgen_call.strip() + "\n"
+
+
+def bng2_failure(stderr: str, stdout: str) -> str:
+    """What BNG2.pl said when it gave up, in its own words.
+
+    BNG2.pl says why on an ``ABORT:`` or ``ERROR:`` line and *then* where, on a
+    line of its own ("  at line 49"), so the last line alone -- which is what we
+    kept -- is the location and never the reason (bench #270). The reason and
+    everything after it is kept instead; with neither marker, the last two lines,
+    which hold a location and whatever came before it."""
+    lines = [ln.strip() for ln in (stderr.strip() or stdout.strip()).splitlines() if ln.strip()]
+    said = [i for i, ln in enumerate(lines) if ln.startswith(("ABORT:", "ERROR:"))]
+    kept = lines[said[-1]:] if said else lines[-2:]
+    return " ".join(kept)
 
 
 def generate_network(
@@ -84,8 +104,8 @@ def generate_network(
     )
     seconds = time.perf_counter() - t0
     if proc.returncode != 0 or not net.exists():
-        tail = (proc.stderr.strip() or proc.stdout.strip()).splitlines()
-        raise RuntimeError(f"BNG2.pl network generation failed: {(tail[-1] if tail else '')[:300]}")
+        raise RuntimeError("BNG2.pl network generation failed: "
+                           f"{bng2_failure(proc.stderr, proc.stdout)[:400]}")
     return net, seconds
 
 
