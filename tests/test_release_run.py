@@ -2382,6 +2382,61 @@ def log_of(repo: Path, ref: str) -> str:
                           capture_output=True, text=True, check=True).stdout
 
 
+def test_publish_can_render_the_results_with_a_later_commit(tmp_path, shell, capsys):
+    # A presentation fix that landed after the run began: the results stay the run's,
+    # only the code that presents them is newer (bench #280). The publication says so.
+    run, _bench = launch_both(tmp_path, shell)
+    fake_publishers(shell)
+    home = tmp_path / "home"
+    repo = Path(json.loads((run / "RUN.json").read_text())["worktree"])
+    repo = Path(subprocess.run(
+        ["git", "-C", str(repo), "rev-parse", "--path-format=absolute", "--git-common-dir"],
+        capture_output=True, text=True, check=True).stdout.strip()).parent
+    ran_at = json.loads((run / "RUN.json").read_text())["commit"]
+    subprocess.run(["git", "-C", str(repo), "commit", "-q", "--allow-empty",
+                    "-m", "a later presentation fix"], check=True)
+    later = subprocess.run(["git", "-C", str(repo), "rev-parse", "HEAD"],
+                           capture_output=True, text=True, check=True).stdout.strip()
+
+    assert rr.main(["publish", "0.19.0", "--home", str(home), "--here",
+                    "--commit", later]) == 0
+    pub = home / "publish-bngsim-0.19.0"
+    # The branch starts at the later commit, not at the run's.
+    assert later != ran_at
+    assert subprocess.run(["git", "-C", str(pub), "merge-base", "--is-ancestor", later, "HEAD"],
+                          capture_output=True).returncode == 0
+    assert subprocess.run(["git", "-C", str(pub), "merge-base", "--is-ancestor", ran_at, "HEAD"],
+                          capture_output=True).returncode == 0  # it is ran_at's descendant
+    body = (run / rr.STATE / "PUBLISH-PR.md").read_text()
+    assert ran_at[:12] in body and later[:12] in body
+    assert "only how a result is presented differs" in body
+    assert f"measured at {ran_at[:12]} with the code of {later[:12]}" in capsys.readouterr().out
+
+
+def test_the_commit_that_renders_a_publication_is_kept_in_the_manifest(tmp_path, shell, capsys):
+    # The autopilot runs publish with no arguments of its own, so an unattended release
+    # is told through the manifest (bench #280).
+    run, _bench = launch_both(tmp_path, shell)
+    home = tmp_path / "home"
+    args = ["publish-commit", "0.19.0", "--home", str(home)]
+    assert rr.main([*args, "HEAD"]) == 0
+    kept = json.loads((run / "RUN.json").read_text())["publish_commit"]
+    repo = Path(json.loads((run / "RUN.json").read_text())["worktree"])
+    repo = Path(subprocess.run(
+        ["git", "-C", str(repo), "rev-parse", "--path-format=absolute", "--git-common-dir"],
+        capture_output=True, text=True, check=True).stdout.strip()).parent
+    assert kept == subprocess.run(["git", "-C", str(repo), "rev-parse", "HEAD"],
+                                  capture_output=True, text=True, check=True).stdout.strip()
+    # publish with nothing of its own reads it.
+    fake_publishers(shell)
+    assert rr.main(["publish", "0.19.0", "--home", str(home), "--here"]) == 0
+    assert f"with the code of {kept[:12]}" in capsys.readouterr().out
+    # And it can be taken back.
+    assert rr.main(args) == 0
+    assert "publish_commit" not in json.loads((run / "RUN.json").read_text())
+    assert rr.main([*args, "nope"]) == rr.ERROR
+
+
 def test_publish_commits_the_complete_sweeps_after_the_suites(tmp_path, shell, capsys):
     run, bench = launch_both(tmp_path, shell)
     bench.sweep_plan = PLAN

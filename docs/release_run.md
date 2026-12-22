@@ -17,6 +17,17 @@ disagreement the run finds that no one has explained yet.
 | 5. review | read the run report, the sweeps' report, `reports/dsmts-correctness.json` and `reports/discontinuity-correctness.json` | each disagreement that stands, each new reference failure |
 | 6. publish | `tools/release_run.py publish 0.19.0` | the results PR (suites, sweeps, standards sets and sharding). Publish runs the SBML semantic and sensitivity-conformance commands on a compute node first when their results are missing or stale. |
 
+A publication is cut at the run's own commit, so it presents the results with the code
+that measured them. When a *presentation* fix lands after the run began -- a column's
+wording, a heading, what a row is called -- `publish 0.19.0 --commit <ref>` renders the
+same results with that commit's code instead, and the pull request's body says which
+commit measured and which presented. For an unattended release, record it in the run
+first (`publish-commit 0.19.0 origin/main`): the autopilot runs `publish` with no
+arguments of its own and reads it from `RUN.json`; `publish-commit 0.19.0` with no
+commit takes it back. It is not a way to re-judge results: code that changes a verdict
+or a job's definition stales them, and `bench publish` then refuses them as not
+current.
+
 `tools/release_run.py go 0.19.0` does steps 2 and 3 in one command: it bumps, pushes the
 branch, opens the bump PR, and once the PR is merged launches the run (the suites and
 standards sets), then the sweeps (with `--merge-on-green`, it waits for the PR's CI and merges it
