@@ -243,6 +243,15 @@ pulse", ...) are carried in each entry as `bngsim_adjudication`, for triage, and
 applied**: every model runs the sweep's one protocol, and a DIFF is attributed by the
 sweep's own checks.
 
+Because they are not applied, the same handful of models disagree every release, and the
+triage is the same each time. Eight of them -- bursting oscillators, the Lorenz attractor, a
+host-parasite cycle -- are written up once in
+[docs/evidence/phase_sensitive_models.md](evidence/phase_sensitive_models.md), with the
+agreement-rate check that separates "a setting is broken" from "this model has no
+reproducible solution" (`docs/evidence/settings_agreement.py`, one command over a run's
+`results/sweeps`). Read that before triaging a settings DIFF; add to its table rather than
+re-deriving it.
+
 ## 3. Jobs, results and reports
 
 A sweep's jobs are generated from its corpus manifest, never from the problem specs:
