@@ -450,9 +450,13 @@ class _Judge:
 
 
 def _summary(v: dict[str, Any]) -> dict[str, Any]:
+    # ``n_judged`` travels with ``worst``: a species the check left unjudged can still be the
+    # worst cell, so a row reading passed with a full-amplitude ``worst`` needs the count that
+    # explains it (DESIGN section 6.4).
     sc = v.get("species_check") or {}
     return {"passed": v.get("passed"), "vendored_passed": v.get("vendored_passed"),
-            "worst": sc.get("worst"), "n_fail": sc.get("n_fail")}
+            "worst": sc.get("worst"), "n_fail": sc.get("n_fail"),
+            "n_judged": sc.get("n_judged"), "n_species": sc.get("n_species")}
 
 
 def run_correctness(job: Job, problem: Problem, ctx: dict[str, Any], sweep) -> dict[str, Any]:

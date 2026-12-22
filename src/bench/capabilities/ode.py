@@ -484,7 +484,15 @@ SPECIES_ATOL_FACTOR = 10.0
 #   failure is biomd0000000951's VIIIa at 49.6 floors, a 16x margin, and the 41 comparisons
 #   whose worst species is inside ten floors all pass already, so the rule costs no
 #   detection we make today (bench #293).
+# - SPECIES_FLOOR_REL = 1e-3, sens.VERDICT's floor_rel, the second axis. A species is left
+#   unjudged only when it is negligible on both: at the protocol's floor AND under this
+#   fraction of the largest species of its own model. Review of #293 found that the atol
+#   floor alone lets a model whose every species sits at the floor pass vacuously -- two
+#   engines differing by the full amplitude of every species, with nothing judged. The
+#   largest species of any model clears this fraction of itself, so at least one species is
+#   always judged and "nothing was judged" is not an answer the check can give.
 SPECIES_FLOOR_SIGNAL = 3.0
+SPECIES_FLOOR_REL = 1e-3
 
 
 def protocol(problem: Problem) -> dict[str, Any]:
@@ -2786,11 +2794,23 @@ def species_check(a: np.ndarray, b: np.ndarray, atol: float, *,
     # there is nothing there to compare, and the worst cell is taken among the species that
     # are judged, so it names one the check actually decided. Where none is judged, the
     # worst is still reported for diagnosis and ``n_judged`` is 0.
-    # A non-finite value is always judged: ``peak`` is built from the finite values alone,
-    # so a species the reference reports as nan or inf contributes nothing to its own peak
-    # and would otherwise be skipped as "at the floor" -- it has no magnitude to be at the
-    # floor with, and the rule above this one is that it always fails.
-    judged = (peak > SPECIES_FLOOR_SIGNAL * floor) | ~np.isfinite(err)
+    # A species is left unjudged only when it is negligible on BOTH axes: at the protocol's
+    # own floor (SPECIES_FLOOR_SIGNAL) *and* negligible beside the largest species of this
+    # model (SPECIES_FLOOR_REL). Either one alone is not enough. A species at 100 floors is
+    # well resolved however small it is beside its neighbours, and a model whose every
+    # species sits at the floor is one whose protocol does not resolve it -- there the
+    # largest species is still judged, which is what keeps "nothing was judged" from being
+    # an answer. The same two-floor reasoning the sensitivity comparison uses
+    # (``sensitivity.column_scale``: ``floor_rel * max_t |y|`` beside an atol floor, "the two
+    # floors stop a negligible column from being judged on its noise"), with its
+    # ``floor_rel``.
+    # A non-finite value is always judged: ``peak`` is built from the finite values alone, so
+    # a species the reference reports as nan or inf contributes nothing to its own peak and
+    # would otherwise look negligible -- it has no magnitude to be at a floor with, and the
+    # rule above this one is that it always fails.
+    judged = ((peak > SPECIES_FLOOR_SIGNAL * floor)
+              | (peak > SPECIES_FLOOR_REL * peak.max(initial=0.0))
+              | ~np.isfinite(err))
     fails = (score > 1.0) & judged
     j = int(np.argmax(np.where(judged, score, -np.inf)) if judged.any() else np.argmax(score))
     names = list(species) if species is not None else [f"#{k}" for k in range(a.shape[1])]

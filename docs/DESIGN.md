@@ -1104,8 +1104,9 @@ Each reference's verdict records both checks:
 
 `passed` is true only when both checks pass.
 
-**Calibration.** The two constants were set on the trajectories of the ode-net and
-ode-sbml correctness jobs.
+**Calibration.** The first two constants were set on the trajectories of the ode-net and
+ode-sbml correctness jobs; the two that decide whether a species is judged at all were added
+later and calibrated on the bngsim 0.21.0 run (bench #293).
 
 - **1e-2 of the peak** is the vendored movement gate's own ceiling, now applied to
   every species. Every comparison that should pass is inside it:
@@ -1124,11 +1125,29 @@ ode-sbml correctness jobs.
   zero. On the suites here, a species of a passing comparison is never further off
   than 1e-2 of its peak unless it is numerically zero: all such species are within
   2e-8 atol.
+- **3 floors (`SPECIES_FLOOR_SIGNAL`)** is how much signal a species needs before it is
+  judged at all. Over the 5,217 comparisons of the 0.21.0 run that carry this check, 96 of
+  the 98 failures are on a species above ten floors and 94 above a hundred; the nearest real
+  failure is at 49.6 floors, a 16× margin, and the 41 comparisons whose worst species is
+  inside ten floors all pass already.
+- **1e-3 of the model's largest species (`SPECIES_FLOOR_REL`)** is the second axis, taken
+  from `sens.VERDICT`'s `floor_rel`, which the sensitivity comparison uses for the same
+  purpose — "the two floors stop a negligible column from being judged on its noise". It is
+  what stops a model whose every species sits at the floor from passing vacuously.
 
 **The floor ties the check to the protocol.** A species whose peak sits below the
-protocol's atol is judged only by the floor. The protocol must then resolve the
-model's species, or a disagreement measures the tolerance rather than the engines.
-Nishio 2008 is the one member where it did not:
+protocol's atol is judged only by the floor, and one that is negligible on *both* axes —
+inside `SPECIES_FLOOR_SIGNAL` floors **and** under `SPECIES_FLOOR_REL` of the largest
+species of its own model — is not judged at all. Either axis alone is not enough: a species
+at a hundred floors is well resolved however small it is beside its neighbours, and a model
+whose every species sits at the floor is one whose protocol does not resolve it, where the
+largest species is still judged. That is what keeps "nothing was judged" from being an
+answer the check can give — the largest species of any model clears
+`SPECIES_FLOOR_REL` of itself.
+
+The protocol must still resolve the model's species, or a disagreement among the species
+that *are* judged measures the tolerance rather than the engines. Nishio 2008 is the one
+member where it did not:
 - 34 of its 59 compared species peak between 1.5e-11 and 1e-9, under an atol of 1e-9;
 - the engines that hold atol exactly (AMICI and run_network) were 2–6% of a species'
   peak off the converged solution, so it failed the check;

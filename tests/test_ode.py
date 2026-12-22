@@ -345,6 +345,30 @@ def test_a_species_with_no_signal_above_the_floor_is_not_judged():
     assert check["worst"]["species"] == "#0"
 
 
+def test_a_model_whose_every_species_is_at_the_floor_does_not_pass_vacuously():
+    # Found in review of bench #293: with the atol floor as the only axis, two engines
+    # differing by the full amplitude of *every* species judged nothing and so "passed".
+    # A model like that is one whose protocol does not resolve it; its largest species
+    # clears SPECIES_FLOOR_REL of itself, so something is always judged.
+    atol = 1e-12
+    a, b = np.zeros((5, 2)), np.full((5, 2), 2e-11)
+    check = ode.species_check(a, b, atol)
+    assert check["passed"] is False
+    assert check["n_judged"] >= 1
+
+
+def test_a_species_far_above_the_floor_is_judged_however_small_beside_its_neighbours():
+    # The second axis must not swallow a well-resolved species: 1e-6 against an atol of
+    # 1e-12 is 1e5 floors, even though it is 1e-18 of the model's largest species.
+    atol = 1e-12
+    a, b = np.zeros((5, 2)), np.zeros((5, 2))
+    a[:, 0] = b[:, 0] = 1e12
+    b[:, 1] = 1e-6
+    check = ode.species_check(a, b, atol)
+    assert check["passed"] is False
+    assert check["n_judged"] == 2
+
+
 def test_a_non_finite_value_is_judged_whatever_its_peak():
     # The floor-signal rule must not swallow the rule above it: `peak` is built from the
     # finite values alone, so a species the reference reports as nan contributes nothing to
