@@ -1547,7 +1547,10 @@ def index(published: Path, problems: list[specs.Problem], jobs: list, *,
             correctness={"jobs": len(outcomes),
                          "outcomes": dict(sorted(Counter(outcomes).items()))},
             bngsim_result=bngsim_tally(_groups(snap.correctness), m.get("capabilities") or []),
-            reference_failures={"failures": len(fails),
+            # A run that was only too slow is counted apart here as it is in the
+            # ledger, so a reader of the JSON never adds it to the failures (#280).
+            reference_failures={"failures": sum(1 for f in fails if f["kind"] != TOO_SLOW),
+                                "too_slow": sum(1 for f in fails if f["kind"] == TOO_SLOW),
                                 "not_filed": sum(1 for f in fails if not f.get("issue")),
                                 **({"extra_modes": len(extra)} if extra else {})},
             status=staleness.OUT_OF_DATE if reasons else staleness.CURRENT, reasons=reasons,
