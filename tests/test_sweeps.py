@@ -1341,7 +1341,8 @@ def test_how_bngsims_names_meet_sbml_ids_keys_the_sbml_and_antimony_correctness_
     monkeypatch.setattr(bngsim_settings, "klu_ordering_option", lambda: None)
     roots = {"biomodels": _corpus(tmp_path / "s", "biomodels", [_sbml_entry(1)]),
              "ssys": _corpus(tmp_path / "a", "ssys", [_ant_entry("test_models1/m01.ant")]),
-             "bngl-ode": _corpus(tmp_path / "b", "bngl-ode", [_bngl_entry(1)])}
+             "bngl-ode": _corpus(tmp_path / "b", "bngl-ode",
+                                 [_bngl_entry(1, t_start=0.0, t_end=1.0, n_steps=10)])}
     keyed = set()
     for name, sw in sweeps.SWEEPS.items():
         if sw.corpus not in roots:

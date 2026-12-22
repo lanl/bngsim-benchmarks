@@ -14,6 +14,13 @@ function of one and no time is a number, evaluated once. The others are compiled
 into one Python function of the time and the observables, called once per
 evaluation, in which each function a rate needs is computed once.
 
+**Parameters** are numbers in what is written, unless the caller names some to
+``vary`` (the scan sweeps, ``capabilities/pair_scan.py``). Those are inputs:
+``NumpyRHS.set_parameters`` takes their values and computes, once per set, everything
+that depends on them and not on the state (derived parameters, functions of
+parameters, constant rates, initial amounts), and the compiled function reads the
+results. Nothing is read or compiled again.
+
 **Expressions** are read by a small parser of its own (``_Parser``) that accepts
 only numbers, names the network defines, ``time()``, ``+ - * / ^``, comparisons,
 ``&&``, ``||``, ``if`` and BNGL's functions (``FUNCTIONS``). It writes each name as an
@@ -402,6 +409,14 @@ class Equations:
     observables: list[list[tuple[int, float]]] = field(default_factory=list)
     source: str = ""
     reads_time: bool = False
+    # Where parameters vary: their names and values as the file has them, the source of
+    # the function of them that computes what a set of them decides, the reactions
+    # whose constant rate and the species whose initial amount it gives, in its order.
+    vary: tuple[str, ...] = ()
+    nominal: dict[str, float] = field(default_factory=dict)
+    setup: str = ""
+    set_rates: list[int] = field(default_factory=list)
+    set_initial: list[int] = field(default_factory=list)
 
 
 def _split(line: str, n: int, what: str) -> list[str]:
@@ -436,19 +451,32 @@ class _Rates:
 
     A name is a parameter (written as its value), an observable (``o0``, ``o1``, ...,
     in the order first read), a function (``f0``, ... computed once, in the order they
-    need each other; a number where it reads no observable and no time) or time."""
+    need each other; a number where it reads no observable and no time) or time.
 
-    def __init__(self, parameters: dict[str, float], groups, functions: dict[str, str | None]):
+    With parameters that vary (``per_set``: their identifiers and those of what
+    derives from them) there is a second function, ``setup``, of those parameters: it
+    computes each value one set of them decides (``set_lines``), a function of
+    parameters alone (``s0``, ...) among them."""
+
+    def __init__(self, parameters: dict[str, float], groups, functions: dict[str, str | None],
+                 per_set: dict[str, str] | None = None):
         self.parameters, self.groups, self.functions = parameters, groups, functions
         self.observables: dict[str, str] = {}
         self.values: dict[str, float] = {}  # a function that is a number
         self.names: dict[str, str] = {}  # a function that is computed: its identifier
         self.lines: list[str] = []
+        self.per_set = dict(per_set or {})  # what a parameter set decides: its identifier
+        self.set_lines: list[str] = []
+        self.read_per_set: dict[str, None] = {}  # the identifiers the rates read, in order
         self.reads_time = False
         self._varies = False
+        self._by_set: dict[str, None] = {}
         self._stack: list[str] = []
 
     def resolve(self, name: str, called: bool) -> str:
+        if name in self.per_set and (name in self.functions or not called):
+            self._by_set[self.per_set[name]] = None
+            return self.per_set[name]
         if name in self.functions:
             return self.function(name)
         if name in self.groups:  # BNGL reads an observable written ``name()`` too
@@ -463,12 +491,17 @@ class _Rates:
             return repr(CONSTANTS[name])
         raise Unsupported(f"unknown {'function' if called else 'name'} {name!r}")
 
-    def expression(self, text: str) -> tuple[str, bool]:
-        """An expression's source, and whether it reads an observable or the time."""
-        outer, self._varies = self._varies, False
+    def expression(self, text: str) -> tuple[str, bool, bool]:
+        """An expression's source, whether it reads an observable or the time, and
+        whether a parameter that varies decides it."""
+        outer, self._varies = (self._varies, self._by_set), False
+        self._by_set = {}
         src = _Parser(text, self.resolve).parse().number
-        varies, self._varies = self._varies, outer or self._varies
-        return src, varies
+        varies, by_set = self._varies, self._by_set
+        self._varies, self._by_set = outer[0] or varies, outer[1]
+        if varies:  # computed with the state, from these
+            self.read_per_set.update(by_set)
+        return src, varies, bool(by_set)
 
     def function(self, name: str) -> str:
         if name in self.values:
@@ -482,8 +515,12 @@ class _Rates:
         if body is None:
             raise Unsupported(f"{name} is a local function (one with arguments)")
         self._stack.append(name)
-        src, varies = self.expression(body)
+        src, varies, by_set = self.expression(body)
         self._stack.pop()
+        if not varies and by_set:
+            self.per_set[name] = f"s{len(self.set_lines)}"
+            self.set_lines.append(f"    {self.per_set[name]} = {src}")
+            return self.resolve(name, True)
         if not varies:
             self.values[name] = _number(src)
             return self.function(name)
@@ -492,28 +529,55 @@ class _Rates:
         return self.function(name)
 
 
-def read(text: str) -> Equations:
-    """The ODEs of a ``.net`` file's text; raises :class:`Unsupported` with the
-    reason where this module does not write them."""
+def read(text: str, vary: tuple[str, ...] = ()) -> Equations:
+    """The ODEs of a ``.net`` file's text, with the parameters named in ``vary`` (each
+    written as a number in the file) left as inputs; raises :class:`Unsupported` with
+    the reason where this module does not write them."""
     try:
-        return _read(text)
+        return _read(text, tuple(vary))
     except (NetFileError, RecursionError) as exc:
         raise Unsupported(str(exc) or type(exc).__name__) from exc
 
 
-def _read(text: str) -> Equations:
+def _derived(expr: str, parameters: dict[str, float], per_set: dict[str, str]
+             ) -> tuple[str, bool]:
+    """A parameter's or an initial amount's source over the parameters, and whether one
+    that varies decides it."""
+    rates = _Rates(parameters, {}, {}, per_set)
+    src, _, by_set = rates.expression(expr)
+    return src, by_set
+
+
+def _read(text: str, vary: tuple[str, ...]) -> Equations:
     blocks = _blocks(text)
     parameters: dict[str, float] = {}
+    # What a set of the varied parameters decides: each name's identifier in ``setup``
+    # (``p0``, ... a varied parameter, ``d0``, ... one derived from them), and its lines.
+    per_set = {name: f"p{k}" for k, name in enumerate(vary)}
+    setup: list[str] = []
     for line in blocks.get("parameters", []):
         _, name, expr = _split(line, 3, "parameter")
         parameters[name] = evaluate(expr, parameters)
-    eq = Equations()
-    initial = []
+        if per_set and name not in per_set:
+            src, by_set = _derived(expr, parameters, per_set)
+            if by_set:
+                per_set[name] = f"d{len(setup)}"
+                setup.append(f"    {per_set[name]} = {src}")
+    missing = [name for name in vary if name not in parameters]
+    if missing:
+        raise ValueError(f"no parameter named {', '.join(missing)}")
+    eq = Equations(vary=vary, nominal={name: parameters[name] for name in vary})
+    initial, set_initial = [], []
     for line in blocks.get("species", []):
         _, name, amount = _split(line, 3, "species")
         name, fixed = _fixed_name(name)
         eq.species.append(name)
         eq.fixed.append(fixed)
+        if per_set:
+            src, by_set = _derived(amount, parameters, per_set)
+            if by_set:
+                eq.set_initial.append(len(initial))
+                set_initial.append(src)
         initial.append(evaluate(amount, parameters))
     if not eq.species:
         raise Unsupported("the network has no species")
@@ -523,10 +587,11 @@ def _read(text: str) -> Equations:
         _, head, body = _split(line, 3, "function")
         # A global function is written ``name()``; one with arguments is local.
         functions[head.split("(", 1)[0]] = body if head.endswith("()") else None
-    rates = _Rates(parameters, _groups(blocks.get("groups", []), len(eq.species)), functions)
+    rates = _Rates(parameters, _groups(blocks.get("groups", []), len(eq.species)), functions,
+                   per_set)
 
-    constant, results = [], []
-    known: dict[str, tuple[str, bool, float]] = {}  # a rate as written, read once
+    constant, results, set_rates = [], [], []
+    known: dict[str, tuple[str, bool, bool, float]] = {}  # a rate as written, read once
     for line in blocks.get("reactions", []):
         index, reactants, products, rate = _split(line, 4, "reaction")
         r, p = _indices(reactants), _indices(products)
@@ -537,12 +602,16 @@ def _read(text: str) -> Equations:
             law = _RATE_LAWS.match(rate)
             if law:
                 raise Unsupported(f"reaction {index} has a {law.group(1)} rate law")
-            src, varies = rates.expression(rate)
-            known[rate] = (src, varies, math.nan if varies else _number(src))
-        src, varies, value = known[rate]
+            src, varies, by_set = rates.expression(rate)
+            known[rate] = (src, varies, by_set,
+                           math.nan if varies or by_set else _number(src))
+        src, varies, by_set, value = known[rate]
         if varies:
             eq.computed.append(len(eq.reactants))
             results.append(src)
+        elif by_set:
+            eq.set_rates.append(len(eq.reactants))
+            set_rates.append(src)
         constant.append(value)
         eq.reactants.append(r)
         eq.products.append(p)
@@ -550,10 +619,17 @@ def _read(text: str) -> Equations:
     eq.observables = [rates.groups[name] for name in rates.observables]
     eq.reads_time = rates.reads_time
     if results:
-        args = ", ".join(["t", *rates.observables.values()])
+        args = ", ".join(["t", *rates.observables.values(), *rates.read_per_set])
         eq.source = "\n".join([f"def rates({args}):", *rates.lines,
                                f"    return ({', '.join(results)},)"])
         _run(eq.source, "rates", careful=True)
+    if vary:
+        returned = (f"[{', '.join(values)}]" for values in (set_rates, set_initial))
+        read_by_rates = "".join(f"{name}, " for name in rates.read_per_set)
+        eq.setup = "\n".join([
+            f"def setup({', '.join(per_set[name] for name in vary)}):", *setup,
+            *rates.set_lines, f"    return {', '.join(returned)}, ({read_by_rates})"])
+        _run(eq.setup, "setup", careful=True)
     return eq
 
 
@@ -616,10 +692,26 @@ class NumpyRHS:
                                    [w for _, _, w in members], (len(eq.observables), n))
             self._fast = _run(eq.source, "rates", careful=False)
             self._careful = _run(eq.source, "rates", careful=True)
+        if eq.vary:
+            self._setup = _run(eq.setup, "setup", careful=True)
+            self.set_parameters(eq.nominal)
 
     @classmethod
-    def from_net(cls, net: str | Path) -> NumpyRHS:
-        return cls(read(Path(net).read_text(encoding="utf-8")))
+    def from_net(cls, net: str | Path, vary: tuple[str, ...] = ()) -> NumpyRHS:
+        return cls(read(Path(net).read_text(encoding="utf-8"), vary))
+
+    def set_parameters(self, values: dict[str, float]) -> None:
+        """Take one value of each parameter that varies: computes the rates and initial
+        amounts they decide, and ``initial`` with them."""
+        eq = self.equations
+        rates, initial, read_by_rates = self._setup(*[float(values[name]) for name in eq.vary])
+        self._constant[eq.set_rates] = rates
+        self.initial = eq.initial.copy()
+        self.initial[eq.set_initial] = initial
+        if self._fast is not None:
+            # The rates function's last arguments, given as their defaults: it is called
+            # with the time and the observables, as it is where no parameter varies.
+            self._fast.__defaults__ = self._careful.__defaults__ = read_by_rates
 
     def __call__(self, t: float, y: np.ndarray) -> np.ndarray:
         rates = self._constant

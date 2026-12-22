@@ -48,6 +48,8 @@ FIGURE_FOR = {
     "copasi-sbml": "copasi-parity.svg",
     "scipy-net": "scipy-parity.svg",
     "scipy-bngsim-rhs-net": "scipy-parity.svg",
+    "scipy-scan-net": "scipy-parity.svg",
+    "scipy-bngsim-rhs-scan-net": "scipy-parity.svg",
     "amici-ode-net": "amici-parity.svg",
     "amici-ode-sbml": "amici-parity.svg",
     "amici-ode-antimony": "amici-parity.svg",
@@ -261,19 +263,28 @@ def _copasi(published: Path, version: str | None = None) -> str:
 
 def _scipy(published: Path, version: str | None = None) -> str:
     """SciPy against BNGsim on the same ``.net``: on the network's equations written in
-    NumPy, and on BNGsim's own equations and Jacobian."""
-    panels = [
+    NumPy, and on BNGsim's own equations and Jacobian; the model as written (warm
+    solves), and, where those sweeps are published, over a series of parameter sets."""
+    rows = [[
         ("scipy-net", "(a) scipy-net: equations in NumPy", "SciPy solve_ivp"),
         ("scipy-bngsim-rhs-net", "(b) scipy-bngsim-rhs-net: BNGsim's equations",
          "SciPy odeint"),
-    ]
+    ], [
+        ("scipy-scan-net", "(c) scipy-scan-net: equations in NumPy", "SciPy solve_ivp"),
+        ("scipy-bngsim-rhs-scan-net", "(d) scipy-bngsim-rhs-scan-net: BNGsim's equations",
+         "SciPy odeint"),
+    ]]
+    units = ["warm solve (s)", "solve, new parameters each (s)"]
+    if not any(_rows(published, sweep, version) for sweep, _, _ in rows[1]):
+        rows = rows[:1]
     with plt.rc_context(RC):
-        fig, axes = plt.subplots(1, 2, figsize=(7.2, 3.6), constrained_layout=True)
-        for ax, (sweep, title, solver) in zip(axes, panels):
-            _scatter(ax, _points(_rows(published, sweep, version), "other_solve_s",
-                                 "bngsim_solve_s"),
-                     title=title, xlabel=f"{solver} warm solve (s)",
-                     ylabel="BNGsim warm solve (s)")
+        fig, axes = plt.subplots(len(rows), 2, figsize=(7.2, 3.6 * len(rows)),
+                                 constrained_layout=True, squeeze=False)
+        for line, panels, unit in zip(axes, rows, units):
+            for ax, (sweep, title, solver) in zip(line, panels):
+                _scatter(ax, _points(_rows(published, sweep, version), "other_solve_s",
+                                     "bngsim_solve_s"),
+                         title=title, xlabel=f"{solver} {unit}", ylabel=f"BNGsim {unit}")
     return _svg(fig)
 
 

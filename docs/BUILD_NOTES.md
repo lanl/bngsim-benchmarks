@@ -690,8 +690,9 @@ A reference ODE engine on both ODE suites (`Bng3ODE` and `Bng3SBML` in
 
 ## SciPy
 
-The other engine of two one-off sweeps ([sweeps.md](sweeps.md), `scipy-net` and
-`scipy-bngsim-rhs-net`; `bench.capabilities.scipy_ode`), and of no suite. It is installed
+The other engine of four one-off sweeps ([sweeps.md](sweeps.md), `scipy-net`,
+`scipy-bngsim-rhs-net` and their `-scan-net` counterparts;
+`bench.capabilities.scipy_ode`), and of no suite. It is installed
 from PyPI with no build, at the exact version `pixi.toml` pins. What the adapter has to
 work around, all on SciPy 2.0.0rc1:
 
@@ -699,7 +700,8 @@ work around, all on SciPy 2.0.0rc1:
   right-hand side, and then the solution, is NaN. The adapter refuses a trajectory that
   is not finite.
 - **A blow-up never returns.** On `y' = y**2` past its singularity, `solve_ivp`'s LSODA
-  takes ever smaller steps and does not stop. The job's per-engine budget ends it.
+  takes ever smaller steps and does not stop. The job's per-engine budget ends it; in a
+  scan sweep, an alarm at that parameter set's own limit does.
 - **`odeint` stops at 500 steps** between two output times by default (`mxstep`), where
   `solve_ivp` and BNGsim go on. The adapter raises it to the largest value it takes.
 - **`solve_ivp` returns one counter.** Its LSODA reports right-hand-side evaluations and

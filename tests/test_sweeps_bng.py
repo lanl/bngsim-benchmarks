@@ -378,7 +378,8 @@ def test_the_committed_ssa_subset_keeps_to_its_rule():
 
 @pytest.mark.parametrize("name", ["bngsim-run_network", "bngsim-run_network-ssa",
                                  "bngsim-bng3-net", "bngsim-bng3-sbml", "bngsim-nfsim",
-                                 "scipy-net", "scipy-bngsim-rhs-net"])
+                                 "scipy-net", "scipy-bngsim-rhs-net", "scipy-scan-net",
+                                 "scipy-bngsim-rhs-scan-net"])
 def test_the_new_sweeps_are_pairwise_and_have_reports(name):
     from bench import sweep_report
 

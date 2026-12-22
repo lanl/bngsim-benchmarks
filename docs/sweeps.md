@@ -33,6 +33,8 @@ When the code disagrees with this note, one of the two is wrong and gets fixed.
 | `bngsim-bng3-sbml` | BNGsim vs BioNetGen 3 | `biomodels` (992) | the SBML | the network derived from the SBML for run_network, through BNG3's BNGL actions | ODE trajectories | as `bngsim-bng3-net`; a model with no faithful derived network is `NOT_APPLICABLE`, and, as in every pairwise sweep, timing is on the models where the two engines agree |
 | `scipy-net` | BNGsim vs SciPy | `bngl-ode` (585) | the BNG-generated `.net` | the same `.net`, its equations written in NumPy by the harness | ODE trajectories | warm solve, first solve, pre-sim; a network the harness does not write is `NOT_APPLICABLE` |
 | `scipy-bngsim-rhs-net` | BNGsim vs SciPy | `bngl-ode` (585) | the BNG-generated `.net` | BNGsim's own right-hand side and Jacobian of the same `.net` | ODE trajectories (of the two integrators: the equations are the same code) | warm solve, first solve, pre-sim |
+| `scipy-scan-net` | BNGsim vs SciPy, new parameters before every solve | `bngl-ode` (585) | the BNG-generated `.net` | as `scipy-net` | ODE trajectories at each of 21 parameter sets | time per solve in a pass over the sets, first solve, pre-sim; a network with no parameter to vary, or one the harness does not write, is `NOT_APPLICABLE` |
+| `scipy-bngsim-rhs-scan-net` | BNGsim vs SciPy, new parameters before every solve | `bngl-ode` (585) | the BNG-generated `.net` | as `scipy-bngsim-rhs-net` | ODE trajectories at each of 21 parameter sets (of the two integrators) | time per solve in a pass over the sets, first solve, pre-sim |
 | `bngsim-nfsim` | BNGsim's NFsim (`nf_reject`) vs standalone NFsim 2.0.2 (driven by BNG2.pl) | `bngl-nf` (227) | BNG-XML | BNG-XML (through BNG2.pl) | ensembles of the observables | time per trajectory of `nf_reject` and NFsim |
 
 The harness now pins BioNetGen 2.9.6 / NFsim 2.0.2. Published snapshots made before
@@ -162,6 +164,12 @@ Why each:
   evaluations; `odeint` returns its steps and Jacobians too. Both sweeps are one-off
   studies (`once`) of the SciPy release that `pixi.toml` pins, run on demand
   ([#292](https://github.com/lanl/bngsim-benchmarks/issues/292)).
+- **scipy-scan-net, scipy-bngsim-rhs-scan-net.** The other sweeps time the same solve
+  again and again. A fit or a parameter scan sets new parameter values before every
+  solve. These two sweeps time that, for the same two ways of using SciPy, as one-off
+  studies too. Each engine loads the model once. The harness's NumPy equations take the
+  parameters as inputs, so SciPy pays for new values, not for new equations. The
+  parameter sets, and what a set that fails does to the result, are in §3.
 
 For **every model** a sweep records one **parity finding** and, where the two engines
 agree, each timed engine's absolute times: its one-time *pre-simulation* cost (load,
@@ -318,6 +326,24 @@ unchanged:
   --correctness-only --force`), and publish counts them as not current.
   The trajectories (ensembles, tensors) are stored beside the record, arbiters'
   included.
+
+  The **scan sweeps** (`capabilities.pair_scan`) compare the two engines at 21 parameter
+  sets a model: the network as written, then 20 seeded draws (`sweeps.SCAN_SERIES`). A
+  draw multiplies each parameter by its own factor between 1/2 and 2, uniform on a log
+  scale. The parameters that vary are those written in the `.net` as a number other than
+  zero that a reaction rate or an initial amount depends on. A compartment's size is not
+  one of them: BNG2.pl writes it into the rates as a number. Output is at most 100
+  intervals. Each set has its own ODE verdict and its own time limit, an equal share of
+  the engine's budget. A set that only BNGsim fails at makes the model BNGsim's failure;
+  one where the two disagree makes it a DIFF, arbitrated at the worst set with that set's
+  values written into the network; one that only SciPy fails at makes it
+  REFERENCE_FAILED. A set neither engine can solve is counted and left out: a model need
+  not have a solution at values its author did not choose. The parameter values are
+  stored beside the record. One timed repetition is a pass over the sets both engines
+  solved: for each, set the parameters, reset to the initial amounts they imply, solve
+  and keep the species. The rows give the pass's time divided by its number of solves.
+  On a model where a pass would take the slower engine more than 20 s, it is over the
+  first sets only, at least 3.
 - **timing** is the sweep's agreement subset. Every pairwise sweep, whatever its
   engines or corpus, times only the models whose two simulators agree: a current
   correctness PASS. A model where they disagree, where the other engine failed or
@@ -550,8 +576,8 @@ one node type the run's timing uses (DESIGN §7.4), one timing worker per node.
 `tools/sweeps_run.py` does all of that for every release sweep, and
 `tools/release_run.py go VERSION` runs it right after the suites, in the same run
 worktree; its `status` and `publish` cover the sweeps ([release_run.md](release_run.md)).
-A one-off study (`copasi-sbml`, `scipy-net`, `scipy-bngsim-rhs-net`) is launched on
-demand with `bench sweep`, not queued by every release.
+A one-off study (`copasi-sbml` and the four SciPy sweeps) is launched on demand with
+`bench sweep`, not queued by every release.
 
 ## 6. Pilot and cost
 

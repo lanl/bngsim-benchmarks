@@ -9,7 +9,7 @@ import math
 import numpy as np
 import pytest
 
-from bench import numpy_rhs
+from bench import netfile, numpy_rhs
 from bench.numpy_rhs import Unsupported
 
 
@@ -256,3 +256,70 @@ def test_it_agrees_with_bngsims_own_evaluator(tmp_path):
         y = f.initial * rng.uniform(0.5, 2, 4) + rng.uniform(0, 30, 4)
         want = np.asarray(m.rhs(y, t))
         np.testing.assert_allclose(f(t, y), want, rtol=1e-12, atol=1e-12 * abs(want).max())
+
+
+# ---------------------------------------------------------------- varied parameters
+
+VARIED = dict(
+    parameters=["k1 0.5", "k2 2*k1", "a0 10", "n 2", "Kd 3", "unused 7"],
+    functions=["hill() vmax()*Atot^n/(Kd^n+Atot^n)", "vmax() 4*k2", "mixed() vmax()+n",
+               "clock() k1*(1+sin(time()))"],
+    species=["A() a0", "B() a0/4", "C() 1"],
+    reactions=["1 2 k1", "2 3 k2", "3 1 hill", "2 1 vmax", "1 3 mixed", "2 3 clock",
+               "3 2 0.25"],
+    groups=["Atot 1,2*2"])
+
+
+def test_varied_parameters_give_what_the_file_rewritten_with_their_values_does():
+    """Through a derived parameter, a function of parameters alone, one of the state, one
+    of the time, a constant rate and an initial amount."""
+    text = _net(**VARIED)
+    vary = ("k1", "a0", "n", "Kd")
+    rhs = numpy_rhs.NumpyRHS(numpy_rhs.read(text, vary))
+    y = np.array([3.0, 5.0, 7.0])
+    for values in ({"k1": 0.5, "a0": 10.0, "n": 2.0, "Kd": 3.0},  # as written
+                   {"k1": 0.7, "a0": 4.0, "n": 3.0, "Kd": 1.5},
+                   {"k1": 0.1, "a0": 25.0, "n": 1.0, "Kd": 9.0}):
+        rewritten = numpy_rhs.NumpyRHS(numpy_rhs.read(netfile.with_parameters(text, values)))
+        rhs.set_parameters(values)
+        np.testing.assert_allclose(rhs.initial, rewritten.initial, rtol=1e-15)
+        for t in (0.0, 1.3):
+            np.testing.assert_allclose(rhs(t, y), rewritten(t, y), rtol=1e-14)
+    # Nothing is kept from one set to the next.
+    rhs.set_parameters({"k1": 0.5, "a0": 10.0, "n": 2.0, "Kd": 3.0})
+    np.testing.assert_array_equal(rhs(1.3, y), numpy_rhs.NumpyRHS(numpy_rhs.read(text))(1.3, y))
+
+
+def test_varying_parameters_starts_at_the_files_values():
+    text = _net(**VARIED)
+    rhs, plain = (numpy_rhs.NumpyRHS(numpy_rhs.read(text, v)) for v in (("k1", "a0"), ()))
+    y = np.array([3.0, 5.0, 7.0])
+    np.testing.assert_array_equal(rhs.initial, plain.initial)
+    np.testing.assert_array_equal(rhs(0.4, y), plain(0.4, y))
+
+
+def test_what_a_parameter_set_decides_is_computed_once_not_at_every_evaluation():
+    eq = numpy_rhs.read(_net(**VARIED), ("k1",))
+    # vmax and k2 depend on k1 and not on the state: ``setup`` computes them.
+    assert "_f_sin" in eq.source and "_f_sin" not in eq.setup
+    assert "* 4" not in eq.source and "(4.0 * d0)" in eq.setup
+
+
+def test_a_parameter_that_varies_is_one_the_file_has():
+    with pytest.raises(ValueError, match="no parameter named nope"):
+        numpy_rhs.read(_net(**VARIED), ("nope",))
+
+
+def test_with_nothing_varied_the_equations_are_numbers_as_they_were():
+    eq = numpy_rhs.read(_net(**VARIED))
+    assert eq.vary == () and eq.setup == "" and not eq.set_rates and not eq.set_initial
+    # Every argument is the time or an observable.
+    assert eq.source.splitlines()[0] == "def rates(t, o0):"
+
+
+def test_a_division_by_zero_in_a_parameter_set_is_not_an_exception():
+    rhs = numpy_rhs.NumpyRHS(numpy_rhs.read(
+        _net(parameters=["a 1", "b 1/(a-2)"], reactions=["1 2 b"]), ("a",)))
+    with np.errstate(all="ignore"):
+        rhs.set_parameters({"a": 2.0})
+        assert np.isinf(rhs(0.0, np.array([1.0, 0.0]))).any()
