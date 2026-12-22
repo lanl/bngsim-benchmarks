@@ -67,6 +67,12 @@ NF_SEED = 1
 # subset's probe (tools/build_ssa_subset.py); every ensemble starts from this seed's
 # block of each engine (``ssa.seed_for``).
 SSA_SEED = 1
+# The scan sweeps (pair_scan): the parameter sets both engines solve, the network as
+# written and then draws, each parameter varied between 1/factor and factor times its
+# written value; and the most output intervals of a solve (one corpus model asks for
+# 100,000, where data to fit are few).
+SCAN_SERIES = {"version": 1, "sets": 21, "factor": 2.0, "seed": 1}
+SCAN_MAX_INTERVALS = 100
 # The most wall time one engine gets for its cold build and solve in a sweep's
 # correctness job: 20 minutes, so a corpus of a thousand models finishes in hours
 # however many engines stall, and an engine over it is a recorded TIMEOUT.
@@ -107,7 +113,7 @@ class Sweep:
     name: str
     title: str
     corpus: str
-    kind: str  # the pair module: "ode", "sens", "ssa" or "nf"
+    kind: str  # the pair module: "ode", "scan", "sens", "ssa" or "nf"
     pair: str  # the other engine
     # Engines run only to arbitrate a DIFF, in the order tried.
     arbiters: tuple[str, ...] = ()
@@ -131,7 +137,7 @@ class Sweep:
 
     @property
     def solve(self) -> str:
-        """What the sweep's protocol solves: "ode", "sens", "ssa" or "nf"."""
+        """What the sweep's protocol solves: "ode", "scan", "sens", "ssa" or "nf"."""
         return self.pair if self.kind == "settings" else self.kind
 
     @property
@@ -197,6 +203,14 @@ SWEEPS: dict[str, Sweep] = {s.name: s for s in (
     Sweep("scipy-bngsim-rhs-net", "BNGsim vs SciPy: ODE on BNG .net networks, SciPy's LSODA "
           "on BNGsim's own equations and Jacobian", "bngl-ode", "ode", "scipy_bngsim_rhs",
           arbiters=("run_network", "copasi"), once=True),
+    # The same two pairs as a fit uses them: the parameters change before every solve.
+    Sweep("scipy-scan-net", "BNGsim vs SciPy: ODE over a series of parameter sets on BNG "
+          ".net networks, SciPy's LSODA on their equations written in NumPy", "bngl-ode",
+          "scan", "scipy", arbiters=("run_network", "copasi"), once=True),
+    Sweep("scipy-bngsim-rhs-scan-net", "BNGsim vs SciPy: ODE over a series of parameter sets "
+          "on BNG .net networks, SciPy's LSODA on BNGsim's own equations and Jacobian",
+          "bngl-ode", "scan", "scipy_bngsim_rhs", arbiters=("run_network", "copasi"),
+          once=True),
     Sweep("bngsim-nfsim", "BNGsim's NFsim (nf_reject) vs standalone NFsim, as BioNetGen runs "
           "it: network-free on BNG-XML", "bngl-nf", "nf", "nfsim",
           arbiters=("run_network",), cross_checks=("nf_exact",), system="nf_reject"),
@@ -237,6 +251,8 @@ def module(sweep: Sweep):
     """The capability module that runs ``sweep``'s jobs."""
     if sweep.kind == "ode":
         from .capabilities import pair_ode as mod
+    elif sweep.kind == "scan":
+        from .capabilities import pair_scan as mod
     elif sweep.kind == "sens":
         from .capabilities import pair_sens as mod
     elif sweep.kind == "nf":
@@ -277,6 +293,9 @@ def _protocol(sweep: Sweep, entry: dict[str, Any]) -> dict[str, Any]:
     p = dict(entry["protocol"])
     if sweep.solve == "ode":
         p.update(ODE_TOLERANCES)
+    elif sweep.solve == "scan":
+        p.update(ODE_TOLERANCES)
+        p.update(series=dict(SCAN_SERIES), n_steps=min(int(p["n_steps"]), SCAN_MAX_INTERVALS))
     elif sweep.solve == "sens":
         p.update(SENS_TOLERANCES)
         p["parameters"] = {"rule": "every_parameter", "max": SENS_MAX_PARAMETERS,

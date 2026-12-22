@@ -708,6 +708,10 @@ SWEEP_PAIRS = (
      "ODE, SciPy's equations in NumPy"),
     ("scipy-bngsim-rhs-net", "scipy", "other_solve_s", "bngsim_solve_s",
      "ODE, both on BNGsim's equations"),
+    ("scipy-scan-net", "scipy", "other_solve_s", "bngsim_solve_s",
+     "ODE, new parameters every solve, SciPy's equations in NumPy"),
+    ("scipy-bngsim-rhs-scan-net", "scipy", "other_solve_s", "bngsim_solve_s",
+     "ODE, new parameters every solve, both on BNGsim's equations"),
 )
 CORPORA = {"biomodels": "BioModels (SBML)", "bngl-ode": "BNGL models (.net)",
            "bngl-ssa": "BNGL models (.net)", "bngl-nf": "BNGL models (BNG-XML)",

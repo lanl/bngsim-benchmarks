@@ -222,6 +222,12 @@ def test_the_scipy_sweeps_share_a_figure(tmp_path):
     for text in ("scipy-net: equations in NumPy", "scipy-bngsim-rhs-net: BNGsim's equations",
                  "SciPy solve_ivp warm solve (s)", "SciPy odeint warm solve (s)"):
         assert text in files[path]
+    assert "scan" not in files[path]
+    # The scan sweeps get a second row of panels once one of them is published.
+    _sweep_rows(tmp_path, "scipy-scan-net", [ok])
+    text = plots.generated(tmp_path)[path]
+    assert "scipy-scan-net: equations in NumPy" in text and "scipy-net: equations" in text
+    assert "SciPy solve_ivp solve, new parameters each (s)" in text
 
 
 def test_the_scipy_sweeps_are_told_apart_in_the_results_table(tmp_path):
@@ -231,6 +237,8 @@ def test_the_scipy_sweeps_are_told_apart_in_the_results_table(tmp_path):
     assert pairs["scipy-net"][0] == pairs["scipy-bngsim-rhs-net"][0] == "scipy"
     assert "NumPy" in pairs["scipy-net"][1]
     assert "BNGsim's equations" in pairs["scipy-bngsim-rhs-net"][1]
+    for scan in ("scipy-scan-net", "scipy-bngsim-rhs-scan-net"):
+        assert pairs[scan][0] == "scipy" and "new parameters" in pairs[scan][1]
     assert present.COLUMNS["scipy"] == "SciPy" and "SciPy" in present.KEY
 
 

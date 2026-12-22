@@ -17,6 +17,10 @@ there are two engines, one at each end:
   two integrators and the cost of calling through Python. It is **not** an
   independent check: a network BNGsim misread, both sides would misread.
 
+The scan sweeps (``pair_scan``) pair the same two engines with BNGsim over a series of
+parameter sets: ``set_parameters`` takes the next one, ``scipy`` with those parameters
+left as inputs of its equations (the protocol's ``vary``), which are not written again.
+
 Both integrate with LSODA, SciPy's own stiff solver that switches methods by itself
 (ODEPACK's, which COPASI uses too), at the protocol's tolerances, and return the
 state at the protocol's times in the ``.net``'s species order, which is BNGsim's.
@@ -112,7 +116,11 @@ class SciPyODE(_SciPy):
     NAME = "scipy"
 
     def _load(self, net: Path) -> None:
-        self.rhs = numpy_rhs.NumpyRHS.from_net(net)
+        # ``vary``: the parameters a scan sweep changes between solves (pair_scan).
+        self.rhs = numpy_rhs.NumpyRHS.from_net(net, tuple(self.proto.get("vary") or ()))
+
+    def set_parameters(self, values: dict[str, float]) -> None:
+        self.rhs.set_parameters(values)
 
     def run(self) -> np.ndarray:
         from scipy.integrate import solve_ivp
@@ -151,6 +159,11 @@ class SciPyBngsimRhsODE(_SciPy):
         # The first Jacobian derives the closed form, which every later one reuses.
         t0 = float(self.proto["t_start"])
         self.jacobian_source = getattr(self.model.jacobian(self.initial, t0), "source", None)
+
+    def set_parameters(self, values: dict[str, float]) -> None:
+        self.model.set_params(values)
+        self.model.reset()
+        self.initial = np.array(self.model.get_state(), dtype=float)
 
     def run(self) -> np.ndarray:
         from scipy.integrate import odeint

@@ -631,7 +631,8 @@ class BngsimODE:
         # float as a per-species ceiling, so the comparison passes it exactly.
         self.atol = bngsim.ExactAtol(float(proto["atol"]))
 
-    def run(self):
+    def run(self, **options):
+        """One solve; ``options`` are further keywords of ``Simulator.run``."""
         p = self.proto
         return self.sim.run(
             t_span=(float(p["t_start"]), float(p["t_end"])),
@@ -640,6 +641,7 @@ class BngsimODE:
             atol=self.atol,
             **_bngsim_steps(p),
             **_bngsim_record_kw(self.sim),
+            **options,
         )
 
     def warm(self):
