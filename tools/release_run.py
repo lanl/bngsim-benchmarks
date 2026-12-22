@@ -3485,6 +3485,44 @@ def _status_suites(done: Done) -> int:
     return 0
 
 
+def publication_lines(run: Run, args: argparse.Namespace) -> list[str]:
+    """What the publication of this run will render with, said where a person looks.
+
+    A publication is cut at the run's own commit, so a presentation fix that landed
+    after the launch reaches it only through ``publish-commit`` (#280 was missed that
+    way once). ``status`` says which commit is in force and whether the remote's main
+    has moved past it, so the choice is in front of whoever reads it instead of in
+    whoever remembers ``cmd_publish``. Nothing is fetched for this: it reads the
+    remote-tracking branch as it is."""
+    commit = run.manifest["commit"]
+    pinned = run.manifest.get("publish_commit")
+    try:
+        repo = Path(git(run.path, "rev-parse", "--path-format=absolute",
+                        "--git-common-dir")).parent
+        # ``go`` prints the status at the end with a Namespace of its own, which carries
+        # no ``remote``: this says what it can rather than raising there.
+        remote = getattr(args, "remote", None) or "origin"
+        main = git(repo, "rev-parse", "--verify", f"{remote}/main", check=False)
+    except (DriverError, OSError):
+        return []
+    rendering = pinned or commit
+    out = []
+    if pinned:
+        out.append(f"publication: the results are the run's, rendered with {pinned[:12]} "
+                   f"(`publish-commit {run.manifest['version']}` takes that back)")
+    if not main or main == rendering:
+        return out
+    ahead = git(repo, "rev-list", "--count", f"{rendering}..{main}", check=False)
+    if not ahead or ahead == "0":
+        return out
+    which = "the commit it renders with" if pinned else "the run's commit"
+    out.append(f"publication: {remote}/main is {ahead} commit(s) past {which} "
+               f"({rendering[:12]}); a presentation fix among them reaches this release only "
+               f"through `publish-commit {run.manifest['version']} {main[:12]}` (a change to a "
+               "verdict or a job's definition must not be pinned: it stales the results)")
+    return out
+
+
 def cmd_status(args: argparse.Namespace) -> int:
     """The run's Slurm jobs and suites, then its sweeps' (tools/sweeps_run.py), when it
     has them; the sweeps alone when they were launched without a release run."""
@@ -3500,6 +3538,8 @@ def cmd_status(args: argparse.Namespace) -> int:
         m = run.manifest
         say(f"bngsim {m['version']} run at {m['commit'][:12]} in {run.path} "
             f"(round {run.round}{', dry run' if m.get('dry_run') else ''})")
+        for line in publication_lines(run, args):
+            say(line)
         _status_jobs(run)
     if sweeps is not None:
         say("")

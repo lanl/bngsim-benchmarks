@@ -2382,6 +2382,59 @@ def log_of(repo: Path, ref: str) -> str:
                           capture_output=True, text=True, check=True).stdout
 
 
+def test_the_status_says_what_the_publication_will_render_with(tmp_path):
+    # A publication is cut at the run's own commit, so a presentation fix that lands
+    # after the launch reaches it only through publish-commit. The line status prints
+    # says so where a person looks, rather than leaving it to whoever remembers
+    # cmd_publish (#280). Built from a bare git repository and a manifest: the line is
+    # about commits, so it needs no launch, no Slurm and no bench.
+    repo = tmp_path / "repo"
+    repo.mkdir()
+
+    def git_in_repo(*argv):
+        return subprocess.run(["git", "-C", str(repo), *argv],
+                              capture_output=True, text=True, check=True).stdout.strip()
+
+    git_in_repo("init", "-q", "-b", "main")
+    git_in_repo("config", "user.email", "t@example.org")
+    git_in_repo("config", "user.name", "t")
+    git_in_repo("commit", "-q", "--allow-empty", "-m", "the run's commit")
+    commit = git_in_repo("rev-parse", "HEAD")
+    (repo / rr.MANIFEST).write_text(json.dumps(
+        {"schema": rr.SCHEMA, "version": "0.19.0", "commit": commit,
+         "worktree": str(repo), "submissions": [], "events": []}), encoding="utf-8")
+    run = rr.Run(repo)
+
+    def lines(**kw):
+        return rr.publication_lines(run.load(), argparse.Namespace(**kw))
+
+    # Nothing pinned and no origin/main: nothing to say.
+    assert lines(remote="origin") == []
+
+    git_in_repo("commit", "-q", "--allow-empty", "-m", "a later presentation fix")
+    git_in_repo("update-ref", "refs/remotes/origin/main", "HEAD")
+    later = git_in_repo("rev-parse", "HEAD")
+
+    [moved] = lines(remote="origin")
+    assert "origin/main is 1 commit(s) past the run's commit" in moved
+    assert f"publish-commit 0.19.0 {later[:12]}" in moved
+    assert "stales the results" in moved
+
+    # `go` prints the status at the end with a Namespace of its own, which carries no
+    # `remote`: the line says what it can there instead of raising (CI caught this).
+    assert lines() == [moved]
+
+    # Pinned: it says what it renders with, and stops naming that commit as one to
+    # consider, because it is already in force.
+    assert rr.main(["publish-commit", "0.19.0", later, "--run", str(repo)]) == 0
+    [pinned] = lines(remote="origin")
+    assert f"rendered with {later[:12]}" in pinned and "publish-commit 0.19.0" in pinned
+    assert "past" not in pinned
+    # Taken back, the advice comes back.
+    assert rr.main(["publish-commit", "0.19.0", "--run", str(repo)]) == 0
+    assert "past the run's commit" in lines(remote="origin")[0]
+
+
 def test_publish_can_render_the_results_with_a_later_commit(tmp_path, shell, capsys):
     # A presentation fix that landed after the run began: the results stay the run's,
     # only the code that presents them is newer (bench #280). The publication says so.
