@@ -477,14 +477,14 @@ SPECIES_ATOL_FACTOR = 10.0
 #   few multiples of the floor has no signal above the magnitude the floor declares
 #   untrustworthy: one engine holding zero where the other holds noise is then a
 #   full-amplitude error, and the check fails a species it has itself classified as sitting
-#   at the floor. Such a species is not judged. Calibrated over the 5,217 comparisons of the
+#   at the floor. Such a species is not judged. Calibrated over the 5,283 comparisons of the
 #   0.21.0 run that carry this check: of the 98 that fail, 96 do so on a species above ten
-#   floors and 94 above a hundred, and the only two inside three floors are the artifact
-#   (biomd0000000480's s6 at 0.98 floors, err 1.662e-11 against a peak of 1.663e-11, where
-#   the vendored verdict passes; and biomd0000000608's x_52 at 2.02). The nearest real
-#   failure is biomd0000000951's VIIIa at 49.6 floors, a 16x margin, and the 41 comparisons
-#   whose worst species is inside ten floors all pass already, so the rule costs no
-#   detection we make today (bench #293).
+#   floors and 94 above a hundred. 109 comparisons have their worst species inside ten
+#   floors; 107 of them pass already and the 2 that fail are the artifact (biomd0000000480's
+#   s6 at 0.98 floors, err 1.662e-11 against a peak of 1.663e-11, where the vendored verdict
+#   passes; and biomd0000000608's x_52 at 2.02), so the rule costs no detection we make
+#   today. The nearest real failure is biomd0000000951's VIIIa at 49.6 floors, a 16x margin
+#   (bench #293).
 # The largest species is judged whatever its magnitude, and a comparison in which neither
 # engine returned a number does not pass: review of #293 found that the floor alone let a
 # model whose every species sits at it pass vacuously. Both guards live in species_check
@@ -2794,13 +2794,11 @@ def species_check(a: np.ndarray, b: np.ndarray, atol: float, *,
     score = np.where(np.isnan(score), np.inf, score)
     # A species with no signal above the floor is not judged (``SPECIES_FLOOR_SIGNAL``):
     # there is nothing there to compare, and the worst cell is taken among the species that
-    # are judged, so it names one the check actually decided. Where none is judged, the
-    # worst is still reported for diagnosis and ``n_judged`` is 0.
-    # A species with no signal above the floor is not judged (``SPECIES_FLOOR_SIGNAL``):
-    # there is nothing there to compare. A non-finite value is judged whatever its peak --
-    # ``peak`` is built from the finite values alone, so a species the reference reports as
-    # nan contributes nothing to its own peak and would otherwise look negligible; it has no
-    # magnitude to be at the floor with, and the rule above is that it always fails.
+    # are judged, so it names one the check actually decided. A non-finite value is judged
+    # whatever its peak -- ``peak`` is built from the finite values alone, so a species the
+    # reference reports as nan contributes nothing to its own peak and would otherwise look
+    # negligible; it has no magnitude to be at the floor with, and the rule above is that it
+    # always fails.
     judged = (peak > SPECIES_FLOOR_SIGNAL * floor) | ~np.isfinite(err)
     # The largest species is judged whatever its magnitude. A model whose every species sits
     # at the floor is one whose protocol does not resolve it, not one where the engines

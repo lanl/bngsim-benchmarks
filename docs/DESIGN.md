@@ -1135,10 +1135,12 @@ later and calibrated on the bngsim 0.21.0 run (bench #293).
   than 1e-2 of its peak unless it is numerically zero: all such species are within
   2e-8 atol.
 - **3 floors (`SPECIES_FLOOR_SIGNAL`)** is how much signal a species needs before it is
-  judged at all. Over the 5,217 comparisons of the 0.21.0 run that carry this check, 96 of
+  judged at all. Over the 5,283 comparisons of the 0.21.0 run that carry this check, 96 of
   the 98 failures are on a species above ten floors and 94 above a hundred; the nearest real
-  failure is at 49.6 floors, a 16× margin, and the 41 comparisons whose worst species is
-  inside ten floors all pass already.
+  failure is at 49.6 floors, a 16× margin. 109 comparisons have their worst species inside
+  ten floors: 107 pass already, and the 2 that fail are the artifacts this rule exists to
+  stop — biomd0000000480's `s6` at 0.98 floors and biomd0000000608's `x_52` at 2.02.
+
 Two guards sit beside them rather than a third threshold. **The largest species is always
 judged**, whatever its magnitude, so "nothing was judged" is never the reason a comparison
 passes; and **a comparison in which neither engine returned a number for any species does not
