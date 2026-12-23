@@ -1,0 +1,753 @@
+{
+ "schema": 1,
+ "suite": "ss-net",
+ "capabilities": [
+  "steady_state"
+ ],
+ "published": "2026-12-23T23:43:52Z",
+ "bngsim": {
+  "version": "0.21.0",
+  "build_commit": "9396728b2e36",
+  "features": {
+   "antimony": true,
+   "antimony_import": true,
+   "bngl": true,
+   "codegen": true,
+   "cross_compartment_sensitivities": true,
+   "effective_ic_sensitivity": true,
+   "event_sensitivities": true,
+   "klu": true,
+   "lapack_dense": false,
+   "libsbml": true,
+   "mir": true,
+   "nfsim": true,
+   "output_sensitivities": true,
+   "per_species_atol": true,
+   "rulemonkey": true,
+   "sbml_import": true,
+   "sbml_psa": true,
+   "sbml_ssa": true,
+   "tracking_atol": true,
+   "vivarium": false
+  },
+  "codegen_compiler": {
+   "command": "x86_64-conda-linux-gnu-gcc",
+   "version": "x86_64-conda-linux-gnu-gcc (conda-forge gcc 15.3.0-7) 15.3.0"
+  }
+ },
+ "engines": {
+  "bionetgen": [
+   "2.9.6"
+  ],
+  "roadrunner": [
+   "2.12.0"
+  ],
+  "copasi": [
+   "4.49.313"
+  ],
+  "amici": [
+   "1.3.0"
+  ]
+ },
+ "node_type": "Intel(R) Xeon(R) CPU E5-2695 v4 @ 2.10GHz | x86_64 | Linux",
+ "partial": false,
+ "harness": {
+  "bench": [
+   "0.1.0"
+  ],
+  "parity_core": [
+   {
+    "commit": "9396728b2e3627d69e3d81224da89728d740ee16",
+    "ref": "v0.21.0",
+    "upstream": "lanl/bngsim"
+   }
+  ],
+  "source_commits": [
+   "de8bcaa9fd09ebe2bdbdd99d6e9ddd8def9fbfd7"
+  ]
+ },
+ "members": [
+  {
+   "position": 1,
+   "problem": "genetic_switch_gardner2000",
+   "title": "Genetic toggle switch",
+   "source": {
+    "repo": "wshlavacek/BNGL-Models",
+    "commit": "e1ea38cf2f14aad7d770188a142118ab61c02ace",
+    "path": "models/genetic_switch_gardner2000/genetic_switch_gardner2000.bngl",
+    "sha256": "9a2dec25f8d16f7f8912c514bc7baa2871138f8bcb9f11d740e4c63b84b6a57e",
+    "format": "bngl"
+   },
+   "publications": [
+    {
+     "citation": "Gardner TS, Cantor CR, Collins JJ (2000). Construction of a genetic toggle switch in Escherichia coli. Nature 403:339-342.",
+     "doi": "10.1038/35002131"
+    }
+   ],
+   "verification": {
+    "kind": "equations",
+    "evidence": "models/genetic_switch_gardner2000/verify_gardner2000_steady_state.ipynb",
+    "check": "exact fixed points of Box 1 Eq. 1 (scalar reduction, bracketed roots) vs BNG2.pl scans of the file's 100 alpha_2 points from (alpha_1, 0) and (0, 500), both stable branches and the saddle, relative error 1e-6 asserted",
+    "result": "u-dominant branch 4.6e-10, v-dominant 3.9e-10; bistable 14.7594 < alpha_2 < 80.5674 (13 scan points); the saddle displaced +/-1e-6 along its unstable eigenvector reaches opposite branches at 13 of 13"
+   },
+   "size": {
+    "species": 2,
+    "reactions": 4
+   }
+  },
+  {
+   "position": 2,
+   "problem": "lac_operon_dreisigmeyer2008",
+   "title": "Lac operon lactose induction",
+   "source": {
+    "repo": "wshlavacek/BNGL-Models",
+    "commit": "e1ea38cf2f14aad7d770188a142118ab61c02ace",
+    "path": "models/lac_operon_dreisigmeyer2008/lac_operon_dreisigmeyer2008.bngl",
+    "sha256": "8b09d978facc8b4b98b2e0e39ba838678264a6c5fe59f16303779ba6ee59a3de",
+    "format": "bngl"
+   },
+   "publications": [
+    {
+     "citation": "Dreisigmeyer DW, Stajic J, Nemenman I, Hlavacek WS, Wall ME (2008). Determinants of bistability in induction of the Escherichia coli lac operon. IET Syst Biol 2:293-303.",
+     "doi": "10.1049/iet-syb:20080095"
+    }
+   ],
+   "verification": {
+    "kind": "equations",
+    "evidence": "models/lac_operon_dreisigmeyer2008/verify_dreisigmeyer2008.ipynb",
+    "check": "SciPy (BDF, rtol 1e-10, atol 1e-12, to t = 2000 min) steady states of Eq. 1 at all 100 doses of the file's l_ext scan (Fig. 8, top) vs the BNG2.pl scan; printed, not asserted",
+    "result": "max relative error above basal: Z 0.0089%, L 0.0004%, A 0.0007%"
+   },
+   "size": {
+    "species": 3,
+    "reactions": 8
+   }
+  },
+  {
+   "position": 3,
+   "problem": "kinetic_proofreading_hlavacek2001",
+   "title": "Kinetic proofreading in receptor signaling",
+   "source": {
+    "repo": "wshlavacek/BNGL-Models",
+    "commit": "e1ea38cf2f14aad7d770188a142118ab61c02ace",
+    "path": "models/kinetic_proofreading_hlavacek2001/kinetic_proofreading_hlavacek2001.bngl",
+    "sha256": "81d11fc2095ed4f3f2e39c8997334fb772d2b81e8add9463cb0b603ae0e3698c",
+    "format": "bngl"
+   },
+   "publications": [
+    {
+     "citation": "Hlavacek WS, Redondo A, Metzger H, Wofsy C, Goldstein B (2001). Kinetic proofreading models for cell signaling predict ways to escape kinetic proofreading. PNAS 98:7295-7300.",
+     "doi": "10.1073/pnas.121172298"
+    },
+    {
+     "citation": "Hlavacek WS, Redondo A, Wofsy C, Goldstein B (2002). Kinetic proofreading in receptor-mediated transduction of cellular signals: receptor aggregation, partially activated receptors, and cytosolic messengers. Bull Math Biol 64:887-911.",
+     "doi": "10.1006/bulm.2002.0306"
+    }
+   ],
+   "verification": {
+    "kind": "theory",
+    "evidence": "models/kinetic_proofreading_hlavacek2001/verify_hlavacek2001_steady_state.ipynb",
+    "check": "exact steady state (closed form D_i/D = alpha^i (1 - alpha), detailed balance of the two binding steps, the two conservation laws; one scalar root, no integration) vs BNG2.pl parameter_scan at 20 log-spaced koff from 1e-3 to 1 /s, relative error 1e-6 asserted",
+    "result": "dimer fractions 4.1e-12, all nine species 2.9e-11; runs converged to 9.9e-12 between their last two outputs",
+    "supporting": "equations: verify_hlavacek2001.ipynb, an independent SciPy ODE vs the BioNetGen time course, max relative error 2.75e-8 (printed, not asserted)"
+   },
+   "size": {
+    "species": 9,
+    "reactions": 14,
+    "ssa_events": 30000,
+    "ssa_ms_bngsim": 11,
+    "ssa_ms_copasi": 18,
+    "ssa_ms_roadrunner": 49,
+    "ssa_ms_run_network": 72
+   }
+  },
+  {
+   "position": 4,
+   "problem": "tnf_tnfr1_sequential_binding_mcmillan2021",
+   "title": "Sequential binding of trivalent TNF to monovalent TNFR1",
+   "source": {
+    "repo": "wshlavacek/BNGL-Models",
+    "commit": "e1ea38cf2f14aad7d770188a142118ab61c02ace",
+    "path": "models/tnf_tnfr1_sequential_binding_mcmillan2021/tnf_tnfr1_sequential_binding_mcmillan2021.bngl",
+    "sha256": "f7dde8619150ce100ffd73b099a0e93eb0d2c07cf3e0c40c3cdbacaedcf1ddb2",
+    "format": "bngl"
+   },
+   "publications": [
+    {
+     "citation": "McMillan D, Martinez-Fleites C, Porter J, Fox D 3rd, Davis R, Mori P, et al. (2021). Structural insights into the disruption of TNF-TNFR1 signalling by small molecules stabilising a distorted TNF. Nat Commun 12:582.",
+     "doi": "10.1038/s41467-020-20828-3"
+    }
+   ],
+   "verification": {
+    "kind": "equations",
+    "evidence": "models/tnf_tnfr1_sequential_binding_mcmillan2021/verify_mcmillan2021.ipynb: BNG2.pl's dose scan of this file against an independent SciPy occupancy ODE written from the paper's scheme (seven doses, both conditions), max absolute error 2e-6 asserted (1.4e-9); the file rebuilt from the authors' Supplementary Software 1. The publisher's Source Data for Fig. 1b is compared and printed, not asserted (RMSE 0.072 and 0.067, the published parameterization unfitted)"
+   },
+   "size": {
+    "species": 9,
+    "reactions": 24,
+    "nf_events": 120000
+   }
+  },
+  {
+   "position": 5,
+   "problem": "tcr_signaling_bistability_lipniacki2008",
+   "title": "TCR signaling bistability",
+   "source": {
+    "repo": "wshlavacek/BNGL-Models",
+    "commit": "e1ea38cf2f14aad7d770188a142118ab61c02ace",
+    "path": "models/tcr_signaling_bistability_lipniacki2008/tcr_signaling_bistability_lipniacki2008.bngl",
+    "sha256": "82c8d6184c995b38ec82ad19c0ae1e25189b12d3a1dddeeca5b8a7e178436c6d",
+    "format": "bngl"
+   },
+   "publications": [
+    {
+     "citation": "Lipniacki T, Hat B, Faeder JR, Hlavacek WS (2008). Stochastic effects and bistability in T cell receptor signaling. J Theor Biol 254:110-122.",
+     "doi": "10.1016/j.jtbi.2008.05.001"
+    }
+   ],
+   "verification": {
+    "kind": "data",
+    "evidence": "models/tcr_signaling_bistability_lipniacki2008/verify_lipniacki2008.ipynb",
+    "check": "digitized Fig. 7B deterministic ppERK vs the BioNetGen ODE: NRMSE <= 1% FS, peak <= 2%, plateau <= 1% asserted",
+    "result": "NRMSE 0.22% FS, peak 1.1%, plateau 0.10%",
+    "supporting": "equations: hand-written 37-state SciPy ODE vs BioNetGen, max relative error 4.2e-9 (follows the supplied chemical specification rather than the paper's Appendix A)",
+    "steady_state_evidence": "models/tcr_signaling_bistability_lipniacki2008/verify_lipniacki2008_steady_state.ipynb at BNGL-Models 7d6d3660b9146abc49e45d6d21f08b59ad5d34ab",
+    "steady_state_check": "equations: BNG2.pl (a primed cell given N agonists, and a ramp from steady state) vs the independent 37-state equations run the same way and Newton-polished, at 20 log-spaced N_agonist from 1 to 1000, both branches, 1e-6 relative asserted; data: digitized Fig. 7A (d = 0.05/s) ppERK at 19 doses on both branches, 0.024 decade asserted",
+    "steady_state_result": "37 species x 20 doses x 2 protocols, 7.9e-10; folds at N = 8.8452 and 772.11 by continuation (13 doses bistable); Fig. 7A max 0.0102 decade (2.4%)"
+   },
+   "size": {
+    "species": 37,
+    "reactions": 97,
+    "ssa_events": 129000000,
+    "ssa_ms_bngsim": 64000,
+    "ssa_ms_run_network": 130000,
+    "ssa_ms_roadrunner": 279000,
+    "ssa_ms_copasi": 57000,
+    "psa_events": 129000000,
+    "psa_ms_bngsim": 64300,
+    "psa_ms_run_network": 133900,
+    "psa_ms_bngsim@nc=10": 1800,
+    "psa_ms_run_network@nc=10": 1900,
+    "psa_ms_bngsim@nc=30": 3300,
+    "psa_ms_run_network@nc=30": 2900,
+    "psa_ms_bngsim@nc=100": 7000,
+    "psa_ms_run_network@nc=100": 6700,
+    "psa_ms_bngsim@nc=300": 13600,
+    "psa_ms_run_network@nc=300": 10300,
+    "psa_ms_bngsim@nc=1000": 30700,
+    "psa_ms_run_network@nc=1000": 40000,
+    "nf_events": 6000000
+   }
+  },
+  {
+   "position": 6,
+   "problem": "scaffolded_mapk_cascade_kocieniewski2012",
+   "title": "Scaffolded MAPK cascade",
+   "source": {
+    "repo": "wshlavacek/BNGL-Models",
+    "commit": "e1ea38cf2f14aad7d770188a142118ab61c02ace",
+    "path": "models/scaffolded_mapk_cascade_kocieniewski2012/scaffolded_mapk_cascade_kocieniewski2012.bngl",
+    "sha256": "5199f2dbedbc5282ca2b24bd1f4276d6622a2ec7e3a693ce4e77d6e509adb1e2",
+    "format": "bngl"
+   },
+   "publications": [
+    {
+     "citation": "Kocieniewski P, Faeder JR, Lipniacki T (2012). The interplay of double phosphorylation and scaffolding in MAPK pathways. J Theor Biol 295:116-124.",
+     "doi": "10.1016/j.jtbi.2011.11.014"
+    }
+   ],
+   "verification": {
+    "kind": "data",
+    "evidence": "models/scaffolded_mapk_cascade_kocieniewski2012/verify_kocieniewski2012.ipynb",
+    "check": "digitized Fig. 2 (Scaff-22) steady states vs the generated network, 5% of full scale asserted",
+    "result": "peak amplitude error 0.46% FS, RMS 0.20% FS",
+    "supporting": "theory: active MAP3K steady state vs S*Atot/(S+u), 0.025% (printed, not asserted)"
+   },
+   "size": {
+    "species": 85,
+    "reactions": 487,
+    "psa_events": 50000000,
+    "psa_ms_bngsim": 70600,
+    "psa_ms_run_network": 87500,
+    "psa_ms_bngsim@nc=10": 50600,
+    "psa_ms_run_network@nc=10": 32900,
+    "psa_ms_bngsim@nc=30": 69400,
+    "psa_ms_run_network@nc=30": 38700,
+    "psa_ms_bngsim@nc=100": 71400,
+    "psa_ms_run_network@nc=100": 41800,
+    "psa_ms_bngsim@nc=300": 82100,
+    "psa_ms_run_network@nc=300": 47000,
+    "psa_ms_bngsim@nc=1000": 95900,
+    "psa_ms_run_network@nc=1000": 58900
+   }
+  },
+  {
+   "position": 7,
+   "problem": "camkii_holoenzyme_activation_michalski2012_pp1",
+   "title": "CaMKII holoenzyme activation with PP1",
+   "source": {
+    "repo": "wshlavacek/BNGL-Models",
+    "commit": "e1ea38cf2f14aad7d770188a142118ab61c02ace",
+    "path": "models/camkii_holoenzyme_activation_michalski2012/camkii_holoenzyme_activation_michalski2012_pp1.bngl",
+    "sha256": "5f49583aa91f681dcd5958cffe3f830bc6b745c14a20e04d71e6286feb7f569a",
+    "format": "bngl"
+   },
+   "publications": [
+    {
+     "citation": "Michalski PJ, Loew LM (2012). CaMKII activation and dynamics are independent of the holoenzyme structure: an infinite subunit holoenzyme approximation. Phys Biol 9:036010.",
+     "doi": "10.1088/1478-3975/9/3/036010"
+    }
+   ],
+   "verification": {
+    "kind": "data",
+    "evidence": "models/camkii_holoenzyme_activation_michalski2012/verify_michalski2012.ipynb",
+    "check": "vector-extracted Fig. 5a equilibrium curves (hexamer at 0.1, 1 and 10 uM PP1) vs BNG2.pl on this file, max |dFP| 0.004 asserted",
+    "result": "max |dFP| < 5e-5 at all three PP1 levels",
+    "supporting": "equations: an independent enumeration of the ring network (necklaces of U/C/P subunits) reproduces this file's 132 species and 868 reactions and the paper's Table 1, and its ODE solution matches BNG2.pl to 5.4e-9"
+   },
+   "size": {
+    "species": 132,
+    "reactions": 868
+   }
+  },
+  {
+   "position": 8,
+   "problem": "membrane_anchored_multisite_phosphorylation_dushek2011",
+   "title": "Membrane-anchored multisite phosphorylation",
+   "source": {
+    "repo": "wshlavacek/BNGL-Models",
+    "commit": "e1ea38cf2f14aad7d770188a142118ab61c02ace",
+    "path": "models/membrane_anchored_multisite_phosphorylation_dushek2011/membrane_anchored_multisite_phosphorylation_dushek2011.bngl",
+    "sha256": "a7ae14839044fac6cf2862d9c9d1ce4280a0207efe0a87879f8a34b4bce44126",
+    "format": "bngl"
+   },
+   "publications": [
+    {
+     "citation": "Dushek O, van der Merwe PA, Shahrezaei V (2011). Ultrasensitivity in multisite phosphorylation of membrane-anchored proteins. Biophys J 100:1189-1197.",
+     "doi": "10.1016/j.bpj.2011.01.060"
+    }
+   ],
+   "verification": {
+    "kind": "theory",
+    "evidence": "models/membrane_anchored_multisite_phosphorylation_dushek2011/verify_dushek2011.ipynb",
+    "check": "level 1: BNG2.pl scans vs the exact null space of the linear network, 1e-6 asserted; level 2: digitized Fig. 2 A-D curves (80), RMSE 0.02 of full scale asserted",
+    "result": "level 1 max absolute difference 2.65e-8 (Fig. 2 D, the 41 scan points); level 2 RMSE max 0.0040, median 0.0021 of full scale"
+   },
+   "size": {
+    "species": 143,
+    "reactions": 284,
+    "ssa_events": 5000,
+    "nf_events": 30000
+   }
+  },
+  {
+   "position": 9,
+   "problem": "shp2_regulation_and_function_barua2007",
+   "title": "Shp2 regulation and function",
+   "source": {
+    "repo": "wshlavacek/BNGL-Models",
+    "commit": "e1ea38cf2f14aad7d770188a142118ab61c02ace",
+    "path": "models/shp2_regulation_and_function_barua2007/shp2_regulation_and_function_barua2007.bngl",
+    "sha256": "067378ad7b63bcaf6a05e05e2d78d02a20b6f5e2b19b40503dcb2165d21255ba",
+    "format": "bngl"
+   },
+   "publications": [
+    {
+     "citation": "Barua D, Faeder JR, Haugh JM (2007). Structure-based kinetic models of modular signaling protein function: focus on Shp2. Biophys J 92(7):2290-2300.",
+     "doi": "10.1529/biophysj.106.093484"
+    }
+   ],
+   "verification": {
+    "kind": "data",
+    "evidence": "models/shp2_regulation_and_function_barua2007/verify_barua2007.ipynb",
+    "check": "63 digitized Fig. 3 markers vs a steady-state grid, 90th-percentile distance < 0.03 asserted; Fig. 5b brackets within 0.05",
+    "result": "median 0.006, 90th percentile 0.014; Fig. 5b 0.596 vs ~0.60",
+    "supporting": "structure: 149 species and 1032 reactions, asserted equal to the paper"
+   },
+   "size": {
+    "species": 149,
+    "reactions": 1032,
+    "sens_parameters": 22
+   }
+  },
+  {
+   "position": 10,
+   "problem": "beta_catenin_destruction_complex_barua2013",
+   "title": "Beta-catenin destruction complex",
+   "source": {
+    "repo": "wshlavacek/BNGL-Models",
+    "commit": "e1ea38cf2f14aad7d770188a142118ab61c02ace",
+    "path": "models/beta_catenin_destruction_complex_barua2013/beta_catenin_destruction_complex_barua2013.bngl",
+    "sha256": "cf61ed161abb4efddb5cccd423b278f984aa63777996095f1f041005ec8deb97",
+    "format": "bngl"
+   },
+   "publications": [
+    {
+     "citation": "Barua D, Hlavacek WS (2013). Modeling the effect of APC truncation on destruction complex function in colorectal cancer cells. PLoS Comput Biol 9(9):e1003217.",
+     "doi": "10.1371/journal.pcbi.1003217"
+    }
+   ],
+   "verification": {
+    "kind": "data",
+    "evidence": "models/beta_catenin_destruction_complex_barua2013/verify_barua2013.ipynb",
+    "check": "digitized Fig. 5A dose response vs the generated network, point-wise relative error < 6% asserted",
+    "result": "max 0.018, median 0.007",
+    "supporting": "nominal steady state 35.89 nM vs the paper's 35 nM (printed, not asserted)"
+   },
+   "size": {
+    "species": 409,
+    "reactions": 2737
+   }
+  }
+ ],
+ "jobs": [
+  {
+   "job_id": "steady_state/genetic_switch_gardner2000/bngsim-vs-run_network-roadrunner-copasi-amici-amici_newton-amici_newton_only/amici-direct/correctness",
+   "problem": "genetic_switch_gardner2000",
+   "kind": "correctness",
+   "outcome": "REFERENCE_FAILED",
+   "file": "jobs/steady_state/genetic_switch_gardner2000/bngsim-vs-run_network-roadrunner-copasi-amici-amici_newton-amici_newton_only/amici-direct/correctness.json"
+  },
+  {
+   "job_id": "steady_state/genetic_switch_gardner2000/bngsim-vs-run_network-roadrunner-copasi-amici/integration/correctness",
+   "problem": "genetic_switch_gardner2000",
+   "kind": "correctness",
+   "outcome": "REFERENCE_FAILED",
+   "file": "jobs/steady_state/genetic_switch_gardner2000/bngsim-vs-run_network-roadrunner-copasi-amici/integration/correctness.json"
+  },
+  {
+   "job_id": "steady_state/genetic_switch_gardner2000/bngsim-vs-run_network-roadrunner-copasi-amici-amici_newton-amici_newton_only/amici-direct/timing",
+   "problem": "genetic_switch_gardner2000",
+   "kind": "timing",
+   "outcome": "PASS",
+   "file": "jobs/steady_state/genetic_switch_gardner2000/bngsim-vs-run_network-roadrunner-copasi-amici-amici_newton-amici_newton_only/amici-direct/timing.json"
+  },
+  {
+   "job_id": "steady_state/genetic_switch_gardner2000/bngsim-vs-run_network-roadrunner-copasi-amici/integration/timing",
+   "problem": "genetic_switch_gardner2000",
+   "kind": "timing",
+   "outcome": "PASS",
+   "file": "jobs/steady_state/genetic_switch_gardner2000/bngsim-vs-run_network-roadrunner-copasi-amici/integration/timing.json"
+  },
+  {
+   "job_id": "steady_state/lac_operon_dreisigmeyer2008/bngsim-vs-run_network-roadrunner-copasi-amici-amici_newton-amici_newton_only/amici-direct/correctness",
+   "problem": "lac_operon_dreisigmeyer2008",
+   "kind": "correctness",
+   "outcome": "REFERENCE_FAILED",
+   "file": "jobs/steady_state/lac_operon_dreisigmeyer2008/bngsim-vs-run_network-roadrunner-copasi-amici-amici_newton-amici_newton_only/amici-direct/correctness.json"
+  },
+  {
+   "job_id": "steady_state/lac_operon_dreisigmeyer2008/bngsim-vs-run_network-roadrunner-copasi-amici/integration/correctness",
+   "problem": "lac_operon_dreisigmeyer2008",
+   "kind": "correctness",
+   "outcome": "PASS",
+   "file": "jobs/steady_state/lac_operon_dreisigmeyer2008/bngsim-vs-run_network-roadrunner-copasi-amici/integration/correctness.json"
+  },
+  {
+   "job_id": "steady_state/lac_operon_dreisigmeyer2008/bngsim-vs-run_network-roadrunner-copasi-amici-amici_newton-amici_newton_only/amici-direct/timing",
+   "problem": "lac_operon_dreisigmeyer2008",
+   "kind": "timing",
+   "outcome": "PASS",
+   "file": "jobs/steady_state/lac_operon_dreisigmeyer2008/bngsim-vs-run_network-roadrunner-copasi-amici-amici_newton-amici_newton_only/amici-direct/timing.json"
+  },
+  {
+   "job_id": "steady_state/lac_operon_dreisigmeyer2008/bngsim-vs-run_network-roadrunner-copasi-amici/integration/timing",
+   "problem": "lac_operon_dreisigmeyer2008",
+   "kind": "timing",
+   "outcome": "PASS",
+   "file": "jobs/steady_state/lac_operon_dreisigmeyer2008/bngsim-vs-run_network-roadrunner-copasi-amici/integration/timing.json"
+  },
+  {
+   "job_id": "steady_state/kinetic_proofreading_hlavacek2001/bngsim-vs-run_network-roadrunner-copasi-amici-amici_newton-amici_newton_only/amici-direct/correctness",
+   "problem": "kinetic_proofreading_hlavacek2001",
+   "kind": "correctness",
+   "outcome": "REFERENCE_FAILED",
+   "file": "jobs/steady_state/kinetic_proofreading_hlavacek2001/bngsim-vs-run_network-roadrunner-copasi-amici-amici_newton-amici_newton_only/amici-direct/correctness.json"
+  },
+  {
+   "job_id": "steady_state/kinetic_proofreading_hlavacek2001/bngsim-vs-run_network-roadrunner-copasi-amici/integration/correctness",
+   "problem": "kinetic_proofreading_hlavacek2001",
+   "kind": "correctness",
+   "outcome": "PASS",
+   "file": "jobs/steady_state/kinetic_proofreading_hlavacek2001/bngsim-vs-run_network-roadrunner-copasi-amici/integration/correctness.json"
+  },
+  {
+   "job_id": "steady_state/kinetic_proofreading_hlavacek2001/bngsim-vs-run_network-roadrunner-copasi-amici-amici_newton-amici_newton_only/amici-direct/timing",
+   "problem": "kinetic_proofreading_hlavacek2001",
+   "kind": "timing",
+   "outcome": "PASS",
+   "file": "jobs/steady_state/kinetic_proofreading_hlavacek2001/bngsim-vs-run_network-roadrunner-copasi-amici-amici_newton-amici_newton_only/amici-direct/timing.json"
+  },
+  {
+   "job_id": "steady_state/kinetic_proofreading_hlavacek2001/bngsim-vs-run_network-roadrunner-copasi-amici/integration/timing",
+   "problem": "kinetic_proofreading_hlavacek2001",
+   "kind": "timing",
+   "outcome": "PASS",
+   "file": "jobs/steady_state/kinetic_proofreading_hlavacek2001/bngsim-vs-run_network-roadrunner-copasi-amici/integration/timing.json"
+  },
+  {
+   "job_id": "steady_state/tnf_tnfr1_sequential_binding_mcmillan2021/bngsim-vs-run_network-roadrunner-copasi-amici-amici_newton-amici_newton_only/amici-direct/correctness",
+   "problem": "tnf_tnfr1_sequential_binding_mcmillan2021",
+   "kind": "correctness",
+   "outcome": "REFERENCE_FAILED",
+   "file": "jobs/steady_state/tnf_tnfr1_sequential_binding_mcmillan2021/bngsim-vs-run_network-roadrunner-copasi-amici-amici_newton-amici_newton_only/amici-direct/correctness.json"
+  },
+  {
+   "job_id": "steady_state/tnf_tnfr1_sequential_binding_mcmillan2021/bngsim-vs-run_network-roadrunner-copasi-amici/integration/correctness",
+   "problem": "tnf_tnfr1_sequential_binding_mcmillan2021",
+   "kind": "correctness",
+   "outcome": "PASS",
+   "file": "jobs/steady_state/tnf_tnfr1_sequential_binding_mcmillan2021/bngsim-vs-run_network-roadrunner-copasi-amici/integration/correctness.json"
+  },
+  {
+   "job_id": "steady_state/tnf_tnfr1_sequential_binding_mcmillan2021/bngsim-vs-run_network-roadrunner-copasi-amici-amici_newton-amici_newton_only/amici-direct/timing",
+   "problem": "tnf_tnfr1_sequential_binding_mcmillan2021",
+   "kind": "timing",
+   "outcome": "PASS",
+   "file": "jobs/steady_state/tnf_tnfr1_sequential_binding_mcmillan2021/bngsim-vs-run_network-roadrunner-copasi-amici-amici_newton-amici_newton_only/amici-direct/timing.json"
+  },
+  {
+   "job_id": "steady_state/tnf_tnfr1_sequential_binding_mcmillan2021/bngsim-vs-run_network-roadrunner-copasi-amici/integration/timing",
+   "problem": "tnf_tnfr1_sequential_binding_mcmillan2021",
+   "kind": "timing",
+   "outcome": "PASS",
+   "file": "jobs/steady_state/tnf_tnfr1_sequential_binding_mcmillan2021/bngsim-vs-run_network-roadrunner-copasi-amici/integration/timing.json"
+  },
+  {
+   "job_id": "steady_state/tcr_signaling_bistability_lipniacki2008/bngsim-vs-run_network-roadrunner-copasi-amici-amici_newton-amici_newton_only/amici-direct/correctness",
+   "problem": "tcr_signaling_bistability_lipniacki2008",
+   "kind": "correctness",
+   "outcome": "REFERENCE_FAILED",
+   "file": "jobs/steady_state/tcr_signaling_bistability_lipniacki2008/bngsim-vs-run_network-roadrunner-copasi-amici-amici_newton-amici_newton_only/amici-direct/correctness.json"
+  },
+  {
+   "job_id": "steady_state/tcr_signaling_bistability_lipniacki2008/bngsim-vs-run_network-roadrunner-copasi-amici/integration/correctness",
+   "problem": "tcr_signaling_bistability_lipniacki2008",
+   "kind": "correctness",
+   "outcome": "REFERENCE_FAILED",
+   "file": "jobs/steady_state/tcr_signaling_bistability_lipniacki2008/bngsim-vs-run_network-roadrunner-copasi-amici/integration/correctness.json"
+  },
+  {
+   "job_id": "steady_state/tcr_signaling_bistability_lipniacki2008/bngsim-vs-run_network-roadrunner-copasi-amici-amici_newton-amici_newton_only/amici-direct/timing",
+   "problem": "tcr_signaling_bistability_lipniacki2008",
+   "kind": "timing",
+   "outcome": "PASS",
+   "file": "jobs/steady_state/tcr_signaling_bistability_lipniacki2008/bngsim-vs-run_network-roadrunner-copasi-amici-amici_newton-amici_newton_only/amici-direct/timing.json"
+  },
+  {
+   "job_id": "steady_state/tcr_signaling_bistability_lipniacki2008/bngsim-vs-run_network-roadrunner-copasi-amici/integration/timing",
+   "problem": "tcr_signaling_bistability_lipniacki2008",
+   "kind": "timing",
+   "outcome": "PASS",
+   "file": "jobs/steady_state/tcr_signaling_bistability_lipniacki2008/bngsim-vs-run_network-roadrunner-copasi-amici/integration/timing.json"
+  },
+  {
+   "job_id": "steady_state/scaffolded_mapk_cascade_kocieniewski2012/bngsim-vs-run_network-roadrunner-copasi-amici-amici_newton-amici_newton_only/amici-direct/correctness",
+   "problem": "scaffolded_mapk_cascade_kocieniewski2012",
+   "kind": "correctness",
+   "outcome": "REFERENCE_FAILED",
+   "file": "jobs/steady_state/scaffolded_mapk_cascade_kocieniewski2012/bngsim-vs-run_network-roadrunner-copasi-amici-amici_newton-amici_newton_only/amici-direct/correctness.json"
+  },
+  {
+   "job_id": "steady_state/scaffolded_mapk_cascade_kocieniewski2012/bngsim-vs-run_network-roadrunner-copasi-amici/integration/correctness",
+   "problem": "scaffolded_mapk_cascade_kocieniewski2012",
+   "kind": "correctness",
+   "outcome": "REFERENCE_FAILED",
+   "file": "jobs/steady_state/scaffolded_mapk_cascade_kocieniewski2012/bngsim-vs-run_network-roadrunner-copasi-amici/integration/correctness.json"
+  },
+  {
+   "job_id": "steady_state/scaffolded_mapk_cascade_kocieniewski2012/bngsim-vs-run_network-roadrunner-copasi-amici-amici_newton-amici_newton_only/amici-direct/timing",
+   "problem": "scaffolded_mapk_cascade_kocieniewski2012",
+   "kind": "timing",
+   "outcome": "PASS",
+   "file": "jobs/steady_state/scaffolded_mapk_cascade_kocieniewski2012/bngsim-vs-run_network-roadrunner-copasi-amici-amici_newton-amici_newton_only/amici-direct/timing.json"
+  },
+  {
+   "job_id": "steady_state/scaffolded_mapk_cascade_kocieniewski2012/bngsim-vs-run_network-roadrunner-copasi-amici/integration/timing",
+   "problem": "scaffolded_mapk_cascade_kocieniewski2012",
+   "kind": "timing",
+   "outcome": "PASS",
+   "file": "jobs/steady_state/scaffolded_mapk_cascade_kocieniewski2012/bngsim-vs-run_network-roadrunner-copasi-amici/integration/timing.json"
+  },
+  {
+   "job_id": "steady_state/camkii_holoenzyme_activation_michalski2012_pp1/bngsim-vs-run_network-roadrunner-copasi-amici-amici_newton-amici_newton_only/amici-direct/correctness",
+   "problem": "camkii_holoenzyme_activation_michalski2012_pp1",
+   "kind": "correctness",
+   "outcome": "REFERENCE_FAILED",
+   "file": "jobs/steady_state/camkii_holoenzyme_activation_michalski2012_pp1/bngsim-vs-run_network-roadrunner-copasi-amici-amici_newton-amici_newton_only/amici-direct/correctness.json"
+  },
+  {
+   "job_id": "steady_state/camkii_holoenzyme_activation_michalski2012_pp1/bngsim-vs-run_network-roadrunner-copasi-amici/integration/correctness",
+   "problem": "camkii_holoenzyme_activation_michalski2012_pp1",
+   "kind": "correctness",
+   "outcome": "REFERENCE_FAILED",
+   "file": "jobs/steady_state/camkii_holoenzyme_activation_michalski2012_pp1/bngsim-vs-run_network-roadrunner-copasi-amici/integration/correctness.json"
+  },
+  {
+   "job_id": "steady_state/camkii_holoenzyme_activation_michalski2012_pp1/bngsim-vs-run_network-roadrunner-copasi-amici-amici_newton-amici_newton_only/amici-direct/timing",
+   "problem": "camkii_holoenzyme_activation_michalski2012_pp1",
+   "kind": "timing",
+   "outcome": "PASS",
+   "file": "jobs/steady_state/camkii_holoenzyme_activation_michalski2012_pp1/bngsim-vs-run_network-roadrunner-copasi-amici-amici_newton-amici_newton_only/amici-direct/timing.json"
+  },
+  {
+   "job_id": "steady_state/camkii_holoenzyme_activation_michalski2012_pp1/bngsim-vs-run_network-roadrunner-copasi-amici/integration/timing",
+   "problem": "camkii_holoenzyme_activation_michalski2012_pp1",
+   "kind": "timing",
+   "outcome": "PASS",
+   "file": "jobs/steady_state/camkii_holoenzyme_activation_michalski2012_pp1/bngsim-vs-run_network-roadrunner-copasi-amici/integration/timing.json"
+  },
+  {
+   "job_id": "steady_state/membrane_anchored_multisite_phosphorylation_dushek2011/bngsim-vs-run_network-roadrunner-copasi-amici-amici_newton-amici_newton_only/amici-direct/correctness",
+   "problem": "membrane_anchored_multisite_phosphorylation_dushek2011",
+   "kind": "correctness",
+   "outcome": "REFERENCE_FAILED",
+   "file": "jobs/steady_state/membrane_anchored_multisite_phosphorylation_dushek2011/bngsim-vs-run_network-roadrunner-copasi-amici-amici_newton-amici_newton_only/amici-direct/correctness.json"
+  },
+  {
+   "job_id": "steady_state/membrane_anchored_multisite_phosphorylation_dushek2011/bngsim-vs-run_network-roadrunner-copasi-amici/integration/correctness",
+   "problem": "membrane_anchored_multisite_phosphorylation_dushek2011",
+   "kind": "correctness",
+   "outcome": "REFERENCE_FAILED",
+   "file": "jobs/steady_state/membrane_anchored_multisite_phosphorylation_dushek2011/bngsim-vs-run_network-roadrunner-copasi-amici/integration/correctness.json"
+  },
+  {
+   "job_id": "steady_state/membrane_anchored_multisite_phosphorylation_dushek2011/bngsim-vs-run_network-roadrunner-copasi-amici-amici_newton-amici_newton_only/amici-direct/timing",
+   "problem": "membrane_anchored_multisite_phosphorylation_dushek2011",
+   "kind": "timing",
+   "outcome": "PASS",
+   "file": "jobs/steady_state/membrane_anchored_multisite_phosphorylation_dushek2011/bngsim-vs-run_network-roadrunner-copasi-amici-amici_newton-amici_newton_only/amici-direct/timing.json"
+  },
+  {
+   "job_id": "steady_state/membrane_anchored_multisite_phosphorylation_dushek2011/bngsim-vs-run_network-roadrunner-copasi-amici/integration/timing",
+   "problem": "membrane_anchored_multisite_phosphorylation_dushek2011",
+   "kind": "timing",
+   "outcome": "PASS",
+   "file": "jobs/steady_state/membrane_anchored_multisite_phosphorylation_dushek2011/bngsim-vs-run_network-roadrunner-copasi-amici/integration/timing.json"
+  },
+  {
+   "job_id": "steady_state/shp2_regulation_and_function_barua2007/bngsim-vs-run_network-roadrunner-copasi-amici-amici_newton-amici_newton_only/amici-direct/correctness",
+   "problem": "shp2_regulation_and_function_barua2007",
+   "kind": "correctness",
+   "outcome": "REFERENCE_FAILED",
+   "file": "jobs/steady_state/shp2_regulation_and_function_barua2007/bngsim-vs-run_network-roadrunner-copasi-amici-amici_newton-amici_newton_only/amici-direct/correctness.json"
+  },
+  {
+   "job_id": "steady_state/shp2_regulation_and_function_barua2007/bngsim-vs-run_network-roadrunner-copasi-amici/integration/correctness",
+   "problem": "shp2_regulation_and_function_barua2007",
+   "kind": "correctness",
+   "outcome": "REFERENCE_FAILED",
+   "file": "jobs/steady_state/shp2_regulation_and_function_barua2007/bngsim-vs-run_network-roadrunner-copasi-amici/integration/correctness.json"
+  },
+  {
+   "job_id": "steady_state/shp2_regulation_and_function_barua2007/bngsim-vs-run_network-roadrunner-copasi-amici-amici_newton-amici_newton_only/amici-direct/timing",
+   "problem": "shp2_regulation_and_function_barua2007",
+   "kind": "timing",
+   "outcome": "PASS",
+   "file": "jobs/steady_state/shp2_regulation_and_function_barua2007/bngsim-vs-run_network-roadrunner-copasi-amici-amici_newton-amici_newton_only/amici-direct/timing.json"
+  },
+  {
+   "job_id": "steady_state/shp2_regulation_and_function_barua2007/bngsim-vs-run_network-roadrunner-copasi-amici/integration/timing",
+   "problem": "shp2_regulation_and_function_barua2007",
+   "kind": "timing",
+   "outcome": "PASS",
+   "file": "jobs/steady_state/shp2_regulation_and_function_barua2007/bngsim-vs-run_network-roadrunner-copasi-amici/integration/timing.json"
+  },
+  {
+   "job_id": "steady_state/beta_catenin_destruction_complex_barua2013/bngsim-vs-run_network-roadrunner-copasi-amici-amici_newton-amici_newton_only/amici-direct/correctness",
+   "problem": "beta_catenin_destruction_complex_barua2013",
+   "kind": "correctness",
+   "outcome": "REFERENCE_FAILED",
+   "file": "jobs/steady_state/beta_catenin_destruction_complex_barua2013/bngsim-vs-run_network-roadrunner-copasi-amici-amici_newton-amici_newton_only/amici-direct/correctness.json"
+  },
+  {
+   "job_id": "steady_state/beta_catenin_destruction_complex_barua2013/bngsim-vs-run_network-roadrunner-copasi-amici/integration/correctness",
+   "problem": "beta_catenin_destruction_complex_barua2013",
+   "kind": "correctness",
+   "outcome": "REFERENCE_FAILED",
+   "file": "jobs/steady_state/beta_catenin_destruction_complex_barua2013/bngsim-vs-run_network-roadrunner-copasi-amici/integration/correctness.json"
+  },
+  {
+   "job_id": "steady_state/beta_catenin_destruction_complex_barua2013/bngsim-vs-run_network-roadrunner-copasi-amici-amici_newton-amici_newton_only/amici-direct/timing",
+   "problem": "beta_catenin_destruction_complex_barua2013",
+   "kind": "timing",
+   "outcome": "PASS",
+   "file": "jobs/steady_state/beta_catenin_destruction_complex_barua2013/bngsim-vs-run_network-roadrunner-copasi-amici-amici_newton-amici_newton_only/amici-direct/timing.json"
+  },
+  {
+   "job_id": "steady_state/beta_catenin_destruction_complex_barua2013/bngsim-vs-run_network-roadrunner-copasi-amici/integration/timing",
+   "problem": "beta_catenin_destruction_complex_barua2013",
+   "kind": "timing",
+   "outcome": "PASS",
+   "file": "jobs/steady_state/beta_catenin_destruction_complex_barua2013/bngsim-vs-run_network-roadrunner-copasi-amici/integration/timing.json"
+  }
+ ],
+ "trajectories": {
+  "in_snapshot": false,
+  "files": 0,
+  "total_bytes": 0,
+  "limit_bytes": 5000000
+ },
+ "files": {
+  "correctness": "correctness.csv",
+  "timing": "timing.csv",
+  "columns": "docs/published_format.md"
+ },
+ "release_run_cost": {
+  "read": "2026-12-23T23:42:42Z",
+  "how": "sacct, for every Slurm job the manifest records: node-hours and CPU-hours allocated (NNodes and AllocCPUS times ElapsedRaw) and CPU-hours used (TotalCPU of the job's steps), of allocations that have ended. A suite's or sweep's share of an array task is its jobs' share of the wall time the task's log gives its jobs; the chain and collect jobs are the driver's.",
+  "this_suite": {
+   "node_hours": 2.52,
+   "cpu_hours_allocated": 181.08,
+   "cpu_hours_used": 3.96
+  },
+  "all_suites": {
+   "total": {
+    "node_hours": 104.84,
+    "cpu_hours_allocated": 7548.38,
+    "cpu_hours_used": 270.8,
+    "allocations": 28
+   },
+   "phases": {
+    "chain": {
+     "node_hours": 0.15,
+     "cpu_hours_allocated": 10.94,
+     "cpu_hours_used": 0.07,
+     "allocations": 1
+    },
+    "collect": {
+     "node_hours": 0.01,
+     "cpu_hours_allocated": 0.96,
+     "cpu_hours_used": 0.04,
+     "allocations": 2
+    },
+    "collect-own": {
+     "node_hours": 0.01,
+     "cpu_hours_allocated": 0.56,
+     "cpu_hours_used": 0.02,
+     "allocations": 1
+    },
+    "correctness": {
+     "node_hours": 33.02,
+     "cpu_hours_allocated": 2377.42,
+     "cpu_hours_used": 201.33,
+     "allocations": 6
+    },
+    "own": {
+     "node_hours": 29.89,
+     "cpu_hours_allocated": 2151.92,
+     "cpu_hours_used": 10.45,
+     "allocations": 3
+    },
+    "timing": {
+     "node_hours": 41.76,
+     "cpu_hours_allocated": 3006.58,
+     "cpu_hours_used": 58.88,
+     "allocations": 15
+    }
+   }
+  },
+  "allocations_not_ended": 0,
+  "jobs_not_in_sacct": 0
+ }
+}

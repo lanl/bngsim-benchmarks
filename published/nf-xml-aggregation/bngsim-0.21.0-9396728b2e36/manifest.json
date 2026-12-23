@@ -1,0 +1,835 @@
+{
+ "schema": 1,
+ "suite": "nf-xml-aggregation",
+ "capabilities": [
+  "nf"
+ ],
+ "published": "2026-12-23T23:45:38Z",
+ "bngsim": {
+  "version": "0.21.0",
+  "build_commit": "9396728b2e36",
+  "features": {
+   "antimony": true,
+   "antimony_import": true,
+   "bngl": true,
+   "codegen": true,
+   "cross_compartment_sensitivities": true,
+   "effective_ic_sensitivity": true,
+   "event_sensitivities": true,
+   "klu": true,
+   "lapack_dense": false,
+   "libsbml": true,
+   "mir": true,
+   "nfsim": true,
+   "output_sensitivities": true,
+   "per_species_atol": true,
+   "rulemonkey": true,
+   "sbml_import": true,
+   "sbml_psa": true,
+   "sbml_ssa": true,
+   "tracking_atol": true,
+   "vivarium": false
+  },
+  "codegen_compiler": {
+   "command": "x86_64-conda-linux-gnu-gcc",
+   "version": "x86_64-conda-linux-gnu-gcc (conda-forge gcc 15.3.0-7) 15.3.0"
+  }
+ },
+ "engines": {
+  "bionetgen": [
+   "2.9.6"
+  ],
+  "roadrunner": [
+   "2.12.0"
+  ],
+  "copasi": [
+   "4.49.313"
+  ],
+  "amici": [
+   "1.3.0"
+  ],
+  "nfsim": [
+   "2.0.2"
+  ]
+ },
+ "node_type": "Intel(R) Xeon(R) CPU E5-2695 v4 @ 2.10GHz | x86_64 | Linux",
+ "partial": false,
+ "harness": {
+  "bench": [
+   "0.1.0"
+  ],
+  "parity_core": [
+   {
+    "commit": "9396728b2e3627d69e3d81224da89728d740ee16",
+    "ref": "v0.21.0",
+    "upstream": "lanl/bngsim"
+   }
+  ],
+  "source_commits": [
+   "de8bcaa9fd09ebe2bdbdd99d6e9ddd8def9fbfd7"
+  ]
+ },
+ "members": [
+  {
+   "position": 1,
+   "problem": "blbr_heterogeneity_goldstein1980",
+   "title": "Bivalent ligand on heterogeneous cell-surface antibody",
+   "source": {
+    "repo": "wshlavacek/BNGL-Models",
+    "commit": "e1ea38cf2f14aad7d770188a142118ab61c02ace",
+    "path": "models/blbr_heterogeneity_goldstein1980/blbr_heterogeneity_goldstein1980.bngl",
+    "sha256": "e5f293a8cddbca5d42e83972bad4c8a00f5950326769efa8c48a68bd07b71b95",
+    "format": "bngl"
+   },
+   "publications": [
+    {
+     "citation": "Goldstein B, Wofsy C (1980). Theory of equilibrium binding of a bivalent ligand to cell surface antibody: the effect of antibody heterogeneity on cross-linking. J Math Biol 10:347-366.",
+     "doi": "10.1007/BF00276093"
+    }
+   ],
+   "verification": {
+    "kind": "theory",
+    "evidence": "models/blbr_heterogeneity_goldstein1980/verify_goldstein1980.ipynb",
+    "check": "BNG2.pl NFsim x_poly at the file's 18 scan doses, 64 distinct seeds each (runs to 60 s, averaged over 20-60 s), against Goldstein-Wofsy Eqs. 13-14 (Fig. 5, X_T = 500); asserted within 4.32 SE + 0.01 (half a receptor's worth of x_poly at 50 receptors); a control at 10x the receptors within 5.55 SE + 0.001; no drift over the window",
+    "result": "max |diff| 0.0100 (0.41 of its tolerance); control 0.0026 (0.38); the file's own 10 s horizon 0.35 of tolerance at the 13 excess-ligand doses; Eq. 13 solved two ways agrees to 2.3e-14",
+    "supporting": "explicit-ligand mode covers 5 of the 18 doses (the rising limb, x_poly 0.14-0.51); the peak and the prozone limb are in the excess-ligand mode, where Eq. 13 is the model's mean field exactly. Finding: the file's 10 s is short of equilibrium at the two lowest doses (0.023 below, about 3 SE); the suite's dose, 1e-8 M, is at equilibrium by 10 s"
+   },
+   "size": {
+    "nf_events": 80000
+   }
+  },
+  {
+   "position": 2,
+   "problem": "prion_nucleated_polymerization_rubenstein2007",
+   "title": "Prion nucleated polymerization",
+   "source": {
+    "repo": "wshlavacek/BNGL-Models",
+    "commit": "e1ea38cf2f14aad7d770188a142118ab61c02ace",
+    "path": "models/prion_nucleated_polymerization_rubenstein2007/prion_nucleated_polymerization_rubenstein2007.bngl",
+    "sha256": "adb72aa478283ccc0f5027bb5a582e52e8b00b3ce98c25893f3d3cc6e1c9ad34",
+    "format": "bngl"
+   },
+   "publications": [
+    {
+     "citation": "Rubenstein R, Gray PC, Cleland TJ, Piltch MS, Hlavacek WS, Roberts RM, Ambrosiano J, Kim J-I (2007). Dynamics of the nucleated polymerization model of prion replication. Biophys Chem 125:360-367.",
+     "doi": "10.1016/j.bpc.2006.09.011"
+    }
+   ],
+   "verification": {
+    "kind": "data",
+    "evidence": "models/prion_nucleated_polymerization_rubenstein2007/verify_rubenstein2007.ipynb",
+    "check": "digitized Fig. 2 saturated levels vs BioNetGen SSA, < 5% of panel full scale asserted; a 30-seed x 3-clearance-rate SSA ensemble asserts the published take-off times and the extinction ordering",
+    "result": "worst saturated-level error 3.91% of full scale; take-off times inside the ensemble at both replicating conditions",
+    "supporting": "equations: BioNetGen ODE vs an independent SciPy chain-length ODE, < 1e-5 relative; structure: the network equals an independent enumeration of Eqs. 1-6 (483/483 reactions)"
+   },
+   "size": {
+    "species": 41,
+    "reactions": 483,
+    "ssa_events": 2600000,
+    "nf_events": 2500000
+   }
+  },
+  {
+   "position": 3,
+   "problem": "tnf_tnfr1_sequential_binding_mcmillan2021",
+   "title": "Sequential binding of trivalent TNF to monovalent TNFR1",
+   "source": {
+    "repo": "wshlavacek/BNGL-Models",
+    "commit": "e1ea38cf2f14aad7d770188a142118ab61c02ace",
+    "path": "models/tnf_tnfr1_sequential_binding_mcmillan2021/tnf_tnfr1_sequential_binding_mcmillan2021.bngl",
+    "sha256": "f7dde8619150ce100ffd73b099a0e93eb0d2c07cf3e0c40c3cdbacaedcf1ddb2",
+    "format": "bngl"
+   },
+   "publications": [
+    {
+     "citation": "McMillan D, Martinez-Fleites C, Porter J, Fox D 3rd, Davis R, Mori P, et al. (2021). Structural insights into the disruption of TNF-TNFR1 signalling by small molecules stabilising a distorted TNF. Nat Commun 12:582.",
+     "doi": "10.1038/s41467-020-20828-3"
+    }
+   ],
+   "verification": {
+    "kind": "equations",
+    "evidence": "models/tnf_tnfr1_sequential_binding_mcmillan2021/verify_mcmillan2021.ipynb: BNG2.pl's dose scan of this file against an independent SciPy occupancy ODE written from the paper's scheme (seven doses, both conditions), max absolute error 2e-6 asserted (1.4e-9); the file rebuilt from the authors' Supplementary Software 1. The publisher's Source Data for Fig. 1b is compared and printed, not asserted (RMSE 0.072 and 0.067, the published parameterization unfitted)"
+   },
+   "size": {
+    "species": 9,
+    "reactions": 24,
+    "nf_events": 120000
+   }
+  },
+  {
+   "position": 4,
+   "problem": "tlbr_solution_macken1982",
+   "title": "Trivalent ligand aggregating bivalent receptors in solution",
+   "source": {
+    "repo": "wshlavacek/BNGL-Models",
+    "commit": "e1ea38cf2f14aad7d770188a142118ab61c02ace",
+    "path": "models/tlbr_solution_macken1982/tlbr_solution_macken1982.bngl",
+    "sha256": "387d5ab1cb9b9bbc35176f620c7919695e0212d0b32533e1fed58f55f34f4857",
+    "format": "bngl"
+   },
+   "publications": [
+    {
+     "citation": "Macken CA, Perelson AS (1982). Aggregation of cell surface receptors by multivalent ligands. J Math Biol 14:365-370.",
+     "doi": "10.1007/BF00275401"
+    }
+   ],
+   "verification": {
+    "kind": "theory",
+    "evidence": "models/tlbr_solution_macken1982/verify_macken1982.ipynb",
+    "check": "BNG2.pl NFsim, the file's own action at 3 ligand doses x 200 distinct seeds, against Eq. 11 kinetics at every output time (|z| capped at 5.33, 99% within 3) and the Eq. 21 equilibrium and Theorem 1 aggregate counts over the last 60 s; all asserted; below the gel point (Eq. 18) at every dose",
+    "result": "kinetics: 3703 comparisons, max |z| 3.76, 99.86% within 3; final window max |z| 1.57; Eq. 21 max relative error 0.020 (0.133 was printed at 676dd61)"
+   },
+   "size": {
+    "nf_events": 70000
+   }
+  },
+  {
+   "position": 5,
+   "problem": "tlbr_yang2008",
+   "title": "TLBR aggregation kinetics (Yang et al. 2008)",
+   "source": {
+    "repo": "wshlavacek/BNGL-Models",
+    "commit": "e1ea38cf2f14aad7d770188a142118ab61c02ace",
+    "path": "models/tlbr_yang2008/tlbr_yang2008.bngl",
+    "sha256": "718e5aa67bfc2f7481374275e5212febb6fcdae2d4c60b75eab62d4200d78982",
+    "format": "bngl"
+   },
+   "publications": [
+    {
+     "citation": "Yang J, Monine MI, Faeder JR, Hlavacek WS (2008). Kinetic Monte Carlo method for rule-based modeling of biochemical networks. Phys Rev E 78:031910.",
+     "doi": "10.1103/PhysRevE.78.031910"
+    }
+   ],
+   "verification": {
+    "kind": "theory",
+    "evidence": "models/tlbr_yang2008/verify_yang2008.ipynb",
+    "check": "BNG2.pl NFsim, 200 distinct seeds, against the curator's mean-field bond ODE (below percolation, beta = 0.1): equilibrium observables within 3 SE + 0.3%, kinetics at 1200 points with 99% within |z| < 3 and max |z| < 4; Fig. 3's caption's rejected fractions at beta = 0.1 and 50; all asserted",
+    "result": "equilibrium bonds 293.13 +- 0.17 against 293.21 (tolerance 1.40); kinetics 99.33% within 3, max |z| 3.73; rejected fraction 1.6e-4 (beta 0.1, 'essentially 0') and 0.567 +- 0.001 (beta 50, 'approximately 0.6')",
+    "supporting": "-bscb settled: the paper's model is acyclic and BNG2.pl's default -cb blocks same-complex binding exactly as -bscb (byte-identical output at beta = 50, 3571 rejected attempts each), so the file needs no -bscb"
+   },
+   "size": {
+    "nf_events": 100000
+   }
+  },
+  {
+   "position": 6,
+   "problem": "blbr_dembo1978",
+   "title": "Bivalent hapten cross-linking cell-surface antibody into chains",
+   "source": {
+    "repo": "wshlavacek/BNGL-Models",
+    "commit": "e1ea38cf2f14aad7d770188a142118ab61c02ace",
+    "path": "models/blbr_dembo1978/blbr_dembo1978.bngl",
+    "sha256": "4f7c4f16dd55a89a7a7f27e168d99abb9782f34a524292c18a2ce967ffd697b6",
+    "format": "bngl"
+   },
+   "publications": [
+    {
+     "citation": "Dembo M, Goldstein B (1978). Theory of equilibrium binding of symmetric bivalent haptens to cell surface antibody: application to histamine release from basophils. J Immunol 121:345-353.",
+     "doi": "10.4049/jimmunol.121.1.345"
+    },
+    {
+     "citation": "Perelson AS, DeLisi C (1980). Receptor clustering on a cell surface. I. Theory of receptor cross-linking by ligands bearing two chemically identical functional groups. Math Biosci 48:71-110.",
+     "doi": "10.1016/0025-5564(80)90017-6"
+    }
+   ],
+   "verification": {
+    "kind": "theory",
+    "evidence": "models/blbr_dembo1978/verify_dembo1978.ipynb",
+    "check": "BNG2.pl NFsim at three hapten doses (the file's own the middle one), 20 distinct seeds each: bonds, cross-links and free receptors against the exact chain theory at equilibrium (max |z| < 4) and against the Perelson-DeLisi ODEs at 10/40/100/300/1000 s (max |z| < 4.5); asserted",
+    "result": "equilibrium max |z| 1.66; kinetics max |z| 2.16 (over every transient time, reported: 3.26, 99.5% within 3); the file's seed-42 run reproduces reference/ exactly (after the references were regenerated with stock BioNetGen 2.9.3)",
+    "supporting": "the file reaches equilibrium within 1% by 220 s; BNG2.pl's default read-back of the final species (get_final_state) takes over 30 minutes on these chains, which the harness skips on the last step"
+   },
+   "size": {
+    "nf_events": 500000
+   }
+  },
+  {
+   "position": 7,
+   "problem": "blbr_rings_posner1995",
+   "title": "Bivalent ligand and bivalent receptor with cyclic dimers",
+   "source": {
+    "repo": "wshlavacek/BNGL-Models",
+    "commit": "e1ea38cf2f14aad7d770188a142118ab61c02ace",
+    "path": "models/blbr_rings_posner1995/blbr_rings_posner1995.bngl",
+    "sha256": "be2477299a88449edb23bb55e4f951e43032b625e1f9506193ee78231629a730",
+    "format": "bngl"
+   },
+   "publications": [
+    {
+     "citation": "Posner RG, Wofsy C, Goldstein B (1995). The kinetics of bivalent ligand-bivalent receptor aggregation: ring formation and the breakdown of the equivalent site approximation. Math Biosci 126:171-190.",
+     "doi": "10.1016/0025-5564(94)00045-2"
+    }
+   ],
+   "verification": {
+    "kind": "theory",
+    "evidence": "models/blbr_rings_posner1995/verify_posner1995.ipynb",
+    "check": "BNG2.pl NFsim, 60 distinct seeds at each of five conditions (three doses; two at R_T = 750): rings against chains through the identity d<R2>/dt = jp<C1(2)> - 4 koff <R2>, C1(2) counted by an added Species observable that leaves the trajectory unchanged (max |z| < 4); equilibrium against the closed form, which equals the steady state of Eqs. 14a-i, with the 1/R_T term extrapolated out (max |z| < 4); kinetics against Eqs. 14a-i (max |z| < 4.5); asserted",
+    "result": "ring identity max |z| 1.20 (ring-to-chain ratio 24.92-25.06 against 25); equilibrium 1.58; kinetics 2.37 over 49 comparisons. The old ring check was circular (it derived C1(2) from R2). Without -utl 5 (NFsim's automatic limit 4) the ring identity fails at z = -80.7, so -utl 5 is essential"
+   },
+   "size": {
+    "nf_events": 950000
+   }
+  },
+  {
+   "position": 8,
+   "problem": "tlbr_steric_monine2010",
+   "title": "Trivalent antigen aggregating IgE-FceRI on mast cells",
+   "source": {
+    "repo": "wshlavacek/BNGL-Models",
+    "commit": "e1ea38cf2f14aad7d770188a142118ab61c02ace",
+    "path": "models/tlbr_steric_monine2010/tlbr_steric_monine2010.bngl",
+    "sha256": "d6a9d36e417a7a1f299a2fad81dbf6b55702c107e25400048e398034fbbd378c",
+    "format": "bngl"
+   },
+   "publications": [
+    {
+     "citation": "Monine MI, Posner RG, Savage PB, Faeder JR, Hlavacek WS (2010). Modeling multivalent ligand-receptor interactions with steric constraints on configurations of cell-surface receptor aggregates. Biophys J 98:48-56.",
+     "doi": "10.1016/j.bpj.2009.09.043"
+    }
+   ],
+   "verification": {
+    "kind": "data",
+    "evidence": "models/tlbr_steric_monine2010/verify_monine2010.ipynb and run_monine2010.py",
+    "check": "24 fresh BNG2.pl NFsim scans (seeds 1000-1023, each in its own run directory, asserted distinct) at the 12 Fig. 2a doses against the published CSV: RMS lambda < 0.02 (Monine's own acceptance criterion, SI Eq. 11) with a margin of more than 3 bootstrap SE, asserted",
+    "result": "RMS lambda 0.0153 +- 0.0005 (margin 9.4 SE); the old cache, which a shared-directory glob had left with 1 distinct scan of 5, read 0.0124"
+   },
+   "size": {
+    "nf_events": 450000
+   }
+  },
+  {
+   "position": 9,
+   "problem": "blbr_cooperativity_posner2004",
+   "title": "Negatively cooperative anti-IgE binding to cell-surface IgE-FceRI",
+   "source": {
+    "repo": "wshlavacek/BNGL-Models",
+    "commit": "e1ea38cf2f14aad7d770188a142118ab61c02ace",
+    "path": "models/blbr_cooperativity_posner2004/blbr_cooperativity_posner2004.bngl",
+    "sha256": "a3daf10b388a1ab40fb10d05845c02417c0e8b8a2d983589be40e61bb4d5314a",
+    "format": "bngl"
+   },
+   "publications": [
+    {
+     "citation": "Posner RG, Paar JM, Licht A, Pecht I, Conrad DH, Hlavacek WS (2004). Interaction of a monoclonal IgE-specific antibody with cell-surface IgE-FceRI: characterization of equilibrium binding and secretory response. Biochemistry 43:11352-11360.",
+     "doi": "10.1021/bi049686o"
+    },
+    {
+     "citation": "Wofsy C, Goldstein B (1987). The effect of co-operativity on the equilibrium binding of symmetric bivalent ligands to antibodies: theoretical results with application to histamine release from basophils. Mol Immunol 24:151-161.",
+     "doi": "10.1016/0161-5890(87)90091-2"
+    }
+   ],
+   "verification": {
+    "kind": "theory",
+    "evidence": "models/blbr_cooperativity_posner2004/verify_posner2004.ipynb",
+    "check": "BNG2.pl NFsim, 120 distinct seeds at each of the file's 20 scan doses, against the Wofsy-Goldstein equilibrium (Eqs. 10, 15, 17 by scipy.optimize), within 3 SE + 0.002 per dose and a pooled |z| < 3, asserted; a ring count (bonds - molecules + 1 per final complex) is zero",
+    "result": "max |q - theory| 0.0016, max |z| 2.61, pooled z +0.72",
+    "supporting": "-bscb settled: the '-rings' model has J2 = 0 (linear chains only) and BNG2.pl's default -cb blocks same-complex binding exactly as -bscb (byte-identical scans, 10 seeds), so the file needs no -bscb"
+   },
+   "size": {
+    "nf_events": 160000
+   }
+  },
+  {
+   "position": 10,
+   "problem": "egfr_oligomerization_mitra2019",
+   "title": "EGFR higher-order oligomerization coupled to phosphorylation",
+   "source": {
+    "repo": "wshlavacek/BNGL-Models",
+    "commit": "e1ea38cf2f14aad7d770188a142118ab61c02ace",
+    "path": "models/egfr_oligomerization_mitra2019/egfr_oligomerization_mitra2019.bngl",
+    "sha256": "23ed0c39e61f9bcdb56277ccbb41c4e55cf08b770ccc713580f2e952e75e7df6",
+    "format": "bngl"
+   },
+   "publications": [
+    {
+     "citation": "Mitra ED, Suderman R, Colvin J, Ionkov A, Hu A, Sauro HM, Posner RG, Hlavacek WS (2019). PyBioNetFit and the Biological Property Specification Language. iScience 19:1012-1036.",
+     "doi": "10.1016/j.isci.2019.08.045"
+    },
+    {
+     "citation": "Kozer N, Barua D, Orchard S, Nice EC, Burgess AW, Hlavacek WS, Clayton AHA (2013). Exploring higher-order EGFR oligomerisation and phosphorylation -- a combined experimental and theoretical approach. Mol BioSyst 9:1849-1863.",
+     "doi": "10.1039/c3mb70073a"
+    }
+   ],
+   "verification": {
+    "kind": "data",
+    "evidence": "models/egfr_oligomerization_mitra2019/verify_mitra2019.ipynb and run_mitra2019.py",
+    "check": "BNG2.pl NFsim, 24 time-course and 24 dose-response replicates (distinct seeds, each in its own run directory), scaled and compared with the Kozer 2013 average-normalized data (Figs. 2B, 2D, 3B, 3D): total chi^2 < 30, asserted",
+    "result": "chi^2 13.90 +- 0.50 (Fig. 3B 3.40, 3D 4.72, 2B 2.53, 2D 3.24; the published fit scores 13.4); the old cache (4 distinct replicates of 6) read 14.91",
+    "supporting": "the record's own contrast, not evidence here: BNG2.pl's NFsim 1.14.3 reads 12.0% below RuleMonkey on pEGFR (281 against 317 at 1 nM)"
+   },
+   "size": {
+    "nf_events": 6300000
+   }
+  }
+ ],
+ "jobs": [
+  {
+   "job_id": "nf/blbr_heterogeneity_goldstein1980/bngsim-vs-nfsim/nf_exact/correctness",
+   "problem": "blbr_heterogeneity_goldstein1980",
+   "kind": "correctness",
+   "outcome": "PASS",
+   "file": "jobs/nf/blbr_heterogeneity_goldstein1980/bngsim-vs-nfsim/nf_exact/correctness.json",
+   "trajectories": {
+    "file": "jobs/nf/blbr_heterogeneity_goldstein1980/bngsim-vs-nfsim/nf_exact/correctness.npz",
+    "in_snapshot": false,
+    "bytes": 499080,
+    "sha256": "02236a242559e97716cc3ecc782e1301d97971b4f1bf05e7a71bd154965c995d"
+   }
+  },
+  {
+   "job_id": "nf/blbr_heterogeneity_goldstein1980/bngsim-vs-nfsim/nf_reject/correctness",
+   "problem": "blbr_heterogeneity_goldstein1980",
+   "kind": "correctness",
+   "outcome": "PASS",
+   "file": "jobs/nf/blbr_heterogeneity_goldstein1980/bngsim-vs-nfsim/nf_reject/correctness.json",
+   "trajectories": {
+    "file": "jobs/nf/blbr_heterogeneity_goldstein1980/bngsim-vs-nfsim/nf_reject/correctness.npz",
+    "in_snapshot": false,
+    "bytes": 499080,
+    "sha256": "fd129e4fafc0d933c18eb43be16b7c3df80e5f678de2adb306b0d719ef4ab0a4"
+   }
+  },
+  {
+   "job_id": "nf/blbr_heterogeneity_goldstein1980/bngsim-vs-nfsim/nf_exact/timing",
+   "problem": "blbr_heterogeneity_goldstein1980",
+   "kind": "timing",
+   "outcome": "PASS",
+   "file": "jobs/nf/blbr_heterogeneity_goldstein1980/bngsim-vs-nfsim/nf_exact/timing.json"
+  },
+  {
+   "job_id": "nf/blbr_heterogeneity_goldstein1980/bngsim-vs-nfsim/nf_reject/timing",
+   "problem": "blbr_heterogeneity_goldstein1980",
+   "kind": "timing",
+   "outcome": "PASS",
+   "file": "jobs/nf/blbr_heterogeneity_goldstein1980/bngsim-vs-nfsim/nf_reject/timing.json"
+  },
+  {
+   "job_id": "nf/prion_nucleated_polymerization_rubenstein2007/bngsim-vs-nfsim-run_network-bngsim_ssa/nf_exact/correctness",
+   "problem": "prion_nucleated_polymerization_rubenstein2007",
+   "kind": "correctness",
+   "outcome": "PASS",
+   "file": "jobs/nf/prion_nucleated_polymerization_rubenstein2007/bngsim-vs-nfsim-run_network-bngsim_ssa/nf_exact/correctness.json",
+   "trajectories": {
+    "file": "jobs/nf/prion_nucleated_polymerization_rubenstein2007/bngsim-vs-nfsim-run_network-bngsim_ssa/nf_exact/correctness.npz",
+    "in_snapshot": false,
+    "bytes": 327288,
+    "sha256": "fd62ddea82044519efa8bbebe3cbb9ea007e6e292ac7aa3470f5f6cca9fd8289"
+   }
+  },
+  {
+   "job_id": "nf/prion_nucleated_polymerization_rubenstein2007/bngsim-vs-nfsim-run_network-bngsim_ssa/nf_reject/correctness",
+   "problem": "prion_nucleated_polymerization_rubenstein2007",
+   "kind": "correctness",
+   "outcome": "PASS",
+   "file": "jobs/nf/prion_nucleated_polymerization_rubenstein2007/bngsim-vs-nfsim-run_network-bngsim_ssa/nf_reject/correctness.json",
+   "trajectories": {
+    "file": "jobs/nf/prion_nucleated_polymerization_rubenstein2007/bngsim-vs-nfsim-run_network-bngsim_ssa/nf_reject/correctness.npz",
+    "in_snapshot": false,
+    "bytes": 327288,
+    "sha256": "7d9d068b84245e6b29d398931182a776f2ec2b9d1f7d3d7ae72908f78902f41e"
+   }
+  },
+  {
+   "job_id": "nf/prion_nucleated_polymerization_rubenstein2007/bngsim-vs-nfsim-run_network-bngsim_ssa/nf_exact/timing",
+   "problem": "prion_nucleated_polymerization_rubenstein2007",
+   "kind": "timing",
+   "outcome": "PASS",
+   "file": "jobs/nf/prion_nucleated_polymerization_rubenstein2007/bngsim-vs-nfsim-run_network-bngsim_ssa/nf_exact/timing.json"
+  },
+  {
+   "job_id": "nf/prion_nucleated_polymerization_rubenstein2007/bngsim-vs-nfsim-run_network-bngsim_ssa/nf_reject/timing",
+   "problem": "prion_nucleated_polymerization_rubenstein2007",
+   "kind": "timing",
+   "outcome": "PASS",
+   "file": "jobs/nf/prion_nucleated_polymerization_rubenstein2007/bngsim-vs-nfsim-run_network-bngsim_ssa/nf_reject/timing.json"
+  },
+  {
+   "job_id": "nf/tnf_tnfr1_sequential_binding_mcmillan2021/bngsim-vs-nfsim-run_network-bngsim_ssa/nf_exact/correctness",
+   "problem": "tnf_tnfr1_sequential_binding_mcmillan2021",
+   "kind": "correctness",
+   "outcome": "PASS",
+   "file": "jobs/nf/tnf_tnfr1_sequential_binding_mcmillan2021/bngsim-vs-nfsim-run_network-bngsim_ssa/nf_exact/correctness.json",
+   "trajectories": {
+    "file": "jobs/nf/tnf_tnfr1_sequential_binding_mcmillan2021/bngsim-vs-nfsim-run_network-bngsim_ssa/nf_exact/correctness.npz",
+    "in_snapshot": false,
+    "bytes": 741654,
+    "sha256": "eb6755339954581018a8201d7c368caf715a9b2097eb62b337a0fa1ca5ff4775"
+   }
+  },
+  {
+   "job_id": "nf/tnf_tnfr1_sequential_binding_mcmillan2021/bngsim-vs-nfsim-run_network-bngsim_ssa/nf_reject/correctness",
+   "problem": "tnf_tnfr1_sequential_binding_mcmillan2021",
+   "kind": "correctness",
+   "outcome": "PASS",
+   "file": "jobs/nf/tnf_tnfr1_sequential_binding_mcmillan2021/bngsim-vs-nfsim-run_network-bngsim_ssa/nf_reject/correctness.json",
+   "trajectories": {
+    "file": "jobs/nf/tnf_tnfr1_sequential_binding_mcmillan2021/bngsim-vs-nfsim-run_network-bngsim_ssa/nf_reject/correctness.npz",
+    "in_snapshot": false,
+    "bytes": 741654,
+    "sha256": "3d9e95d99b84f31b991ba78805dd346d5cf577209b1fd9dcf2976f135fbf3174"
+   }
+  },
+  {
+   "job_id": "nf/tnf_tnfr1_sequential_binding_mcmillan2021/bngsim-vs-nfsim-run_network-bngsim_ssa/nf_exact/timing",
+   "problem": "tnf_tnfr1_sequential_binding_mcmillan2021",
+   "kind": "timing",
+   "outcome": "PASS",
+   "file": "jobs/nf/tnf_tnfr1_sequential_binding_mcmillan2021/bngsim-vs-nfsim-run_network-bngsim_ssa/nf_exact/timing.json"
+  },
+  {
+   "job_id": "nf/tnf_tnfr1_sequential_binding_mcmillan2021/bngsim-vs-nfsim-run_network-bngsim_ssa/nf_reject/timing",
+   "problem": "tnf_tnfr1_sequential_binding_mcmillan2021",
+   "kind": "timing",
+   "outcome": "PASS",
+   "file": "jobs/nf/tnf_tnfr1_sequential_binding_mcmillan2021/bngsim-vs-nfsim-run_network-bngsim_ssa/nf_reject/timing.json"
+  },
+  {
+   "job_id": "nf/tlbr_solution_macken1982/bngsim-vs-nfsim/nf_exact/correctness",
+   "problem": "tlbr_solution_macken1982",
+   "kind": "correctness",
+   "outcome": "PASS",
+   "file": "jobs/nf/tlbr_solution_macken1982/bngsim-vs-nfsim/nf_exact/correctness.json",
+   "trajectories": {
+    "file": "jobs/nf/tlbr_solution_macken1982/bngsim-vs-nfsim/nf_exact/correctness.npz",
+    "in_snapshot": false,
+    "bytes": 7525195,
+    "sha256": "b5229b574d8497091b679bcac75257f7255545ae7ef93221d90efb10b382e42e"
+   }
+  },
+  {
+   "job_id": "nf/tlbr_solution_macken1982/bngsim-vs-nfsim/nf_reject/correctness",
+   "problem": "tlbr_solution_macken1982",
+   "kind": "correctness",
+   "outcome": "PASS",
+   "file": "jobs/nf/tlbr_solution_macken1982/bngsim-vs-nfsim/nf_reject/correctness.json",
+   "trajectories": {
+    "file": "jobs/nf/tlbr_solution_macken1982/bngsim-vs-nfsim/nf_reject/correctness.npz",
+    "in_snapshot": false,
+    "bytes": 7525195,
+    "sha256": "d75c6c8fbeb06323d4c9d80169a011932e6c943861a8797f08be3a0dfe241bf6"
+   }
+  },
+  {
+   "job_id": "nf/tlbr_solution_macken1982/bngsim-vs-nfsim/nf_exact/timing",
+   "problem": "tlbr_solution_macken1982",
+   "kind": "timing",
+   "outcome": "PASS",
+   "file": "jobs/nf/tlbr_solution_macken1982/bngsim-vs-nfsim/nf_exact/timing.json"
+  },
+  {
+   "job_id": "nf/tlbr_solution_macken1982/bngsim-vs-nfsim/nf_reject/timing",
+   "problem": "tlbr_solution_macken1982",
+   "kind": "timing",
+   "outcome": "PASS",
+   "file": "jobs/nf/tlbr_solution_macken1982/bngsim-vs-nfsim/nf_reject/timing.json"
+  },
+  {
+   "job_id": "nf/tlbr_yang2008/bngsim-vs-nfsim/nf_exact/correctness",
+   "problem": "tlbr_yang2008",
+   "kind": "correctness",
+   "outcome": "PASS",
+   "file": "jobs/nf/tlbr_yang2008/bngsim-vs-nfsim/nf_exact/correctness.json",
+   "trajectories": {
+    "file": "jobs/nf/tlbr_yang2008/bngsim-vs-nfsim/nf_exact/correctness.npz",
+    "in_snapshot": false,
+    "bytes": 4399028,
+    "sha256": "a12da8743f2d9b07c64eed29bc115702b3ffe42b793bda54f9a6e322b628dc8d"
+   }
+  },
+  {
+   "job_id": "nf/tlbr_yang2008/bngsim-vs-nfsim/nf_reject/correctness",
+   "problem": "tlbr_yang2008",
+   "kind": "correctness",
+   "outcome": "PASS",
+   "file": "jobs/nf/tlbr_yang2008/bngsim-vs-nfsim/nf_reject/correctness.json",
+   "trajectories": {
+    "file": "jobs/nf/tlbr_yang2008/bngsim-vs-nfsim/nf_reject/correctness.npz",
+    "in_snapshot": false,
+    "bytes": 4399028,
+    "sha256": "04820d1837a70347783cffcd36ef7a28ec5e73f803789e1d907f44308a17dc16"
+   }
+  },
+  {
+   "job_id": "nf/tlbr_yang2008/bngsim-vs-nfsim/nf_exact/timing",
+   "problem": "tlbr_yang2008",
+   "kind": "timing",
+   "outcome": "PASS",
+   "file": "jobs/nf/tlbr_yang2008/bngsim-vs-nfsim/nf_exact/timing.json"
+  },
+  {
+   "job_id": "nf/tlbr_yang2008/bngsim-vs-nfsim/nf_reject/timing",
+   "problem": "tlbr_yang2008",
+   "kind": "timing",
+   "outcome": "PASS",
+   "file": "jobs/nf/tlbr_yang2008/bngsim-vs-nfsim/nf_reject/timing.json"
+  },
+  {
+   "job_id": "nf/blbr_dembo1978/bngsim-vs-nfsim/nf_exact/correctness",
+   "problem": "blbr_dembo1978",
+   "kind": "correctness",
+   "outcome": "PASS",
+   "file": "jobs/nf/blbr_dembo1978/bngsim-vs-nfsim/nf_exact/correctness.json",
+   "trajectories": {
+    "file": "jobs/nf/blbr_dembo1978/bngsim-vs-nfsim/nf_exact/correctness.npz",
+    "in_snapshot": false,
+    "bytes": 2838634,
+    "sha256": "da6364d9fdd70effdacea6ddf7064e6e825e37e01935deda39ce3e99db3d5e1b"
+   }
+  },
+  {
+   "job_id": "nf/blbr_dembo1978/bngsim-vs-nfsim/nf_reject/correctness",
+   "problem": "blbr_dembo1978",
+   "kind": "correctness",
+   "outcome": "PASS",
+   "file": "jobs/nf/blbr_dembo1978/bngsim-vs-nfsim/nf_reject/correctness.json",
+   "trajectories": {
+    "file": "jobs/nf/blbr_dembo1978/bngsim-vs-nfsim/nf_reject/correctness.npz",
+    "in_snapshot": false,
+    "bytes": 2838634,
+    "sha256": "d9d6f2feb9f0929a7e9f6df17365705165f613d466c6ddf298e72b2b1be0a53b"
+   }
+  },
+  {
+   "job_id": "nf/blbr_dembo1978/bngsim-vs-nfsim/nf_exact/timing",
+   "problem": "blbr_dembo1978",
+   "kind": "timing",
+   "outcome": "PASS",
+   "file": "jobs/nf/blbr_dembo1978/bngsim-vs-nfsim/nf_exact/timing.json"
+  },
+  {
+   "job_id": "nf/blbr_dembo1978/bngsim-vs-nfsim/nf_reject/timing",
+   "problem": "blbr_dembo1978",
+   "kind": "timing",
+   "outcome": "PASS",
+   "file": "jobs/nf/blbr_dembo1978/bngsim-vs-nfsim/nf_reject/timing.json"
+  },
+  {
+   "job_id": "nf/blbr_rings_posner1995/bngsim-vs-nfsim/nf_exact/correctness",
+   "problem": "blbr_rings_posner1995",
+   "kind": "correctness",
+   "outcome": "PASS",
+   "file": "jobs/nf/blbr_rings_posner1995/bngsim-vs-nfsim/nf_exact/correctness.json",
+   "trajectories": {
+    "file": "jobs/nf/blbr_rings_posner1995/bngsim-vs-nfsim/nf_exact/correctness.npz",
+    "in_snapshot": false,
+    "bytes": 1810735,
+    "sha256": "c51a8f8374fb73cb44aa567471e047f8537437bf1d4f0d10f5e7601a62739f7d"
+   }
+  },
+  {
+   "job_id": "nf/blbr_rings_posner1995/bngsim-vs-nfsim/nf_reject/correctness",
+   "problem": "blbr_rings_posner1995",
+   "kind": "correctness",
+   "outcome": "PASS",
+   "file": "jobs/nf/blbr_rings_posner1995/bngsim-vs-nfsim/nf_reject/correctness.json",
+   "trajectories": {
+    "file": "jobs/nf/blbr_rings_posner1995/bngsim-vs-nfsim/nf_reject/correctness.npz",
+    "in_snapshot": false,
+    "bytes": 1810735,
+    "sha256": "8a79ef4f5e70e31b0ec02ee798e5d4262c34afe9b213cff4406f361c4887fad5"
+   }
+  },
+  {
+   "job_id": "nf/blbr_rings_posner1995/bngsim-vs-nfsim/nf_exact/timing",
+   "problem": "blbr_rings_posner1995",
+   "kind": "timing",
+   "outcome": "PASS",
+   "file": "jobs/nf/blbr_rings_posner1995/bngsim-vs-nfsim/nf_exact/timing.json"
+  },
+  {
+   "job_id": "nf/blbr_rings_posner1995/bngsim-vs-nfsim/nf_reject/timing",
+   "problem": "blbr_rings_posner1995",
+   "kind": "timing",
+   "outcome": "PASS",
+   "file": "jobs/nf/blbr_rings_posner1995/bngsim-vs-nfsim/nf_reject/timing.json"
+  },
+  {
+   "job_id": "nf/tlbr_steric_monine2010/bngsim-vs-nfsim/nf_exact/correctness",
+   "problem": "tlbr_steric_monine2010",
+   "kind": "correctness",
+   "outcome": "PASS",
+   "file": "jobs/nf/tlbr_steric_monine2010/bngsim-vs-nfsim/nf_exact/correctness.json",
+   "trajectories": {
+    "file": "jobs/nf/tlbr_steric_monine2010/bngsim-vs-nfsim/nf_exact/correctness.npz",
+    "in_snapshot": false,
+    "bytes": 444504,
+    "sha256": "fbb5ffb1982bde55707518130e161ff6a8fe6c41753520aab3d745b8da45a257"
+   }
+  },
+  {
+   "job_id": "nf/tlbr_steric_monine2010/bngsim-vs-nfsim/nf_reject/correctness",
+   "problem": "tlbr_steric_monine2010",
+   "kind": "correctness",
+   "outcome": "PASS",
+   "file": "jobs/nf/tlbr_steric_monine2010/bngsim-vs-nfsim/nf_reject/correctness.json",
+   "trajectories": {
+    "file": "jobs/nf/tlbr_steric_monine2010/bngsim-vs-nfsim/nf_reject/correctness.npz",
+    "in_snapshot": false,
+    "bytes": 444504,
+    "sha256": "7aa2550877bbd3ebaa6ec56de90d6ddfe2a34b76ce3ca8fbd0369a9495c71afc"
+   }
+  },
+  {
+   "job_id": "nf/tlbr_steric_monine2010/bngsim-vs-nfsim/nf_exact/timing",
+   "problem": "tlbr_steric_monine2010",
+   "kind": "timing",
+   "outcome": "PASS",
+   "file": "jobs/nf/tlbr_steric_monine2010/bngsim-vs-nfsim/nf_exact/timing.json"
+  },
+  {
+   "job_id": "nf/tlbr_steric_monine2010/bngsim-vs-nfsim/nf_reject/timing",
+   "problem": "tlbr_steric_monine2010",
+   "kind": "timing",
+   "outcome": "PASS",
+   "file": "jobs/nf/tlbr_steric_monine2010/bngsim-vs-nfsim/nf_reject/timing.json"
+  },
+  {
+   "job_id": "nf/blbr_cooperativity_posner2004/bngsim-vs-nfsim/nf_exact/correctness",
+   "problem": "blbr_cooperativity_posner2004",
+   "kind": "correctness",
+   "outcome": "PASS",
+   "file": "jobs/nf/blbr_cooperativity_posner2004/bngsim-vs-nfsim/nf_exact/correctness.json",
+   "trajectories": {
+    "file": "jobs/nf/blbr_cooperativity_posner2004/bngsim-vs-nfsim/nf_exact/correctness.npz",
+    "in_snapshot": false,
+    "bytes": 698548,
+    "sha256": "a5f786da3e64a2eb598521ef2b65ae427b9f68c01925990ae85edcb09f2c44aa"
+   }
+  },
+  {
+   "job_id": "nf/blbr_cooperativity_posner2004/bngsim-vs-nfsim/nf_reject/correctness",
+   "problem": "blbr_cooperativity_posner2004",
+   "kind": "correctness",
+   "outcome": "PASS",
+   "file": "jobs/nf/blbr_cooperativity_posner2004/bngsim-vs-nfsim/nf_reject/correctness.json",
+   "trajectories": {
+    "file": "jobs/nf/blbr_cooperativity_posner2004/bngsim-vs-nfsim/nf_reject/correctness.npz",
+    "in_snapshot": false,
+    "bytes": 698548,
+    "sha256": "5d7e23dcc7743d182b92fbf9587b393576c3045a08baa11016ce278b448bd3b6"
+   }
+  },
+  {
+   "job_id": "nf/blbr_cooperativity_posner2004/bngsim-vs-nfsim/nf_exact/timing",
+   "problem": "blbr_cooperativity_posner2004",
+   "kind": "timing",
+   "outcome": "PASS",
+   "file": "jobs/nf/blbr_cooperativity_posner2004/bngsim-vs-nfsim/nf_exact/timing.json"
+  },
+  {
+   "job_id": "nf/blbr_cooperativity_posner2004/bngsim-vs-nfsim/nf_reject/timing",
+   "problem": "blbr_cooperativity_posner2004",
+   "kind": "timing",
+   "outcome": "PASS",
+   "file": "jobs/nf/blbr_cooperativity_posner2004/bngsim-vs-nfsim/nf_reject/timing.json"
+  },
+  {
+   "job_id": "nf/egfr_oligomerization_mitra2019/bngsim-vs-nfsim/nf_exact/correctness",
+   "problem": "egfr_oligomerization_mitra2019",
+   "kind": "correctness",
+   "outcome": "PASS",
+   "file": "jobs/nf/egfr_oligomerization_mitra2019/bngsim-vs-nfsim/nf_exact/correctness.json",
+   "trajectories": {
+    "file": "jobs/nf/egfr_oligomerization_mitra2019/bngsim-vs-nfsim/nf_exact/correctness.npz",
+    "in_snapshot": false,
+    "bytes": 202071,
+    "sha256": "ca92847f5ef9ba9bf34f79b00c3639534fcc6f2342684c12f1f2f704123320fc"
+   }
+  },
+  {
+   "job_id": "nf/egfr_oligomerization_mitra2019/bngsim-vs-nfsim/nf_reject/correctness",
+   "problem": "egfr_oligomerization_mitra2019",
+   "kind": "correctness",
+   "outcome": "PASS",
+   "file": "jobs/nf/egfr_oligomerization_mitra2019/bngsim-vs-nfsim/nf_reject/correctness.json",
+   "trajectories": {
+    "file": "jobs/nf/egfr_oligomerization_mitra2019/bngsim-vs-nfsim/nf_reject/correctness.npz",
+    "in_snapshot": false,
+    "bytes": 202071,
+    "sha256": "68c5fef724a869923ff92625928c13461e4ddcb0e10d658ef9057e7de5206a3d"
+   }
+  },
+  {
+   "job_id": "nf/egfr_oligomerization_mitra2019/bngsim-vs-nfsim/nf_exact/timing",
+   "problem": "egfr_oligomerization_mitra2019",
+   "kind": "timing",
+   "outcome": "PASS",
+   "file": "jobs/nf/egfr_oligomerization_mitra2019/bngsim-vs-nfsim/nf_exact/timing.json"
+  },
+  {
+   "job_id": "nf/egfr_oligomerization_mitra2019/bngsim-vs-nfsim/nf_reject/timing",
+   "problem": "egfr_oligomerization_mitra2019",
+   "kind": "timing",
+   "outcome": "PASS",
+   "file": "jobs/nf/egfr_oligomerization_mitra2019/bngsim-vs-nfsim/nf_reject/timing.json"
+  }
+ ],
+ "trajectories": {
+  "in_snapshot": false,
+  "files": 20,
+  "total_bytes": 38973474,
+  "limit_bytes": 5000000
+ },
+ "files": {
+  "correctness": "correctness.csv",
+  "timing": "timing.csv",
+  "columns": "docs/published_format.md"
+ },
+ "release_run_cost": {
+  "read": "2026-12-23T23:42:42Z",
+  "how": "sacct, for every Slurm job the manifest records: node-hours and CPU-hours allocated (NNodes and AllocCPUS times ElapsedRaw) and CPU-hours used (TotalCPU of the job's steps), of allocations that have ended. A suite's or sweep's share of an array task is its jobs' share of the wall time the task's log gives its jobs; the chain and collect jobs are the driver's.",
+  "this_suite": {
+   "node_hours": 4.66,
+   "cpu_hours_allocated": 335.87,
+   "cpu_hours_used": 30.07
+  },
+  "all_suites": {
+   "total": {
+    "node_hours": 104.84,
+    "cpu_hours_allocated": 7548.38,
+    "cpu_hours_used": 270.8,
+    "allocations": 28
+   },
+   "phases": {
+    "chain": {
+     "node_hours": 0.15,
+     "cpu_hours_allocated": 10.94,
+     "cpu_hours_used": 0.07,
+     "allocations": 1
+    },
+    "collect": {
+     "node_hours": 0.01,
+     "cpu_hours_allocated": 0.96,
+     "cpu_hours_used": 0.04,
+     "allocations": 2
+    },
+    "collect-own": {
+     "node_hours": 0.01,
+     "cpu_hours_allocated": 0.56,
+     "cpu_hours_used": 0.02,
+     "allocations": 1
+    },
+    "correctness": {
+     "node_hours": 33.02,
+     "cpu_hours_allocated": 2377.42,
+     "cpu_hours_used": 201.33,
+     "allocations": 6
+    },
+    "own": {
+     "node_hours": 29.89,
+     "cpu_hours_allocated": 2151.92,
+     "cpu_hours_used": 10.45,
+     "allocations": 3
+    },
+    "timing": {
+     "node_hours": 41.76,
+     "cpu_hours_allocated": 3006.58,
+     "cpu_hours_used": 58.88,
+     "allocations": 15
+    }
+   }
+  },
+  "allocations_not_ended": 0,
+  "jobs_not_in_sacct": 0
+ }
+}

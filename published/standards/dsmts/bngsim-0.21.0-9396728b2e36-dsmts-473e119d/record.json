@@ -1,0 +1,183 @@
+{
+ "schema": 1,
+ "kind": "standard",
+ "name": "dsmts",
+ "harness": {
+  "version": "3",
+  "bench": "0.1.0"
+ },
+ "bngsim": {
+  "version": "0.21.0",
+  "build_commit": "9396728b2e36",
+  "stale": false
+ },
+ "environment": {
+  "bngsim": {
+   "version": "0.21.0",
+   "build_commit": "9396728b2e36",
+   "stale": false,
+   "features": {
+    "antimony": true,
+    "antimony_import": true,
+    "bngl": true,
+    "codegen": true,
+    "cross_compartment_sensitivities": true,
+    "effective_ic_sensitivity": true,
+    "event_sensitivities": true,
+    "klu": true,
+    "lapack_dense": false,
+    "libsbml": true,
+    "mir": true,
+    "nfsim": true,
+    "output_sensitivities": true,
+    "per_species_atol": true,
+    "rulemonkey": true,
+    "sbml_import": true,
+    "sbml_psa": true,
+    "sbml_ssa": true,
+    "tracking_atol": true,
+    "vivarium": false
+   },
+   "codegen_compiler": {
+    "command": "x86_64-conda-linux-gnu-gcc",
+    "version": "x86_64-conda-linux-gnu-gcc (conda-forge gcc 15.3.0-7) 15.3.0"
+   }
+  },
+  "bionetgen": {
+   "version": "2.9.6",
+   "sha256": "a3085ad30df037b1b117b8a82a7ff568c6b7112f281783755c4a0e29720bb648",
+   "fetched": true
+  },
+  "roadrunner": {
+   "version": "2.12.0"
+  },
+  "copasi": {
+   "version": "4.49.313",
+   "basico": "0.93"
+  },
+  "amici": {
+   "version": "1.3.0"
+  },
+  "bng3": {
+   "version": "3.0.0a1"
+  },
+  "nfsim": {
+   "version": "2.0.2",
+   "bundled_with": "BioNetGen 2.9.6",
+   "path": "$TOOL/NFsim",
+   "sha256": "156d4f7d581bf43c9cb2403ca9884776bf08f3babc2203c37c5d536b854e4a7e"
+  },
+  "loader": {
+   "swapped": true,
+   "tag": "rocky-9.5",
+   "glibc_version": "2.34",
+   "libstdcxx_version": "3.4.29",
+   "rpms": [
+    "9049801a0f9865ffbdb16835c2345c46c00b671582377ae7f7cf1a9a8798bfb5",
+    "c2396f89268ca7d21f0571bfd38ad33657b4a845e446d8662d41c432f1c194de"
+   ]
+  },
+  "harness": {
+   "bench": "0.1.0",
+   "parity_core": {
+    "upstream": "lanl/bngsim",
+    "ref": "v0.21.0",
+    "commit": "9396728b2e3627d69e3d81224da89728d740ee16"
+   },
+   "forced_env": {
+    "BNGSIM_CODEGEN_STRICT": "1",
+    "BNGSIM_CODEGEN_JIT": "cc"
+   }
+  },
+  "harness_source": {
+   "commit": "de8bcaa9fd09ebe2bdbdd99d6e9ddd8def9fbfd7",
+   "dirty": false,
+   "source_sha256": "e957e1a9dc18aa91f32999d56ed49372b09cbe61747bf6ced1d0c1b5db1a18de"
+  },
+  "host": {
+   "system": "Linux",
+   "release": "4.18.0-553.184.1.el8_10.x86_64",
+   "machine": "x86_64",
+   "cpu_model": "Intel(R) Xeon(R) CPU E5-2695 v4 @ 2.10GHz",
+   "logical_cpus": 72,
+   "microcode": "0xb000038",
+   "governor": "performance",
+   "no_turbo": "0",
+   "boost": null,
+   "usable_cpus": 72
+  },
+  "node_type": "Intel(R) Xeon(R) CPU E5-2695 v4 @ 2.10GHz | x86_64 | Linux",
+  "python": "3.12.16",
+  "python_bytecode": {
+   "writes": true,
+   "pycache_prefix": null,
+   "packages": {
+    "bngsim": {
+     "modules": 106,
+     "compiled": 106
+    },
+    "sympy": {
+     "modules": 1532,
+     "compiled": 1532
+    },
+    "numpy": {
+     "modules": 407,
+     "compiled": 407
+    },
+    "scipy": {
+     "modules": 988,
+     "compiled": 988
+    },
+    "amici": {
+     "modules": 79,
+     "compiled": 79
+    },
+    "roadrunner": {
+     "modules": 31,
+     "compiled": 31
+    },
+    "basico": {
+     "modules": 25,
+     "compiled": 25
+    },
+    "COPASI": {
+     "modules": 1,
+     "compiled": 1
+    }
+   }
+  },
+  "text_encoding": "utf-8"
+ },
+ "standard": {
+  "source": "sbmlteam/sbml-test-suite",
+  "commit": "473e119dd57226c3a7a729d598f9007f06f781c3",
+  "describe": "3.4.0-36-g473e119dd",
+  "license": "LGPL-2.1-or-later"
+ },
+ "selection": {
+  "cases": 39,
+  "replicates": [
+   10000
+  ],
+  "seed": [
+   1000
+  ]
+ },
+ "counts": {
+  "cases": 39,
+  "outcomes": {
+   "PASS": 39
+  },
+  "strict_pass": 38,
+  "replicates": [
+   10000
+  ],
+  "seed": [
+   1000
+  ],
+  "z_failures": 29,
+  "y_failures": 3
+ },
+ "key": "bc2aad93333b72a2c17519b9e1ebb86b3584d434088bbee0dfe8d35ecfc46c4f",
+ "created": "2026-12-23T23:46:08.100645+00:00"
+}

@@ -1,0 +1,2855 @@
+{
+ "capability": "psa",
+ "engines": "bngsim-vs-run_network",
+ "environment": {
+  "amici": {
+   "version": "1.3.0"
+  },
+  "bionetgen": {
+   "fetched": true,
+   "sha256": "a3085ad30df037b1b117b8a82a7ff568c6b7112f281783755c4a0e29720bb648",
+   "version": "2.9.6"
+  },
+  "bng3": {
+   "version": "3.0.0a1"
+  },
+  "bngsim": {
+   "build_commit": "9396728b2e36",
+   "codegen_compiler": {
+    "command": "x86_64-conda-linux-gnu-gcc",
+    "version": "x86_64-conda-linux-gnu-gcc (conda-forge gcc 15.3.0-7) 15.3.0"
+   },
+   "features": {
+    "antimony": true,
+    "antimony_import": true,
+    "bngl": true,
+    "codegen": true,
+    "cross_compartment_sensitivities": true,
+    "effective_ic_sensitivity": true,
+    "event_sensitivities": true,
+    "klu": true,
+    "lapack_dense": false,
+    "libsbml": true,
+    "mir": true,
+    "nfsim": true,
+    "output_sensitivities": true,
+    "per_species_atol": true,
+    "rulemonkey": true,
+    "sbml_import": true,
+    "sbml_psa": true,
+    "sbml_ssa": true,
+    "tracking_atol": true,
+    "vivarium": false
+   },
+   "stale": false,
+   "version": "0.21.0"
+  },
+  "copasi": {
+   "basico": "0.93",
+   "version": "4.49.313"
+  },
+  "harness": {
+   "bench": "0.1.0",
+   "forced_env": {
+    "BNGSIM_CODEGEN_JIT": "cc",
+    "BNGSIM_CODEGEN_STRICT": "1"
+   },
+   "parity_core": {
+    "commit": "9396728b2e3627d69e3d81224da89728d740ee16",
+    "ref": "v0.21.0",
+    "upstream": "lanl/bngsim"
+   }
+  },
+  "harness_source": {
+   "commit": "de8bcaa9fd09ebe2bdbdd99d6e9ddd8def9fbfd7",
+   "dirty": false,
+   "source_sha256": "e957e1a9dc18aa91f32999d56ed49372b09cbe61747bf6ced1d0c1b5db1a18de"
+  },
+  "host": {
+   "boost": null,
+   "cpu_model": "Intel(R) Xeon(R) CPU E5-2695 v4 @ 2.10GHz",
+   "governor": "performance",
+   "logical_cpus": 72,
+   "machine": "x86_64",
+   "microcode": "0xb000038",
+   "no_turbo": "0",
+   "release": "4.18.0-553.184.1.el8_10.x86_64",
+   "system": "Linux",
+   "usable_cpus": 1
+  },
+  "loader": {
+   "glibc_version": "2.34",
+   "libstdcxx_version": "3.4.29",
+   "rpms": [
+    "9049801a0f9865ffbdb16835c2345c46c00b671582377ae7f7cf1a9a8798bfb5",
+    "c2396f89268ca7d21f0571bfd38ad33657b4a845e446d8662d41c432f1c194de"
+   ],
+   "swapped": true,
+   "tag": "rocky-9.5"
+  },
+  "nfsim": {
+   "bundled_with": "BioNetGen 2.9.6",
+   "path": "./.cache/bionetgen/BioNetGen-2.9.6/bin/NFsim",
+   "sha256": "156d4f7d581bf43c9cb2403ca9884776bf08f3babc2203c37c5d536b854e4a7e",
+   "version": "2.0.2"
+  },
+  "node_type": "Intel(R) Xeon(R) CPU E5-2695 v4 @ 2.10GHz | x86_64 | Linux",
+  "python": "3.12.16",
+  "python_bytecode": {
+   "packages": {
+    "COPASI": {
+     "compiled": 1,
+     "modules": 1
+    },
+    "amici": {
+     "compiled": 79,
+     "modules": 79
+    },
+    "basico": {
+     "compiled": 25,
+     "modules": 25
+    },
+    "bngsim": {
+     "compiled": 106,
+     "modules": 106
+    },
+    "numpy": {
+     "compiled": 407,
+     "modules": 407
+    },
+    "roadrunner": {
+     "compiled": 31,
+     "modules": 31
+    },
+    "scipy": {
+     "compiled": 988,
+     "modules": 988
+    },
+    "sympy": {
+     "compiled": 1532,
+     "modules": 1532
+    }
+   },
+   "pycache_prefix": null,
+   "writes": true
+  },
+  "roadrunner": {
+   "version": "2.12.0"
+  },
+  "text_encoding": "utf-8"
+ },
+ "job_id": "psa/mapk_relaxation_oscillations_kochanczyk2017/bngsim-vs-run_network/auto/correctness",
+ "key": "70c5d215b5889e9296dd25730ef84dda5de8990016b9542adefb14a21eafa64b",
+ "key_parts": {
+  "environment": {
+   "bionetgen": {
+    "sha256": "a3085ad30df037b1b117b8a82a7ff568c6b7112f281783755c4a0e29720bb648",
+    "version": "2.9.6"
+   },
+   "bngsim": {
+    "build_commit": "9396728b2e36",
+    "version": "0.21.0"
+   },
+   "harness": {
+    "bench": "0.1.0",
+    "forced_env": {
+     "BNGSIM_CODEGEN_JIT": "cc",
+     "BNGSIM_CODEGEN_STRICT": "1"
+    },
+    "parity_core": {
+     "commit": "9396728b2e3627d69e3d81224da89728d740ee16",
+     "ref": "v0.21.0",
+     "upstream": "lanl/bngsim"
+    }
+   }
+  },
+  "job": {
+   "definition": {
+    "accuracy": {
+     "flag_from_poplevel": 100,
+     "means": "permutation max-T on means/1"
+    },
+    "harness": "psa/bngsim-vs-run_network/2",
+    "model_preparation": "every non-integer initial count rounded half up to a whole number, for every engine/2",
+    "protocol": {
+     "exact_replicates": 40,
+     "n_steps": 60,
+     "netgen": "generate_network({overwrite=>1})",
+     "poplevels": [
+      10,
+      30,
+      100,
+      300,
+      1000
+     ],
+     "replicates": 200,
+     "seed": 1,
+     "t_end": 3600,
+     "timing_replicates": 1
+    },
+    "setting": {
+     "exact": "ssa",
+     "method": "psa",
+     "propensities": "auto"
+    },
+    "source_sha256": "9dac883b7f245dfdc92a4df37ae54f464a33addfd9fe8a10684370f044983004",
+    "verdict": {
+     "alpha": 0.001,
+     "outcome_rule": 3,
+     "permutations": 1999,
+     "stop_exceedances": 20,
+     "two_sample": "permutation max-T on means and variances/1"
+    }
+   },
+   "id": "psa/mapk_relaxation_oscillations_kochanczyk2017/bngsim-vs-run_network/auto/correctness"
+  }
+ },
+ "kind": "correctness",
+ "measurements": {
+  "engine_budget_seconds": 28800.0,
+  "engines": {
+   "bngsim": {
+    "codegen_seconds": 0.19215874598012306,
+    "cold_seconds": 8964.45094342198,
+    "diagnostics": {
+     "n_negative_crossings": 0,
+     "n_reverse_fires": 0,
+     "n_rounded_populations": 0,
+     "propensity_backend": "interpreted"
+    },
+    "ensemble_seconds": 8964.249627310986,
+    "events_per_trajectory": {
+     "max": 322172236.0,
+     "mean": 320224014.35,
+     "median": 320189243.5
+    },
+    "first_seed": 1,
+    "load_seconds": 0.008555006992537528,
+    "method": "ssa",
+    "propensity_backend": "interpreted"
+   },
+   "bngsim@nc=10": {
+    "codegen_seconds": 0.0025753239751793444,
+    "cold_seconds": 1760.538051976997,
+    "diagnostics": {
+     "n_negative_crossings": 0,
+     "n_reverse_fires": 0,
+     "n_rounded_populations": 0,
+     "propensity_backend": "interpreted"
+    },
+    "ensemble_seconds": 1760.525928860996,
+    "events_per_trajectory": {
+     "max": 10233833.0,
+     "mean": 8662521.235,
+     "median": 8676382.0
+    },
+    "first_seed": 20000001,
+    "load_seconds": 0.008890700992196798,
+    "method": "psa",
+    "poplevel": 10.0,
+    "propensity_backend": "interpreted",
+    "psa": {
+     "crossed_fraction": 1.0,
+     "mbar_max": {
+      "reaction": 36,
+      "value": 94836.89246532647
+     },
+     "peak_population": 3000000.0,
+     "regime": "scaled",
+     "scaled_fraction": 1.0,
+     "scaled_reactions": [
+      1,
+      3,
+      4,
+      5,
+      7,
+      8,
+      10,
+      11,
+      12,
+      13,
+      14,
+      15,
+      17,
+      21,
+      23,
+      24,
+      25,
+      26,
+      27,
+      28,
+      32,
+      34,
+      35,
+      36,
+      37,
+      38,
+      39,
+      41,
+      42,
+      43,
+      44,
+      45,
+      48,
+      51,
+      52,
+      53,
+      54,
+      57,
+      58,
+      59,
+      60,
+      61,
+      62,
+      63,
+      64,
+      65
+     ],
+     "speedup": {
+      "max": 42.19077531491892,
+      "mean": 35.814104185392,
+      "median": 35.56515203431172,
+      "min": 31.77271202106737
+     },
+     "trajectories": 200
+    }
+   },
+   "bngsim@nc=100": {
+    "codegen_seconds": 0.003474519995506853,
+    "cold_seconds": 2677.727340057987,
+    "diagnostics": {
+     "n_negative_crossings": 0,
+     "n_reverse_fires": 0,
+     "n_rounded_populations": 0,
+     "propensity_backend": "interpreted"
+    },
+    "ensemble_seconds": 2677.713615846995,
+    "events_per_trajectory": {
+     "max": 13764699.0,
+     "mean": 12774713.145,
+     "median": 12759161.0
+    },
+    "first_seed": 60000001,
+    "load_seconds": 0.00958242200431414,
+    "method": "psa",
+    "poplevel": 100.0,
+    "propensity_backend": "interpreted",
+    "psa": {
+     "crossed_fraction": 1.0,
+     "mbar_max": {
+      "reaction": 36,
+      "value": 9925.939239648564
+     },
+     "peak_population": 3000000.0,
+     "regime": "scaled",
+     "scaled_fraction": 1.0,
+     "scaled_reactions": [
+      1,
+      3,
+      4,
+      5,
+      7,
+      8,
+      10,
+      11,
+      13,
+      14,
+      15,
+      21,
+      24,
+      26,
+      27,
+      34,
+      35,
+      36,
+      37,
+      38,
+      41,
+      42,
+      43,
+      44,
+      51,
+      52,
+      53,
+      58,
+      59,
+      60,
+      61,
+      62,
+      63,
+      64,
+      65
+     ],
+     "speedup": {
+      "max": 26.49450153748786,
+      "mean": 25.00148054138471,
+      "median": 25.07249494437698,
+      "min": 23.560994235220935
+     },
+     "trajectories": 200
+    }
+   },
+   "bngsim@nc=1000": {
+    "codegen_seconds": 0.0018858099938370287,
+    "cold_seconds": 8561.102035290009,
+    "diagnostics": {
+     "n_negative_crossings": 0,
+     "n_reverse_fires": 0,
+     "n_rounded_populations": 0,
+     "propensity_backend": "interpreted"
+    },
+    "ensemble_seconds": 8561.093228170968,
+    "events_per_trajectory": {
+     "max": 36386199.0,
+     "mean": 35484125.05,
+     "median": 35487470.5
+    },
+    "first_seed": 100000001,
+    "load_seconds": 0.006446685001719743,
+    "method": "psa",
+    "poplevel": 1000.0,
+    "propensity_backend": "interpreted",
+    "psa": {
+     "crossed_fraction": 1.0,
+     "mbar_max": {
+      "reaction": 36,
+      "value": 958.5414291690151
+     },
+     "peak_population": 3000000.0,
+     "regime": "scaled",
+     "scaled_fraction": 1.0,
+     "scaled_reactions": [
+      1,
+      3,
+      4,
+      5,
+      7,
+      8,
+      10,
+      13,
+      14,
+      15,
+      26,
+      27,
+      34,
+      35,
+      36,
+      37,
+      38,
+      41,
+      42,
+      43,
+      44,
+      51,
+      52,
+      53,
+      58,
+      59,
+      60,
+      61,
+      62,
+      63,
+      64,
+      65
+     ],
+     "speedup": {
+      "max": 9.244929607693303,
+      "mean": 9.015763388910045,
+      "median": 9.019438185630467,
+      "min": 8.654853062788206
+     },
+     "trajectories": 200
+    }
+   },
+   "bngsim@nc=30": {
+    "codegen_seconds": 0.0035757700097747147,
+    "cold_seconds": 2199.239858504996,
+    "diagnostics": {
+     "n_negative_crossings": 0,
+     "n_reverse_fires": 0,
+     "n_rounded_populations": 0,
+     "propensity_backend": "interpreted"
+    },
+    "ensemble_seconds": 2199.2259602609847,
+    "events_per_trajectory": {
+     "max": 12404744.0,
+     "mean": 10596126.515,
+     "median": 10581175.0
+    },
+    "first_seed": 40000001,
+    "load_seconds": 0.009626016981201246,
+    "method": "psa",
+    "poplevel": 30.0,
+    "propensity_backend": "interpreted",
+    "psa": {
+     "crossed_fraction": 1.0,
+     "mbar_max": {
+      "reaction": 36,
+      "value": 32942.104505304145
+     },
+     "peak_population": 3000000.0,
+     "regime": "scaled",
+     "scaled_fraction": 1.0,
+     "scaled_reactions": [
+      1,
+      3,
+      4,
+      5,
+      7,
+      8,
+      10,
+      11,
+      12,
+      13,
+      14,
+      15,
+      21,
+      23,
+      24,
+      25,
+      26,
+      27,
+      34,
+      35,
+      36,
+      37,
+      38,
+      41,
+      42,
+      43,
+      44,
+      51,
+      52,
+      53,
+      58,
+      59,
+      60,
+      61,
+      62,
+      63,
+      64,
+      65
+     ],
+     "speedup": {
+      "max": 33.99408373576891,
+      "mean": 30.02849388620484,
+      "median": 29.90151936541283,
+      "min": 26.587708871719567
+     },
+     "trajectories": 200
+    }
+   },
+   "bngsim@nc=300": {
+    "codegen_seconds": 0.003516742988722399,
+    "cold_seconds": 3954.1029122549808,
+    "diagnostics": {
+     "n_negative_crossings": 0,
+     "n_reverse_fires": 0,
+     "n_rounded_populations": 0,
+     "propensity_backend": "interpreted"
+    },
+    "ensemble_seconds": 3954.0891145769856,
+    "events_per_trajectory": {
+     "max": 18384548.0,
+     "mean": 17934722.915,
+     "median": 17930323.0
+    },
+    "first_seed": 80000001,
+    "load_seconds": 0.009613211004761979,
+    "method": "psa",
+    "poplevel": 300.0,
+    "propensity_backend": "interpreted",
+    "psa": {
+     "crossed_fraction": 1.0,
+     "mbar_max": {
+      "reaction": 36,
+      "value": 3213.6135012182076
+     },
+     "peak_population": 3000000.0,
+     "regime": "scaled",
+     "scaled_fraction": 1.0,
+     "scaled_reactions": [
+      1,
+      3,
+      4,
+      5,
+      7,
+      8,
+      10,
+      11,
+      13,
+      14,
+      15,
+      21,
+      24,
+      26,
+      27,
+      34,
+      35,
+      36,
+      37,
+      38,
+      41,
+      42,
+      43,
+      44,
+      51,
+      52,
+      53,
+      58,
+      59,
+      60,
+      61,
+      62,
+      63,
+      64,
+      65
+     ],
+     "speedup": {
+      "max": 18.34173081868779,
+      "mean": 17.826521262956444,
+      "median": 17.817709273134522,
+      "min": 17.30411301165503
+     },
+     "trajectories": 200
+    }
+   },
+   "run_network": {
+    "cold_seconds": 9618.111408112018,
+    "command": [
+     "-o",
+     "<out>",
+     "-p",
+     "ssa",
+     "-h",
+     "<seed>",
+     "--cdat",
+     "1",
+     "--fdat",
+     "0",
+     "-g",
+     "model.net",
+     "model.net",
+     "60.0",
+     "60"
+    ],
+    "ensemble_seconds": 9618.110419056,
+    "first_seed": 10000001,
+    "method": "ssa (direct method)",
+    "seeds": "first_seed + i for trajectory i"
+   },
+   "run_network@nc=10": {
+    "cold_seconds": 1455.38453407801,
+    "command": [
+     "-o",
+     "<out>",
+     "-p",
+     "psa",
+     "--poplevel",
+     "10",
+     "-h",
+     "<seed>",
+     "--cdat",
+     "1",
+     "--fdat",
+     "0",
+     "-g",
+     "model.net",
+     "model.net",
+     "60.0",
+     "60"
+    ],
+    "ensemble_seconds": 1455.3835076789837,
+    "first_seed": 30000001,
+    "method": "psa (heterogeneous adaptive scaling)",
+    "poplevel": 10.0,
+    "seeds": "first_seed + i for trajectory i"
+   },
+   "run_network@nc=100": {
+    "cold_seconds": 2349.645004275022,
+    "command": [
+     "-o",
+     "<out>",
+     "-p",
+     "psa",
+     "--poplevel",
+     "100",
+     "-h",
+     "<seed>",
+     "--cdat",
+     "1",
+     "--fdat",
+     "0",
+     "-g",
+     "model.net",
+     "model.net",
+     "60.0",
+     "60"
+    ],
+    "ensemble_seconds": 2349.643934950989,
+    "first_seed": 70000001,
+    "method": "psa (heterogeneous adaptive scaling)",
+    "poplevel": 100.0,
+    "seeds": "first_seed + i for trajectory i"
+   },
+   "run_network@nc=1000": {
+    "cold_seconds": 8670.098056518007,
+    "command": [
+     "-o",
+     "<out>",
+     "-p",
+     "psa",
+     "--poplevel",
+     "1000",
+     "-h",
+     "<seed>",
+     "--cdat",
+     "1",
+     "--fdat",
+     "0",
+     "-g",
+     "model.net",
+     "model.net",
+     "60.0",
+     "60"
+    ],
+    "ensemble_seconds": 8670.096994674997,
+    "first_seed": 110000001,
+    "method": "psa (heterogeneous adaptive scaling)",
+    "poplevel": 1000.0,
+    "seeds": "first_seed + i for trajectory i"
+   },
+   "run_network@nc=30": {
+    "cold_seconds": 1769.8209111369797,
+    "command": [
+     "-o",
+     "<out>",
+     "-p",
+     "psa",
+     "--poplevel",
+     "30",
+     "-h",
+     "<seed>",
+     "--cdat",
+     "1",
+     "--fdat",
+     "0",
+     "-g",
+     "model.net",
+     "model.net",
+     "60.0",
+     "60"
+    ],
+    "ensemble_seconds": 1769.820256277977,
+    "first_seed": 50000001,
+    "method": "psa (heterogeneous adaptive scaling)",
+    "poplevel": 30.0,
+    "seeds": "first_seed + i for trajectory i"
+   },
+   "run_network@nc=300": {
+    "cold_seconds": 3711.404774051014,
+    "command": [
+     "-o",
+     "<out>",
+     "-p",
+     "psa",
+     "--poplevel",
+     "300",
+     "-h",
+     "<seed>",
+     "--cdat",
+     "1",
+     "--fdat",
+     "0",
+     "-g",
+     "model.net",
+     "model.net",
+     "60.0",
+     "60"
+    ],
+    "ensemble_seconds": 3711.4037073680083,
+    "first_seed": 90000001,
+    "method": "psa (heterogeneous adaptive scaling)",
+    "poplevel": 300.0,
+    "seeds": "first_seed + i for trajectory i"
+   }
+  },
+  "ensembles": {
+   "bngsim": {
+    "final_mean": {
+     "EGFR(egf~A,sos!1).RAS(g~GDP,sos!2).SOS(S~U,egfr!1,rem!2)": 1.35,
+     "EGFR(egf~A,sos!1).RAS(g~GTP,sos!2).SOS(S~U,egfr!1,rem!2)": 8.3,
+     "EGFR(egf~A,sos!1).SOS(S~U,egfr!1,rem)": 422.9,
+     "EGFR(egf~A,sos)": 26864.25,
+     "EGFR(egf~I,sos!1).RAS(g~GDP,sos!2).SOS(S~U,egfr!1,rem!2)": 0.025,
+     "EGFR(egf~I,sos!1).RAS(g~GTP,sos!2).SOS(S~U,egfr!1,rem!2)": 0.075,
+     "EGFR(egf~I,sos!1).SOS(S~U,egfr!1,rem)": 0.1,
+     "EGFR(egf~I,sos)": 272703.0,
+     "EKAR3(act~A)": 718501.25,
+     "EKAR3(act~I)": 281498.75,
+     "ERK(S~P)": 1498683.75,
+     "ERK(S~PP)": 727504.45,
+     "ERK(S~U)": 773811.8,
+     "ERKTR(act~A)": 304411.25,
+     "ERKTR(act~I)": 695588.75,
+     "MEK(S~P,T292~P)": 7.325,
+     "MEK(S~P,T292~U)": 22201.775,
+     "MEK(S~PP,T292~P)": 0.0,
+     "MEK(S~PP,T292~U)": 3074.725,
+     "MEK(S~U,T292~P)": 133299.65,
+     "MEK(S~U,T292~U)": 41416.525,
+     "RAF(S~A)": 27014.875,
+     "RAF(S~I)": 139947.475,
+     "RAF(S~P)": 333037.65,
+     "RAS(g~GDP!1,sos).RasGAP(ras!1)": 5689.575,
+     "RAS(g~GDP,sos)": 35809.125,
+     "RAS(g~GTP!1,sos).RasGAP(ras!1)": 0.525,
+     "RAS(g~GTP,sos)": 18491.025,
+     "RasGAP(ras)": 309.9,
+     "SOS(S~P,egfr,rem)": 433.125,
+     "SOS(S~PP,egfr,rem)": 5185.35,
+     "SOS(S~PPP,egfr,rem)": 29661.625,
+     "SOS(S~PPPP,egfr,rem)": 64256.675,
+     "SOS(S~U,egfr,rem)": 30.475
+    },
+    "final_variance": {
+     "EGFR(egf~A,sos!1).RAS(g~GDP,sos!2).SOS(S~U,egfr!1,rem!2)": 1.361538461538461,
+     "EGFR(egf~A,sos!1).RAS(g~GTP,sos!2).SOS(S~U,egfr!1,rem!2)": 11.753846153846151,
+     "EGFR(egf~A,sos!1).SOS(S~U,egfr!1,rem)": 256.0410256410257,
+     "EGFR(egf~A,sos)": 23051.21794871795,
+     "EGFR(egf~I,sos!1).RAS(g~GDP,sos!2).SOS(S~U,egfr!1,rem!2)": 0.024999999999999988,
+     "EGFR(egf~I,sos!1).RAS(g~GTP,sos!2).SOS(S~U,egfr!1,rem!2)": 0.07115384615384619,
+     "EGFR(egf~I,sos!1).SOS(S~U,egfr!1,rem)": 0.09230769230769222,
+     "EGFR(egf~I,sos)": 22989.69230769231,
+     "EKAR3(act~A)": 26700035.730769232,
+     "EKAR3(act~I)": 26700035.730769232,
+     "ERK(S~P)": 3988094.4487179485,
+     "ERK(S~PP)": 1423730518.3564098,
+     "ERK(S~U)": 1502104756.7282054,
+     "ERKTR(act~A)": 25906803.064102564,
+     "ERKTR(act~I)": 25906803.064102564,
+     "MEK(S~P,T292~P)": 5.660897435897435,
+     "MEK(S~P,T292~U)": 128935.92243589743,
+     "MEK(S~PP,T292~P)": 0.0,
+     "MEK(S~PP,T292~U)": 34591.537820512815,
+     "MEK(S~U,T292~P)": 285689.4641025641,
+     "MEK(S~U,T292~U)": 988798.8711538462,
+     "RAF(S~A)": 1612071.7532051282,
+     "RAF(S~I)": 5963851.024999999,
+     "RAF(S~P)": 1518717.2076923084,
+     "RAS(g~GDP!1,sos).RasGAP(ras!1)": 645.327564102564,
+     "RAS(g~GDP,sos)": 2211068.060897436,
+     "RAS(g~GTP!1,sos).RasGAP(ras!1)": 0.61474358974359,
+     "RAS(g~GTP,sos)": 2152442.691666667,
+     "RasGAP(ras)": 642.8615384615387,
+     "SOS(S~P,egfr,rem)": 801.3942307692307,
+     "SOS(S~PP,egfr,rem)": 37671.56666666667,
+     "SOS(S~PPP,egfr,rem)": 203845.625,
+     "SOS(S~PPPP,egfr,rem)": 408546.2249999999,
+     "SOS(S~U,egfr,rem)": 29.589102564102557
+    },
+    "replicates": 40
+   },
+   "bngsim@nc=10": {
+    "final_mean": {
+     "EGFR(egf~A,sos!1).RAS(g~GDP,sos!2).SOS(S~U,egfr!1,rem!2)": 1.625,
+     "EGFR(egf~A,sos!1).RAS(g~GTP,sos!2).SOS(S~U,egfr!1,rem!2)": 6.965,
+     "EGFR(egf~A,sos!1).SOS(S~U,egfr!1,rem)": 441.185,
+     "EGFR(egf~A,sos)": 28030.695,
+     "EGFR(egf~I,sos!1).RAS(g~GDP,sos!2).SOS(S~U,egfr!1,rem!2)": 0.015,
+     "EGFR(egf~I,sos!1).RAS(g~GTP,sos!2).SOS(S~U,egfr!1,rem!2)": 0.085,
+     "EGFR(egf~I,sos!1).SOS(S~U,egfr!1,rem)": 0.035,
+     "EGFR(egf~I,sos)": 271519.395,
+     "EKAR3(act~A)": 674883.985,
+     "EKAR3(act~I)": 325116.015,
+     "ERK(S~P)": 1296914.015,
+     "ERK(S~PP)": 574281.645,
+     "ERK(S~U)": 1128804.34,
+     "ERKTR(act~A)": 270939.0,
+     "ERKTR(act~I)": 729061.0,
+     "MEK(S~P,T292~P)": 6.415,
+     "MEK(S~P,T292~U)": 19206.43,
+     "MEK(S~PP,T292~P)": 0.01,
+     "MEK(S~PP,T292~U)": 2615.52,
+     "MEK(S~U,T292~P)": 129986.305,
+     "MEK(S~U,T292~U)": 48185.32,
+     "RAF(S~A)": 22821.265,
+     "RAF(S~I)": 153115.965,
+     "RAF(S~P)": 324062.77,
+     "RAS(g~GDP!1,sos).RasGAP(ras!1)": 5074.625,
+     "RAS(g~GDP,sos)": 39930.535,
+     "RAS(g~GTP!1,sos).RasGAP(ras!1)": 0.475,
+     "RAS(g~GTP,sos)": 14985.675,
+     "RasGAP(ras)": 924.9,
+     "SOS(S~P,egfr,rem)": 817.685,
+     "SOS(S~PP,egfr,rem)": 7214.425,
+     "SOS(S~PPP,egfr,rem)": 31672.13,
+     "SOS(S~PPPP,egfr,rem)": 59810.1,
+     "SOS(S~U,egfr,rem)": 35.75
+    },
+    "final_variance": {
+     "EGFR(egf~A,sos!1).RAS(g~GDP,sos!2).SOS(S~U,egfr!1,rem!2)": 1.7531407035175879,
+     "EGFR(egf~A,sos!1).RAS(g~GTP,sos!2).SOS(S~U,egfr!1,rem!2)": 42.61685929648241,
+     "EGFR(egf~A,sos!1).SOS(S~U,egfr!1,rem)": 9829.20680904523,
+     "EGFR(egf~A,sos)": 96081065.8813819,
+     "EGFR(egf~I,sos!1).RAS(g~GDP,sos!2).SOS(S~U,egfr!1,rem!2)": 0.014849246231155768,
+     "EGFR(egf~I,sos!1).RAS(g~GTP,sos!2).SOS(S~U,egfr!1,rem!2)": 0.07816582914572867,
+     "EGFR(egf~I,sos!1).SOS(S~U,egfr!1,rem)": 0.03394472361809036,
+     "EGFR(egf~I,sos)": 96477678.54168338,
+     "EKAR3(act~A)": 13117785354.55756,
+     "EKAR3(act~I)": 13117785354.55756,
+     "ERK(S~P)": 146135314597.02994,
+     "ERK(S~PP)": 140516180946.23016,
+     "ERK(S~U)": 421125322807.4718,
+     "ERKTR(act~A)": 10336405706.472363,
+     "ERKTR(act~I)": 10336405706.472363,
+     "MEK(S~P,T292~P)": 17.791733668341703,
+     "MEK(S~P,T292~U)": 62329812.990050256,
+     "MEK(S~PP,T292~P)": 0.009949748743718585,
+     "MEK(S~PP,T292~U)": 3320352.6126633165,
+     "MEK(S~U,T292~P)": 136345787.88138193,
+     "MEK(S~U,T292~U)": 219777092.15839174,
+     "RAF(S~A)": 160516706.21585423,
+     "RAF(S~I)": 1223911624.9887185,
+     "RAF(S~P)": 985720311.4041212,
+     "RAS(g~GDP!1,sos).RasGAP(ras!1)": 1927941.8737437185,
+     "RAS(g~GDP,sos)": 109809646.87314071,
+     "RAS(g~GTP!1,sos).RasGAP(ras!1)": 0.5621859296482403,
+     "RAS(g~GTP,sos)": 89674895.28580414,
+     "RasGAP(ras)": 1928354.7035175893,
+     "SOS(S~P,egfr,rem)": 634023.5032914578,
+     "SOS(S~PP,egfr,rem)": 16376670.69786432,
+     "SOS(S~PPP,egfr,rem)": 65366822.86743719,
+     "SOS(S~PPPP,egfr,rem)": 121377927.58793962,
+     "SOS(S~U,egfr,rem)": 268.79145728643215
+    },
+    "replicates": 200
+   },
+   "bngsim@nc=100": {
+    "final_mean": {
+     "EGFR(egf~A,sos!1).RAS(g~GDP,sos!2).SOS(S~U,egfr!1,rem!2)": 1.43,
+     "EGFR(egf~A,sos!1).RAS(g~GTP,sos!2).SOS(S~U,egfr!1,rem!2)": 7.79,
+     "EGFR(egf~A,sos!1).SOS(S~U,egfr!1,rem)": 423.01,
+     "EGFR(egf~A,sos)": 27264.605,
+     "EGFR(egf~I,sos!1).RAS(g~GDP,sos!2).SOS(S~U,egfr!1,rem!2)": 0.02,
+     "EGFR(egf~I,sos!1).RAS(g~GTP,sos!2).SOS(S~U,egfr!1,rem!2)": 0.06,
+     "EGFR(egf~I,sos!1).SOS(S~U,egfr!1,rem)": 0.035,
+     "EGFR(egf~I,sos)": 272303.05,
+     "EKAR3(act~A)": 716650.03,
+     "EKAR3(act~I)": 283349.97,
+     "ERK(S~P)": 1486778.66,
+     "ERK(S~PP)": 706043.11,
+     "ERK(S~U)": 807178.23,
+     "ERKTR(act~A)": 303586.04,
+     "ERKTR(act~I)": 696413.96,
+     "MEK(S~P,T292~P)": 7.5,
+     "MEK(S~P,T292~U)": 21890.03,
+     "MEK(S~PP,T292~P)": 0.01,
+     "MEK(S~PP,T292~U)": 2986.89,
+     "MEK(S~U,T292~P)": 133248.66,
+     "MEK(S~U,T292~U)": 41866.91,
+     "RAF(S~A)": 26569.005,
+     "RAF(S~I)": 140966.03,
+     "RAF(S~P)": 332464.965,
+     "RAS(g~GDP!1,sos).RasGAP(ras!1)": 5673.985,
+     "RAS(g~GDP,sos)": 36253.945,
+     "RAS(g~GTP!1,sos).RasGAP(ras!1)": 0.585,
+     "RAS(g~GTP,sos)": 18062.185,
+     "RasGAP(ras)": 325.43,
+     "SOS(S~P,egfr,rem)": 457.065,
+     "SOS(S~PP,egfr,rem)": 5371.135,
+     "SOS(S~PPP,egfr,rem)": 30141.59,
+     "SOS(S~PPPP,egfr,rem)": 63566.46,
+     "SOS(S~U,egfr,rem)": 31.405
+    },
+    "final_variance": {
+     "EGFR(egf~A,sos!1).RAS(g~GDP,sos!2).SOS(S~U,egfr!1,rem!2)": 1.402110552763823,
+     "EGFR(egf~A,sos!1).RAS(g~GTP,sos!2).SOS(S~U,egfr!1,rem!2)": 11.935577889447236,
+     "EGFR(egf~A,sos!1).SOS(S~U,egfr!1,rem)": 1193.115477386935,
+     "EGFR(egf~A,sos)": 7171465.737663317,
+     "EGFR(egf~I,sos!1).RAS(g~GDP,sos!2).SOS(S~U,egfr!1,rem!2)": 0.01969849246231153,
+     "EGFR(egf~I,sos!1).RAS(g~GTP,sos!2).SOS(S~U,egfr!1,rem!2)": 0.056683417085427144,
+     "EGFR(egf~I,sos!1).SOS(S~U,egfr!1,rem)": 0.033944723618090374,
+     "EGFR(egf~I,sos)": 7204812.329145729,
+     "EKAR3(act~A)": 1030771821.4262309,
+     "EKAR3(act~I)": 1030771821.4262309,
+     "ERK(S~P)": 3422205442.7983913,
+     "ERK(S~PP)": 16329862181.495377,
+     "ERK(S~U)": 19279321658.529747,
+     "ERKTR(act~A)": 1150293837.9380908,
+     "ERKTR(act~I)": 1150293837.9380908,
+     "MEK(S~P,T292~P)": 6.924623115577889,
+     "MEK(S~P,T292~U)": 5294760.471457285,
+     "MEK(S~PP,T292~P)": 0.009949748743718591,
+     "MEK(S~PP,T292~U)": 403230.1084422113,
+     "MEK(S~U,T292~P)": 14456272.496884419,
+     "MEK(S~U,T292~U)": 16653269.358693467,
+     "RAF(S~A)": 16696487.683391973,
+     "RAF(S~I)": 121937234.2001005,
+     "RAF(S~P)": 103152642.97866836,
+     "RAS(g~GDP!1,sos).RasGAP(ras!1)": 6230.447010050251,
+     "RAS(g~GDP,sos)": 14558253.650226135,
+     "RAS(g~GTP!1,sos).RasGAP(ras!1)": 0.5857035175879385,
+     "RAS(g~GTP,sos)": 14000246.322386937,
+     "RasGAP(ras)": 6231.371959798991,
+     "SOS(S~P,egfr,rem)": 12921.437964824128,
+     "SOS(S~PP,egfr,rem)": 958662.1173618087,
+     "SOS(S~PPP,egfr,rem)": 8434728.564723613,
+     "SOS(S~PPPP,egfr,rem)": 13581708.420502514,
+     "SOS(S~U,egfr,rem)": 55.34771356783924
+    },
+    "replicates": 200
+   },
+   "bngsim@nc=1000": {
+    "final_mean": {
+     "EGFR(egf~A,sos!1).RAS(g~GDP,sos!2).SOS(S~U,egfr!1,rem!2)": 1.505,
+     "EGFR(egf~A,sos!1).RAS(g~GTP,sos!2).SOS(S~U,egfr!1,rem!2)": 7.45,
+     "EGFR(egf~A,sos!1).SOS(S~U,egfr!1,rem)": 416.1,
+     "EGFR(egf~A,sos)": 26765.545,
+     "EGFR(egf~I,sos!1).RAS(g~GDP,sos!2).SOS(S~U,egfr!1,rem!2)": 0.005,
+     "EGFR(egf~I,sos!1).RAS(g~GTP,sos!2).SOS(S~U,egfr!1,rem!2)": 0.06,
+     "EGFR(egf~I,sos!1).SOS(S~U,egfr!1,rem)": 0.045,
+     "EGFR(egf~I,sos)": 272809.29,
+     "EKAR3(act~A)": 716530.555,
+     "EKAR3(act~I)": 283469.445,
+     "ERK(S~P)": 1496417.045,
+     "ERK(S~PP)": 716896.41,
+     "ERK(S~U)": 786686.545,
+     "ERKTR(act~A)": 303110.84,
+     "ERKTR(act~I)": 696889.16,
+     "MEK(S~P,T292~P)": 7.09,
+     "MEK(S~P,T292~U)": 22092.725,
+     "MEK(S~PP,T292~P)": 0.005,
+     "MEK(S~PP,T292~U)": 3034.12,
+     "MEK(S~U,T292~P)": 133079.795,
+     "MEK(S~U,T292~U)": 41786.265,
+     "RAF(S~A)": 26553.52,
+     "RAF(S~I)": 140703.075,
+     "RAF(S~P)": 332743.405,
+     "RAS(g~GDP!1,sos).RasGAP(ras!1)": 5684.125,
+     "RAS(g~GDP,sos)": 36324.49,
+     "RAS(g~GTP!1,sos).RasGAP(ras!1)": 0.54,
+     "RAS(g~GTP,sos)": 17981.825,
+     "RasGAP(ras)": 315.335,
+     "SOS(S~P,egfr,rem)": 440.205,
+     "SOS(S~PP,egfr,rem)": 5249.87,
+     "SOS(S~PPP,egfr,rem)": 29867.365,
+     "SOS(S~PPPP,egfr,rem)": 63986.26,
+     "SOS(S~U,egfr,rem)": 31.135
+    },
+    "final_variance": {
+     "EGFR(egf~A,sos!1).RAS(g~GDP,sos!2).SOS(S~U,egfr!1,rem!2)": 1.4371608040200992,
+     "EGFR(egf~A,sos!1).RAS(g~GTP,sos!2).SOS(S~U,egfr!1,rem!2)": 7.80653266331659,
+     "EGFR(egf~A,sos!1).SOS(S~U,egfr!1,rem)": 365.22613065326635,
+     "EGFR(egf~A,sos)": 559333.6160552766,
+     "EGFR(egf~I,sos!1).RAS(g~GDP,sos!2).SOS(S~U,egfr!1,rem!2)": 0.005000000000000024,
+     "EGFR(egf~I,sos!1).RAS(g~GTP,sos!2).SOS(S~U,egfr!1,rem!2)": 0.056683417085427144,
+     "EGFR(egf~I,sos!1).SOS(S~U,egfr!1,rem)": 0.04319095477386925,
+     "EGFR(egf~I,sos)": 560093.1617085426,
+     "EKAR3(act~A)": 114996617.03213564,
+     "EKAR3(act~I)": 114996617.03213568,
+     "ERK(S~P)": 370366608.31454766,
+     "ERK(S~PP)": 2728775625.2280407,
+     "ERK(S~U)": 3363328846.962788,
+     "ERKTR(act~A)": 104112801.98432158,
+     "ERKTR(act~I)": 104112801.98432164,
+     "MEK(S~P,T292~P)": 8.524522613065333,
+     "MEK(S~P,T292~U)": 777554.9139447234,
+     "MEK(S~PP,T292~P)": 0.005000000000000011,
+     "MEK(S~PP,T292~U)": 62773.20160804022,
+     "MEK(S~U,T292~P)": 1366241.5708291458,
+     "MEK(S~U,T292~U)": 2504322.7284170864,
+     "RAF(S~A)": 3162927.7382914573,
+     "RAF(S~I)": 15737145.215452269,
+     "RAF(S~P)": 9983465.397964824,
+     "RAS(g~GDP!1,sos).RasGAP(ras!1)": 1058.2405778894472,
+     "RAS(g~GDP,sos)": 3444162.713467335,
+     "RAS(g~GTP!1,sos).RasGAP(ras!1)": 0.531055276381911,
+     "RAS(g~GTP,sos)": 3338748.9591708556,
+     "RasGAP(ras)": 1058.304296482412,
+     "SOS(S~P,egfr,rem)": 1698.0733417085426,
+     "SOS(S~PP,egfr,rem)": 106932.8674371859,
+     "SOS(S~PPP,egfr,rem)": 850967.5997738692,
+     "SOS(S~PPPP,egfr,rem)": 1397870.4144723618,
+     "SOS(S~U,egfr,rem)": 29.886206030150742
+    },
+    "replicates": 200
+   },
+   "bngsim@nc=30": {
+    "final_mean": {
+     "EGFR(egf~A,sos!1).RAS(g~GDP,sos!2).SOS(S~U,egfr!1,rem!2)": 1.51,
+     "EGFR(egf~A,sos!1).RAS(g~GTP,sos!2).SOS(S~U,egfr!1,rem!2)": 7.26,
+     "EGFR(egf~A,sos!1).SOS(S~U,egfr!1,rem)": 423.545,
+     "EGFR(egf~A,sos)": 26869.685,
+     "EGFR(egf~I,sos!1).RAS(g~GDP,sos!2).SOS(S~U,egfr!1,rem!2)": 0.01,
+     "EGFR(egf~I,sos!1).RAS(g~GTP,sos!2).SOS(S~U,egfr!1,rem!2)": 0.1,
+     "EGFR(egf~I,sos!1).SOS(S~U,egfr!1,rem)": 0.05,
+     "EGFR(egf~I,sos)": 272697.84,
+     "EKAR3(act~A)": 704493.005,
+     "EKAR3(act~I)": 295506.995,
+     "ERK(S~P)": 1446168.575,
+     "ERK(S~PP)": 675295.305,
+     "ERK(S~U)": 878536.12,
+     "ERKTR(act~A)": 297420.645,
+     "ERKTR(act~I)": 702579.355,
+     "MEK(S~P,T292~P)": 6.615,
+     "MEK(S~P,T292~U)": 21190.72,
+     "MEK(S~PP,T292~P)": 0.01,
+     "MEK(S~PP,T292~U)": 2895.83,
+     "MEK(S~U,T292~P)": 131944.435,
+     "MEK(S~U,T292~U)": 43962.39,
+     "RAF(S~A)": 25586.04,
+     "RAF(S~I)": 142047.23,
+     "RAF(S~P)": 332366.73,
+     "RAS(g~GDP!1,sos).RasGAP(ras!1)": 5568.53,
+     "RAS(g~GDP,sos)": 37258.64,
+     "RAS(g~GTP!1,sos).RasGAP(ras!1)": 0.495,
+     "RAS(g~GTP,sos)": 17163.455,
+     "RasGAP(ras)": 430.975,
+     "SOS(S~P,egfr,rem)": 502.285,
+     "SOS(S~PP,egfr,rem)": 5586.985,
+     "SOS(S~PPP,egfr,rem)": 30719.83,
+     "SOS(S~PPPP,egfr,rem)": 62726.37,
+     "SOS(S~U,egfr,rem)": 32.055
+    },
+    "final_variance": {
+     "EGFR(egf~A,sos!1).RAS(g~GDP,sos!2).SOS(S~U,egfr!1,rem!2)": 1.6079396984924637,
+     "EGFR(egf~A,sos!1).RAS(g~GTP,sos!2).SOS(S~U,egfr!1,rem!2)": 17.268743718592916,
+     "EGFR(egf~A,sos!1).SOS(S~U,egfr!1,rem)": 3283.3748492462287,
+     "EGFR(egf~A,sos)": 24343052.257060315,
+     "EGFR(egf~I,sos!1).RAS(g~GDP,sos!2).SOS(S~U,egfr!1,rem!2)": 0.00994974874371859,
+     "EGFR(egf~I,sos!1).RAS(g~GTP,sos!2).SOS(S~U,egfr!1,rem!2)": 0.11055276381909603,
+     "EGFR(egf~I,sos!1).SOS(S~U,egfr!1,rem)": 0.04773869346733671,
+     "EGFR(egf~I,sos)": 24455680.326030158,
+     "EKAR3(act~A)": 3701348186.1557536,
+     "EKAR3(act~I)": 3701348186.1557536,
+     "ERK(S~P)": 18174475619.140076,
+     "ERK(S~PP)": 63557408004.393936,
+     "ERK(S~U)": 98800343055.46286,
+     "ERKTR(act~A)": 3344143960.8029885,
+     "ERKTR(act~I)": 3344143960.8029885,
+     "MEK(S~P,T292~P)": 10.951532663316566,
+     "MEK(S~P,T292~U)": 21014622.363417085,
+     "MEK(S~PP,T292~P)": 0.009949748743718583,
+     "MEK(S~PP,T292~U)": 1436589.5488442206,
+     "MEK(S~U,T292~P)": 45073192.588718615,
+     "MEK(S~U,T292~U)": 70595432.69135678,
+     "RAF(S~A)": 63122836.06874371,
+     "RAF(S~I)": 420556400.0372863,
+     "RAF(S~P)": 353760444.1980903,
+     "RAS(g~GDP!1,sos).RasGAP(ras!1)": 205428.05939698516,
+     "RAS(g~GDP,sos)": 45146381.91999998,
+     "RAS(g~GTP!1,sos).RasGAP(ras!1)": 0.4622864321608038,
+     "RAS(g~GTP,sos)": 41036738.98288942,
+     "RasGAP(ras)": 205479.1400753767,
+     "SOS(S~P,egfr,rem)": 61798.41585427139,
+     "SOS(S~PP,egfr,rem)": 2812434.7083165827,
+     "SOS(S~PPP,egfr,rem)": 27731251.62924621,
+     "SOS(S~PPPP,egfr,rem)": 42271073.16894473,
+     "SOS(S~U,egfr,rem)": 79.2381658291457
+    },
+    "replicates": 200
+   },
+   "bngsim@nc=300": {
+    "final_mean": {
+     "EGFR(egf~A,sos!1).RAS(g~GDP,sos!2).SOS(S~U,egfr!1,rem!2)": 1.41,
+     "EGFR(egf~A,sos!1).RAS(g~GTP,sos!2).SOS(S~U,egfr!1,rem!2)": 7.62,
+     "EGFR(egf~A,sos!1).SOS(S~U,egfr!1,rem)": 422.805,
+     "EGFR(egf~A,sos)": 26594.925,
+     "EGFR(egf~I,sos!1).RAS(g~GDP,sos!2).SOS(S~U,egfr!1,rem!2)": 0.025,
+     "EGFR(egf~I,sos!1).RAS(g~GTP,sos!2).SOS(S~U,egfr!1,rem!2)": 0.075,
+     "EGFR(egf~I,sos!1).SOS(S~U,egfr!1,rem)": 0.03,
+     "EGFR(egf~I,sos)": 272973.11,
+     "EKAR3(act~A)": 716893.43,
+     "EKAR3(act~I)": 283106.57,
+     "ERK(S~P)": 1493792.75,
+     "ERK(S~PP)": 712267.655,
+     "ERK(S~U)": 793939.595,
+     "ERKTR(act~A)": 304298.08,
+     "ERKTR(act~I)": 695701.92,
+     "MEK(S~P,T292~P)": 7.685,
+     "MEK(S~P,T292~U)": 22053.4,
+     "MEK(S~PP,T292~P)": 0.005,
+     "MEK(S~PP,T292~U)": 3055.08,
+     "MEK(S~U,T292~P)": 133188.925,
+     "MEK(S~U,T292~U)": 41694.905,
+     "RAF(S~A)": 26957.89,
+     "RAF(S~I)": 140229.35,
+     "RAF(S~P)": 332812.76,
+     "RAS(g~GDP!1,sos).RasGAP(ras!1)": 5688.6,
+     "RAS(g~GDP,sos)": 35870.015,
+     "RAS(g~GTP!1,sos).RasGAP(ras!1)": 0.74,
+     "RAS(g~GTP,sos)": 18431.515,
+     "RasGAP(ras)": 310.66,
+     "SOS(S~P,egfr,rem)": 442.5,
+     "SOS(S~PP,egfr,rem)": 5309.77,
+     "SOS(S~PPP,egfr,rem)": 29698.985,
+     "SOS(S~PPPP,egfr,rem)": 64084.91,
+     "SOS(S~U,egfr,rem)": 31.87
+    },
+    "final_variance": {
+     "EGFR(egf~A,sos!1).RAS(g~GDP,sos!2).SOS(S~U,egfr!1,rem!2)": 1.238090452261306,
+     "EGFR(egf~A,sos!1).RAS(g~GTP,sos!2).SOS(S~U,egfr!1,rem!2)": 9.101105527638175,
+     "EGFR(egf~A,sos!1).SOS(S~U,egfr!1,rem)": 467.59494974874417,
+     "EGFR(egf~A,sos)": 1773959.7481155773,
+     "EGFR(egf~I,sos!1).RAS(g~GDP,sos!2).SOS(S~U,egfr!1,rem!2)": 0.024497487437186036,
+     "EGFR(egf~I,sos!1).RAS(g~GTP,sos!2).SOS(S~U,egfr!1,rem!2)": 0.0697236180904524,
+     "EGFR(egf~I,sos!1).SOS(S~U,egfr!1,rem)": 0.029246231155778905,
+     "EGFR(egf~I,sos)": 1776762.6109547743,
+     "EKAR3(act~A)": 332463729.37195987,
+     "EKAR3(act~I)": 332463729.3719599,
+     "ERK(S~P)": 1029646232.3894472,
+     "ERK(S~PP)": 7380862276.3376665,
+     "ERK(S~U)": 7844055362.734651,
+     "ERKTR(act~A)": 394752555.10914576,
+     "ERKTR(act~I)": 394752555.10914576,
+     "MEK(S~P,T292~P)": 8.5485175879397,
+     "MEK(S~P,T292~U)": 1717901.5678391955,
+     "MEK(S~PP,T292~P)": 0.005000000000000038,
+     "MEK(S~PP,T292~U)": 161744.77748743715,
+     "MEK(S~U,T292~P)": 4621313.496859294,
+     "MEK(S~U,T292~U)": 6220603.694447236,
+     "RAF(S~A)": 7052572.902412056,
+     "RAF(S~I)": 42797603.60552764,
+     "RAF(S~P)": 36825083.66070351,
+     "RAS(g~GDP!1,sos).RasGAP(ras!1)": 1526.4723618090447,
+     "RAS(g~GDP,sos)": 5672453.5927386945,
+     "RAS(g~GTP!1,sos).RasGAP(ras!1)": 0.7762814070351755,
+     "RAS(g~GTP,sos)": 5502493.617864324,
+     "RasGAP(ras)": 1526.0546733668357,
+     "SOS(S~P,egfr,rem)": 3871.6984924623116,
+     "SOS(S~PP,egfr,rem)": 333463.3639195979,
+     "SOS(S~PPP,egfr,rem)": 2889056.26610553,
+     "SOS(S~PPPP,egfr,rem)": 4801722.403919597,
+     "SOS(S~U,egfr,rem)": 34.00311557788943
+    },
+    "replicates": 200
+   },
+   "run_network": {
+    "final_mean": {
+     "EGFR(egf~A,sos!1).RAS(g~GDP,sos!2).SOS(S~U,egfr!1,rem!2)": 1.25,
+     "EGFR(egf~A,sos!1).RAS(g~GTP,sos!2).SOS(S~U,egfr!1,rem!2)": 8.375,
+     "EGFR(egf~A,sos!1).SOS(S~U,egfr!1,rem)": 423.0,
+     "EGFR(egf~A,sos)": 26881.05,
+     "EGFR(egf~I,sos!1).RAS(g~GDP,sos!2).SOS(S~U,egfr!1,rem!2)": 0.025,
+     "EGFR(egf~I,sos!1).RAS(g~GTP,sos!2).SOS(S~U,egfr!1,rem!2)": 0.125,
+     "EGFR(egf~I,sos!1).SOS(S~U,egfr!1,rem)": 0.1,
+     "EGFR(egf~I,sos)": 272686.075,
+     "EKAR3(act~A)": 718381.4,
+     "EKAR3(act~I)": 281618.6,
+     "ERK(S~P)": 1498836.6,
+     "ERK(S~PP)": 727322.775,
+     "ERK(S~U)": 773840.625,
+     "ERKTR(act~A)": 304245.075,
+     "ERKTR(act~I)": 695754.925,
+     "MEK(S~P,T292~P)": 8.1,
+     "MEK(S~P,T292~U)": 22196.825,
+     "MEK(S~PP,T292~P)": 0.025,
+     "MEK(S~PP,T292~U)": 3090.4,
+     "MEK(S~U,T292~P)": 133200.325,
+     "MEK(S~U,T292~U)": 41504.325,
+     "RAF(S~A)": 27016.675,
+     "RAF(S~I)": 139863.75,
+     "RAF(S~P)": 333119.575,
+     "RAS(g~GDP!1,sos).RasGAP(ras!1)": 5684.975,
+     "RAS(g~GDP,sos)": 35840.525,
+     "RAS(g~GTP!1,sos).RasGAP(ras!1)": 0.35,
+     "RAS(g~GTP,sos)": 18464.375,
+     "RasGAP(ras)": 314.675,
+     "SOS(S~P,egfr,rem)": 423.975,
+     "SOS(S~PP,egfr,rem)": 5186.1,
+     "SOS(S~PPP,egfr,rem)": 29654.675,
+     "SOS(S~PPPP,egfr,rem)": 64272.375,
+     "SOS(S~U,egfr,rem)": 30.0
+    },
+    "final_variance": {
+     "EGFR(egf~A,sos!1).RAS(g~GDP,sos!2).SOS(S~U,egfr!1,rem!2)": 1.1153846153846154,
+     "EGFR(egf~A,sos!1).RAS(g~GTP,sos!2).SOS(S~U,egfr!1,rem!2)": 10.496794871794872,
+     "EGFR(egf~A,sos!1).SOS(S~U,egfr!1,rem)": 182.87179487179486,
+     "EGFR(egf~A,sos)": 16569.535897435897,
+     "EGFR(egf~I,sos!1).RAS(g~GDP,sos!2).SOS(S~U,egfr!1,rem!2)": 0.02499999999999999,
+     "EGFR(egf~I,sos!1).RAS(g~GTP,sos!2).SOS(S~U,egfr!1,rem!2)": 0.21474358974358973,
+     "EGFR(egf~I,sos!1).SOS(S~U,egfr!1,rem)": 0.09230769230769224,
+     "EGFR(egf~I,sos)": 17577.558333333323,
+     "EKAR3(act~A)": 23776075.630769234,
+     "EKAR3(act~I)": 23776075.630769234,
+     "ERK(S~P)": 4309187.3743589735,
+     "ERK(S~PP)": 1271352888.4352567,
+     "ERK(S~U)": 1376086276.496795,
+     "ERKTR(act~A)": 23870068.78910256,
+     "ERKTR(act~I)": 23870068.78910256,
+     "MEK(S~P,T292~P)": 6.246153846153847,
+     "MEK(S~P,T292~U)": 120916.50705128204,
+     "MEK(S~PP,T292~P)": 0.024999999999999998,
+     "MEK(S~PP,T292~U)": 29780.19487179487,
+     "MEK(S~U,T292~P)": 248164.48141025638,
+     "MEK(S~U,T292~U)": 898875.148076923,
+     "RAF(S~A)": 1415013.9173076923,
+     "RAF(S~I)": 5349399.371794872,
+     "RAF(S~P)": 1424467.2249999999,
+     "RAS(g~GDP!1,sos).RasGAP(ras!1)": 501.6660256410259,
+     "RAS(g~GDP,sos)": 1979262.4608974361,
+     "RAS(g~GTP!1,sos).RasGAP(ras!1)": 0.3871794871794872,
+     "RAS(g~GTP,sos)": 1933805.9326923077,
+     "RasGAP(ras)": 503.7121794871794,
+     "SOS(S~P,egfr,rem)": 763.7173076923076,
+     "SOS(S~PP,egfr,rem)": 31511.57948717949,
+     "SOS(S~PPP,egfr,rem)": 189600.37884615385,
+     "SOS(S~PPPP,egfr,rem)": 356365.3173076923,
+     "SOS(S~U,egfr,rem)": 18.564102564102566
+    },
+    "replicates": 40
+   },
+   "run_network@nc=10": {
+    "final_mean": {
+     "EGFR(egf~A,sos!1).RAS(g~GDP,sos!2).SOS(S~U,egfr!1,rem!2)": 1.605,
+     "EGFR(egf~A,sos!1).RAS(g~GTP,sos!2).SOS(S~U,egfr!1,rem!2)": 6.41,
+     "EGFR(egf~A,sos!1).SOS(S~U,egfr!1,rem)": 428.125,
+     "EGFR(egf~A,sos)": 27219.585,
+     "EGFR(egf~I,sos!1).RAS(g~GDP,sos!2).SOS(S~U,egfr!1,rem!2)": 0.025,
+     "EGFR(egf~I,sos!1).RAS(g~GTP,sos!2).SOS(S~U,egfr!1,rem!2)": 0.045,
+     "EGFR(egf~I,sos!1).SOS(S~U,egfr!1,rem)": 0.07,
+     "EGFR(egf~I,sos)": 272344.135,
+     "EKAR3(act~A)": 685659.275,
+     "EKAR3(act~I)": 314340.725,
+     "ERK(S~P)": 1291466.465,
+     "ERK(S~PP)": 566698.18,
+     "ERK(S~U)": 1141835.355,
+     "ERKTR(act~A)": 276117.155,
+     "ERKTR(act~I)": 723882.845,
+     "MEK(S~P,T292~P)": 6.045,
+     "MEK(S~P,T292~U)": 18754.215,
+     "MEK(S~PP,T292~P)": 0.01,
+     "MEK(S~PP,T292~U)": 2471.49,
+     "MEK(S~U,T292~P)": 130312.43,
+     "MEK(S~U,T292~U)": 48455.81,
+     "RAF(S~A)": 21872.065,
+     "RAF(S~I)": 156606.065,
+     "RAF(S~P)": 321521.87,
+     "RAS(g~GDP!1,sos).RasGAP(ras!1)": 5021.23,
+     "RAS(g~GDP,sos)": 40329.24,
+     "RAS(g~GTP!1,sos).RasGAP(ras!1)": 0.42,
+     "RAS(g~GTP,sos)": 14641.025,
+     "RasGAP(ras)": 978.35,
+     "SOS(S~P,egfr,rem)": 736.835,
+     "SOS(S~PP,egfr,rem)": 6497.64,
+     "SOS(S~PPP,egfr,rem)": 31999.72,
+     "SOS(S~PPPP,egfr,rem)": 60293.815,
+     "SOS(S~U,egfr,rem)": 35.71
+    },
+    "final_variance": {
+     "EGFR(egf~A,sos!1).RAS(g~GDP,sos!2).SOS(S~U,egfr!1,rem!2)": 1.7678140703517569,
+     "EGFR(egf~A,sos!1).RAS(g~GTP,sos!2).SOS(S~U,egfr!1,rem!2)": 31.38884422110553,
+     "EGFR(egf~A,sos!1).SOS(S~U,egfr!1,rem)": 8750.61243718593,
+     "EGFR(egf~A,sos)": 67852637.8821859,
+     "EGFR(egf~I,sos!1).RAS(g~GDP,sos!2).SOS(S~U,egfr!1,rem!2)": 0.024497487437185952,
+     "EGFR(egf~I,sos!1).RAS(g~GTP,sos!2).SOS(S~U,egfr!1,rem!2)": 0.043190954773869215,
+     "EGFR(egf~I,sos!1).SOS(S~U,egfr!1,rem)": 0.08552763819095449,
+     "EGFR(egf~I,sos)": 68042461.79575375,
+     "EKAR3(act~A)": 11270721750.53204,
+     "EKAR3(act~I)": 11270721750.53204,
+     "ERK(S~P)": 158777758845.0038,
+     "ERK(S~PP)": 134953396401.65585,
+     "ERK(S~U)": 448074443401.29553,
+     "ERKTR(act~A)": 9323006060.151733,
+     "ERKTR(act~I)": 9323006060.151733,
+     "MEK(S~P,T292~P)": 19.52057788944724,
+     "MEK(S~P,T292~U)": 67788629.16459799,
+     "MEK(S~PP,T292~P)": 0.009949748743718585,
+     "MEK(S~PP,T292~U)": 3142274.1707537696,
+     "MEK(S~U,T292~P)": 162096396.22623107,
+     "MEK(S~U,T292~U)": 268437769.51145726,
+     "RAF(S~A)": 160820434.08118087,
+     "RAF(S~I)": 1540951311.1766582,
+     "RAF(S~P)": 1289184414.0533679,
+     "RAS(g~GDP!1,sos).RasGAP(ras!1)": 2102311.7960804007,
+     "RAS(g~GDP,sos)": 110837078.6958794,
+     "RAS(g~GTP!1,sos).RasGAP(ras!1)": 0.42572864321608056,
+     "RAS(g~GTP,sos)": 89416674.12499988,
+     "RasGAP(ras)": 2102664.379396986,
+     "SOS(S~P,egfr,rem)": 489583.8470100504,
+     "SOS(S~PP,egfr,rem)": 13466426.683819104,
+     "SOS(S~PPP,egfr,rem)": 73668432.22271357,
+     "SOS(S~PPPP,egfr,rem)": 122726131.80982417,
+     "SOS(S~U,egfr,rem)": 295.0813065326634
+    },
+    "replicates": 200
+   },
+   "run_network@nc=100": {
+    "final_mean": {
+     "EGFR(egf~A,sos!1).RAS(g~GDP,sos!2).SOS(S~U,egfr!1,rem!2)": 1.52,
+     "EGFR(egf~A,sos!1).RAS(g~GTP,sos!2).SOS(S~U,egfr!1,rem!2)": 7.215,
+     "EGFR(egf~A,sos!1).SOS(S~U,egfr!1,rem)": 419.19,
+     "EGFR(egf~A,sos)": 26633.135,
+     "EGFR(egf~I,sos!1).RAS(g~GDP,sos!2).SOS(S~U,egfr!1,rem!2)": 0.01,
+     "EGFR(egf~I,sos!1).RAS(g~GTP,sos!2).SOS(S~U,egfr!1,rem!2)": 0.065,
+     "EGFR(egf~I,sos!1).SOS(S~U,egfr!1,rem)": 0.065,
+     "EGFR(egf~I,sos)": 272938.8,
+     "EKAR3(act~A)": 713410.975,
+     "EKAR3(act~I)": 286589.025,
+     "ERK(S~P)": 1486713.225,
+     "ERK(S~PP)": 703234.3,
+     "ERK(S~U)": 810052.475,
+     "ERKTR(act~A)": 299930.805,
+     "ERKTR(act~I)": 700069.195,
+     "MEK(S~P,T292~P)": 7.18,
+     "MEK(S~P,T292~U)": 21887.245,
+     "MEK(S~PP,T292~P)": 0.005,
+     "MEK(S~PP,T292~U)": 3009.34,
+     "MEK(S~U,T292~P)": 132670.175,
+     "MEK(S~U,T292~U)": 42426.055,
+     "RAF(S~A)": 25849.96,
+     "RAF(S~I)": 143233.52,
+     "RAF(S~P)": 330916.52,
+     "RAS(g~GDP!1,sos).RasGAP(ras!1)": 5665.25,
+     "RAS(g~GDP,sos)": 36866.615,
+     "RAS(g~GTP!1,sos).RasGAP(ras!1)": 0.585,
+     "RAS(g~GTP,sos)": 17458.74,
+     "RasGAP(ras)": 334.165,
+     "SOS(S~P,egfr,rem)": 467.745,
+     "SOS(S~PP,egfr,rem)": 5433.675,
+     "SOS(S~PPP,egfr,rem)": 30108.44,
+     "SOS(S~PPPP,egfr,rem)": 63530.43,
+     "SOS(S~U,egfr,rem)": 31.645
+    },
+    "final_variance": {
+     "EGFR(egf~A,sos!1).RAS(g~GDP,sos!2).SOS(S~U,egfr!1,rem!2)": 1.5573869346733646,
+     "EGFR(egf~A,sos!1).RAS(g~GTP,sos!2).SOS(S~U,egfr!1,rem!2)": 9.958567839195984,
+     "EGFR(egf~A,sos!1).SOS(S~U,egfr!1,rem)": 1041.7526633165833,
+     "EGFR(egf~A,sos)": 6999627.0419849185,
+     "EGFR(egf~I,sos!1).RAS(g~GDP,sos!2).SOS(S~U,egfr!1,rem!2)": 0.009949748743718583,
+     "EGFR(egf~I,sos!1).RAS(g~GTP,sos!2).SOS(S~U,egfr!1,rem!2)": 0.06108040201005022,
+     "EGFR(egf~I,sos!1).SOS(S~U,egfr!1,rem)": 0.07113065326633164,
+     "EGFR(egf~I,sos)": 7004449.366834168,
+     "EKAR3(act~A)": 1064045024.4868098,
+     "EKAR3(act~I)": 1064045024.4868098,
+     "ERK(S~P)": 3364747597.652638,
+     "ERK(S~PP)": 18078964629.17589,
+     "ERK(S~U)": 22358032315.31594,
+     "ERKTR(act~A)": 1094606264.3989701,
+     "ERKTR(act~I)": 1094606264.3989704,
+     "MEK(S~P,T292~P)": 8.701105527638195,
+     "MEK(S~P,T292~U)": 5630870.587914572,
+     "MEK(S~PP,T292~P)": 0.005000000000000004,
+     "MEK(S~PP,T292~U)": 388565.3109547738,
+     "MEK(S~U,T292~P)": 13017747.692839196,
+     "MEK(S~U,T292~U)": 16209657.821080403,
+     "RAF(S~A)": 15025359.505929653,
+     "RAF(S~I)": 103297679.65788947,
+     "RAF(S~P)": 95099026.15035176,
+     "RAS(g~GDP!1,sos).RasGAP(ras!1)": 7332.781407035176,
+     "RAS(g~GDP,sos)": 13687157.765603023,
+     "RAS(g~GTP!1,sos).RasGAP(ras!1)": 0.5254020100502502,
+     "RAS(g~GTP,sos)": 13102911.087839201,
+     "RasGAP(ras)": 7344.882185929652,
+     "SOS(S~P,egfr,rem)": 13147.07535175879,
+     "SOS(S~PP,egfr,rem)": 904277.9290200999,
+     "SOS(S~PPP,egfr,rem)": 6941521.202412059,
+     "SOS(S~PPPP,egfr,rem)": 11479889.221206028,
+     "SOS(S~U,egfr,rem)": 40.85324120603018
+    },
+    "replicates": 200
+   },
+   "run_network@nc=1000": {
+    "final_mean": {
+     "EGFR(egf~A,sos!1).RAS(g~GDP,sos!2).SOS(S~U,egfr!1,rem!2)": 1.37,
+     "EGFR(egf~A,sos!1).RAS(g~GTP,sos!2).SOS(S~U,egfr!1,rem!2)": 7.675,
+     "EGFR(egf~A,sos!1).SOS(S~U,egfr!1,rem)": 418.425,
+     "EGFR(egf~A,sos)": 26862.075,
+     "EGFR(egf~I,sos!1).RAS(g~GDP,sos!2).SOS(S~U,egfr!1,rem!2)": 0.02,
+     "EGFR(egf~I,sos!1).RAS(g~GTP,sos!2).SOS(S~U,egfr!1,rem!2)": 0.09,
+     "EGFR(egf~I,sos!1).SOS(S~U,egfr!1,rem)": 0.025,
+     "EGFR(egf~I,sos)": 272710.32,
+     "EKAR3(act~A)": 717489.47,
+     "EKAR3(act~I)": 282510.53,
+     "ERK(S~P)": 1499204.08,
+     "ERK(S~PP)": 719489.865,
+     "ERK(S~U)": 781306.055,
+     "ERKTR(act~A)": 303357.855,
+     "ERKTR(act~I)": 696642.145,
+     "MEK(S~P,T292~P)": 7.14,
+     "MEK(S~P,T292~U)": 22077.585,
+     "MEK(S~PP,T292~P)": 0.005,
+     "MEK(S~PP,T292~U)": 3059.035,
+     "MEK(S~U,T292~P)": 133137.06,
+     "MEK(S~U,T292~U)": 41719.175,
+     "RAF(S~A)": 26788.99,
+     "RAF(S~I)": 140348.245,
+     "RAF(S~P)": 332862.765,
+     "RAS(g~GDP!1,sos).RasGAP(ras!1)": 5685.115,
+     "RAS(g~GDP,sos)": 36192.215,
+     "RAS(g~GTP!1,sos).RasGAP(ras!1)": 0.625,
+     "RAS(g~GTP,sos)": 18112.89,
+     "RasGAP(ras)": 314.26,
+     "SOS(S~P,egfr,rem)": 434.13,
+     "SOS(S~PP,egfr,rem)": 5251.07,
+     "SOS(S~PPP,egfr,rem)": 29788.7,
+     "SOS(S~PPPP,egfr,rem)": 64066.84,
+     "SOS(S~U,egfr,rem)": 31.655
+    },
+    "final_variance": {
+     "EGFR(egf~A,sos!1).RAS(g~GDP,sos!2).SOS(S~U,egfr!1,rem!2)": 1.3800000000000012,
+     "EGFR(egf~A,sos!1).RAS(g~GTP,sos!2).SOS(S~U,egfr!1,rem!2)": 8.491834170854279,
+     "EGFR(egf~A,sos!1).SOS(S~U,egfr!1,rem)": 310.57726130653253,
+     "EGFR(egf~A,sos)": 666510.7933417085,
+     "EGFR(egf~I,sos!1).RAS(g~GDP,sos!2).SOS(S~U,egfr!1,rem!2)": 0.019698492462311527,
+     "EGFR(egf~I,sos!1).RAS(g~GTP,sos!2).SOS(S~U,egfr!1,rem!2)": 0.08231155778894485,
+     "EGFR(egf~I,sos!1).SOS(S~U,egfr!1,rem)": 0.02449748743718606,
+     "EGFR(egf~I,sos)": 669924.5604020105,
+     "EKAR3(act~A)": 118549393.87849253,
+     "EKAR3(act~I)": 118549393.87849253,
+     "ERK(S~P)": 318409328.79758763,
+     "ERK(S~PP)": 2694204905.0620856,
+     "ERK(S~U)": 3080230670.90651,
+     "ERKTR(act~A)": 118464309.21002506,
+     "ERKTR(act~I)": 118464309.21002506,
+     "MEK(S~P,T292~P)": 6.693869346733682,
+     "MEK(S~P,T292~U)": 647125.8017839195,
+     "MEK(S~PP,T292~P)": 0.005000000000000021,
+     "MEK(S~PP,T292~U)": 60942.375653266325,
+     "MEK(S~U,T292~P)": 1364398.4285427134,
+     "MEK(S~U,T292~U)": 2240295.4315326633,
+     "RAF(S~A)": 3092343.46723618,
+     "RAF(S~I)": 13845390.778869344,
+     "RAF(S~P)": 10136797.21585427,
+     "RAS(g~GDP!1,sos).RasGAP(ras!1)": 1058.0218844221108,
+     "RAS(g~GDP,sos)": 2819166.5213819095,
+     "RAS(g~GTP!1,sos).RasGAP(ras!1)": 0.6275125628140703,
+     "RAS(g~GTP,sos)": 2722760.5506532653,
+     "RasGAP(ras)": 1056.5652261306525,
+     "SOS(S~P,egfr,rem)": 1712.5156783919606,
+     "SOS(S~PP,egfr,rem)": 105421.29155778898,
+     "SOS(S~PPP,egfr,rem)": 881087.1557788949,
+     "SOS(S~PPPP,egfr,rem)": 1452675.28080402,
+     "SOS(S~U,egfr,rem)": 33.91555276381909
+    },
+    "replicates": 200
+   },
+   "run_network@nc=30": {
+    "final_mean": {
+     "EGFR(egf~A,sos!1).RAS(g~GDP,sos!2).SOS(S~U,egfr!1,rem!2)": 1.475,
+     "EGFR(egf~A,sos!1).RAS(g~GTP,sos!2).SOS(S~U,egfr!1,rem!2)": 7.29,
+     "EGFR(egf~A,sos!1).SOS(S~U,egfr!1,rem)": 428.265,
+     "EGFR(egf~A,sos)": 27318.795,
+     "EGFR(egf~I,sos!1).RAS(g~GDP,sos!2).SOS(S~U,egfr!1,rem!2)": 0.02,
+     "EGFR(egf~I,sos!1).RAS(g~GTP,sos!2).SOS(S~U,egfr!1,rem!2)": 0.065,
+     "EGFR(egf~I,sos!1).SOS(S~U,egfr!1,rem)": 0.065,
+     "EGFR(egf~I,sos)": 272244.025,
+     "EKAR3(act~A)": 700358.36,
+     "EKAR3(act~I)": 299641.64,
+     "ERK(S~P)": 1445530.335,
+     "ERK(S~PP)": 670652.11,
+     "ERK(S~U)": 883817.555,
+     "ERKTR(act~A)": 297295.635,
+     "ERKTR(act~I)": 702704.365,
+     "MEK(S~P,T292~P)": 6.76,
+     "MEK(S~P,T292~U)": 21213.45,
+     "MEK(S~PP,T292~P)": 0.005,
+     "MEK(S~PP,T292~U)": 2994.255,
+     "MEK(S~U,T292~P)": 131982.13,
+     "MEK(S~U,T292~U)": 43803.4,
+     "RAF(S~A)": 25618.875,
+     "RAF(S~I)": 143130.695,
+     "RAF(S~P)": 331250.43,
+     "RAS(g~GDP!1,sos).RasGAP(ras!1)": 5596.325,
+     "RAS(g~GDP,sos)": 37069.56,
+     "RAS(g~GTP!1,sos).RasGAP(ras!1)": 0.58,
+     "RAS(g~GTP,sos)": 17324.685,
+     "RasGAP(ras)": 403.095,
+     "SOS(S~P,egfr,rem)": 535.62,
+     "SOS(S~PP,egfr,rem)": 5799.155,
+     "SOS(S~PPP,egfr,rem)": 30552.43,
+     "SOS(S~PPPP,egfr,rem)": 62642.395,
+     "SOS(S~U,egfr,rem)": 33.22
+    },
+    "final_variance": {
+     "EGFR(egf~A,sos!1).RAS(g~GDP,sos!2).SOS(S~U,egfr!1,rem!2)": 1.5069095477386931,
+     "EGFR(egf~A,sos!1).RAS(g~GTP,sos!2).SOS(S~U,egfr!1,rem!2)": 19.835075376884422,
+     "EGFR(egf~A,sos!1).SOS(S~U,egfr!1,rem)": 2788.316356783919,
+     "EGFR(egf~A,sos)": 23414714.8371608,
+     "EGFR(egf~I,sos!1).RAS(g~GDP,sos!2).SOS(S~U,egfr!1,rem!2)": 0.019698492462311517,
+     "EGFR(egf~I,sos!1).RAS(g~GTP,sos!2).SOS(S~U,egfr!1,rem!2)": 0.07113065326633163,
+     "EGFR(egf~I,sos!1).SOS(S~U,egfr!1,rem)": 0.06108040201005021,
+     "EGFR(egf~I,sos)": 23487754.476758786,
+     "EKAR3(act~A)": 4020260503.4878387,
+     "EKAR3(act~I)": 4020260503.4878387,
+     "ERK(S~P)": 21978320026.847004,
+     "ERK(S~PP)": 63121513769.80696,
+     "ERK(S~U)": 102997527582.6301,
+     "ERKTR(act~A)": 3605157401.40882,
+     "ERKTR(act~I)": 3605157401.40882,
+     "MEK(S~P,T292~P)": 11.811457286432173,
+     "MEK(S~P,T292~U)": 19728780.771356773,
+     "MEK(S~PP,T292~P)": 0.005000000000000002,
+     "MEK(S~PP,T292~U)": 1458518.6532412057,
+     "MEK(S~U,T292~P)": 51098504.95788943,
+     "MEK(S~U,T292~U)": 74858250.72361805,
+     "RAF(S~A)": 64586196.552135676,
+     "RAF(S~I)": 471884967.0773618,
+     "RAF(S~P)": 421990892.2563821,
+     "RAS(g~GDP!1,sos).RasGAP(ras!1)": 106356.89384422105,
+     "RAS(g~GDP,sos)": 44830949.79537687,
+     "RAS(g~GTP!1,sos).RasGAP(ras!1)": 0.5965829145728639,
+     "RAS(g~GTP,sos)": 41713715.945502505,
+     "RasGAP(ras)": 106387.14168341711,
+     "SOS(S~P,egfr,rem)": 71552.0056281407,
+     "SOS(S~PP,egfr,rem)": 3608809.9808793967,
+     "SOS(S~PPP,egfr,rem)": 24588965.84432161,
+     "SOS(S~PPPP,egfr,rem)": 39779189.385904536,
+     "SOS(S~U,egfr,rem)": 72.85587939698489
+    },
+    "replicates": 200
+   },
+   "run_network@nc=300": {
+    "final_mean": {
+     "EGFR(egf~A,sos!1).RAS(g~GDP,sos!2).SOS(S~U,egfr!1,rem!2)": 1.365,
+     "EGFR(egf~A,sos!1).RAS(g~GTP,sos!2).SOS(S~U,egfr!1,rem!2)": 7.75,
+     "EGFR(egf~A,sos!1).SOS(S~U,egfr!1,rem)": 418.565,
+     "EGFR(egf~A,sos)": 26742.38,
+     "EGFR(egf~I,sos!1).RAS(g~GDP,sos!2).SOS(S~U,egfr!1,rem!2)": 0.015,
+     "EGFR(egf~I,sos!1).RAS(g~GTP,sos!2).SOS(S~U,egfr!1,rem!2)": 0.07,
+     "EGFR(egf~I,sos!1).SOS(S~U,egfr!1,rem)": 0.04,
+     "EGFR(egf~I,sos)": 272829.815,
+     "EKAR3(act~A)": 718706.57,
+     "EKAR3(act~I)": 281293.43,
+     "ERK(S~P)": 1498406.995,
+     "ERK(S~PP)": 729393.965,
+     "ERK(S~U)": 772199.04,
+     "ERKTR(act~A)": 304166.5,
+     "ERKTR(act~I)": 695833.5,
+     "MEK(S~P,T292~P)": 8.095,
+     "MEK(S~P,T292~U)": 22198.805,
+     "MEK(S~PP,T292~P)": 0.005,
+     "MEK(S~PP,T292~U)": 3124.64,
+     "MEK(S~U,T292~P)": 132954.17,
+     "MEK(S~U,T292~U)": 41714.285,
+     "RAF(S~A)": 27035.73,
+     "RAF(S~I)": 140200.61,
+     "RAF(S~P)": 332763.66,
+     "RAS(g~GDP!1,sos).RasGAP(ras!1)": 5687.85,
+     "RAS(g~GDP,sos)": 35853.465,
+     "RAS(g~GTP!1,sos).RasGAP(ras!1)": 0.52,
+     "RAS(g~GTP,sos)": 18448.965,
+     "RasGAP(ras)": 311.63,
+     "SOS(S~P,egfr,rem)": 429.305,
+     "SOS(S~PP,egfr,rem)": 5175.32,
+     "SOS(S~PPP,egfr,rem)": 29897.04,
+     "SOS(S~PPPP,egfr,rem)": 64038.405,
+     "SOS(S~U,egfr,rem)": 32.125
+    },
+    "final_variance": {
+     "EGFR(egf~A,sos!1).RAS(g~GDP,sos!2).SOS(S~U,egfr!1,rem!2)": 1.2279145728643224,
+     "EGFR(egf~A,sos!1).RAS(g~GTP,sos!2).SOS(S~U,egfr!1,rem!2)": 8.349246231155778,
+     "EGFR(egf~A,sos!1).SOS(S~U,egfr!1,rem)": 430.4178643216082,
+     "EGFR(egf~A,sos)": 2014523.854874371,
+     "EGFR(egf~I,sos!1).RAS(g~GDP,sos!2).SOS(S~U,egfr!1,rem!2)": 0.01484924623115575,
+     "EGFR(egf~I,sos!1).RAS(g~GTP,sos!2).SOS(S~U,egfr!1,rem!2)": 0.06542713567839158,
+     "EGFR(egf~I,sos!1).SOS(S~U,egfr!1,rem)": 0.03859296482412049,
+     "EGFR(egf~I,sos)": 2018153.9103266331,
+     "EKAR3(act~A)": 368935599.4724624,
+     "EKAR3(act~I)": 368935599.47246224,
+     "ERK(S~P)": 817407306.1959544,
+     "ERK(S~PP)": 6130773142.124397,
+     "ERK(S~U)": 6656018351.124023,
+     "ERKTR(act~A)": 375137036.6834171,
+     "ERKTR(act~I)": 375137036.6834171,
+     "MEK(S~P,T292~P)": 8.498467336683406,
+     "MEK(S~P,T292~U)": 1679735.846206031,
+     "MEK(S~PP,T292~P)": 0.0050000000000000105,
+     "MEK(S~PP,T292~U)": 132098.00040201008,
+     "MEK(S~U,T292~P)": 4918040.18201005,
+     "MEK(S~U,T292~U)": 5777884.194748743,
+     "RAF(S~A)": 5582903.062412061,
+     "RAF(S~I)": 37086325.666231155,
+     "RAF(S~P)": 33726366.15517589,
+     "RAS(g~GDP!1,sos).RasGAP(ras!1)": 1483.253768844222,
+     "RAS(g~GDP,sos)": 4445710.219874369,
+     "RAS(g~GTP!1,sos).RasGAP(ras!1)": 0.5222110552763812,
+     "RAS(g~GTP,sos)": 4295899.501281407,
+     "RasGAP(ras)": 1490.6965829145734,
+     "SOS(S~P,egfr,rem)": 3168.464296482411,
+     "SOS(S~PP,egfr,rem)": 237846.4699497487,
+     "SOS(S~PPP,egfr,rem)": 2461915.7571859295,
+     "SOS(S~PPPP,egfr,rem)": 3579902.0311306533,
+     "SOS(S~U,egfr,rem)": 33.2858040201005
+    },
+    "replicates": 200
+   }
+  },
+  "from_parts": [
+   "bngsim",
+   "run_network",
+   "bngsim@nc=10",
+   "run_network@nc=10",
+   "bngsim@nc=30",
+   "run_network@nc=30",
+   "bngsim@nc=100",
+   "run_network@nc=100",
+   "bngsim@nc=300",
+   "run_network@nc=300",
+   "bngsim@nc=1000",
+   "run_network@nc=1000"
+  ],
+  "model_preparation": {
+   "rounded": [],
+   "rule": "every non-integer initial count rounded half up to a whole number, for every engine/2"
+  },
+  "netgen_seconds": 1.0927004149998538,
+  "network": {
+   "reactions": 65,
+   "species": 34
+  },
+  "psa": {
+   "accuracy": {
+    "nc=10": {
+     "bngsim": {
+      "mean_error_over_peak": {
+       "at": {
+        "species": "RAS(g~GTP!1,sos).RasGAP(ras!1)",
+        "species_index": 11,
+        "time": 3360.0,
+        "time_index": 56
+       },
+       "max": 0.36571428571428566,
+       "se": 0.12830444953537065
+      },
+      "mean_shift_sd": {
+       "at": {
+        "species": "ERK(S~P)",
+        "species_index": 22,
+        "time": 3540.0,
+        "time_index": 59
+       },
+       "max": 118.54320631212775,
+       "se": 15.702805455933545
+      },
+      "means": {
+       "alpha": 0.001,
+       "p_value": 0.25316455696202533,
+       "passed": true,
+       "permutations": 79,
+       "replicates": [
+        200,
+        40
+       ],
+       "stopped_early": true,
+       "test": "permutation max-T on per-cell means (Westfall-Young)",
+       "worst": {
+        "species": "MEK(S~PP,T292~P)",
+        "species_index": 27,
+        "statistic": "mean",
+        "time": 3000.0,
+        "time_index": 50,
+        "z": 3.889290716632147
+       },
+       "z_max": 3.889290716632147
+      },
+      "variance_ratio": {
+       "at_max": {
+        "species": "ERKTR(act~I)",
+        "species_index": 9,
+        "time": 780.0,
+        "time_index": 13
+       },
+       "at_min": {
+        "species": "EGFR(egf~I,sos!1).RAS(g~GDP,sos!2).SOS(S~U,egfr!1,rem!2)",
+        "species_index": 21,
+        "time": 1980.0,
+        "time_index": 33
+       },
+       "max": 55366.606640818354,
+       "median": 506.11747842167256,
+       "min": 0.0,
+       "n_cells": 1959
+      }
+     },
+     "bngsim_psa": {
+      "crossed_fraction": 1.0,
+      "mbar_max": {
+       "reaction": 36,
+       "value": 94836.89246532647
+      },
+      "peak_population": 3000000.0,
+      "regime": "scaled",
+      "scaled_fraction": 1.0,
+      "scaled_reactions": [
+       1,
+       3,
+       4,
+       5,
+       7,
+       8,
+       10,
+       11,
+       12,
+       13,
+       14,
+       15,
+       17,
+       21,
+       23,
+       24,
+       25,
+       26,
+       27,
+       28,
+       32,
+       34,
+       35,
+       36,
+       37,
+       38,
+       39,
+       41,
+       42,
+       43,
+       44,
+       45,
+       48,
+       51,
+       52,
+       53,
+       54,
+       57,
+       58,
+       59,
+       60,
+       61,
+       62,
+       63,
+       64,
+       65
+      ],
+      "speedup": {
+       "max": 42.19077531491892,
+       "mean": 35.814104185392,
+       "median": 35.56515203431172,
+       "min": 31.77271202106737
+      },
+      "trajectories": 200
+     },
+     "poplevel": 10,
+     "regime": "scaled",
+     "run_network": {
+      "mean_error_over_peak": {
+       "at": {
+        "species": "RAS(g~GTP!1,sos).RasGAP(ras!1)",
+        "species_index": 11,
+        "time": 3000.0,
+        "time_index": 50
+       },
+       "max": 0.43589743589743585,
+       "se": 0.17219621530335996
+      },
+      "mean_shift_sd": {
+       "at": {
+        "species": "ERK(S~P)",
+        "species_index": 22,
+        "time": 3540.0,
+        "time_index": 59
+       },
+       "max": 141.16945370156404,
+       "se": 19.52221365246206
+      },
+      "means": {
+       "alpha": 0.001,
+       "p_value": 0.13071895424836602,
+       "passed": true,
+       "permutations": 153,
+       "replicates": [
+        200,
+        40
+       ],
+       "stopped_early": true,
+       "test": "permutation max-T on per-cell means (Westfall-Young)",
+       "worst": {
+        "species": "EGFR(egf~I,sos!1).SOS(S~U,egfr!1,rem)",
+        "species_index": 16,
+        "statistic": "mean",
+        "time": 3360.0,
+        "time_index": 56,
+        "z": 3.937447750570578
+       },
+       "z_max": 3.937447750570578
+      },
+      "variance_ratio": {
+       "at_max": {
+        "species": "ERK(S~P)",
+        "species_index": 22,
+        "time": 3540.0,
+        "time_index": 59
+       },
+       "at_min": {
+        "species": "EGFR(egf~I,sos!1).RAS(g~GDP,sos!2).SOS(S~U,egfr!1,rem!2)",
+        "species_index": 21,
+        "time": 1860.0,
+        "time_index": 31
+       },
+       "max": 76218.36517847519,
+       "median": 556.8108856137646,
+       "min": 0.0,
+       "n_cells": 1962
+      }
+     }
+    },
+    "nc=100": {
+     "bngsim": {
+      "mean_error_over_peak": {
+       "at": {
+        "species": "MEK(S~PP,T292~P)",
+        "species_index": 27,
+        "time": 360.0,
+        "time_index": 6
+       },
+       "max": 0.4666666666666666,
+       "se": 0.2440114393971273
+      },
+      "mean_shift_sd": {
+       "at": {
+        "species": "ERK(S~P)",
+        "species_index": 22,
+        "time": 3420.0,
+        "time_index": 57
+       },
+       "max": 7.455044192227599,
+       "se": 1.643369843091305
+      },
+      "means": {
+       "alpha": 0.001,
+       "p_value": 0.7407407407407407,
+       "passed": true,
+       "permutations": 27,
+       "replicates": [
+        200,
+        40
+       ],
+       "stopped_early": true,
+       "test": "permutation max-T on per-cell means (Westfall-Young)",
+       "worst": {
+        "species": "EGFR(egf~I,sos!1).RAS(g~GDP,sos!2).SOS(S~U,egfr!1,rem!2)",
+        "species_index": 21,
+        "statistic": "mean",
+        "time": 1860.0,
+        "time_index": 31,
+        "z": 3.1689141368492004
+       },
+       "z_max": 3.1689141368492004
+      },
+      "variance_ratio": {
+       "at_max": {
+        "species": "ERKTR(act~I)",
+        "species_index": 9,
+        "time": 840.0,
+        "time_index": 14
+       },
+       "at_min": {
+        "species": "EGFR(egf~I,sos!1).RAS(g~GDP,sos!2).SOS(S~U,egfr!1,rem!2)",
+        "species_index": 21,
+        "time": 1560.0,
+        "time_index": 26
+       },
+       "max": 5821.547701891811,
+       "median": 38.64165908451123,
+       "min": 0.0,
+       "n_cells": 1959
+      }
+     },
+     "bngsim_psa": {
+      "crossed_fraction": 1.0,
+      "mbar_max": {
+       "reaction": 36,
+       "value": 9925.939239648564
+      },
+      "peak_population": 3000000.0,
+      "regime": "scaled",
+      "scaled_fraction": 1.0,
+      "scaled_reactions": [
+       1,
+       3,
+       4,
+       5,
+       7,
+       8,
+       10,
+       11,
+       13,
+       14,
+       15,
+       21,
+       24,
+       26,
+       27,
+       34,
+       35,
+       36,
+       37,
+       38,
+       41,
+       42,
+       43,
+       44,
+       51,
+       52,
+       53,
+       58,
+       59,
+       60,
+       61,
+       62,
+       63,
+       64,
+       65
+      ],
+      "speedup": {
+       "max": 26.49450153748786,
+       "mean": 25.00148054138471,
+       "median": 25.07249494437698,
+       "min": 23.560994235220935
+      },
+      "trajectories": 200
+     },
+     "poplevel": 100,
+     "regime": "scaled",
+     "run_network": {
+      "mean_error_over_peak": {
+       "at": {
+        "species": "RAS(g~GTP!1,sos).RasGAP(ras!1)",
+        "species_index": 11,
+        "time": 3000.0,
+        "time_index": 50
+       },
+       "max": 0.4102564102564103,
+       "se": 0.17153300640346883
+      },
+      "mean_shift_sd": {
+       "at": {
+        "species": "ERK(S~P)",
+        "species_index": 22,
+        "time": 3540.0,
+        "time_index": 59
+       },
+       "max": 10.754045869158047,
+       "se": 3.35069865879081
+      },
+      "means": {
+       "alpha": 0.001,
+       "p_value": 0.1388888888888889,
+       "passed": true,
+       "permutations": 144,
+       "replicates": [
+        200,
+        40
+       ],
+       "stopped_early": true,
+       "test": "permutation max-T on per-cell means (Westfall-Young)",
+       "worst": {
+        "species": "EGFR(egf~A,sos!1).RAS(g~GDP,sos!2).SOS(S~U,egfr!1,rem!2)",
+        "species_index": 18,
+        "statistic": "mean",
+        "time": 3480.0,
+        "time_index": 58,
+        "z": 3.880190960291591
+       },
+       "z_max": 3.880190960291591
+      },
+      "variance_ratio": {
+       "at_max": {
+        "species": "ERKTR(act~I)",
+        "species_index": 9,
+        "time": 840.0,
+        "time_index": 14
+       },
+       "at_min": {
+        "species": "EGFR(egf~I,sos!1).RAS(g~GDP,sos!2).SOS(S~U,egfr!1,rem!2)",
+        "species_index": 21,
+        "time": 360.0,
+        "time_index": 6
+       },
+       "max": 4528.518089194914,
+       "median": 45.63925749416629,
+       "min": 0.0,
+       "n_cells": 1962
+      }
+     }
+    },
+    "nc=1000": {
+     "bngsim": {
+      "mean_error_over_peak": {
+       "at": {
+        "species": "MEK(S~PP,T292~P)",
+        "species_index": 27,
+        "time": 360.0,
+        "time_index": 6
+       },
+       "max": 0.5466666666666667,
+       "se": 0.24058993004340049
+      },
+      "mean_shift_sd": {
+       "at": {
+        "species": "ERKTR(act~I)",
+        "species_index": 9,
+        "time": 720.0,
+        "time_index": 12
+       },
+       "max": 4.2359642225307,
+       "se": 1.6647876423518657
+      },
+      "means": {
+       "alpha": 0.001,
+       "p_value": 0.9523809523809523,
+       "passed": true,
+       "permutations": 21,
+       "replicates": [
+        200,
+        40
+       ],
+       "stopped_early": true,
+       "test": "permutation max-T on per-cell means (Westfall-Young)",
+       "worst": {
+        "species": "MEK(S~PP,T292~P)",
+        "species_index": 27,
+        "statistic": "mean",
+        "time": 2580.0,
+        "time_index": 43,
+        "z": 3.1689141368491995
+       },
+       "z_max": 3.1689141368491995
+      },
+      "variance_ratio": {
+       "at_max": {
+        "species": "ERKTR(act~I)",
+        "species_index": 9,
+        "time": 840.0,
+        "time_index": 14
+       },
+       "at_min": {
+        "species": "EGFR(egf~I,sos!1).RAS(g~GDP,sos!2).SOS(S~U,egfr!1,rem!2)",
+        "species_index": 21,
+        "time": 900.0,
+        "time_index": 15
+       },
+       "max": 749.7296192469147,
+       "median": 4.217005419954999,
+       "min": 0.0,
+       "n_cells": 1959
+      }
+     },
+     "bngsim_psa": {
+      "crossed_fraction": 1.0,
+      "mbar_max": {
+       "reaction": 36,
+       "value": 958.5414291690151
+      },
+      "peak_population": 3000000.0,
+      "regime": "scaled",
+      "scaled_fraction": 1.0,
+      "scaled_reactions": [
+       1,
+       3,
+       4,
+       5,
+       7,
+       8,
+       10,
+       13,
+       14,
+       15,
+       26,
+       27,
+       34,
+       35,
+       36,
+       37,
+       38,
+       41,
+       42,
+       43,
+       44,
+       51,
+       52,
+       53,
+       58,
+       59,
+       60,
+       61,
+       62,
+       63,
+       64,
+       65
+      ],
+      "speedup": {
+       "max": 9.244929607693303,
+       "mean": 9.015763388910045,
+       "median": 9.019438185630467,
+       "min": 8.654853062788206
+      },
+      "trajectories": 200
+     },
+     "poplevel": 1000,
+     "regime": "scaled",
+     "run_network": {
+      "mean_error_over_peak": {
+       "at": {
+        "species": "RAS(g~GTP!1,sos).RasGAP(ras!1)",
+        "species_index": 11,
+        "time": 1740.0,
+        "time_index": 29
+       },
+       "max": 0.4666666666666667,
+       "se": 0.10286366937524434
+      },
+      "mean_shift_sd": {
+       "at": {
+        "species": "ERKTR(act~A)",
+        "species_index": 30,
+        "time": 1260.0,
+        "time_index": 21
+       },
+       "max": 3.00096866315084,
+       "se": 1.1110518229903448
+      },
+      "means": {
+       "alpha": 0.001,
+       "p_value": 0.7407407407407407,
+       "passed": true,
+       "permutations": 27,
+       "replicates": [
+        200,
+        40
+       ],
+       "stopped_early": true,
+       "test": "permutation max-T on per-cell means (Westfall-Young)",
+       "worst": {
+        "species": "RAS(g~GTP!1,sos).RasGAP(ras!1)",
+        "species_index": 11,
+        "statistic": "mean",
+        "time": 1740.0,
+        "time_index": 29,
+        "z": 3.290831979032647
+       },
+       "z_max": 3.290831979032647
+      },
+      "variance_ratio": {
+       "at_max": {
+        "species": "ERKTR(act~I)",
+        "species_index": 9,
+        "time": 1020.0,
+        "time_index": 17
+       },
+       "at_min": {
+        "species": "EGFR(egf~I,sos!1).RAS(g~GDP,sos!2).SOS(S~U,egfr!1,rem!2)",
+        "species_index": 21,
+        "time": 2160.0,
+        "time_index": 36
+       },
+       "max": 439.2189723219285,
+       "median": 4.9494400377562435,
+       "min": 0.0,
+       "n_cells": 1962
+      }
+     }
+    },
+    "nc=30": {
+     "bngsim": {
+      "mean_error_over_peak": {
+       "at": {
+        "species": "RAS(g~GTP!1,sos).RasGAP(ras!1)",
+        "species_index": 11,
+        "time": 2460.0,
+        "time_index": 41
+       },
+       "max": 0.4057142857142857,
+       "se": 0.14902898882768906
+      },
+      "mean_shift_sd": {
+       "at": {
+        "species": "ERK(S~P)",
+        "species_index": 22,
+        "time": 3540.0,
+        "time_index": 59
+       },
+       "max": 32.1599658025368,
+       "se": 5.933745374793999
+      },
+      "means": {
+       "alpha": 0.001,
+       "p_value": 0.9090909090909091,
+       "passed": true,
+       "permutations": 22,
+       "replicates": [
+        200,
+        40
+       ],
+       "stopped_early": true,
+       "test": "permutation max-T on per-cell means (Westfall-Young)",
+       "worst": {
+        "species": "MEK(S~U,T292~P)",
+        "species_index": 25,
+        "statistic": "mean",
+        "time": 120.0,
+        "time_index": 2,
+        "z": 3.1369696328214087
+       },
+       "z_max": 3.1369696328214087
+      },
+      "variance_ratio": {
+       "at_max": {
+        "species": "ERKTR(act~I)",
+        "species_index": 9,
+        "time": 780.0,
+        "time_index": 13
+       },
+       "at_min": {
+        "species": "EGFR(egf~I,sos!1).RAS(g~GDP,sos!2).SOS(S~U,egfr!1,rem!2)",
+        "species_index": 21,
+        "time": 1500.0,
+        "time_index": 25
+       },
+       "max": 22861.832779148564,
+       "median": 136.0404552672946,
+       "min": 0.20000000000000057,
+       "n_cells": 1959
+      }
+     },
+     "bngsim_psa": {
+      "crossed_fraction": 1.0,
+      "mbar_max": {
+       "reaction": 36,
+       "value": 32942.104505304145
+      },
+      "peak_population": 3000000.0,
+      "regime": "scaled",
+      "scaled_fraction": 1.0,
+      "scaled_reactions": [
+       1,
+       3,
+       4,
+       5,
+       7,
+       8,
+       10,
+       11,
+       12,
+       13,
+       14,
+       15,
+       21,
+       23,
+       24,
+       25,
+       26,
+       27,
+       34,
+       35,
+       36,
+       37,
+       38,
+       41,
+       42,
+       43,
+       44,
+       51,
+       52,
+       53,
+       58,
+       59,
+       60,
+       61,
+       62,
+       63,
+       64,
+       65
+      ],
+      "speedup": {
+       "max": 33.99408373576891,
+       "mean": 30.02849388620484,
+       "median": 29.90151936541283,
+       "min": 26.587708871719567
+      },
+      "trajectories": 200
+     },
+     "poplevel": 30,
+     "regime": "scaled",
+     "run_network": {
+      "mean_error_over_peak": {
+       "at": {
+        "species": "RAS(g~GTP!1,sos).RasGAP(ras!1)",
+        "species_index": 11,
+        "time": 3000.0,
+        "time_index": 50
+       },
+       "max": 0.48717948717948717,
+       "se": 0.16960574898831923
+      },
+      "mean_shift_sd": {
+       "at": {
+        "species": "ERK(S~P)",
+        "species_index": 22,
+        "time": 3540.0,
+        "time_index": 59
+       },
+       "max": 37.98571810743737,
+       "se": 6.649490492589146
+      },
+      "means": {
+       "alpha": 0.001,
+       "p_value": 0.425531914893617,
+       "passed": true,
+       "permutations": 47,
+       "replicates": [
+        200,
+        40
+       ],
+       "stopped_early": true,
+       "test": "permutation max-T on per-cell means (Westfall-Young)",
+       "worst": {
+        "species": "RAS(g~GTP!1,sos).RasGAP(ras!1)",
+        "species_index": 11,
+        "statistic": "mean",
+        "time": 3000.0,
+        "time_index": 50,
+        "z": 3.5768457388686854
+       },
+       "z_max": 3.5768457388686854
+      },
+      "variance_ratio": {
+       "at_max": {
+        "species": "ERKTR(act~I)",
+        "species_index": 9,
+        "time": 780.0,
+        "time_index": 13
+       },
+       "at_min": {
+        "species": "EGFR(egf~I,sos!1).RAS(g~GDP,sos!2).SOS(S~U,egfr!1,rem!2)",
+        "species_index": 21,
+        "time": 360.0,
+        "time_index": 6
+       },
+       "max": 14600.926896056528,
+       "median": 152.3535917465934,
+       "min": 0.0,
+       "n_cells": 1962
+      }
+     }
+    },
+    "nc=300": {
+     "bngsim": {
+      "mean_error_over_peak": {
+       "at": {
+        "species": "MEK(S~PP,T292~P)",
+        "species_index": 27,
+        "time": 360.0,
+        "time_index": 6
+       },
+       "max": 0.4533333333333333,
+       "se": 0.24026480640435863
+      },
+      "mean_shift_sd": {
+       "at": {
+        "species": "ERKTR(act~I)",
+        "species_index": 9,
+        "time": 660.0,
+        "time_index": 11
+       },
+       "max": 4.194883508921902,
+       "se": 2.6236681535907302
+      },
+      "means": {
+       "alpha": 0.001,
+       "p_value": 0.21505376344086022,
+       "passed": true,
+       "permutations": 93,
+       "replicates": [
+        200,
+        40
+       ],
+       "stopped_early": true,
+       "test": "permutation max-T on per-cell means (Westfall-Young)",
+       "worst": {
+        "species": "MEK(S~PP,T292~P)",
+        "species_index": 27,
+        "statistic": "mean",
+        "time": 3000.0,
+        "time_index": 50,
+        "z": 3.889290716632147
+       },
+       "z_max": 3.889290716632147
+      },
+      "variance_ratio": {
+       "at_max": {
+        "species": "ERKTR(act~I)",
+        "species_index": 9,
+        "time": 840.0,
+        "time_index": 14
+       },
+       "at_min": {
+        "species": "EGFR(egf~I,sos!1).RAS(g~GDP,sos!2).SOS(S~U,egfr!1,rem!2)",
+        "species_index": 21,
+        "time": 2220.0,
+        "time_index": 37
+       },
+       "max": 2518.167782093075,
+       "median": 13.73530611575971,
+       "min": 0.0,
+       "n_cells": 1959
+      }
+     },
+     "bngsim_psa": {
+      "crossed_fraction": 1.0,
+      "mbar_max": {
+       "reaction": 36,
+       "value": 3213.6135012182076
+      },
+      "peak_population": 3000000.0,
+      "regime": "scaled",
+      "scaled_fraction": 1.0,
+      "scaled_reactions": [
+       1,
+       3,
+       4,
+       5,
+       7,
+       8,
+       10,
+       11,
+       13,
+       14,
+       15,
+       21,
+       24,
+       26,
+       27,
+       34,
+       35,
+       36,
+       37,
+       38,
+       41,
+       42,
+       43,
+       44,
+       51,
+       52,
+       53,
+       58,
+       59,
+       60,
+       61,
+       62,
+       63,
+       64,
+       65
+      ],
+      "speedup": {
+       "max": 18.34173081868779,
+       "mean": 17.826521262956444,
+       "median": 17.817709273134522,
+       "min": 17.30411301165503
+      },
+      "trajectories": 200
+     },
+     "poplevel": 300,
+     "regime": "scaled",
+     "run_network": {
+      "mean_error_over_peak": {
+       "at": {
+        "species": "RAS(g~GTP!1,sos).RasGAP(ras!1)",
+        "species_index": 11,
+        "time": 1080.0,
+        "time_index": 18
+       },
+       "max": 0.3794871794871794,
+       "se": 0.12372524410442527
+      },
+      "mean_shift_sd": {
+       "at": {
+        "species": "ERKTR(act~I)",
+        "species_index": 9,
+        "time": 780.0,
+        "time_index": 13
+       },
+       "max": 5.065409942247448,
+       "se": 2.6634985149396377
+      },
+      "means": {
+       "alpha": 0.001,
+       "p_value": 0.9090909090909091,
+       "passed": true,
+       "permutations": 22,
+       "replicates": [
+        200,
+        40
+       ],
+       "stopped_early": true,
+       "test": "permutation max-T on per-cell means (Westfall-Young)",
+       "worst": {
+        "species": "EGFR(egf~I,sos!1).SOS(S~U,egfr!1,rem)",
+        "species_index": 16,
+        "statistic": "mean",
+        "time": 120.0,
+        "time_index": 2,
+        "z": 3.0999171598897717
+       },
+       "z_max": 3.0999171598897717
+      },
+      "variance_ratio": {
+       "at_max": {
+        "species": "ERKTR(act~I)",
+        "species_index": 9,
+        "time": 1020.0,
+        "time_index": 17
+       },
+       "at_min": {
+        "species": "EGFR(egf~I,sos!1).RAS(g~GDP,sos!2).SOS(S~U,egfr!1,rem!2)",
+        "species_index": 21,
+        "time": 1620.0,
+        "time_index": 27
+       },
+       "max": 1507.6273778469665,
+       "median": 14.418597583132591,
+       "min": 0.0,
+       "n_cells": 1962
+      }
+     }
+    }
+   },
+   "flag_from_poplevel": 100,
+   "flags": [],
+   "poplevels": [
+    10,
+    30,
+    100,
+    300,
+    1000
+   ]
+  },
+  "trajectory_timeout_seconds": 11120.0,
+  "zeroth_order_reactions": 0
+ },
+ "memory": {
+  "rss_children_bytes": 262164480,
+  "rss_self_bytes": 262164480,
+  "scratch_bytes": 94208
+ },
+ "outcome": "PASS",
+ "peak_rss_bytes": 262164480,
+ "pinned_cpu": 0,
+ "problem": "mapk_relaxation_oscillations_kochanczyk2017",
+ "schema": 1,
+ "setting": "auto",
+ "started": "2026-12-22T05:50:05.913260+00:00",
+ "verdicts": {
+  "run_network": {
+   "alpha": 0.001,
+   "n_cells": 2074,
+   "n_tested": {
+    "mean": 1988,
+    "variance": 1884
+   },
+   "p_value": 0.5263157894736842,
+   "parity_core": {
+    "frac_pass": 1.0,
+    "k": 6.0,
+    "max_z": 2.8074452355496797,
+    "passed": true
+   },
+   "passed": true,
+   "permutations": 38,
+   "replicates": [
+    40,
+    40
+   ],
+   "seed": 1835504127,
+   "stopped_early": true,
+   "test": "permutation max-T on per-cell means and variances (Westfall-Young)",
+   "worst": {
+    "species": "EGFR(egf~A,sos!1).RAS(g~GTP,sos!2).SOS(S~U,egfr!1,rem!2)",
+    "species_index": 17,
+    "statistic": "variance",
+    "time": 120.0,
+    "time_index": 2,
+    "z": 3.385166231878173
+   },
+   "z_max": 3.385166231878173,
+   "z_max_mean": 2.6926158590974176,
+   "z_max_variance": 3.385166231878173
+  },
+  "run_network@nc=10": {
+   "alpha": 0.001,
+   "n_cells": 2074,
+   "n_tested": {
+    "mean": 2025,
+    "variance": 1916
+   },
+   "p_value": 0.24390243902439024,
+   "parity_core": {
+    "frac_pass": 1.0,
+    "k": 13.416407864998739,
+    "max_z": 3.7995999030374015,
+    "passed": true
+   },
+   "passed": true,
+   "permutations": 82,
+   "replicates": [
+    200,
+    200
+   ],
+   "seed": 1596810411,
+   "stopped_early": true,
+   "test": "permutation max-T on per-cell means and variances (Westfall-Young)",
+   "worst": {
+    "species": "MEK(S~U,T292~P)",
+    "species_index": 25,
+    "statistic": "mean",
+    "time": 540.0,
+    "time_index": 9,
+    "z": 3.737193006941293
+   },
+   "z_max": 3.737193006941293,
+   "z_max_mean": 3.737193006941293,
+   "z_max_variance": 3.0284825197692418
+  },
+  "run_network@nc=100": {
+   "alpha": 0.001,
+   "n_cells": 2074,
+   "n_tested": {
+    "mean": 2022,
+    "variance": 1912
+   },
+   "p_value": 0.625,
+   "parity_core": {
+    "frac_pass": 1.0,
+    "k": 13.416407864998739,
+    "max_z": 3.5299949178752947,
+    "passed": true
+   },
+   "passed": true,
+   "permutations": 32,
+   "replicates": [
+    200,
+    200
+   ],
+   "seed": 1563021450,
+   "stopped_early": true,
+   "test": "permutation max-T on per-cell means and variances (Westfall-Young)",
+   "worst": {
+    "species": "MEK(S~U,T292~U)",
+    "species_index": 6,
+    "statistic": "variance",
+    "time": 3180.0,
+    "time_index": 53,
+    "z": 3.517495696130429
+   },
+   "z_max": 3.517495696130429,
+   "z_max_mean": 3.48036386096855,
+   "z_max_variance": 3.517495696130429
+  },
+  "run_network@nc=1000": {
+   "alpha": 0.001,
+   "n_cells": 2074,
+   "n_tested": {
+    "mean": 2020,
+    "variance": 1908
+   },
+   "p_value": 0.5555555555555556,
+   "parity_core": {
+    "frac_pass": 1.0,
+    "k": 13.416407864998739,
+    "max_z": 3.5049819580307173,
+    "passed": true
+   },
+   "passed": true,
+   "permutations": 36,
+   "replicates": [
+    200,
+    200
+   ],
+   "seed": 3151767335,
+   "stopped_early": true,
+   "test": "permutation max-T on per-cell means and variances (Westfall-Young)",
+   "worst": {
+    "species": "MEK(S~PP,T292~P)",
+    "species_index": 27,
+    "statistic": "mean",
+    "time": 360.0,
+    "time_index": 6,
+    "z": 3.4564435509797278
+   },
+   "z_max": 3.4564435509797278,
+   "z_max_mean": 3.4564435509797278,
+   "z_max_variance": 3.143875273242276
+  },
+  "run_network@nc=30": {
+   "alpha": 0.001,
+   "n_cells": 2074,
+   "n_tested": {
+    "mean": 2021,
+    "variance": 1914
+   },
+   "p_value": 0.25,
+   "parity_core": {
+    "frac_pass": 1.0,
+    "k": 13.416407864998739,
+    "max_z": 3.8597675651636956,
+    "passed": true
+   },
+   "passed": true,
+   "permutations": 80,
+   "replicates": [
+    200,
+    200
+   ],
+   "seed": 3549136632,
+   "stopped_early": true,
+   "test": "permutation max-T on per-cell means and variances (Westfall-Young)",
+   "worst": {
+    "species": "MEK(S~U,T292~U)",
+    "species_index": 6,
+    "statistic": "mean",
+    "time": 360.0,
+    "time_index": 6,
+    "z": 3.7942532318132396
+   },
+   "z_max": 3.7942532318132396,
+   "z_max_mean": 3.7942532318132396,
+   "z_max_variance": 3.2568057904431456
+  },
+  "run_network@nc=300": {
+   "alpha": 0.001,
+   "n_cells": 2074,
+   "n_tested": {
+    "mean": 2018,
+    "variance": 1915
+   },
+   "p_value": 0.625,
+   "parity_core": {
+    "frac_pass": 1.0,
+    "k": 13.416407864998739,
+    "max_z": 3.4134843649210813,
+    "passed": true
+   },
+   "passed": true,
+   "permutations": 32,
+   "replicates": [
+    200,
+    200
+   ],
+   "seed": 2579376181,
+   "stopped_early": true,
+   "test": "permutation max-T on per-cell means and variances (Westfall-Young)",
+   "worst": {
+    "species": "SOS(S~U,egfr,rem)",
+    "species_index": 3,
+    "statistic": "variance",
+    "time": 2100.0,
+    "time_index": 35,
+    "z": 3.6124831176593664
+   },
+   "z_max": 3.6124831176593664,
+   "z_max_mean": 3.3688129046496256,
+   "z_max_variance": 3.6124831176593664
+  }
+ },
+ "wall_seconds": 4.989424152998254,
+ "whole_node": false
+}

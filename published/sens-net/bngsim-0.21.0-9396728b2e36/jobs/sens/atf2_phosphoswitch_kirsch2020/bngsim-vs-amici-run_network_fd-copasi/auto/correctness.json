@@ -1,0 +1,656 @@
+{
+ "capability": "sens",
+ "engines": "bngsim-vs-amici-run_network_fd-copasi",
+ "environment": {
+  "amici": {
+   "version": "1.3.0"
+  },
+  "bionetgen": {
+   "fetched": true,
+   "sha256": "a3085ad30df037b1b117b8a82a7ff568c6b7112f281783755c4a0e29720bb648",
+   "version": "2.9.6"
+  },
+  "bng3": {
+   "version": "3.0.0a1"
+  },
+  "bngsim": {
+   "build_commit": "9396728b2e36",
+   "codegen_compiler": {
+    "command": "x86_64-conda-linux-gnu-gcc",
+    "version": "x86_64-conda-linux-gnu-gcc (conda-forge gcc 15.3.0-7) 15.3.0"
+   },
+   "features": {
+    "antimony": true,
+    "antimony_import": true,
+    "bngl": true,
+    "codegen": true,
+    "cross_compartment_sensitivities": true,
+    "effective_ic_sensitivity": true,
+    "event_sensitivities": true,
+    "klu": true,
+    "lapack_dense": false,
+    "libsbml": true,
+    "mir": true,
+    "nfsim": true,
+    "output_sensitivities": true,
+    "per_species_atol": true,
+    "rulemonkey": true,
+    "sbml_import": true,
+    "sbml_psa": true,
+    "sbml_ssa": true,
+    "tracking_atol": true,
+    "vivarium": false
+   },
+   "stale": false,
+   "version": "0.21.0"
+  },
+  "copasi": {
+   "basico": "0.93",
+   "version": "4.49.313"
+  },
+  "harness": {
+   "bench": "0.1.0",
+   "forced_env": {
+    "BNGSIM_CODEGEN_JIT": "cc",
+    "BNGSIM_CODEGEN_STRICT": "1"
+   },
+   "parity_core": {
+    "commit": "9396728b2e3627d69e3d81224da89728d740ee16",
+    "ref": "v0.21.0",
+    "upstream": "lanl/bngsim"
+   }
+  },
+  "harness_source": {
+   "commit": "de8bcaa9fd09ebe2bdbdd99d6e9ddd8def9fbfd7",
+   "dirty": false,
+   "source_sha256": "e957e1a9dc18aa91f32999d56ed49372b09cbe61747bf6ced1d0c1b5db1a18de"
+  },
+  "host": {
+   "boost": null,
+   "cpu_model": "Intel(R) Xeon(R) CPU E5-2695 v4 @ 2.10GHz",
+   "governor": "performance",
+   "logical_cpus": 72,
+   "machine": "x86_64",
+   "microcode": "0xb000038",
+   "no_turbo": "0",
+   "release": "4.18.0-553.184.1.el8_10.x86_64",
+   "system": "Linux",
+   "usable_cpus": 1
+  },
+  "loader": {
+   "glibc_version": "2.34",
+   "libstdcxx_version": "3.4.29",
+   "rpms": [
+    "9049801a0f9865ffbdb16835c2345c46c00b671582377ae7f7cf1a9a8798bfb5",
+    "c2396f89268ca7d21f0571bfd38ad33657b4a845e446d8662d41c432f1c194de"
+   ],
+   "swapped": true,
+   "tag": "rocky-9.5"
+  },
+  "nfsim": {
+   "bundled_with": "BioNetGen 2.9.6",
+   "path": "./.cache/bionetgen/BioNetGen-2.9.6/bin/NFsim",
+   "sha256": "156d4f7d581bf43c9cb2403ca9884776bf08f3babc2203c37c5d536b854e4a7e",
+   "version": "2.0.2"
+  },
+  "node_type": "Intel(R) Xeon(R) CPU E5-2695 v4 @ 2.10GHz | x86_64 | Linux",
+  "python": "3.12.16",
+  "python_bytecode": {
+   "packages": {
+    "COPASI": {
+     "compiled": 1,
+     "modules": 1
+    },
+    "amici": {
+     "compiled": 79,
+     "modules": 79
+    },
+    "basico": {
+     "compiled": 25,
+     "modules": 25
+    },
+    "bngsim": {
+     "compiled": 106,
+     "modules": 106
+    },
+    "numpy": {
+     "compiled": 407,
+     "modules": 407
+    },
+    "roadrunner": {
+     "compiled": 31,
+     "modules": 31
+    },
+    "scipy": {
+     "compiled": 988,
+     "modules": 988
+    },
+    "sympy": {
+     "compiled": 1532,
+     "modules": 1532
+    }
+   },
+   "pycache_prefix": null,
+   "writes": true
+  },
+  "roadrunner": {
+   "version": "2.12.0"
+  },
+  "text_encoding": "utf-8"
+ },
+ "job_id": "sens/atf2_phosphoswitch_kirsch2020/bngsim-vs-amici-run_network_fd-copasi/auto/correctness",
+ "key": "c05ea7e28ce269a761fb938b83921fb4fe71b58e0584a418dabe0a3f3026f56f",
+ "key_parts": {
+  "environment": {
+   "bionetgen": {
+    "sha256": "a3085ad30df037b1b117b8a82a7ff568c6b7112f281783755c4a0e29720bb648",
+    "version": "2.9.6"
+   },
+   "bngsim": {
+    "build_commit": "9396728b2e36",
+    "version": "0.21.0"
+   },
+   "harness": {
+    "bench": "0.1.0",
+    "forced_env": {
+     "BNGSIM_CODEGEN_JIT": "cc",
+     "BNGSIM_CODEGEN_STRICT": "1"
+    },
+    "parity_core": {
+     "commit": "9396728b2e3627d69e3d81224da89728d740ee16",
+     "ref": "v0.21.0",
+     "upstream": "lanl/bngsim"
+    }
+   }
+  },
+  "job": {
+   "definition": {
+    "harness": "sens/bngsim-vs-amici-run_network_fd-copasi/3",
+    "protocol": {
+     "atol": 1e-08,
+     "fd_atol": 1e-12,
+     "fd_rtol": 1e-10,
+     "fd_step": 0.001,
+     "fitted": [
+      "keq6",
+      "kstim6",
+      "dp2",
+      "dp4"
+     ],
+     "netgen": "generate_network({overwrite=>1})",
+     "parameters": "independent",
+     "phases": [
+      {
+       "duration": 20000,
+       "set": {
+        "Stim": 0
+       }
+      },
+      {
+       "duration": 2466,
+       "n_steps": 18,
+       "set": {
+        "Stim": 1
+       }
+      }
+     ],
+     "rtol": 1e-08
+    },
+    "reference_versions": {
+     "amici": "1.3.0",
+     "copasi": "4.49.313"
+    },
+    "setting": {
+     "codegen": "auto",
+     "configurations": {
+      "bngsim": {
+       "sensitivity_method": "staggered"
+      },
+      "bngsim_simultaneous": {
+       "sensitivity_method": "simultaneous"
+      }
+     },
+     "linear_solver": "auto"
+    },
+    "source_sha256": "bedf1d8994fadb26652d56050a0bdd98c3fbdec675bc422a3b4f7e9676e35df0",
+    "verdict": {
+     "fd_resolved": 0.1,
+     "floor_atol": 100.0,
+     "floor_rel": 0.001,
+     "metric": "semi-scaled column error/1",
+     "outcome_rule": 3,
+     "tol": 0.001
+    }
+   },
+   "id": "sens/atf2_phosphoswitch_kirsch2020/bngsim-vs-amici-run_network_fd-copasi/auto/correctness"
+  }
+ },
+ "kind": "correctness",
+ "measurements": {
+  "bngsim": {
+   "analytic_sensitivity_rhs": true,
+   "codegen_backend": "cc",
+   "codegen_cache_hit": false,
+   "codegen_seconds": 3.1508183529949747,
+   "cold_seconds": 3.238908747996902,
+   "jacobian": "analytical",
+   "linear_solver": "dense",
+   "load_seconds": 0.006962977000512183,
+   "observables_check": {
+    "max_error": 0.0,
+    "n_failed": 0,
+    "n_judged": 84,
+    "passed": true
+   },
+   "phases": {
+    "drift_last_half_of_unmeasured": [
+     0.00022918138607883694
+    ],
+    "n": 2
+   },
+   "sensitivity_method": "staggered",
+   "sensitivity_rhs_decline": null,
+   "solve_seconds": 0.08018026099307463,
+   "solver_stats": {
+    "linear_solver": 0,
+    "n_dense_blas_factorizations": 0,
+    "n_err_test_fails": 1,
+    "n_jac_evals": 67,
+    "n_jac_formations": 11,
+    "n_jac_rhs_evals": 0,
+    "n_nonlin_conv_fails": 0,
+    "n_nonlin_iters": 632,
+    "n_rhs_evals": 1220,
+    "n_roundoff_steps": 0,
+    "n_sens_err_test_fails": 2,
+    "n_sens_nonlin_conv_fails": 0,
+    "n_steps": 581,
+    "solves": 2,
+    "steady_state_reached": 0
+   }
+  },
+  "configuration_configs": {
+   "bngsim_simultaneous": {
+    "analytic_sensitivity_rhs": true,
+    "codegen_backend": "cc",
+    "codegen_cache_hit": true,
+    "codegen_seconds": 0.02466189398546703,
+    "cold_seconds": 0.19391156401252374,
+    "jacobian": "analytical",
+    "linear_solver": "dense",
+    "load_seconds": 0.009384703997056931,
+    "observables_check": {
+     "max_error": 0.0,
+     "n_failed": 0,
+     "n_judged": 84,
+     "passed": true
+    },
+    "phases": {
+     "drift_last_half_of_unmeasured": [
+      0.0002291679212970588
+     ],
+     "n": 2
+    },
+    "sensitivity_method": "simultaneous",
+    "sensitivity_rhs_decline": null,
+    "solve_seconds": 0.15797635400667787,
+    "solver_stats": {
+     "linear_solver": 0,
+     "n_dense_blas_factorizations": 0,
+     "n_err_test_fails": 8,
+     "n_jac_evals": 77,
+     "n_jac_formations": 12,
+     "n_jac_rhs_evals": 0,
+     "n_nonlin_conv_fails": 0,
+     "n_nonlin_iters": 745,
+     "n_rhs_evals": 750,
+     "n_roundoff_steps": 0,
+     "n_sens_err_test_fails": 0,
+     "n_sens_nonlin_conv_fails": 0,
+     "n_steps": 627,
+     "solves": 2,
+     "steady_state_reached": 0
+    }
+   }
+  },
+  "configurations": {
+   "bngsim_simultaneous": {
+    "max_error": 7.11196589075732e-06,
+    "max_error_observables": 9.080467468528688e-07,
+    "max_error_species": 7.11196589075732e-06,
+    "n_columns": 1092,
+    "n_failed": 0,
+    "n_floored": 702,
+    "n_judged": 1092,
+    "params_judged": [
+     "dp1",
+     "dp2",
+     "dp3",
+     "dp4",
+     "k1",
+     "k2",
+     "k3",
+     "k4",
+     "keq6",
+     "keq7",
+     "koff1",
+     "koff2",
+     "koff3",
+     "kon1",
+     "kon2",
+     "kon3",
+     "kstim6",
+     "kstim7",
+     "totATF2",
+     "totJNK",
+     "totp38"
+    ],
+    "passed": true,
+    "tol": 0.001,
+    "trajectory_max_err_over_peak": 3.870787271017301e-06,
+    "worst": {
+     "error": 7.11196589075732e-06,
+     "floored": false,
+     "output": "ATF2(D,F~0,T69~0,T71~p)",
+     "parameter": "k1",
+     "time": 959.0
+    }
+   }
+  },
+  "coverage": {
+   "n_columns": 1092,
+   "n_judged": 390,
+   "n_significant": 390,
+   "unjudged": []
+  },
+  "engine_budget_seconds": 1800.0,
+  "netgen_seconds": 1.6097660000086762,
+  "network": {
+   "observables": 4,
+   "reactions": 152,
+   "species": 48
+  },
+  "parameters": {
+   "convention": "independent",
+   "excluded": {
+    "Stim": "set by the protocol"
+   },
+   "k_fit": 4,
+   "n": 21,
+   "names": [
+    "kon1",
+    "koff1",
+    "kon2",
+    "koff2",
+    "kon3",
+    "koff3",
+    "k1",
+    "k2",
+    "k3",
+    "k4",
+    "keq7",
+    "kstim7",
+    "keq6",
+    "kstim6",
+    "dp1",
+    "dp2",
+    "dp3",
+    "dp4",
+    "totJNK",
+    "totp38",
+    "totATF2"
+   ],
+   "scales": {},
+   "selection": "independent"
+  },
+  "protocol_phases": [
+   {
+    "duration": 20000.0,
+    "n_steps": null,
+    "start": -20000.0,
+    "values": {
+     "Stim": 0.0
+    }
+   },
+   {
+    "duration": 2466.0,
+    "n_steps": 18,
+    "start": 0.0,
+    "values": {
+     "Stim": 1.0
+    }
+   }
+  ],
+  "references": {
+   "amici": {
+    "codegen_build": {
+     "built": "2026-12-16T06:56:01+00:00",
+     "compile_seconds": 33.54747949400917,
+     "cpu_model": "Intel(R) Xeon(R) CPU E5-2695 v4 @ 2.10GHz",
+     "harness_seconds": 4.09834866100573,
+     "key": "60fae1add7fc882f13721d7e7f6c8d8c",
+     "key_seconds": 4.09834866100573,
+     "label": "model.xml",
+     "parallelism": {
+      "amici_import_nprocs": "1",
+      "amici_parallel_compile": "",
+      "logical_cpus": 72,
+      "pinned_cpu": "6",
+      "usable_cpus": 1
+     }
+    },
+    "codegen_cache_hit": true,
+    "codegen_seconds": 33.54747949400917,
+    "codegen_seconds_source": "cache",
+    "cold_seconds": 1.403083378012525,
+    "conservation_laws": true,
+    "covered": [
+     true,
+     true,
+     true,
+     true,
+     true,
+     true,
+     true,
+     true,
+     true,
+     true,
+     true,
+     true,
+     true,
+     true,
+     true,
+     true,
+     true,
+     true,
+     true,
+     true,
+     true
+    ],
+    "integrator": "CVODES BDF, forward sensitivities",
+    "integrator_settings": {
+     "linear_multistep_method": "BDF",
+     "linear_solver": "KLU",
+     "max_steps": 10000,
+     "nonlinear_solver_iteration": "newton"
+    },
+    "internal_sensitivity_method": "AMICI default (simultaneous)",
+    "load_seconds": 0.054148704977706075,
+    "not_differentiated": {},
+    "parameter_scale": "linear",
+    "phases": "presimulation",
+    "solve_seconds": 0.2534351109934505,
+    "solver_stats": {
+     "n_err_test_fails": 26,
+     "n_nonlin_conv_fails": 0,
+     "n_rhs_evals": 1389,
+     "n_steps": 1164,
+     "solves": 1
+    },
+    "version": "1.3.0"
+   },
+   "run_network_fd": {
+    "atol": 1e-12,
+    "cold_seconds": 8.006559160974575,
+    "command": [
+     "-o",
+     "<out>",
+     "-p",
+     "cvode",
+     "-a",
+     "1e-12",
+     "-r",
+     "1e-10",
+     "--cdat",
+     "1",
+     "--fdat",
+     "0",
+     "-g",
+     "<perturbed>.net",
+     "<perturbed>.net",
+     "137.0",
+     "18"
+    ],
+    "covered": [
+     true,
+     true,
+     true,
+     true,
+     true,
+     true,
+     true,
+     true,
+     true,
+     true,
+     true,
+     true,
+     true,
+     true,
+     true,
+     true,
+     true,
+     true,
+     true,
+     true,
+     true
+    ],
+    "engine": "run_network (fresh process per solve)",
+    "method": "central differences at steps h and h/2 (relative to each parameter's scale)",
+    "phases": {
+     "drift_last_half_of_unmeasured": [
+      0.00022874840619954047
+     ],
+     "n": 2,
+     "processes_per_solve": 2
+    },
+    "rtol": 1e-10,
+    "solve_seconds": 8.003983626986155,
+    "solves": 170,
+    "step": 0.001
+   }
+  }
+ },
+ "memory": {
+  "rss_children_bytes": 179900416,
+  "rss_self_bytes": 185692160,
+  "scratch_bytes": 1069056
+ },
+ "not_applicable": {
+  "copasi": "a multi-phase protocol: COPASI's time-course sensitivities task cannot carry one phase's sensitivities into the next"
+ },
+ "outcome": "PASS",
+ "peak_rss_bytes": 185692160,
+ "pinned_cpu": 2,
+ "problem": "atf2_phosphoswitch_kirsch2020",
+ "schema": 1,
+ "setting": "auto",
+ "started": "2026-12-22T02:14:00.941662+00:00",
+ "verdicts": {
+  "amici": {
+   "max_error": 4.17341217516239e-06,
+   "max_error_observables": 4.289991931114546e-07,
+   "max_error_species": 4.17341217516239e-06,
+   "n_columns": 1092,
+   "n_failed": 0,
+   "n_floored": 702,
+   "n_judged": 1092,
+   "params_judged": [
+    "dp1",
+    "dp2",
+    "dp3",
+    "dp4",
+    "k1",
+    "k2",
+    "k3",
+    "k4",
+    "keq6",
+    "keq7",
+    "koff1",
+    "koff2",
+    "koff3",
+    "kon1",
+    "kon2",
+    "kon3",
+    "kstim6",
+    "kstim7",
+    "totATF2",
+    "totJNK",
+    "totp38"
+   ],
+   "passed": true,
+   "tol": 0.001,
+   "trajectory_max_err_over_peak": 3.836578585847783e-06,
+   "worst": {
+    "error": 4.17341217516239e-06,
+    "floored": false,
+    "output": "ATF2(D,F~p,T69~p,T71~0)",
+    "parameter": "kon2",
+    "time": 1233.0
+   }
+  },
+  "run_network_fd": {
+   "max_error": 1.3304969348698972e-05,
+   "max_error_observables": 6.9366761050042505e-06,
+   "max_error_species": 1.3304969348698972e-05,
+   "n_columns": 1092,
+   "n_failed": 0,
+   "n_floored": 702,
+   "n_judged": 1092,
+   "params_judged": [
+    "dp1",
+    "dp2",
+    "dp3",
+    "dp4",
+    "k1",
+    "k2",
+    "k3",
+    "k4",
+    "keq6",
+    "keq7",
+    "koff1",
+    "koff2",
+    "koff3",
+    "kon1",
+    "kon2",
+    "kon3",
+    "kstim6",
+    "kstim7",
+    "totATF2",
+    "totJNK",
+    "totp38"
+   ],
+   "passed": true,
+   "tol": 0.001,
+   "trajectory_max_err_over_peak": 3.837362069896517e-06,
+   "worst": {
+    "error": 1.3304969348698972e-05,
+    "floored": true,
+    "output": "ATF2(D,F~0,T69~0,T71~0)",
+    "parameter": "kon3",
+    "time": 0.0
+   }
+  }
+ },
+ "wall_seconds": 26.66579163298593,
+ "whole_node": false
+}
