@@ -225,10 +225,11 @@ def decide(e: Evidence, *, report_md: Path, sweeps_report: Path | None,
         return Action(PERSON, f"{len(found)} finding(s) in the core suites need a person "
                               f"before publishing: {'; '.join(found[:3])}"
                               + (" ..." if len(found) > 3 else "") + f" (see {report_md}). "
-                              "Settle each (attribute it in published/attributions.yaml, in "
-                              "the run worktree too, or file it), then `tools/release_run.py "
-                              f"report --run {report_md.parent.parent}`: the autopilot goes on "
-                              "once the report has none")
+                              "Settle each (attribute it in published/attributions.yaml on "
+                              "main and pin that commit, `tools/release_run.py publish-commit "
+                              f"{v} <sha>`, or file it), then `tools/release_run.py report "
+                              f"--run {report_md.parent.parent}`: the autopilot goes on once "
+                              "the report has none")
     if e.sweeps_open is None:
         return Action(WAIT, "the sweeps' jobs are judged on a compute node: the tick does "
                             f"that (or `tools/release_run.py status {v}`)")

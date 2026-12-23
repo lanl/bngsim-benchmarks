@@ -74,6 +74,7 @@ import shutil
 import socket
 import subprocess
 import sys
+import tempfile
 import time
 import tomllib
 import urllib.request
@@ -2851,6 +2852,46 @@ def _harness(run_root: Path):
     return attribution, jobs, publish, results, slurm, specs, summary
 
 
+def run_attributions(run: Run, attribution) -> tuple[Any, str]:
+    """The attributions the run's report judges its findings by, and whose they are.
+
+    They are the publication's: those of the commit it renders with (``publish_commit``)
+    when one is pinned, else those of the run's own commit. The run worktree stays at
+    the run's commit, so an attribution that lands on main after the launch never
+    reaches its ``published/attributions.yaml``; read there, a settled finding would
+    stand in the report and stop the autopilot (#302). Pinning a commit that carries it
+    is how it reaches the publication, so that is where the report looks too.
+    Attributions label rows; they never change a verdict or a job's definition, so
+    reading them from a later commit cannot stale a result.
+
+    The pinned files are parsed by the run's harness, the one judging the run. When
+    the pinned attributions cannot be read (the commit is not in the repository, or its
+    file does not parse here), the report falls back to the run's own and says so:
+    that can only list more findings, never fewer."""
+    own = str(run.manifest.get("commit") or "")
+    pinned = str(run.manifest.get("publish_commit") or "")
+    if not pinned or pinned == own:
+        return attribution.beside(run.path / "problems"), f"the run's own commit {own[:12]}"
+    upstream = importlib.import_module(f"{attribution.__package__}.upstream")
+    mine = f"published/{attribution.FILE}"
+    files = {rel: git_show(run.path, pinned, rel)
+             for rel in (mine, f"{upstream.DIR}/{upstream.FILED}")}
+    why = f"{mine} is not readable at {pinned[:12]}"
+    if files[mine] is not None:
+        with tempfile.TemporaryDirectory() as tmp:
+            for rel, text in files.items():
+                if text is not None:
+                    (Path(tmp) / rel).parent.mkdir(parents=True, exist_ok=True)
+                    (Path(tmp) / rel).write_text(text, encoding="utf-8")
+            try:
+                return (attribution.load(Path(tmp) / "published"),
+                        f"the commit the publication renders with, {pinned[:12]}")
+            except Exception as exc:  # noqa: BLE001 - say so, and judge by the run's own
+                why = f"those of {pinned[:12]} do not parse: {type(exc).__name__}: {exc}"
+    return (attribution.beside(run.path / "problems"),
+            f"the run's own commit {own[:12]}, not the publication's ({why})")
+
+
 def suite_states(run: Run) -> dict[str, Any]:
     """Each suite's jobs by state (``bench plan``'s states, timing judged on the timing
     config's node type), whether it is complete, and its jobs without a current result."""
@@ -2865,7 +2906,7 @@ def suite_states(run: Run) -> dict[str, Any]:
         if nt:
             fps = {**fps, jobs_mod.TIMING: {**fps[jobs_mod.TIMING], "node_type": nt}}
     res = run.results or run.path / "results"
-    notes = attribution.beside(run.path / "problems")
+    notes, _ = run_attributions(run, attribution)
     members = specs.suite_members(problems)
     out: dict[str, Any] = {}
     for suite in run.suites:
@@ -2964,11 +3005,12 @@ def build_report(run: Run) -> dict[str, Any]:
     all_jobs = jobs_mod.jobs_for(problems)
     members = specs.suite_members(problems)
     res = run.results or run.path / "results"
-    notes = attribution.beside(run.path / "problems")
+    notes, notes_from = run_attributions(run, attribution)
     known = _known_failures(run.path / "published")
     states = suite_states(run)
     rep: dict[str, Any] = {"version": run.manifest.get("version"),
                            "commit": run.manifest.get("commit"), "generated": now(),
+                           "attributions": notes_from,
                            "results": str(res), "suites": {}, "needs_human": [],
                            "bngsim_wrong": [], "bngsim_declines": [], "new_reference_failures": [],
                            "timeouts": [], "slurm": [], "logs": []}
@@ -3037,10 +3079,12 @@ def report_markdown(rep: dict[str, Any]) -> str:
     v = rep["version"]
     L = [f"# bngsim {v} release run", "",
          f"Commit {str(rep['commit'])[:12]}, results in `{rep['results']}`, report written "
-         f"{rep['generated']}.", "",
-         "## Suites", "",
-         "| suite | jobs | complete | BNGsim correct | wrong | declines | not judged | "
-         "no result | open jobs |", "|---|---:|---|---:|---:|---:|---:|---:|---|"]
+         f"{rep['generated']}.", ""]
+    if rep.get("attributions"):
+        L += [f"Findings judged by the attributions of {rep['attributions']}.", ""]
+    L += ["## Suites", "",
+          "| suite | jobs | complete | BNGsim correct | wrong | declines | not judged | "
+          "no result | open jobs |", "|---|---:|---|---:|---:|---:|---:|---:|---|"]
     for name, s in rep["suites"].items():
         t = s["bngsim"]
         open_states = ", ".join(f"{k} {n}" for k, n in sorted(s["states"].items())

@@ -56,7 +56,7 @@ and SWEEPS.json, Slurm's accounting and the run's report.
 |---|---|---|
 | `RUN: <step>` | 0 | runs it: `go VERSION --merge-on-green` (bump, pull request, merge on green CI, launch, sweeps), `collect`, `launch --resume` and the sweeps' `--resume` (up to 4 rounds), `publish`, push and open the results pull request, merge it on green CI |
 | `WAIT: <why>` | 10 | nothing: jobs or CI are still running |
-| `PERSON: <what>` | 20 | mails you once, then looks again every 2 hours; it goes on once what the line names is settled (for a finding in a core suite: attribute or file it, then `tools/release_run.py report --run <run>`) |
+| `PERSON: <what>` | 20 | mails you once, then looks again every 2 hours; it goes on once what the line names is settled (for a finding in a core suite: attribute it on main and pin that commit with `publish-commit`, or file it, then `tools/release_run.py report --run <run>`) |
 | `DONE: <what>` | 30 | mails you the sweeps' report and stops ticking |
 
 It stops for a person only for what a person must decide: a bump that is not clean, CI
@@ -598,6 +598,13 @@ Timing uses little of what it holds by design: one timing job per node.
   peak, which check failed, and the record. Each needs BNGsim-independent evidence
   (docs/DESIGN.md section 4.1), then either an attribution (a PR to
   `published/attributions.yaml`) or a lanl/bngsim issue.
+  The attributions are the publication's: those of the commit it renders with
+  (`publish-commit`) when one is pinned, else the run's own commit's, and the report's
+  first lines say which. The run worktree stays at the run's commit, so an attribution
+  merged after the launch reaches the report the way it reaches the publication: pin a
+  commit that has it (`tools/release_run.py publish-commit VERSION <sha>`), then run
+  `report --run`. Do not edit the run worktree's copy: a modified tracked file marks every
+  record written meanwhile as dirty.
 - BNGsim's errors and timeouts, and what it declines (UNSUPPORTED), with its message.
 - **New reference failures**: a reference that crashed, timed out, returned no output or
   was refuted, on a model where `published/reference-failures.json` lists no such failure.
