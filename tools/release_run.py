@@ -2852,26 +2852,31 @@ def _harness(run_root: Path):
     return attribution, jobs, publish, results, slurm, specs, summary
 
 
-def run_attributions(run: Run, attribution) -> tuple[Any, str]:
-    """The attributions the run's report judges its findings by, and whose they are.
+def run_attributions(run: Run, attribution) -> tuple[Any, str, str | None]:
+    """The attributions the run's report judges its findings by, whose they are, and
+    why the publication's could not be read (None when they could).
 
     They are the publication's: those of the commit it renders with (``publish_commit``)
     when one is pinned, else those of the run's own commit. The run worktree stays at
     the run's commit, so an attribution that lands on main after the launch never
     reaches its ``published/attributions.yaml``; read there, a settled finding would
     stand in the report and stop the autopilot (#302). Pinning a commit that carries it
-    is how it reaches the publication, so that is where the report looks too.
-    Attributions label rows; they never change a verdict or a job's definition, so
-    reading them from a later commit cannot stale a result.
+    is how it reaches the publication, so that is where the report looks too. They
+    never change a verdict or a job's definition, so reading them from a later commit
+    cannot stale a result. (They do decide whether a DIFF's timing may run: one
+    attributed after the launch is withheld by the publication, since the run's own
+    ``bench submit`` never saw the attribution, and ``suite_states`` counts it so.)
 
-    The pinned files are parsed by the run's harness, the one judging the run. When
-    the pinned attributions cannot be read (the commit is not in the repository, or its
-    file does not parse here), the report falls back to the run's own and says so:
-    that can only list more findings, never fewer."""
+    The pinned files are parsed by the run's harness, which is also what ``bench
+    publish`` parses them with. When they cannot be read here (the commit is not in
+    the repository, or the file does not parse), publish would fail on them too: the
+    run's own attributions stand in for the states and the tallies, and the reason is
+    returned so that the report can stop the release for a person."""
     own = str(run.manifest.get("commit") or "")
     pinned = str(run.manifest.get("publish_commit") or "")
     if not pinned or pinned == own:
-        return attribution.beside(run.path / "problems"), f"the run's own commit {own[:12]}"
+        return (attribution.beside(run.path / "problems"), f"the run's own commit {own[:12]}",
+                None)
     upstream = importlib.import_module(f"{attribution.__package__}.upstream")
     mine = f"published/{attribution.FILE}"
     files = {rel: git_show(run.path, pinned, rel)
@@ -2885,11 +2890,12 @@ def run_attributions(run: Run, attribution) -> tuple[Any, str]:
                     (Path(tmp) / rel).write_text(text, encoding="utf-8")
             try:
                 return (attribution.load(Path(tmp) / "published"),
-                        f"the commit the publication renders with, {pinned[:12]}")
-            except Exception as exc:  # noqa: BLE001 - say so, and judge by the run's own
-                why = f"those of {pinned[:12]} do not parse: {type(exc).__name__}: {exc}"
+                        f"the commit the publication renders with, {pinned[:12]}", None)
+            except Exception as exc:  # noqa: BLE001 - a person must look; publish would fail
+                why = (f"the attributions of {pinned[:12]} do not parse with this run's "
+                       f"harness: {type(exc).__name__}: {exc}")
     return (attribution.beside(run.path / "problems"),
-            f"the run's own commit {own[:12]}, not the publication's ({why})")
+            f"the run's own commit {own[:12]}, not the publication's", why)
 
 
 def suite_states(run: Run) -> dict[str, Any]:
@@ -2906,7 +2912,7 @@ def suite_states(run: Run) -> dict[str, Any]:
         if nt:
             fps = {**fps, jobs_mod.TIMING: {**fps[jobs_mod.TIMING], "node_type": nt}}
     res = run.results or run.path / "results"
-    notes, _ = run_attributions(run, attribution)
+    notes, _, _ = run_attributions(run, attribution)
     members = specs.suite_members(problems)
     out: dict[str, Any] = {}
     for suite in run.suites:
@@ -3005,12 +3011,12 @@ def build_report(run: Run) -> dict[str, Any]:
     all_jobs = jobs_mod.jobs_for(problems)
     members = specs.suite_members(problems)
     res = run.results or run.path / "results"
-    notes, notes_from = run_attributions(run, attribution)
+    notes, notes_from, notes_problem = run_attributions(run, attribution)
     known = _known_failures(run.path / "published")
     states = suite_states(run)
     rep: dict[str, Any] = {"version": run.manifest.get("version"),
                            "commit": run.manifest.get("commit"), "generated": now(),
-                           "attributions": notes_from,
+                           "attributions": notes_from, "attributions_problem": notes_problem,
                            "results": str(res), "suites": {}, "needs_human": [],
                            "bngsim_wrong": [], "bngsim_declines": [], "new_reference_failures": [],
                            "timeouts": [], "slurm": [], "logs": []}
@@ -3082,6 +3088,10 @@ def report_markdown(rep: dict[str, Any]) -> str:
          f"{rep['generated']}.", ""]
     if rep.get("attributions"):
         L += [f"Findings judged by the attributions of {rep['attributions']}.", ""]
+    if rep.get("attributions_problem"):
+        L += [f"**The publication's attributions cannot be read, and publish would fail on "
+              f"them**: {rep['attributions_problem']}. Fix the file or the pin "
+              "(`publish-commit`), then run `report --run` again.", ""]
     L += ["## Suites", "",
           "| suite | jobs | complete | BNGsim correct | wrong | declines | not judged | "
           "no result | open jobs |", "|---|---:|---|---:|---:|---:|---:|---:|---|"]

@@ -1066,7 +1066,7 @@ def test_the_report_judges_findings_by_the_publications_attributions(report_run,
     """#302: the run worktree stays at the run's commit, so an attribution merged on main
     after the launch reaches the report the way it reaches the publication: through the
     commit the publication renders with. Where that commit's attributions cannot be read,
-    the report judges by the run's own, which can only list more findings, and says so."""
+    publish would fail on them too: the report says so, and that stops the release."""
     run, ode = report_run
     corr = [j for j in ode if j.kind == jobs.CORRECTNESS]
     attributed = {d.problem for d in attribution.load(REPO / "published").diffs}
@@ -1094,23 +1094,32 @@ def test_the_report_judges_findings_by_the_publications_attributions(report_run,
     rep = rr.build_report(run)
     assert [x["job"] for x in rep["needs_human"]] == [diff.id]
     assert rep["attributions"] == "the run's own commit ffffffffffff"
+    assert rep["attributions_problem"] is None
+    # The DIFF blocks its timing.
+    timed = sum(j.kind == jobs.TIMING and j.requires == diff.id for j in ode)
+    assert timed and rep["suites"]["ode-net"]["states"].get("blocked") == timed
+    assert "withheld" not in rep["suites"]["ode-net"]["states"]
     assert not shell.called(["git", "-C", str(run.path), "show"])
 
     run.manifest["publish_commit"] = pin
     rep = rr.build_report(run)
-    assert rep["needs_human"] == []
+    assert rep["needs_human"] == [] and rep["attributions_problem"] is None
     assert rep["attributions"] == "the commit the publication renders with, aaaaaaaaaaaa"
     assert ("Findings judged by the attributions of the commit the publication renders "
             "with, aaaaaaaaaaaa.") in rr.report_markdown(rep)
+    # Attributed after the launch, the DIFF's timing never ran: publish withholds it.
+    assert rep["suites"]["ode-net"]["states"].get("withheld") == timed
+    assert "blocked" not in rep["suites"]["ode-net"]["states"]
 
     for ref, why in ((absent, "is not readable at cccccccccccc"),
-                     (broken, "those of bbbbbbbbbbbb do not parse: AttributionError")):
+                     (broken, "the attributions of bbbbbbbbbbbb do not parse with this run's "
+                              "harness: AttributionError")):
         run.manifest["publish_commit"] = ref
         rep = rr.build_report(run)
         assert [x["job"] for x in rep["needs_human"]] == [diff.id], ref
-        assert rep["attributions"].startswith(
-            "the run's own commit ffffffffffff, not the publication's ("), rep["attributions"]
-        assert why in rep["attributions"]
+        assert rep["attributions"] == "the run's own commit ffffffffffff, not the publication's"
+        assert why in rep["attributions_problem"], rep["attributions_problem"]
+        assert "publish would fail on them" in rr.report_markdown(rep)
 
 
 def test_estimate_and_the_assumed_pass_records_the_chain_dry_run_reads(tmp_path, monkeypatch,

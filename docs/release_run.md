@@ -604,7 +604,13 @@ Timing uses little of what it holds by design: one timing job per node.
   merged after the launch reaches the report the way it reaches the publication: pin a
   commit that has it (`tools/release_run.py publish-commit VERSION <sha>`), then run
   `report --run`. Do not edit the run worktree's copy: a modified tracked file marks every
-  record written meanwhile as dirty.
+  record written meanwhile as dirty. If the pinned commit's attributions cannot be read
+  with the run's harness (`bench publish` parses them with it too, so it would fail), the
+  report says so at the top and the autopilot stops for a person. A DIFF attributed after
+  the launch does not get its timing run (the run's own `bench submit` never saw the
+  attribution): the publication withholds that timing, and the report counts it so. This
+  holds for runs launched with this driver; a run's collect uses the driver of the run's
+  own commit.
 - BNGsim's errors and timeouts, and what it declines (UNSUPPORTED), with its message.
 - **New reference failures**: a reference that crashed, timed out, returned no output or
   was refuted, on a model where `published/reference-failures.json` lists no such failure.

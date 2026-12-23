@@ -131,6 +131,8 @@ def resumable(report: dict[str, Any], round_: int) -> list[tuple[str, dict[str, 
 def findings(report: dict[str, Any]) -> list[str]:
     """What in the core suites a person must decide before the results are published."""
     out = []
+    if report.get("attributions_problem"):
+        out.append(f"the publication's attributions: {report['attributions_problem']}")
     for x in report.get("needs_human") or []:
         out.append(f"disagreement that stands: {x['where']}")
     for x in report.get("bngsim_wrong") or []:
