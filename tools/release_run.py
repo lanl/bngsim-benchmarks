@@ -2868,10 +2868,11 @@ def run_attributions(run: Run, attribution) -> tuple[Any, str, str | None]:
     ``bench submit`` never saw the attribution, and ``suite_states`` counts it so.)
 
     The pinned files are parsed by the run's harness, which is also what ``bench
-    publish`` parses them with. When they cannot be read here (the commit is not in
-    the repository, or the file does not parse), publish would fail on them too: the
-    run's own attributions stand in for the states and the tallies, and the reason is
-    returned so that the report can stop the release for a person."""
+    publish`` parses them with. When they cannot be read here, publish would fail on
+    them too (the commit is not in the repository, or the file does not parse) or apply
+    none (the commit has no such file): the run's own attributions stand in for the
+    states and the tallies, and the reason is returned so that the report can stop the
+    release for a person."""
     own = str(run.manifest.get("commit") or "")
     pinned = str(run.manifest.get("publish_commit") or "")
     if not pinned or pinned == own:
@@ -3089,8 +3090,8 @@ def report_markdown(rep: dict[str, Any]) -> str:
     if rep.get("attributions"):
         L += [f"Findings judged by the attributions of {rep['attributions']}.", ""]
     if rep.get("attributions_problem"):
-        L += [f"**The publication's attributions cannot be read, and publish would fail on "
-              f"them**: {rep['attributions_problem']}. Fix the file or the pin "
+        L += [f"**The publication's attributions cannot be read: publish would fail on them, "
+              f"or apply none**: {rep['attributions_problem']}. Fix the file or the pin "
               "(`publish-commit`), then run `report --run` again.", ""]
     L += ["## Suites", "",
           "| suite | jobs | complete | BNGsim correct | wrong | declines | not judged | "
