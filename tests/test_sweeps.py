@@ -1396,6 +1396,33 @@ def test_each_mean_counts_the_ratios_it_holds():
     assert "other_ode/bngsim_ode warm solve, geometric mean 2 (95% CI 2-2; 1 models)" in text
 
 
+def test_a_refutation_counts_only_where_it_made_the_outcome_reference_failed():
+    # In 0.21.0 the AMICI sweeps' summaries counted four DIFFs (077, 318, 436 and one
+    # .net) as "amici refuted by other engines (REFERENCE_FAILED)": their sensitivities
+    # were refuted while their trajectories disagreed. The ODE sweeps' counts stand.
+    from bench import sweep_report as sr
+
+    fd = {"passed": False, "refuted_by": ["fd_roadrunner"]}
+    diff = {"outcome": "DIFF", "verdicts": {"amici": {"passed": False, "sensitivity": fd,
+                                                      "trajectory": {"passed": False}}}}
+    assert sr._refuted_by(diff) == [] and sr._finding(diff, "amici") == "DIFF"
+    by_x = {"outcome": "REFERENCE_FAILED", "verdicts": {"amici": {
+        "passed": False, "refuted_by": ["copasi", "roadrunner"], "sensitivity": {"passed": True},
+        "trajectory": {"passed": False, "refuted_by": ["copasi", "roadrunner"]}}}}
+    assert sr._finding(by_x, "amici") == "REFERENCE_FAILED: amici refuted by copasi, roadrunner"
+    # A record that kept the refuters on its sensitivity verdict alone is still read.
+    by_s = {"outcome": "REFERENCE_FAILED", "verdicts": {"amici": {"sensitivity": fd}}}
+    assert sr._refuted_by(by_s) == ["fd_roadrunner"]
+    ode = {"outcome": "REFERENCE_FAILED",
+           "verdicts": {"amici": {"passed": False, "refuted_by": ["copasi", "roadrunner"]}}}
+    assert sr._refuted_by(ode) == ["copasi", "roadrunner"]
+    sw = sweeps.SWEEPS["amici-sens-sbml"]
+    rows = _sens_rows(2)
+    rows[0].update(outcome="DIFF", refuted_by=" ".join(sr._refuted_by(diff)))
+    rows[1].update(outcome="REFERENCE_FAILED", refuted_by=" ".join(sr._refuted_by(by_x)))
+    assert "amici refuted by other engines (REFERENCE_FAILED): 1." in sr.render(sw, rows)
+
+
 def _sens_timing(plain_check=None, traj_only=False):
     m = _timing_record({"bngsim": 1.0, "amici": 4.0, "bngsim_ode": 0.5, "amici_ode": 1.0})
     if plain_check is not None:

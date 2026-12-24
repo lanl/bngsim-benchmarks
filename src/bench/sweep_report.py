@@ -215,6 +215,12 @@ def _worst(rec: dict[str, Any]) -> str:
 
 
 def _refuted_by(rec: dict[str, Any] | None) -> list[str]:
+    """The engines that refuted the other engine, where that made the outcome
+    REFERENCE_FAILED. A part refuted beside a DIFF (an AMICI sweep's sensitivities the
+    finite differences refute while its trajectories disagree) refuted nothing: in
+    0.21.0 the summary counted four such DIFFs as REFERENCE_FAILED."""
+    if (rec or {}).get("outcome") != "REFERENCE_FAILED":
+        return []
     out: list[str] = []
     for v in ((rec or {}).get("verdicts") or {}).values():
         for name in v.get("refuted_by") or (v.get("sensitivity") or {}).get("refuted_by") or []:
