@@ -276,9 +276,12 @@ adjudications in `ode_jobs.json` (a tolerance override, "RoadRunner steps over a
 pulse", ...) are carried in each entry as `bngsim_adjudication`, for triage, and **not
 applied**: every model runs the sweep's one protocol, and a DIFF is attributed by the
 sweep's own checks. In the sensitivity sweeps (amici-sens-*, settings-sens-*), BNGsim
-takes `atol` as a plain float, its own per-species ceiling, on every input, in the
-sensitivity solve, its plain partner and the tight re-runs alike. On a `.net`, the ODE
-sweeps' BNGsim holds `atol` exactly instead, as run_network holds its `-a` (DESIGN §5.6).
+takes `atol` as a plain float, its own per-species ceiling, in the sensitivity solve,
+its plain partner and the tight re-runs alike. The other engines take it as a scalar, so
+BNGsim's tolerance is the same or tighter: conservative for its times. On a `.net`, the
+ODE sweeps' BNGsim holds `atol` exactly instead, as run_network holds its `-a` (DESIGN
+§5.6); so does an amici-sens-net model with no parameter to differentiate, which is
+compared on its trajectories alone through the ODE pair.
 
 ## 3. Jobs, results and reports
 

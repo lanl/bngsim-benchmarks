@@ -220,6 +220,7 @@ def bngsim_atol(proto: dict[str, Any], *, exact: bool = False):
 
     return bngsim.ExactAtol(atol)
 
+
 # The job settings. ``auto``: the parameters the problem's convention names, every
 # BNGsim choice (codegen, linear solver) left to bngsim. ``fitted``: the same, over
 # the problem's fitted set only, where its convention is another (a problem whose
