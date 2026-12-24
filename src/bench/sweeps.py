@@ -153,8 +153,9 @@ SWEEPS: dict[str, Sweep] = {s.name: s for s in (
           "roadrunner", arbiters=("amici", "copasi")),
     # The one COPASI sweep: the core suites' COPASI comparison over the whole
     # BioModels corpus. COPASI is otherwise an arbiter, not a sweep's other engine.
+    # A release sweep: a one-off's section is hidden once a newer bngsim is shown.
     Sweep("copasi-sbml", "BNGsim vs COPASI: ODE on BioModels SBML", "biomodels", "ode",
-          "copasi", arbiters=("roadrunner", "amici"), once=True),
+          "copasi", arbiters=("roadrunner", "amici")),
     Sweep("rr-net", "BNGsim vs libRoadRunner: ODE on SBML exported from BNG .net",
           "bngl-ode", "ode", "roadrunner", arbiters=("run_network", "copasi")),
     # AMICI is paired twice on each corpus: plain ODE (``amici-ode-*``) and full

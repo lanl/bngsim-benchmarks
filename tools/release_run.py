@@ -3633,9 +3633,7 @@ def _publish_dsmts(run: Run, pub: Path) -> tuple[bool, str]:
         check=False, log="publish-dsmts.txt")
     if r.returncode != 0:
         shutil.rmtree(tmp, ignore_errors=True)
-        why = [ln for ln in (r.err or r.out).strip().splitlines()
-               if ln.strip() and not ln.lstrip().startswith("WARN ")]
-        return False, " ".join(why[:2])[:300] or f"exit {r.returncode}"
+        return False, _failure_text(r)
     src = tmp / "standards" / "dsmts"
     if not src.is_dir():
         shutil.rmtree(tmp, ignore_errors=True)
@@ -3649,24 +3647,52 @@ def _publish_dsmts(run: Run, pub: Path) -> tuple[bool, str]:
     return True, f"{len(list(dest.iterdir()))} snapshot"
 
 
+DISCONTINUITY_UNBUILT_REASON = (
+    "AMICI's build did not finish within its build budget, so AMICI has no points "
+    "there; bngsim's points are included")
+
+
+def discontinuity_unbuilt(cache: Path) -> list[str]:
+    """The discontinuity cases whose AMICI build did not finish: the AMICI coverage
+    cache (``bench discontinuity``'s, one JSON per case) records them with ``"in":
+    null``. A case AMICI cannot be given at all is ``false``, and has no AMICI points
+    to expect anyway."""
+    out = []
+    for path in sorted((cache / "discontinuity" / "coverage").glob("*.json")):
+        try:
+            entry = json.loads(path.read_text(encoding="utf-8"))
+        except (OSError, ValueError):
+            continue
+        if isinstance(entry, dict) and "in" in entry and entry["in"] is None:
+            out.append(path.stem)
+    return out
+
+
 def _publish_discontinuity(run: Run, pub: Path) -> tuple[bool, str]:
     """Publish the discontinuity snapshot into the publication worktree, through a
-    temporary directory so a failed or partial publish leaves no files behind."""
+    temporary directory so a failed or partial publish leaves no files behind.
+
+    A case whose AMICI build did not finish has no AMICI points, and the publisher
+    refuses a run with points missing, so such a case is left out on AMICI alone
+    (``--skip case:amici``, named on the page): bngsim's points for it still publish.
+    The 0.20.0 snapshot was published that way by hand."""
     tmp = pub / ".discontinuity-publish"
     if tmp.exists():
         shutil.rmtree(tmp)
     results = run.results or run.path / "results"
+    cache = run.path / ".cache"
+    unbuilt = discontinuity_unbuilt(cache)
+    selection = (["--skip", ",".join(f"{c}:amici" for c in unbuilt),
+                  "--exclude-reason", DISCONTINUITY_UNBUILT_REASON] if unbuilt else [])
     r = run.run_bench(
         ["discontinuity", "publish", "--problems", str(run.path / "problems"),
          "--results", str(results / "standards" / "discontinuity"),
-         "--jobs-results", str(results), "--cache", str(run.path / ".cache"),
-         "--out", str(tmp), "--root", str(run.path)],
+         "--jobs-results", str(results), "--cache", str(cache),
+         "--out", str(tmp), "--root", str(run.path), *selection],
         check=False, log="publish-discontinuity.txt")
     if r.returncode != 0:
         shutil.rmtree(tmp, ignore_errors=True)
-        why = [ln for ln in (r.err or r.out).strip().splitlines()
-               if ln.strip() and not ln.lstrip().startswith("WARN ")]
-        return False, " ".join(why[:2])[:300] or f"exit {r.returncode}"
+        return False, _failure_text(r)
     src = tmp / "standards" / "discontinuity"
     if not src.is_dir():
         shutil.rmtree(tmp, ignore_errors=True)
@@ -3771,8 +3797,12 @@ def _extra_states_for_publish(run: Run) -> dict[str, Any] | None:
 
 
 def _failure_text(r) -> str:
+    """Why a bench command failed, in one line: what it said (pixi's own WARN lines
+    left out), or for a crash the exception, the traceback's last line."""
     why = [ln for ln in (r.err or r.out).strip().splitlines()
            if ln.strip() and not ln.lstrip().startswith("WARN ")]
+    if why and why[0].startswith("Traceback (most recent call last)"):
+        why = why[-1:]
     return " ".join(why[:2])[:300] or f"exit {r.returncode}"
 
 
@@ -3953,10 +3983,8 @@ def _publish_suites(run: Run, pub: Path, version: str,
             say(f"published {suite}")
         else:
             # pixi prints its own WARN lines first; the reason is what bench said.
-            why = [ln for ln in (r.err or r.out).strip().splitlines()
-                   if ln.strip() and not ln.lstrip().startswith("WARN ")]
-            skipped.append((suite, " ".join(why[:2])[:300]))
-            say(f"NOT published {suite}: {why[0] if why else r.returncode}")
+            skipped.append((suite, _failure_text(r)))
+            say(f"NOT published {suite}: {skipped[-1][1]}")
     standards_done = []
     for name, publisher in (("dsmts", _publish_dsmts),
                             ("discontinuity", _publish_discontinuity)):
@@ -4081,9 +4109,7 @@ def _publish_sweeps(sweeps, sr, pub: Path, version: str, names: list[str], *,
                 published.append((name, _sweep_published(r.out)))
                 say(f"published sweep {name}")
                 continue
-            why = [ln for ln in (r.err or r.out).strip().splitlines()
-                   if ln.strip() and not ln.lstrip().startswith("WARN ")]
-            pending.append((name, " ".join(why[:2])[:300] or f"exit {r.returncode}"))
+            pending.append((name, _failure_text(r)))
         say(f"NOT published sweep {pending[-1][0]}: {pending[-1][1]}")
     if not published:
         return None, pending

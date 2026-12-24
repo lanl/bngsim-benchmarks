@@ -505,6 +505,44 @@ def test_an_old_run_does_not_gain_the_new_artifacts(tmp_path):
     assert run.sharding is False
 
 
+def test_discontinuity_publish_skips_amici_on_a_case_whose_build_did_not_finish(
+        tmp_path, monkeypatch):
+    """0.21.0's discontinuity set was not published: AMICI's build of one case timed
+    out, so AMICI had no points for it and the publisher refused the run. Such a
+    case is left out on AMICI alone; a case AMICI cannot be given is not."""
+    run = rr.Run(tmp_path / "run", manifest={"bench": "fakebench"})
+    cover = run.path / ".cache" / "discontinuity" / "coverage"
+    cover.mkdir(parents=True)
+    (cover / "many_switches_3000.json").write_text(json.dumps(
+        {"in": None, "why": "the build did not finish: {'timeout': 'build x'}"}))
+    (cover / "floor_state.json").write_text(json.dumps({"in": False, "why": "floor"}))
+    (cover / "abs_pow.json").write_text(json.dumps({"in": True, "build_seconds": 37.3}))
+    (cover / "torn.json").write_text("{")
+    assert rr.discontinuity_unbuilt(run.path / ".cache") == ["many_switches_3000"]
+    calls = []
+
+    class Fake:
+        def run(self, argv, **kw):
+            calls.append(argv)
+            return rr.Done(1, "", "WARN pixi\nTraceback (most recent call last):\n"
+                                  '  File "x", line 1, in <module>\n'
+                                  "RuntimeError: the run is incomplete")
+
+    monkeypatch.setattr(rr, "SHELL", Fake())
+    pub = tmp_path / "pub"
+    pub.mkdir()
+    ok, why = rr._publish_discontinuity(run, pub)
+    argv = calls[0]
+    assert argv[argv.index("--skip") + 1] == "many_switches_3000:amici"
+    assert argv[argv.index("--exclude-reason") + 1] == rr.DISCONTINUITY_UNBUILT_REASON
+    # A crash is reported by its exception, not by the traceback's first line.
+    assert (ok, why) == (False, "RuntimeError: the run is incomplete")
+    (cover / "many_switches_3000.json").write_text(json.dumps({"in": True}))
+    calls.clear()
+    rr._publish_discontinuity(run, pub)
+    assert "--skip" not in calls[0] and "--exclude-reason" not in calls[0]
+
+
 def test_extra_results_are_complete_only_with_every_payload(tmp_path):
     run = rr.Run(tmp_path, manifest={})
     for name, files in (("sbml-semantic", ("record.json", "sbml_test_suite_results.json",
