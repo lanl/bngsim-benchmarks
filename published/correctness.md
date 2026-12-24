@@ -334,6 +334,15 @@ Pass and fail are measured here over the supported cases. Unsupported is the eng
 | AMICI | 1195 | 471 | 1145 | 50 | 95.8% |
 | COPASI | 1308 | 358 | 1271 | 37 | 97.2% |
 
+### discontinuity: BNGsim vs AMICI
+
+Each engine is judged against the suite's exact answer at every point, so this compares BNGsim and AMICI directly rather than reporting a conformance score. The [discontinuity page](standards/discontinuity/bngsim-0.21.0-9396728b2e36/README.md) gives every case and family. Right means the point matched the exact answer within the case's allowance; refused as owed means no answer exists and the engine refused as the case requires. A permitted refusal is one the suite allows where an answer exists but the engine may decline it, and it passes under the suite's own rules; an unsupported refusal declines a case that has an answer. Wrong (warned or silent), answered where none exists, solver failure, crashed and timeout are failures. Cannot express means the engine could not be given the case; reference failed and harness error say nothing about the engine. AMICI could be given 95 of the 102 cases: it cannot express 6, 1 did not finish building. BNGsim ran 102. On the 704 points per engine where the case owes a refusal, AMICI has no way to refuse, so a result there is answered where none exists rather than wrong. Only 93 of BNGsim's 102 cases and 92 of AMICI's 101 cases have time-course points; the others have none.
+
+| engine | cases | with points | points | right | refused as owed | wrong (warned) | wrong (silent) | refused (permitted) | refused (unsupported) | answered where none exists | solver failure | timeout | cannot express |
+|---|--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|
+| BNGsim | 102 | 93 | 15,326 | 11,774 (76.8%) | 200 | 144 | 746 | 946 | 412 | 310 | 545 | 249 | 0 |
+| AMICI | 101 | 92 | 15,324 | 11,431 (74.6%) | 0 | 1 | 1,261 | 0 | 0 | 540 | 1,775 | 160 | 156 |
+
 ## Outcome codes
 
 Each test's outcome is recorded as one of these codes in the suite's correctness.csv:

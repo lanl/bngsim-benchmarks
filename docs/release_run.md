@@ -627,7 +627,9 @@ pending; a stale result still refuses it). When the run includes the standards
 conformance sets (`RUN.json`'s `standards`), it also runs `bench standards dsmts
 publish` and `bench discontinuity publish` into the same worktree before the index,
 so `published/index.json` carries the standards array; a missing or incomplete set is
-listed and does not hold up the suites. For `RUN.json`'s `extra_standards`, publish
+listed and does not hold up the suites. A discontinuity case whose AMICI build did not
+finish (its AMICI coverage entry is `"in": null`) is left out on AMICI alone (`--skip
+case:amici`, named on the page), so bngsim's points for it still publish. For `RUN.json`'s `extra_standards`, publish
 asks the frozen run's `suites` command whether each artifact is complete and current
 (a full default selection, its payloads, and its record's key for this bngsim/AMICI),
 and on the compute node runs `bench standards run`/`score` (SBML semantic) and `bench
