@@ -6,7 +6,7 @@ How to read the speedup at the foot of each table: each number is how many times
 
 A cell without a time says why: too slow (the simulator did not finish within its time limit), crash, did not converge, unsupported (the simulator, or our code for running it, cannot run the model faithfully), withheld (BNGsim's answer had not passed its check when the timing ran), or – (the simulator does not apply to the model). A ✗ marks the time of a wrong answer, which is never compared.
 
-Contents: [fit-net (objective at 21 fixed points)](#fit-net-parameter-fitting-pybionetfit-with-bngsim-against-pybionetfit-with-bionetgen-2-objective-at-21-fixed-points) · [fit-net (one whole fit)](#fit-net-parameter-fitting-pybionetfit-with-bngsim-against-pybionetfit-with-bionetgen-2-one-whole-fit) · [ode-net](#ode-net-ode-simulation-of-bionetgen-networks-net) · [ode-sbml](#ode-sbml-ode-simulation-of-sbml-models) · [ssa-sbml](#ssa-sbml-exact-stochastic-simulation-ssa-of-sbml-models) · [ss-net](#ss-net-steady-states-of-net-networks) · [ss-sbml](#ss-sbml-steady-states-of-sbml-models) · [ssa-net](#ssa-net-exact-stochastic-simulation-ssa-of-net-networks) · [psa-net](#psa-net-partial-scaling-stochastic-simulation-psa-of-net-networks) · [sens-net](#sens-net-forward-sensitivities-of-net-networks) · [sens-net (gradient)](#sens-net-gradient-of-a-log-likelihood-net-networks) · [ode-antimony](#ode-antimony-ode-simulation-of-antimony-models) · [sens-sbml](#sens-sbml-forward-sensitivities-of-sbml-models) · [nf-xml-aggregation (RuleMonkey in BNGsim)](#nf-xml-aggregation-network-free-simulation-of-aggregation-models-rulemonkey-in-bngsim) · [nf-xml-aggregation (NFsim built into BNGsim)](#nf-xml-aggregation-network-free-simulation-of-aggregation-models-nfsim-built-into-bngsim) · [nf-xml-signaling (RuleMonkey in BNGsim)](#nf-xml-signaling-network-free-simulation-of-signaling-models-rulemonkey-in-bngsim) · [nf-xml-signaling (NFsim built into BNGsim)](#nf-xml-signaling-network-free-simulation-of-signaling-models-nfsim-built-into-bngsim) · [Parameter sharding](#parameter-sharding)
+Contents: [fit-net (objective at 21 fixed points)](#fit-net-parameter-fitting-pybionetfit-with-bngsim-against-pybionetfit-with-bionetgen-2-objective-at-21-fixed-points) · [fit-net (one whole fit)](#fit-net-parameter-fitting-pybionetfit-with-bngsim-against-pybionetfit-with-bionetgen-2-one-whole-fit) · [ode-net](#ode-net-ode-simulation-of-bionetgen-networks-net) · [ode-sbml](#ode-sbml-ode-simulation-of-sbml-models) · [ssa-sbml](#ssa-sbml-exact-stochastic-simulation-ssa-of-sbml-models) · [ss-net](#ss-net-steady-states-of-net-networks) · [ss-sbml](#ss-sbml-steady-states-of-sbml-models) · [ssa-net](#ssa-net-exact-stochastic-simulation-ssa-of-net-networks) · [psa-net](#psa-net-partial-scaling-stochastic-simulation-psa-of-net-networks) · [sens-net](#sens-net-forward-sensitivities-of-net-networks) · [sens-net (gradient)](#sens-net-gradient-of-a-log-likelihood-net-networks) · [ode-antimony](#ode-antimony-ode-simulation-of-antimony-models) · [sens-sbml](#sens-sbml-forward-sensitivities-of-sbml-models) · [nf-xml-aggregation (RuleMonkey in BNGsim)](#nf-xml-aggregation-network-free-simulation-of-aggregation-models-rulemonkey-in-bngsim) · [nf-xml-aggregation (NFsim built into BNGsim)](#nf-xml-aggregation-network-free-simulation-of-aggregation-models-nfsim-built-into-bngsim) · [nf-xml-signaling (RuleMonkey in BNGsim)](#nf-xml-signaling-network-free-simulation-of-signaling-models-rulemonkey-in-bngsim) · [nf-xml-signaling (NFsim built into BNGsim)](#nf-xml-signaling-network-free-simulation-of-signaling-models-nfsim-built-into-bngsim) · [Sweeps](#sweeps) · [Parameter sharding](#parameter-sharding)
 
 ## Suites
 
@@ -783,6 +783,71 @@ This suite tests network-free simulation of signaling and gene circuit models, r
 
 BioNetGen 2 (NFsim) is the standalone NFsim program, run the way its users run it: BNG2.pl starts it as a new process for each trajectory, so its time includes that start-up. BNGsim's two methods run in the same process throughout.
 
+
+## Sweeps
+
+A sweep compares BNGsim with another simulator, or compares two settings of BNGsim, on every model in a large collection (a corpus), such as BioModels. Sweeps are not counted in the totals above. In each timing figure, a point is one model on which the two answers agreed, and the axes are logarithmic. Where an axis label says start-up included, the simulator was started as a new process for each run, and its time includes that start-up. The table below the figures lists the sweeps.
+
+**BNGsim compared with BioNetGen 2 (run_network, and NFsim).** Sweeps: bngsim-nfsim, bngsim-run_network and bngsim-run_network-ssa.
+
+![BNGsim compared with BioNetGen 2 (run_network, and NFsim)](sweeps/figures/legacy-parity.svg)
+
+**BNGsim compared with BioNetGen 3.** Sweeps: bngsim-bng3-net and bngsim-bng3-sbml.
+
+![BNGsim compared with BioNetGen 3](sweeps/figures/bng3-parity.svg)
+
+**BNGsim compared with libRoadRunner.** Sweeps: rr-antimony, rr-net and rr-sbml.
+
+![BNGsim compared with libRoadRunner](sweeps/figures/rr-parity.svg)
+
+**BNGsim compared with AMICI.** Sweeps: amici-ode-antimony, amici-ode-net, amici-ode-sbml, amici-sens-antimony, amici-sens-net and amici-sens-sbml.
+
+![BNGsim compared with AMICI](sweeps/figures/amici-parity.svg)
+
+**BNGsim (RuleMonkey) compared with BNGsim (NFsim) and BioNetGen 2 (NFsim).** Sweep: rm-nfsim.
+
+![BNGsim (RuleMonkey) compared with BNGsim (NFsim) and BioNetGen 2 (NFsim)](sweeps/figures/network-free.svg)
+
+**BNGsim's default settings compared with the alternatives.** Sweeps: settings-ode-net, settings-ode-sbml, settings-sens-net and settings-sens-sbml.
+
+![BNGsim's default settings compared with the alternatives](sweeps/figures/settings.svg)
+
+**Size and structure of the models in each corpus.** Sweeps: structure-biomodels, structure-bngl-nf, structure-bngl-ode, structure-bngl-ssa and structure-ssys.
+
+![Size and structure of the models in each corpus](sweeps/figures/structure.svg)
+
+<details><summary>The 24 sweeps behind the figures</summary>
+
+Agree gives the number of models on which the answers agreed (the rows of the sweep's rows.csv with the outcome PASS), and timed gives the number with a time. In a settings sweep, a model is still timed when one alternative setting disagrees with the default, so timed can be larger than agree. The summary of each sweep says how it was run and gives every outcome.
+
+| sweep | corpus (models) | agree | timed | data | figure |
+|---|---|--:|--:|---|---|
+| [amici-ode-antimony](sweeps/amici-ode-antimony/bngsim-0.21.0-9396728b2e36/summary.md) | ssys (117) | 116 of 117 | 116 of 117 | [rows.csv](sweeps/amici-ode-antimony/bngsim-0.21.0-9396728b2e36/rows.csv) | [view](sweeps/figures/amici-parity.svg) |
+| [amici-ode-net](sweeps/amici-ode-net/bngsim-0.21.0-9396728b2e36/summary.md) | bngl-ode (585) | 507 of 585 | 507 of 585 | [rows.csv](sweeps/amici-ode-net/bngsim-0.21.0-9396728b2e36/rows.csv) | [view](sweeps/figures/amici-parity.svg) |
+| [amici-ode-sbml](sweeps/amici-ode-sbml/bngsim-0.21.0-9396728b2e36/summary.md) | biomodels (992) | 861 of 992 | 861 of 992 | [rows.csv](sweeps/amici-ode-sbml/bngsim-0.21.0-9396728b2e36/rows.csv) | [view](sweeps/figures/amici-parity.svg) |
+| [amici-sens-antimony](sweeps/amici-sens-antimony/bngsim-0.21.0-9396728b2e36/summary.md) | ssys (117) | 116 of 117 | 76 of 117 | [rows.csv](sweeps/amici-sens-antimony/bngsim-0.21.0-9396728b2e36/rows.csv) | [view](sweeps/figures/amici-parity.svg) |
+| [amici-sens-net](sweeps/amici-sens-net/bngsim-0.21.0-9396728b2e36/summary.md) | bngl-ode (585) | 470 of 585 | 466 of 585 | [rows.csv](sweeps/amici-sens-net/bngsim-0.21.0-9396728b2e36/rows.csv) | [view](sweeps/figures/amici-parity.svg) |
+| [amici-sens-sbml](sweeps/amici-sens-sbml/bngsim-0.21.0-9396728b2e36/summary.md) | biomodels (992) | 794 of 992 | 785 of 992 | [rows.csv](sweeps/amici-sens-sbml/bngsim-0.21.0-9396728b2e36/rows.csv) | [view](sweeps/figures/amici-parity.svg) |
+| [bngsim-bng3-net](sweeps/bngsim-bng3-net/bngsim-0.21.0-9396728b2e36/summary.md) | bngl-ode (585) | 555 of 585 | 555 of 585 | [rows.csv](sweeps/bngsim-bng3-net/bngsim-0.21.0-9396728b2e36/rows.csv) | [view](sweeps/figures/bng3-parity.svg) |
+| [bngsim-bng3-sbml](sweeps/bngsim-bng3-sbml/bngsim-0.21.0-9396728b2e36/summary.md) | biomodels (992) | 780 of 992 | 780 of 992 | [rows.csv](sweeps/bngsim-bng3-sbml/bngsim-0.21.0-9396728b2e36/rows.csv) | [view](sweeps/figures/bng3-parity.svg) |
+| [bngsim-nfsim](sweeps/bngsim-nfsim/bngsim-0.21.0-9396728b2e36/summary.md) | bngl-nf (227) | 206 of 227 | 206 of 227 | [rows.csv](sweeps/bngsim-nfsim/bngsim-0.21.0-9396728b2e36/rows.csv) | [view](sweeps/figures/legacy-parity.svg) |
+| [bngsim-run_network](sweeps/bngsim-run_network/bngsim-0.21.0-9396728b2e36/summary.md) | bngl-ode (585) | 564 of 585 | 564 of 585 | [rows.csv](sweeps/bngsim-run_network/bngsim-0.21.0-9396728b2e36/rows.csv) | [view](sweeps/figures/legacy-parity.svg) |
+| [bngsim-run_network-ssa](sweeps/bngsim-run_network-ssa/bngsim-0.21.0-9396728b2e36/summary.md) | bngl-ssa (425) | 417 of 425 | 417 of 425 | [rows.csv](sweeps/bngsim-run_network-ssa/bngsim-0.21.0-9396728b2e36/rows.csv) | [view](sweeps/figures/legacy-parity.svg) |
+| [rm-nfsim](sweeps/rm-nfsim/bngsim-0.21.0-9396728b2e36/summary.md) | bngl-nf (227) | 208 of 227 | 206 of 227 | [rows.csv](sweeps/rm-nfsim/bngsim-0.21.0-9396728b2e36/rows.csv) | [view](sweeps/figures/network-free.svg) |
+| [rr-antimony](sweeps/rr-antimony/bngsim-0.21.0-9396728b2e36/summary.md) | ssys (117) | 117 of 117 | 117 of 117 | [rows.csv](sweeps/rr-antimony/bngsim-0.21.0-9396728b2e36/rows.csv) | [view](sweeps/figures/rr-parity.svg) |
+| [rr-net](sweeps/rr-net/bngsim-0.21.0-9396728b2e36/summary.md) | bngl-ode (585) | 564 of 585 | 564 of 585 | [rows.csv](sweeps/rr-net/bngsim-0.21.0-9396728b2e36/rows.csv) | [view](sweeps/figures/rr-parity.svg) |
+| [rr-sbml](sweeps/rr-sbml/bngsim-0.21.0-9396728b2e36/summary.md) | biomodels (992) | 938 of 992 | 938 of 992 | [rows.csv](sweeps/rr-sbml/bngsim-0.21.0-9396728b2e36/rows.csv) | [view](sweeps/figures/rr-parity.svg) |
+| [settings-ode-net](sweeps/settings-ode-net/bngsim-0.21.0-9396728b2e36/summary.md) | bngl-ode (585) | 568 of 585 | 571 of 585 | [rows.csv](sweeps/settings-ode-net/bngsim-0.21.0-9396728b2e36/rows.csv) | [view](sweeps/figures/settings.svg) |
+| [settings-ode-sbml](sweeps/settings-ode-sbml/bngsim-0.21.0-9396728b2e36/summary.md) | biomodels (992) | 954 of 992 | 959 of 992 | [rows.csv](sweeps/settings-ode-sbml/bngsim-0.21.0-9396728b2e36/rows.csv) | [view](sweeps/figures/settings.svg) |
+| [settings-sens-net](sweeps/settings-sens-net/bngsim-0.21.0-9396728b2e36/summary.md) | bngl-ode (585) | 543 of 585 | 547 of 585 | [rows.csv](sweeps/settings-sens-net/bngsim-0.21.0-9396728b2e36/rows.csv) | [view](sweeps/figures/settings.svg) |
+| [settings-sens-sbml](sweeps/settings-sens-sbml/bngsim-0.21.0-9396728b2e36/summary.md) | biomodels (992) | 880 of 992 | 888 of 992 | [rows.csv](sweeps/settings-sens-sbml/bngsim-0.21.0-9396728b2e36/rows.csv) | [view](sweeps/figures/settings.svg) |
+| [structure-biomodels](sweeps/structure-biomodels/bngsim-0.21.0-9396728b2e36/summary.md) | biomodels (992) | 964 of 992 | – | [rows.csv](sweeps/structure-biomodels/bngsim-0.21.0-9396728b2e36/rows.csv) | [view](sweeps/figures/structure.svg) |
+| [structure-bngl-nf](sweeps/structure-bngl-nf/bngsim-0.21.0-9396728b2e36/summary.md) | bngl-nf (227) | 226 of 227 | – | [rows.csv](sweeps/structure-bngl-nf/bngsim-0.21.0-9396728b2e36/rows.csv) | [view](sweeps/figures/structure.svg) |
+| [structure-bngl-ode](sweeps/structure-bngl-ode/bngsim-0.21.0-9396728b2e36/summary.md) | bngl-ode (585) | 567 of 585 | – | [rows.csv](sweeps/structure-bngl-ode/bngsim-0.21.0-9396728b2e36/rows.csv) | [view](sweeps/figures/structure.svg) |
+| [structure-bngl-ssa](sweeps/structure-bngl-ssa/bngsim-0.21.0-9396728b2e36/summary.md) | bngl-ssa (425) | 417 of 425 | – | [rows.csv](sweeps/structure-bngl-ssa/bngsim-0.21.0-9396728b2e36/rows.csv) | [view](sweeps/figures/structure.svg) |
+| [structure-ssys](sweeps/structure-ssys/bngsim-0.21.0-9396728b2e36/summary.md) | ssys (117) | 117 of 117 | – | [rows.csv](sweeps/structure-ssys/bngsim-0.21.0-9396728b2e36/rows.csv) | [view](sweeps/figures/structure.svg) |
+
+</details>
 
 ## Parameter sharding
 

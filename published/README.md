@@ -1,10 +1,10 @@
 # BNGsim benchmark results
 
-Results for **bngsim 0.21.0** (build `9396728b2e36`), compared with the other simulators that can run the same models: BioNetGen (run_network, NFsim and BioNetGen 3), libRoadRunner, COPASI and AMICI. Every time was measured on the same type of computer: Intel(R) Xeon(R) CPU E5-2695 v4 @ 2.10GHz, x86_64, Linux. We have not yet run the discontinuity test set, amici-ode-sbml, amici-sens-antimony, amici-sens-net, amici-sens-sbml, bngsim-bng3-net, bngsim-bng3-sbml, bngsim-nfsim, bngsim-run_network, bngsim-run_network-ssa, copasi-sbml, rm-nfsim, rr-antimony, rr-net, rr-sbml, settings-ode-net, settings-ode-sbml, settings-sens-net, settings-sens-sbml, structure-biomodels, structure-bngl-nf, structure-bngl-ode, structure-bngl-ssa and structure-ssys with bngsim 0.21.0, so their results are not shown.
+Results for **bngsim 0.21.0** (build `9396728b2e36`), compared with the other simulators that can run the same models: BioNetGen (run_network, NFsim and BioNetGen 3), libRoadRunner, COPASI and AMICI. Every time was measured on the same type of computer: Intel(R) Xeon(R) CPU E5-2695 v4 @ 2.10GHz, x86_64, Linux. We have not yet run the discontinuity test set and copasi-sbml with bngsim 0.21.0, so their results are not shown.
 
 **Easier to read:** [the same results as one web page](https://lanl.github.io/bngsim-benchmarks/published/results.html), with tables you can sort and details when you point at a number. The page is the file [results.html](results.html): downloaded, it works without a network connection.
 
-More: [Correctness, model by model](correctness.md) · [Times, model by model](timing.md) · [What the other simulators got wrong](reference-failures.md) · [Status](status.md) · [Glossary](glossary.md) · [All results as JSON](index.json)
+More: [Correctness, model by model](correctness.md) · [Times, model by model](timing.md) · [What the reference engines got wrong, and where they were too slow](reference-failures.md) · [Status](status.md) · [Glossary](glossary.md) · [All results as JSON](index.json)
 
 ## The simulators
 
@@ -106,6 +106,28 @@ The fit-net row times one whole fit with PyBioNetFit, run once from a fresh star
 BNGsim compiles each ODE model to machine code before its first run. On a small model, run once, that costs more than it saves, and a simulator that does not compile can finish first; the compiled code pays off when the model is run again.
 
 The notes under each suite's tables on [timing.md](timing.md) say how each simulator is run, for example which ones start a new process for every run.
+
+### Large collections of models (sweeps)
+
+A sweep runs BNGsim and one other simulator on every model of a large collection, such as BioModels. With hundreds of models, the brackets give the 10th and 90th percentiles of the ratios instead of the lowest and highest: 80% of the models lie between them. A model is compared only where both simulators finished and agreed; the last column says how many were not, and why, BNGsim's own failures first. Sweeps are not counted in the correctness totals above. Figures: [timing.md#sweeps](timing.md#sweeps).
+
+| sweep | compared with | models compared | BNGsim speedup: median [10th, 90th percentile] | BNGsim faster on | not compared, and why |
+|---|---|--:|:-:|--:|---|
+| [bngsim-run_network](sweeps/bngsim-run_network/bngsim-0.21.0-9396728b2e36/summary.md) | BioNetGen 2 (run_network)<br><sub>ODE</sub> | 564 of 585<br><sub>BNGL models (.net)</sub> | **7.1×** [4.1×, 16×] | 563 of 564 (99.8%) | 1 BNGsim declined, 2 disagreed, 5 other simulator failed, 13 could not be prepared |
+| [bngsim-run_network-ssa](sweeps/bngsim-run_network-ssa/bngsim-0.21.0-9396728b2e36/summary.md) | BioNetGen 2 (run_network)<br><sub>exact stochastic simulation</sub> | 417 of 425<br><sub>BNGL models (.net)</sub> | **11×** [2.5×, 27×] | 417 of 417 (100%) | 4 BNGsim too slow, 4 could not be prepared |
+| [bngsim-nfsim](sweeps/bngsim-nfsim/bngsim-0.21.0-9396728b2e36/summary.md) | BioNetGen 2 (NFsim)<br><sub>network-free: BNGsim (NFsim)</sub> | 206 of 227<br><sub>BNGL models (BNG-XML)</sub> | **23×** [1.1×, 196×] | 192 of 206 (93%) | 13 BNGsim too slow, 1 BNGsim error, 1 disagreed, 6 other simulator failed |
+| [rm-nfsim](sweeps/rm-nfsim/bngsim-0.21.0-9396728b2e36/summary.md) | BioNetGen 2 (NFsim)<br><sub>network-free: BNGsim (RuleMonkey)</sub> | 206 of 227<br><sub>BNGL models (BNG-XML)</sub> | **26×** [0.84×, 437×] | 179 of 206 (87%) | 18 BNGsim too slow, 1 BNGsim declined, 2 not timed |
+| [rr-net](sweeps/rr-net/bngsim-0.21.0-9396728b2e36/summary.md) | libRoadRunner<br><sub>ODE</sub> | 564 of 585<br><sub>BNGL models (.net)</sub> | **1.0×** [0.78×, 1.8×] | 286 of 564 (51%) | 1 BNGsim declined, 2 disagreed, 5 other simulator failed, 13 could not be prepared |
+| [rr-sbml](sweeps/rr-sbml/bngsim-0.21.0-9396728b2e36/summary.md) | libRoadRunner<br><sub>ODE</sub> | 938 of 992<br><sub>BioModels (SBML)</sub> | **1.1×** [0.66×, 1.6×] | 548 of 938 (58%) | 7 BNGsim declined, 15 disagreed, 6 other simulator failed, 26 could not be prepared |
+| [rr-antimony](sweeps/rr-antimony/bngsim-0.21.0-9396728b2e36/summary.md) | libRoadRunner<br><sub>ODE</sub> | 117 of 117<br><sub>Antimony models</sub> | **1.1×** [1.0×, 1.2×] | 107 of 117 (91%) | none |
+| [amici-ode-net](sweeps/amici-ode-net/bngsim-0.21.0-9396728b2e36/summary.md) | AMICI<br><sub>ODE</sub> | 507 of 585<br><sub>BNGL models (.net)</sub> | **1.9×** [1.1×, 3.6×] | 479 of 507 (94%) | 1 BNGsim declined, 26 disagreed, 38 other simulator failed, 13 could not be prepared |
+| [amici-ode-sbml](sweeps/amici-ode-sbml/bngsim-0.21.0-9396728b2e36/summary.md) | AMICI<br><sub>ODE</sub> | 861 of 992<br><sub>BioModels (SBML)</sub> | **3.0×** [1.3×, 5.7×] | 828 of 861 (96%) | 7 BNGsim declined, 13 disagreed, 85 other simulator failed, 26 could not be prepared |
+| [amici-ode-antimony](sweeps/amici-ode-antimony/bngsim-0.21.0-9396728b2e36/summary.md) | AMICI<br><sub>ODE</sub> | 116 of 117<br><sub>Antimony models</sub> | **2.7×** [2.1×, 3.0×] | 116 of 116 (100%) | 1 other simulator failed |
+| [amici-sens-net](sweeps/amici-sens-net/bngsim-0.21.0-9396728b2e36/summary.md) | AMICI<br><sub>forward sensitivities</sub> | 466 of 585<br><sub>BNGL models (.net)</sub> | **2.2×** [1.4×, 3.5×] | 450 of 466 (97%) | 1 BNGsim too slow, 19 BNGsim declined, 2 disagreed, 79 other simulator failed, 14 could not be prepared, 4 not timed |
+| [amici-sens-sbml](sweeps/amici-sens-sbml/bngsim-0.21.0-9396728b2e36/summary.md) | AMICI<br><sub>forward sensitivities</sub> | 785 of 992<br><sub>BioModels (SBML)</sub> | **1.7×** [0.72×, 2.8×] | 638 of 785 (81%) | 8 BNGsim too slow, 1 BNGsim error, 53 BNGsim declined, 34 disagreed, 68 other simulator failed, 34 could not be prepared, 9 not timed |
+| [amici-sens-antimony](sweeps/amici-sens-antimony/bngsim-0.21.0-9396728b2e36/summary.md) | AMICI<br><sub>forward sensitivities</sub> | 76 of 117<br><sub>Antimony models</sub> | **2.1×** [1.4×, 2.6×] | 75 of 76 (99%) | 1 other simulator failed, 40 not timed |
+| [bngsim-bng3-net](sweeps/bngsim-bng3-net/bngsim-0.21.0-9396728b2e36/summary.md) | BioNetGen 3<br><sub>ODE</sub> | 555 of 585<br><sub>BNGL models (.net)</sub> | **9.4×** [4.5×, 24×] | 553 of 555 (99.6%) | 1 BNGsim declined, 2 disagreed, 14 other simulator failed, 13 could not be prepared |
+| [bngsim-bng3-sbml](sweeps/bngsim-bng3-sbml/bngsim-0.21.0-9396728b2e36/summary.md) | BioNetGen 3<br><sub>ODE</sub> | 780 of 992<br><sub>BioModels (SBML)</sub> | **54×** [17×, 216×] | 780 of 780 (100%) | 7 BNGsim declined, 11 disagreed, 9 other simulator failed, 26 could not be prepared, 159 does not apply |
 
 ## Status
 
