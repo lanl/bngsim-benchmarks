@@ -126,7 +126,8 @@ class Sweep:
     # sweep the BNGsim method under test (``nf_exact``, ``nf_reject``).
     system: str = "bngsim"
     # A one-off study, not part of every release's sweep run (``sweeps_run``):
-    # it stays a ``bench sweep`` like any other, and its published section stays.
+    # it stays a ``bench sweep`` like any other. Its published section stays in
+    # published/sweeps/, but the pages show it only while its bngsim is the shown one.
     once: bool = False
 
     @property

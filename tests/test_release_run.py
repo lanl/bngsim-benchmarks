@@ -509,36 +509,74 @@ def test_discontinuity_publish_skips_amici_on_a_case_whose_build_did_not_finish(
         tmp_path, monkeypatch):
     """0.21.0's discontinuity set was not published: AMICI's build of one case timed
     out, so AMICI had no points for it and the publisher refused the run. Such a
-    case is left out on AMICI alone; a case AMICI cannot be given is not."""
+    case is left out on AMICI alone -- only a build that ran out of time, in this
+    run, of a case of the run's own suite."""
     run = rr.Run(tmp_path / "run", manifest={"bench": "fakebench"})
     cover = run.path / ".cache" / "discontinuity" / "coverage"
     cover.mkdir(parents=True)
-    (cover / "many_switches_3000.json").write_text(json.dumps(
-        {"in": None, "why": "the build did not finish: {'timeout': 'build x'}"}))
-    (cover / "floor_state.json").write_text(json.dumps({"in": False, "why": "floor"}))
-    (cover / "abs_pow.json").write_text(json.dumps({"in": True, "build_seconds": 37.3}))
+    rows = run.path / "results" / "standards" / "discontinuity" / "rows" / "amici"
+    rows.mkdir(parents=True)
+    problems = run.path / "problems" / "standards"
+    problems.mkdir(parents=True)
+    timeout = {"in": None, "why": "the build did not finish: {'timeout': 'build x'}"}
+    cases = {
+        "many_switches_3000": timeout,  # skipped
+        "floor_state": {"in": False, "why": "floor"},  # AMICI cannot be given it
+        "abs_pow": {"in": True, "build_seconds": 37.3},
+        # A crashed or erroring build is null too: the publisher should refuse it.
+        "crashed": {"in": None, "why": "the build did not finish: {'crashed': 'SIGSEGV'}"},
+        # Another run's timeout in the shared cache, where this run has AMICI's rows.
+        "built_here": timeout,
+        # A case the run's suite no longer has.
+        "gone": timeout,
+    }
+    for case, entry in cases.items():
+        (cover / f"{case}.json").write_text(json.dumps(entry))
+        if case != "gone":
+            (problems / f"discontinuity_{case}.yaml").write_text("id: x\n")
     (cover / "torn.json").write_text("{")
-    assert rr.discontinuity_unbuilt(run.path / ".cache") == ["many_switches_3000"]
+    (rows / "built_here.jsonl").write_text("{}\n")
+    assert rr.discontinuity_unbuilt(run.path, run.path / "results") == ["many_switches_3000"]
     calls = []
 
     class Fake:
+        def __init__(self, done):
+            self.done = done
+
         def run(self, argv, **kw):
             calls.append(argv)
-            return rr.Done(1, "", "WARN pixi\nTraceback (most recent call last):\n"
-                                  '  File "x", line 1, in <module>\n'
-                                  "RuntimeError: the run is incomplete")
+            return self.done
 
-    monkeypatch.setattr(rr, "SHELL", Fake())
+    crash = rr.Done(1, "", "WARN pixi\nwarning: something first\n"
+                           "Traceback (most recent call last):\n"
+                           '  File "x", line 1, in <module>\n'
+                           "RuntimeError: the run is incomplete")
+    monkeypatch.setattr(rr, "SHELL", Fake(crash))
     pub = tmp_path / "pub"
     pub.mkdir()
     ok, why = rr._publish_discontinuity(run, pub)
     argv = calls[0]
     assert argv[argv.index("--skip") + 1] == "many_switches_3000:amici"
     assert argv[argv.index("--exclude-reason") + 1] == rr.DISCONTINUITY_UNBUILT_REASON
-    # A crash is reported by its exception, not by the traceback's first line.
+    # A crash is reported by its exception, wherever its traceback starts.
     assert (ok, why) == (False, "RuntimeError: the run is incomplete")
+
+    def wrote(argv, kw):
+        dest = Path(argv[argv.index("--out") + 1]) / "standards" / "discontinuity" / "snap"
+        dest.mkdir(parents=True)
+        return rr.Done(0, "published\n")
+
+    class Publishes:
+        def run(self, argv, **kw):
+            calls.append(argv)
+            return wrote(argv, kw)
+
+    monkeypatch.setattr(rr, "SHELL", Publishes())
+    ok, info = rr._publish_discontinuity(run, pub)
+    assert ok and "AMICI left out of many_switches_3000" in info
     (cover / "many_switches_3000.json").write_text(json.dumps({"in": True}))
     calls.clear()
+    monkeypatch.setattr(rr, "SHELL", Fake(crash))
     rr._publish_discontinuity(run, pub)
     assert "--skip" not in calls[0] and "--exclude-reason" not in calls[0]
 

@@ -3652,19 +3652,34 @@ DISCONTINUITY_UNBUILT_REASON = (
     "there; bngsim's points are included")
 
 
-def discontinuity_unbuilt(cache: Path) -> list[str]:
-    """The discontinuity cases whose AMICI build did not finish: the AMICI coverage
-    cache (``bench discontinuity``'s, one JSON per case) records them with ``"in":
-    null``. A case AMICI cannot be given at all is ``false``, and has no AMICI points
-    to expect anyway."""
+def discontinuity_unbuilt(run_path: Path, results: Path) -> list[str]:
+    """The discontinuity cases to leave out on AMICI alone: those whose AMICI build
+    ran out of its build budget in this run. Each must hold on three counts, so the
+    skip cannot hide a broken AMICI or drop rows the run has:
+
+    - the AMICI coverage cache (``bench discontinuity``'s, one JSON per case) says
+      the build did not finish (``"in": null``) and why names a timeout -- a crashed
+      or erroring build is ``null`` too, and the publisher should refuse that run;
+    - this run has no AMICI rows for the case (the cache is shared with every other
+      checkout, so its entry alone may be another run's);
+    - the case is one of the run's own discontinuity problems."""
+    cache = run_path / ".cache" / "discontinuity" / "coverage"
+    rows = results / "standards" / "discontinuity" / "rows" / "amici"
     out = []
-    for path in sorted((cache / "discontinuity" / "coverage").glob("*.json")):
+    for path in sorted(cache.glob("*.json")):
+        case = path.stem
         try:
             entry = json.loads(path.read_text(encoding="utf-8"))
         except (OSError, ValueError):
             continue
-        if isinstance(entry, dict) and "in" in entry and entry["in"] is None:
-            out.append(path.stem)
+        if not (isinstance(entry, dict) and "in" in entry and entry["in"] is None
+                and "timeout" in str(entry.get("why") or "").lower()):
+            continue
+        if (rows / f"{case}.jsonl").exists():
+            continue
+        if not (run_path / "problems" / "standards" / f"discontinuity_{case}.yaml").is_file():
+            continue
+        out.append(case)
     return out
 
 
@@ -3681,7 +3696,7 @@ def _publish_discontinuity(run: Run, pub: Path) -> tuple[bool, str]:
         shutil.rmtree(tmp)
     results = run.results or run.path / "results"
     cache = run.path / ".cache"
-    unbuilt = discontinuity_unbuilt(cache)
+    unbuilt = discontinuity_unbuilt(run.path, results)
     selection = (["--skip", ",".join(f"{c}:amici" for c in unbuilt),
                   "--exclude-reason", DISCONTINUITY_UNBUILT_REASON] if unbuilt else [])
     r = run.run_bench(
@@ -3703,7 +3718,11 @@ def _publish_discontinuity(run: Run, pub: Path) -> tuple[bool, str]:
     dest.parent.mkdir(parents=True, exist_ok=True)
     shutil.copytree(src, dest)
     shutil.rmtree(tmp)
-    return True, f"{len(list(dest.iterdir()))} snapshot"
+    info = f"{len(list(dest.iterdir()))} snapshot"
+    if unbuilt:
+        info += (f"; AMICI left out of {', '.join(unbuilt)}: its build did not finish "
+                 "within the build budget")
+    return True, info
 
 
 EXTRA_FILES = {
@@ -3801,7 +3820,7 @@ def _failure_text(r) -> str:
     left out), or for a crash the exception, the traceback's last line."""
     why = [ln for ln in (r.err or r.out).strip().splitlines()
            if ln.strip() and not ln.lstrip().startswith("WARN ")]
-    if why and why[0].startswith("Traceback (most recent call last)"):
+    if any(ln.startswith("Traceback (most recent call last)") for ln in why):
         why = why[-1:]
     return " ".join(why[:2])[:300] or f"exit {r.returncode}"
 
