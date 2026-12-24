@@ -87,10 +87,19 @@ def test_plain_amici_sweeps_use_independent_ode_arbiters():
     assert sweeps.SWEEPS["amici-ode-sbml"].arbiters == ("roadrunner", "copasi")
     assert sweeps.SWEEPS["amici-ode-net"].arbiters == ("run_network", "copasi")
     assert sweeps.SWEEPS["amici-ode-antimony"].arbiters == ("roadrunner", "copasi")
-    # The sensitivity sweeps keep their finite-difference arbiter.
-    assert sweeps.SWEEPS["amici-sens-sbml"].arbiters == ("roadrunner", "fd_roadrunner")
-    assert sweeps.SWEEPS["amici-sens-net"].arbiters == ("run_network", "run_network_fd")
-    assert sweeps.SWEEPS["amici-sens-antimony"].arbiters == ("roadrunner", "fd_roadrunner")
+    # The sensitivity sweeps keep their finite-difference arbiter, and check a
+    # trajectory disagreement against the same two ODE engines as the plain ones (#308).
+    assert sweeps.SWEEPS["amici-sens-sbml"].arbiters == ("roadrunner", "copasi",
+                                                         "fd_roadrunner")
+    assert sweeps.SWEEPS["amici-sens-net"].arbiters == ("run_network", "copasi",
+                                                        "run_network_fd")
+    assert sweeps.SWEEPS["amici-sens-antimony"].arbiters == ("roadrunner", "copasi",
+                                                             "fd_roadrunner")
+    from bench.capabilities import pair_sens
+
+    for fmt, sens_sweep in (("sbml", "amici-sens-sbml"), ("bngl", "amici-sens-net"),
+                            ("antimony", "amici-sens-antimony")):
+        assert sweeps.SWEEPS[sens_sweep].arbiters[:2] == pair_sens.TRAJECTORY_ARBITERS[fmt]
 
 
 def test_plain_amici_jobs_plan_for_amicis_compile(tmp_path):

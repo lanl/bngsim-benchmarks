@@ -498,14 +498,23 @@ engine is wrong**, by checks that each may name a side (`bench.arbitration`):
 
 | Check | ODE sweeps (including the plain AMICI sweeps) | AMICI sensitivity sweeps | rm-nfsim | bngsim-nfsim | bngsim-run_network-ssa |
 |---|---|---|---|---|---|
-| a **third engine** at the protocol's settings, compared with each side | SBML: AMICI and COPASI; `.net`: run_network on the same `.net` (libRoadRunner in `bngsim-run_network`) and COPASI on the exported SBML | trajectories: run_network (`.net`) or libRoadRunner (SBML); sensitivities: central finite differences from run_network (`.net`) or libRoadRunner (SBML), each column judged only where its own two-step error estimate resolves it | standalone NFsim 2.0.2 (the tiebreaker), exact SSA by run_network where the network is finite (independent of both) | exact SSA by run_network where the network is finite (independent of the network-free engines); BNGsim's `nf_exact` beside it, recorded without a vote | COPASI's and libRoadRunner's exact SSA on the exported SBML (each where it simulates the jump process exactly), and the exact moments where every propensity is at most linear |
+| a **third engine** at the protocol's settings, compared with each side | SBML: AMICI and COPASI; `.net`: run_network on the same `.net` (libRoadRunner in `bngsim-run_network`) and COPASI on the exported SBML | trajectories: run_network (`.net`) or libRoadRunner (SBML), and COPASI (on the SBML; on a `.net`, the SBML exported from it), each its own check; sensitivities: central finite differences from run_network (`.net`) or libRoadRunner (SBML), each column judged only where its own two-step error estimate resolves it | standalone NFsim 2.0.2 (the tiebreaker), exact SSA by run_network where the network is finite (independent of both) | exact SSA by run_network where the network is finite (independent of the network-free engines); BNGsim's `nf_exact` beside it, recorded without a vote | COPASI's and libRoadRunner's exact SSA on the exported SBML (each where it simulates the jump process exactly), and the exact moments where every propensity is at most linear |
 | a **tight-tolerance re-run** of both sides (rtol a thousandth, at least 1e-12; atol a thousandth) | yes | yes | -- | -- | -- |
 | a **capped-step re-run** of both sides, the step at most a tenth of the output interval (or the SED-ML's cap, if smaller; engines that cannot cap their step, run_network and COPASI, are not asked to) | yes (not in `bngsim-run_network`: run_network cannot cap its step) | -- | -- | -- | -- |
 | a **fresh draw** of both ensembles from new seeds | -- | -- | yes | yes | yes |
 
 The plain AMICI sweeps use the ODE column with their own third engines: libRoadRunner
-and COPASI on SBML and Antimony, run_network and COPASI on a `.net`. The COPASI
-sweep, `copasi-sbml`, uses libRoadRunner and AMICI. The BNG3 sweeps
+and COPASI on SBML and Antimony, run_network and COPASI on a `.net`. The AMICI
+sensitivity sweeps check a trajectory disagreement against the same two, on the
+sensitivity protocol's grid and in its units (SBML units: COPASI's concentration of a
+`hasOnlySubstanceUnits` species is multiplied by its compartment's size, as BNGsim's
+is), so a split between them comes out unattributed, as it does in the ODE sweeps.
+On BioModels with an event triggered by equality with a scheduled time, BNGsim and
+COPASI fire it and libRoadRunner and AMICI do not; with libRoadRunner as its only
+trajectory arbiter (and its finite differences as the sensitivity one), amici-sens-sbml
+put six of those DIFFs on BNGsim in 0.21.0 (#308).
+
+The COPASI sweep, `copasi-sbml`, uses libRoadRunner and AMICI. The BNG3 sweeps
 use libRoadRunner and COPASI on either corpus (on `.net`, both read the SBML exported
 from it), so a disagreement is checked against engines independent of both BNG3 and
 BioNetGen 2. BNG3 can cap its step, so the capped-step re-run applies to it. The SciPy
@@ -528,8 +537,8 @@ and the outcome is REFERENCE_FAILED, as for a crash. In the AMICI sensitivity sw
 a sensitivity disagreement the finite differences refute -- on every column AMICI
 fails, they agree with BNGsim and disagree with AMICI, two independent engines against
 one (`sensitivity.refuted`) -- is AMICI's, and REFERENCE_FAILED when the trajectories
-agree; a trajectory disagreement has one third engine there, short of the two the ODE
-rule needs, so it stays DIFF with its attribution. In `rm-nfsim` both sides are
+agree; a trajectory disagreement is not refuted there (the ODE rule is not applied to
+it), so it stays DIFF with its attribution. In `rm-nfsim` both sides are
 BNGsim's, so a disagreement is never a reference's failure: it stays DIFF, with the
 side the tiebreaker puts it on.
 The stochastic suites refute no reference, so neither do `bngsim-nfsim` and

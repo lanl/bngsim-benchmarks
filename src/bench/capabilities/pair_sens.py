@@ -15,9 +15,10 @@ alongside them, reusing the ``sens`` capability's engines and verdict:
   units (an amount for a species with ``hasOnlySubstanceUnits``, else a concentration);
 - an Antimony model (amici-sens-antimony, the ``ssys`` corpus): the pinned text, its
   rate-rule variables declared species (``pair_ode.prepare_antimony``); BNGsim reads
-  it with ``Model.from_antimony``, AMICI (and libRoadRunner, for the arbiters)
-  libantimony's SBML of the same text, as the ode-antimony suite's AMICI does; from
-  there on it is the SBML path, its sensitivity set the SBML rule on that SBML.
+  it with ``Model.from_antimony``, AMICI (and libRoadRunner and COPASI, for the
+  arbiters) libantimony's SBML of the same text, as the ode-antimony suite's AMICI
+  does; from there on it is the SBML path, its sensitivity set the SBML rule on that
+  SBML.
 
 **The sensitivity set** is every parameter of the model there is to differentiate
 -- the full forward sensitivities, with no subset: on a ``.net``, every parameter
@@ -42,17 +43,21 @@ per-engine budget. Two verdicts make the parity finding, which passes only when 
 do: the ODE gate on the state trajectories (``ode._verdict``) and the sensitivity
 column verdict on the semi-scaled ``p dy/dp`` (``bench.sensitivity``, the sens
 suites' ``VERDICT``). A DIFF is arbitrated (``bench.arbitration``): the trajectories
-by a third ODE engine (run_network on the ``.net``; libRoadRunner on the SBML), the
-sensitivities by central finite differences from an engine sharing no code with
-BNGsim (run_network on the ``.net``; libRoadRunner on the SBML), each finite-
-difference column judged only where its own two-step error estimate resolves it;
-and both by both sides re-run at tight tolerances. A sensitivity disagreement the
-finite differences refute -- on every column AMICI fails, they agree with BNGsim and
-disagree with AMICI, two independent engines against one, the rule of the sens
-suites (``sensitivity.refuted``) -- is AMICI's own: its verdict records
-``refuted_by`` and, where the trajectories agree, the outcome is REFERENCE_FAILED. A
-trajectory disagreement has one third engine here, short of the two the ODE rule
-needs to refute one, so it stays DIFF with its attribution.
+by two third ODE engines, each its own check, as in the ODE sweeps (run_network on
+the ``.net`` or libRoadRunner on the SBML, and COPASI on the SBML, or on the SBML
+exported from the ``.net``), so a split between them -- BNGsim and COPASI firing an
+event libRoadRunner and AMICI do not -- is "checks disagree", not one engine's
+convention blaming the other side; the sensitivities by central finite differences
+from an engine sharing no code with BNGsim (run_network on the ``.net``;
+libRoadRunner on the SBML), each finite-difference column judged only where its own
+two-step error estimate resolves it; and both by both sides re-run at tight
+tolerances. A sensitivity disagreement the finite differences refute -- on every
+column AMICI fails, they agree with BNGsim and disagree with AMICI, two independent
+engines against one, the rule of the sens suites (``sensitivity.refuted``) -- is
+AMICI's own: its verdict records ``refuted_by`` and, where the trajectories agree,
+the outcome is REFERENCE_FAILED. A trajectory disagreement is not refuted here (the
+ODE sweeps' rule, ``ode.refute``, is not applied to it), so it stays DIFF with its
+attribution.
 
 **Timing** runs only where the correctness job found the two in agreement (PASS).
 Interleaved round-robin: BNGsim's and AMICI's forward-sensitivity solves
@@ -168,8 +173,11 @@ def jobs(problem: Problem, sweep) -> list[Job]:
                     "arbitration": {"version": attr.ATTRIBUTION_VERSION,
                                     "arbiters": list(sweep.arbiters), "tight": TIGHT,
                                     "arbiter_versions": {
-                                        "roadrunner": env.roadrunner_identity().get("version")}}},
-        est_seconds=est_c, timeout_seconds=max(1800.0, 4.0 * est_c, 7 * _budget({})),
+                                        "roadrunner": env.roadrunner_identity().get("version"),
+                                        "copasi": env.copasi_identity().get("version")}}},
+        # Up to seven engine runs in a row, each in its own budget: both sides, two
+        # third engines, the finite differences, and both sides at tight tolerances.
+        est_seconds=est_c, timeout_seconds=max(1800.0, 4.0 * est_c, 8 * _budget({})),
     )
     timing = Job(
         sweep.name, problem.id, sweep.engines, "auto", TIMING,
@@ -591,7 +599,7 @@ def cold_fd(prep: dict[str, Any], workdir: Path, timeout: float):
 
 
 def cold_third_ode(prep: dict[str, Any], workdir: Path, timeout: float):
-    """The third ODE engine on the trajectories: run_network on the ``.net``,
+    """The first third ODE engine on the trajectories: run_network on the ``.net``,
     libRoadRunner on the SBML (in SBML units), on the sens protocol's grid."""
     p = prep["proto"]
 
@@ -613,6 +621,63 @@ def cold_third_ode(prep: dict[str, Any], workdir: Path, timeout: float):
             name = "roadrunner"
         return x, {**eng.config(), "engine": name, "cold_seconds": time.perf_counter() - t0}
     return fn
+
+
+def copasi_refusal(prep: dict[str, Any]) -> str | None:
+    """Why COPASI's trajectory cannot be put in SBML units here (None: it can).
+    COPASI reports concentrations, and an amount-only species' amount is its
+    concentration times the compartment's size from the SBML (``amount_factor``), the
+    factor BNGsim's is converted by too: in a compartment whose size the SBML does not
+    fix, the two would share the harness's error, and COPASI's vote would not be
+    independent of BNGsim's."""
+    if prep["format"] != "sbml":
+        return None
+    model = prep["petab"].model
+    sized = model["rule_targets"] | model["initial_assignment_targets"]
+    bad = [s for s in prep["species"] if model["species"][s]["hosu"]
+           and (model["species"][s]["compartment"] in sized
+                or not model["compartments"][model["species"][s]["compartment"]]["constant"])]
+    if bad:
+        return (f"the amount-only species {bad[:3]} are in a compartment whose size the "
+                "SBML does not fix, and COPASI reports concentrations")
+    return None
+
+
+def cold_copasi(prep: dict[str, Any], workdir: Path, timeout: float):
+    """COPASI on the trajectories, through the ODE capability's adapter
+    (``ode._cold_reference``): the SBML libRoadRunner reads (on the ``.net`` path,
+    the SBML exported from it, aligned by the export's name map), on the sens
+    protocol's grid from t = 0 at its rtol and atol, and, like ``cold_third_ode``,
+    with none of the SED-ML's settings. The adapter reads concentrations and keys
+    every column by its id, filling a species COPASI holds fixed and leaves out
+    (``copasi_fixed``). On SBML each species is then put in SBML units, as BNGsim's
+    is: an amount-only one times its compartment's size (``amount_factor``)."""
+    def fn(stage):
+        # All of it in the arbiter's own fork: a failure is its check's, casting no vote.
+        p = prep["proto"]
+        proto = {"t_start": 0.0, "t_end": float(p["t_end"]), "n_steps": int(p["n_steps"]),
+                 "rtol": float(p["rtol"]), "atol": float(p["atol"])}
+        if prep["format"] == "bngl":
+            oprep = {"sbml": prep["sbml"], "species_names": list(prep["species_names"]),
+                     "name_to_id": prep["name_to_id"], "proto": proto}
+            factor = None
+        else:
+            oprep = {"format": "sbml", "sbml": prep["sbml"],
+                     "species_ids": list(prep["species"]), "proto": proto}
+            factor = np.asarray(prep["amount_factor"], dtype=float)
+        x, config = ode._cold_reference("copasi", oprep, workdir / "third_copasi",
+                                        timeout)(stage)
+        x = np.asarray(x, dtype=float)
+        if factor is not None:
+            x = x * factor
+            config = {**config, "output": "SBML semantics (concentration, times the "
+                                          "compartment's size if hasOnlySubstanceUnits)"}
+        return x, {**config, "engine": "copasi"}
+    return fn
+
+
+def _third_ode(name: str, prep: dict[str, Any], workdir: Path, timeout: float):
+    return (cold_copasi if name == "copasi" else cold_third_ode)(prep, workdir, timeout)
 
 
 # --------------------------------------------------------------------------- #
@@ -697,8 +762,11 @@ def bngsim_refused(error: str | None) -> bool:
     return _bngsim_refused(error, BNGSIM_REFUSALS)
 
 
-# A model without a sensitivity set is compared on its trajectories alone, by the
-# ODE pair (pair_ode), with these arbiters; its record says so (``sensitivity``).
+# The third ODE engines on the trajectories, by input format (an Antimony model's prep
+# says "sbml": libRoadRunner and COPASI read libantimony's SBML). A trajectory
+# disagreement runs them (``arbitrate``). A model without a sensitivity set is compared
+# on its trajectories alone, by the ODE pair (pair_ode) with them as its arbiters, and
+# its record says so (``sensitivity``).
 TRAJECTORY_ARBITERS = {"sbml": ("roadrunner", "copasi"), "bngl": ("run_network", "copasi"),
                        "antimony": ("roadrunner", "copasi")}
 
@@ -792,16 +860,30 @@ def arbitrate(prep, bn, am, verdict, sweep, isolated, workdir: Path, timeout: fl
     x_bad = not verdict["trajectory"]["passed"]
     s_bad = not verdict["sensitivity"]["passed"]
     if x_bad:
-        out = isolated("arbiter ode", cold_third_ode(prep, workdir, timeout))
-        name = "run_network" if prep["format"] == "bngl" else "roadrunner"
-        if "error" in out:
-            checks.append(attr.check(f"third engine {name} (trajectories)", [],
-                                     f"{name} failed: {out['error']}"[:300]))
-        else:
-            t = out["trajectory"]
+        # Two third engines, each its own check, as in the ODE sweeps: a split between
+        # them (BNGsim and COPASI fire an event libRoadRunner and AMICI do not) is
+        # "checks disagree", never one engine's convention blaming the other side.
+        for name in TRAJECTORY_ARBITERS[prep["format"]]:
+            label = f"third engine {name} (trajectories)"
+            why = copasi_refusal(prep) if name == "copasi" else None
+            if why:
+                checks.append(attr.check(label, [], f"not run: {why}"[:300]))
+                continue
+            out = isolated(f"arbiter {name}", _third_ode(name, prep, workdir, timeout))
+            if "error" in out:
+                checks.append(attr.check(label, [], f"{name} failed: {out['error']}"[:300]))
+                continue
+            t = np.asarray(out["trajectory"], dtype=float)
             arrays[f"arbiter_{name}"] = t
+            if t.shape != np.shape(bn.x):
+                checks.append(attr.check(label, [], f"{name} gave a trajectory of shape "
+                                                    f"{t.shape}, the sides' is "
+                                                    f"{np.shape(bn.x)}"))
+                continue
             c = attr.third_engine(name, j.agree_x(t, bn.x), j.agree_x(t, am.x), "amici")
             c["check"] += " (trajectories)"
+            c["vs_bngsim"] = _x_summary(j.trajectory(bn.x, t))
+            c["vs_amici"] = _x_summary(j.trajectory(am.x, t))
             checks.append(c)
     if s_bad:
         out = isolated("arbiter fd", cold_fd(prep, workdir / "fd", timeout))

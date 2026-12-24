@@ -149,6 +149,23 @@ def test_amici_sweeps_key_the_patched_build_not_just_its_version(monkeypatch, tm
     assert ode[0].definition["arbitration"]["arbiter_versions"]["amici"] == label
 
 
+def test_a_sens_sweeps_correctness_definition_names_copasi_and_its_version(monkeypatch,
+                                                                           tmp_path):
+    # COPASI arbitrates a trajectory disagreement (#308): a record without its check
+    # is of another definition, and a new COPASI restales it.
+    from bench import env
+
+    monkeypatch.setattr(env, "copasi_identity", lambda: {"version": "4.49.313"})
+    root = _corpus(tmp_path, "biomodels", [_sbml_entry(1)])
+    _, sens = sweeps.jobs(sweeps.SWEEPS["amici-sens-sbml"], root)
+    arb = sens[0].definition["arbitration"]
+    assert arb["arbiters"] == ["roadrunner", "copasi", "fd_roadrunner"]
+    assert arb["arbiter_versions"]["copasi"] == "4.49.313"
+    monkeypatch.setattr(env, "copasi_identity", lambda: {"version": "4.50.0"})
+    _, again = sweeps.jobs(sweeps.SWEEPS["amici-sens-sbml"], root)
+    assert again[0].definition != sens[0].definition  # part of the freshness key
+
+
 def test_problem_for_finds_a_sweep_jobs_problem(tmp_path):
     root = _corpus(tmp_path, "biomodels", [_sbml_entry(1)])
     probs, js = sweeps.load_all(root, ["rr-sbml", "amici-sens-sbml"])
@@ -441,6 +458,129 @@ def test_sens_arbitration_names_amici_when_finite_differences_and_tight_runs_sid
     assert set(a["basis"]) == {"third engine fd_roadrunner (sensitivities)",
                                "tight tolerance (sensitivities)"}
     assert "arbiter_fd_roadrunner" in arrays and "tight_bngsim" in arrays
+
+
+def _sbml_model(prep, hosu=(), sized=()):
+    """A read_sbml-shaped model of _sens_prep's species, in compartment c."""
+    from types import SimpleNamespace
+
+    return SimpleNamespace(model={
+        "species": {s: {"compartment": "c", "hosu": s in hosu} for s in prep["species"]},
+        "compartments": {"c": {"size": 2.5, "constant": True}},
+        "rule_targets": set(sized), "initial_assignment_targets": set()})
+
+
+def test_sens_arbitration_leaves_a_split_between_the_trajectory_engines_unattributed(
+        monkeypatch, tmp_path):
+    # libRoadRunner shares AMICI's convention and COPASI BNGsim's (an event triggered by
+    # equality with a scheduled time, #308): one third engine votes each way, and the
+    # DIFF is "checks disagree", not BNGsim's.
+    from types import SimpleNamespace
+
+    from bench.capabilities import pair_sens
+
+    prep = _sens_prep()
+    prep["petab"] = _sbml_model(prep)
+    good, bad = _packed(prep), _packed(prep, x_scale=2.0)  # AMICI's trajectories off
+
+    def fake(packed):
+        return lambda stage: (packed, {})
+    bn = pair_sens._run(prep, good, {})
+    am = pair_sens._run(prep, bad, {})
+    monkeypatch.setattr(pair_sens, "cold_third_ode",
+                        lambda prep, w, t: lambda stage: (am.x, {"engine": "roadrunner"}))
+    monkeypatch.setattr(pair_sens, "cold_copasi",
+                        lambda prep, w, t: lambda stage: (bn.x, {"engine": "copasi"}))
+    # The tight re-runs disagree as the protocol runs did: they decide nothing.
+    monkeypatch.setattr(pair_sens, "cold_bngsim", lambda prep: fake(good))
+    monkeypatch.setattr(pair_sens, "cold_amici", lambda prep, w: fake(bad))
+    ran = []
+
+    def isolated(name, fn):
+        ran.append(name)
+        traj, config = fn(lambda s: None)
+        return {"trajectory": traj, "config": config, "seconds": 0.0}
+
+    j = pair_sens._Judge(prep)
+    assert not j.agree_x(bn.x, am.x)
+    verdict = {"trajectory": {"passed": False}, "sensitivity": {"passed": True}}
+    a, arrays = pair_sens.arbitrate(prep, bn, am, verdict,
+                                    SimpleNamespace(name="amici-sens-sbml", pair="amici"),
+                                    isolated, tmp_path, 1.0, j)
+    assert a["status"] == "unattributed" and a["wrong"] is None, a
+    votes = {c["check"]: c["votes"] for c in a["checks"]}
+    assert votes["third engine roadrunner (trajectories)"] == ["bngsim"]
+    assert votes["third engine copasi (trajectories)"] == ["amici"]
+    assert votes["tight tolerance (trajectories)"] == []
+    assert a["reason"].startswith("checks disagree: ")
+    assert ran[:2] == ["arbiter roadrunner", "arbiter copasi"]
+    assert "arbiter_roadrunner" in arrays and "arbiter_copasi" in arrays
+    copasi = next(c for c in a["checks"] if c["check"].startswith("third engine copasi"))
+    assert copasi["vs_bngsim"]["passed"] and not copasi["vs_amici"]["passed"]
+
+
+def test_a_failed_or_unconvertible_copasi_casts_no_vote(monkeypatch, tmp_path):
+    from types import SimpleNamespace
+
+    from bench.capabilities import pair_sens
+
+    prep = _sens_prep()
+    good, bad = _packed(prep), _packed(prep, x_scale=2.0)
+    bn = pair_sens._run(prep, good, {})
+    am = pair_sens._run(prep, bad, {})
+    monkeypatch.setattr(pair_sens, "cold_third_ode",
+                        lambda prep, w, t: lambda stage: (am.x, {}))
+    monkeypatch.setattr(pair_sens, "cold_bngsim", lambda prep: lambda stage: (good, {}))
+    monkeypatch.setattr(pair_sens, "cold_amici", lambda prep, w: lambda stage: (bad, {}))
+
+    def isolated(name, fn):
+        if name == "arbiter copasi":
+            return {"error": "RuntimeError: COPASI's time series lacks S1", "seconds": 0.0}
+        traj, config = fn(lambda s: None)
+        return {"trajectory": traj, "config": config, "seconds": 0.0}
+
+    verdict = {"trajectory": {"passed": False}, "sensitivity": {"passed": True}}
+    sweep = SimpleNamespace(name="amici-sens-sbml", pair="amici")
+    j = pair_sens._Judge(prep)
+    for model, evidence in ((_sbml_model(prep), "copasi failed: RuntimeError"),
+                            (_sbml_model(prep, hosu={"S1"}, sized={"c"}), "not run: ")):
+        prep["petab"] = model
+        a, _ = pair_sens.arbitrate(prep, bn, am, verdict, sweep, isolated, tmp_path, 1.0, j)
+        copasi = next(c for c in a["checks"] if c["check"] == "third engine copasi "
+                                                              "(trajectories)")
+        assert copasi["votes"] == [] and copasi["evidence"].startswith(evidence), copasi
+        # libRoadRunner's vote alone stands, as before.
+        assert a["status"] == "attributed" and a["wrong"] == "bngsim"
+
+
+def test_cold_copasi_runs_the_ode_adapter_on_the_sens_grid_in_sbml_units(monkeypatch,
+                                                                       tmp_path):
+    import numpy as np
+
+    from bench.capabilities import pair_sens
+
+    seen = {}
+
+    def cold_reference(name, oprep, out_prefix, timeout):
+        seen.update(name=name, prep=oprep)
+        n_t = int(oprep["proto"]["n_steps"]) + 1
+        return lambda stage: (np.ones((n_t, len(oprep["species_ids"]))), {"output": "amount"})
+
+    monkeypatch.setattr(pair_sens.ode, "_cold_reference", cold_reference)
+    prep = _sens_prep()
+    prep.update(sbml="m.xml", amount_factor=np.array([1.0, 2.5]),
+                proto={"rtol": 1e-9, "atol": 1e-12, "t_end": 10.0, "n_steps": 10,
+                       "max_steps": 10000})
+    x, config = pair_sens.cold_copasi(prep, tmp_path, 1.0)(lambda s: None)
+    assert seen["name"] == "copasi" and seen["prep"]["format"] == "sbml"
+    # By id, in the compared order; the shifted grid from 0; no SED-ML setting, as
+    # libRoadRunner's third-engine run takes none.
+    assert seen["prep"]["species_ids"] == prep["species"]
+    assert seen["prep"]["proto"] == {"t_start": 0.0, "t_end": 10.0, "n_steps": 10,
+                                     "rtol": 1e-9, "atol": 1e-12}
+    # A concentration, times the compartment's size where the SBML means an amount.
+    assert np.array_equal(x, np.tile([1.0, 2.5], (11, 1)))
+    assert config["engine"] == "copasi" and "SBML semantics" in config["output"]
 
 
 def test_cold_fd_moves_the_promoted_parameter_ids_it_compares(monkeypatch, tmp_path):
