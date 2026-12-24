@@ -1453,7 +1453,8 @@ class CopasiSBML(CopasiODE):
 # How a compartment's size is read for an amount-only species (``amount_sizes``): a
 # key of the correctness definitions whose recorded results it changed
 # (``amount_sizes_key``). 1: only a size that varies in time (a rate rule, an event,
-# or an assignment rule reading the time or a state) is the compartment's id; any
+# or an assignment rule reading the time, a state or a reaction's flux) is the
+# compartment's id; any
 # other is its value at t0, an assignment rule's or initial assignment's evaluated
 # (libsbml). Before, any compartment a rule or initial assignment set was read as
 # changing: AMICI was refused on biomd0000001027's Liver, ModelValue_57 x 0.0549.
@@ -1492,13 +1493,15 @@ def _ast_names(ast) -> set[str]:
 
 def varying_in_time(model) -> set[str]:
     """The SBML ids whose value can change during a run: every species neither
-    constant nor a boundary species (reactions move it), the target of a rate rule or
-    an event assignment, every id an algebraic rule reads, and an assignment rule's
-    target whose formula reads the clock or any of these, directly or through other
-    assignment rules and function definitions."""
+    constant nor a boundary species (reactions move it), every reaction (its id in
+    math is its flux), the target of a rate rule or an event assignment, every id an
+    algebraic rule reads, and an assignment rule's target whose formula reads the
+    clock or any of these, directly or through other assignment rules and function
+    definitions."""
     species = [model.getSpecies(i) for i in range(model.getNumSpecies())]
     out = {_CLOCK} | {sp.getId() for sp in species
                       if not sp.getConstant() and not sp.getBoundaryCondition()}
+    out |= {model.getReaction(i).getId() for i in range(model.getNumReactions())}
     functions = {f.getId(): _ast_names(f.getMath())
                  for f in (model.getFunctionDefinition(i)
                            for i in range(model.getNumFunctionDefinitions()))}

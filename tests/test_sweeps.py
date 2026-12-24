@@ -784,6 +784,8 @@ _EVENT = ('<listOfEvents><event id="e" useValuesFromTriggerTime="true"><trigger 
     ("false", _rule("<apply><plus/><cn>1</cn><csymbol encoding='text' definitionURL="
                     "'http://www.sbml.org/sbml/symbols/time'>t</csymbol></apply>"), "", "V"),
     ("false", "", _EVENT, "V"),  # an event
+    # A reaction's id in math is its flux, which varies with the state.
+    ("false", _rule("<apply><plus/><cn>1</cn><ci>r</ci></apply>"), "", "V"),
 ])
 def test_a_compartment_size_is_refused_only_where_it_varies_in_time(
         constant, rules, events, want, tmp_path):
@@ -793,6 +795,25 @@ def test_a_compartment_size_is_refused_only_where_it_varies_in_time(
     sbml.write_text(_cell(constant, rules, events), encoding="utf-8")
     sizes = ode.amount_sizes(sbml, ["A", "B"])
     assert sizes == {"A": pytest.approx(want) if isinstance(want, float) else want, "B": 2.0}
+
+
+def test_a_size_that_reads_a_reaction_flux_varies_in_time():
+    # C = 1 + J with J a reaction's id: its flux, so C is not held at its t0 value.
+    import libsbml
+
+    from bench.capabilities import ode
+
+    via = ('<listOfFunctionDefinitions><functionDefinition id="f">'
+           + _MATHML.format("<lambda><bvar><ci>x</ci></bvar><ci>x</ci></lambda>")
+           + "</functionDefinition></listOfFunctionDefinitions>")
+    for rule in ("<apply><plus/><cn>1</cn><ci>r</ci></apply>",
+                 "<apply><ci>f</ci><ci>r</ci></apply>"):  # through a function too
+        text = _cell("false", _rule(rule)).replace("<listOfCompartments>",
+                                                   via + "<listOfCompartments>")
+        model = libsbml.readSBMLFromString(text).getModel()
+        assert {"r", "V"} <= ode.varying_in_time(model), rule
+    model = libsbml.readSBMLFromString(_cell("false", _rule(_TIMES_30))).getModel()
+    assert "V" not in ode.varying_in_time(model)
 
 
 def test_the_sens_path_converts_an_amount_by_the_size_a_constant_rule_gives(tmp_path):
