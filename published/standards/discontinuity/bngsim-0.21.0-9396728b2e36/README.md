@@ -1,6 +1,6 @@
 # discontinuity
 
-bngsim's discontinuity suite: switches and events against exact answers. BNGsim 0.20.0 (ffa0ddc5ec43), AMICI 1.3.0, suite v0.20.0 (`ffa0ddc5ec43`).
+bngsim's discontinuity suite: switches and events against exact answers. BNGsim 0.21.0 (9396728b2e36), AMICI 1.3.0, suite v0.20.0 (`ffa0ddc5ec43`).
 
 **Named selection:** amici: every case except many_switches_3000. AMICI's build of this 3,000-switch model did not finish within the four-hour build budget; bngsim's two points are included and both are right.
 
