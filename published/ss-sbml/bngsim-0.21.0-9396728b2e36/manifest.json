@@ -1,0 +1,701 @@
+{
+ "schema": 1,
+ "suite": "ss-sbml",
+ "capabilities": [
+  "steady_state"
+ ],
+ "published": "2026-12-23T23:44:08Z",
+ "bngsim": {
+  "version": "0.21.0",
+  "build_commit": "9396728b2e36",
+  "features": {
+   "antimony": true,
+   "antimony_import": true,
+   "bngl": true,
+   "codegen": true,
+   "cross_compartment_sensitivities": true,
+   "effective_ic_sensitivity": true,
+   "event_sensitivities": true,
+   "klu": true,
+   "lapack_dense": false,
+   "libsbml": true,
+   "mir": true,
+   "nfsim": true,
+   "output_sensitivities": true,
+   "per_species_atol": true,
+   "rulemonkey": true,
+   "sbml_import": true,
+   "sbml_psa": true,
+   "sbml_ssa": true,
+   "tracking_atol": true,
+   "vivarium": false
+  },
+  "codegen_compiler": {
+   "command": "x86_64-conda-linux-gnu-gcc",
+   "version": "x86_64-conda-linux-gnu-gcc (conda-forge gcc 15.3.0-7) 15.3.0"
+  }
+ },
+ "engines": {
+  "bionetgen": [
+   "2.9.6"
+  ],
+  "roadrunner": [
+   "2.12.0"
+  ],
+  "copasi": [
+   "4.49.313"
+  ],
+  "amici": [
+   "1.3.0"
+  ]
+ },
+ "node_type": "Intel(R) Xeon(R) CPU E5-2695 v4 @ 2.10GHz | x86_64 | Linux",
+ "partial": false,
+ "harness": {
+  "bench": [
+   "0.1.0"
+  ],
+  "parity_core": [
+   {
+    "commit": "9396728b2e3627d69e3d81224da89728d740ee16",
+    "ref": "v0.21.0",
+    "upstream": "lanl/bngsim"
+   }
+  ],
+  "source_commits": [
+   "de8bcaa9fd09ebe2bdbdd99d6e9ddd8def9fbfd7"
+  ]
+ },
+ "members": [
+  {
+   "position": 1,
+   "problem": "inflammation_rheumatoid_arthritis_baker2013",
+   "title": "Cytokine-mediated inflammation in rheumatoid arthritis",
+   "source": {
+    "repo": "sys-bio/temp-biomodels",
+    "commit": "6a09daf46af1bb89e4857436b623a7b8720863ad",
+    "path": "final/BIOMD0000000550/BIOMD0000000550_url.xml",
+    "sha256": "498b2c5f826214e6c9944eba1a2511792b8a927dc653c205201547acd5ad4d4c",
+    "format": "sbml"
+   },
+   "publications": [
+    {
+     "citation": "Baker M, Denman-Johnson S, Brook BS, Gaywood I, Owen MR (2013). Mathematical modelling of cytokine-mediated inflammation in rheumatoid arthritis. Math Med Biol 30:311-337.",
+     "doi": "10.1093/imammb/dqs026"
+    }
+   ],
+   "verification": {
+    "kind": "author_file",
+    "evidence": "BioModels BIOMD0000000550: its curation figure and curation notes (final/BIOMD0000000550/curation_notes.txt at the pinned commit): 'Representation of bifurcation diagram Figure 3a in paper. [...] The region where ~7.5 < alpha2 < ~15.5 describes this ability.'",
+    "check": "BioModels curation: the curators drew the bifurcation diagram of Fig. 3a of the paper from this file, bistable for about 7.5 < alpha2 < 15.5 (alpha2 is parameter_2)",
+    "result": "curated; the curation figure reproduces Fig. 3a"
+   },
+   "size": {
+    "species": 2,
+    "reactions": 0
+   }
+  },
+  {
+   "position": 2,
+   "problem": "negative_feedback_homeostasis_tyson2003",
+   "title": "Negative feedback: homeostasis (sniffers, buzzers, toggles and blinkers)",
+   "source": {
+    "repo": "sys-bio/temp-biomodels",
+    "commit": "6a09daf46af1bb89e4857436b623a7b8720863ad",
+    "path": "final/BIOMD0000000309/BIOMD0000000309_url.xml",
+    "sha256": "4ca87089fcbf3dcfd655af8d7413651f4f51ab00f1604ca8c14553886732bb49",
+    "format": "sbml"
+   },
+   "publications": [
+    {
+     "citation": "Tyson JJ, Chen KC, Novak B (2003). Sniffers, buzzers, toggles and blinkers: dynamics of regulatory and signaling pathways in the cell. Curr Opin Cell Biol 15:221-231.",
+     "doi": "10.1016/s0955-0674(03)00017-6"
+    }
+   ],
+   "verification": {
+    "kind": "author_file",
+    "evidence": "BioModels BIOMD0000000309: its curation figure and curation notes (final/BIOMD0000000309/curation_notes.txt at the pinned commit): 'Steady state concentration of R for varying values of S as in figure 1g. The plot was generated performing a parameter scan with steady state analysis in Copasi 4.6.'",
+    "check": "BioModels curation: the curators reproduced the steady-state response of R to S of Fig. 1g of the paper from this file, a COPASI 4.6 parameter scan with steady-state analysis",
+    "result": "curated; the curation figure reproduces Fig. 1g"
+   },
+   "size": {
+    "species": 4,
+    "reactions": 4
+   }
+  },
+  {
+   "position": 3,
+   "problem": "mutual_activation_switch_tyson2003",
+   "title": "Mutual activation: a one-way switch (sniffers, buzzers, toggles and blinkers)",
+   "source": {
+    "repo": "sys-bio/temp-biomodels",
+    "commit": "6a09daf46af1bb89e4857436b623a7b8720863ad",
+    "path": "final/BIOMD0000000311/BIOMD0000000311_url.xml",
+    "sha256": "5d9680d4cf829783cff525f859b6a9da80b412db80402a73a26ab690fbb9a6db",
+    "format": "sbml"
+   },
+   "publications": [
+    {
+     "citation": "Tyson JJ, Chen KC, Novak B (2003). Sniffers, buzzers, toggles and blinkers: dynamics of regulatory and signaling pathways in the cell. Curr Opin Cell Biol 15:221-231.",
+     "doi": "10.1016/s0955-0674(03)00017-6"
+    }
+   ],
+   "verification": {
+    "kind": "author_file",
+    "evidence": "BioModels BIOMD0000000311: its curation figure and curation notes (final/BIOMD0000000311/curation_notes.txt at the pinned commit): 'Bifurcation diagram showing the stable (thick line) and instable (thin line) of R for varying values of S, as in figure 1 e of the original publication. The diagram was produced using auto with XPP and the BioModels.net xpp converter.'",
+    "check": "BioModels curation: the curators drew the bifurcation diagram of R against S of Fig. 1e of the paper from this file (AUTO in XPP), stable and unstable branches",
+    "result": "curated; the curation figure reproduces Fig. 1e"
+   },
+   "size": {
+    "species": 4,
+    "reactions": 5
+   }
+  },
+  {
+   "position": 4,
+   "problem": "mutual_inhibition_toggle_switch_tyson2003",
+   "title": "Mutual inhibition: a toggle switch (sniffers, buzzers, toggles and blinkers)",
+   "source": {
+    "repo": "sys-bio/temp-biomodels",
+    "commit": "6a09daf46af1bb89e4857436b623a7b8720863ad",
+    "path": "final/BIOMD0000000310/BIOMD0000000310_url.xml",
+    "sha256": "60d38e2e4376ded83abb2ea697daf4e0661442d6ff14e1d7e5468df93e93c0f7",
+    "format": "sbml"
+   },
+   "publications": [
+    {
+     "citation": "Tyson JJ, Chen KC, Novak B (2003). Sniffers, buzzers, toggles and blinkers: dynamics of regulatory and signaling pathways in the cell. Curr Opin Cell Biol 15:221-231.",
+     "doi": "10.1016/s0955-0674(03)00017-6"
+    }
+   ],
+   "verification": {
+    "kind": "author_file",
+    "evidence": "BioModels BIOMD0000000310: its curation figure and curation notes (final/BIOMD0000000310/curation_notes.txt at the pinned commit): 'Bifurcation diagram showing the stable (thick line) and instable (thin line) steady state concentrations of R with varying concentrations of S as in fig 1f of the original publication. The diagram was created using the Auto2000 frontend created by Frank Bergman for Systems Biology Workbench.'",
+    "check": "BioModels curation: the curators drew the bifurcation diagram of R against S of Fig. 1f of the paper from this file (AUTO2000), stable and unstable branches",
+    "result": "curated; the curation figure reproduces Fig. 1f"
+   },
+   "size": {
+    "species": 4,
+    "reactions": 6
+   }
+  },
+  {
+   "position": 5,
+   "problem": "mapk_double_phosphorylation_ordered_markevich2004",
+   "title": "Bistability from multisite phosphorylation: MAPK double phosphorylation, ordered Michaelis-Menten form",
+   "source": {
+    "repo": "sys-bio/temp-biomodels",
+    "commit": "6a09daf46af1bb89e4857436b623a7b8720863ad",
+    "path": "final/BIOMD0000000027/BIOMD0000000027_url.xml",
+    "sha256": "555373de7ab7fee7ca5891998403c8c53fbba5a906d274306e7e5e91d551bf2b",
+    "format": "sbml"
+   },
+   "publications": [
+    {
+     "citation": "Markevich NI, Hoek JB, Kholodenko BN (2004). Signaling switches and bistability arising from multisite phosphorylation in protein kinase cascades. J Cell Biol 164:353-359.",
+     "doi": "10.1083/jcb.200308060"
+    }
+   ],
+   "verification": {
+    "kind": "author_file",
+    "evidence": "BioModels BIOMD0000000027: its curation figure and curation notes (final/BIOMD0000000027/curation_notes.txt at the pinned commit): 'Reproduction of figure 3 from the original publication using Copasi 4.6. To calculate all steady states a parameter scan was performed over the initial concentrations of MAPKK and M, with the sum of the initial concentrations of Mpp and M being held constant at 500 nM. For MAPKK the scanned range was from 0 to 100 with 100 intervals, for M from 450 to 100 with 5 intervals.'",
+    "check": "BioModels curation: the curators reproduced Fig. 3 of the paper from this file in COPASI 4.6, scanning MAPKK from 0 to 100 nM with M + Mpp held at 500 nM",
+    "result": "curated; the curation figure reproduces Fig. 3"
+   },
+   "size": {
+    "species": 5,
+    "reactions": 4
+   }
+  },
+  {
+   "position": 6,
+   "problem": "mapk_double_phosphorylation_two_kinases_markevich2004",
+   "title": "Bistability from multisite phosphorylation: MAPK double phosphorylation by two MAPKKs, ordered Michaelis-Menten form",
+   "source": {
+    "repo": "sys-bio/temp-biomodels",
+    "commit": "6a09daf46af1bb89e4857436b623a7b8720863ad",
+    "path": "final/BIOMD0000000031/BIOMD0000000031_url.xml",
+    "sha256": "7d65a6c78b4189d2df5a7973a842b51f45b4675eee41349d6cd44fb638997685",
+    "format": "sbml"
+   },
+   "publications": [
+    {
+     "citation": "Markevich NI, Hoek JB, Kholodenko BN (2004). Signaling switches and bistability arising from multisite phosphorylation in protein kinase cascades. J Cell Biol 164:353-359.",
+     "doi": "10.1083/jcb.200308060"
+    }
+   ],
+   "verification": {
+    "kind": "author_file",
+    "evidence": "BioModels BIOMD0000000031: its curation figure and curation notes (final/BIOMD0000000031/curation_notes.txt at the pinned commit): 'Steady state behavior of the model for varying concentrations of MAPKK2 and MAPKK1, as in supplementary figure 9 of the article. Each curve is calculated for a different initial concentration of MAPKK1. A parameter scan to determine the steady states at different parameter values was performed using Copasi 4.6.'",
+    "check": "BioModels curation: the curators reproduced supplementary Fig. 9B of the paper from this file in COPASI 4.6, steady-state MPP against MAPKK2 from 0 to 5 nM at MAPKK1 = 100, 200 and 300 nM",
+    "result": "curated; the curation figure reproduces supplementary Fig. 9B"
+   },
+   "size": {
+    "species": 6,
+    "reactions": 4
+   }
+  },
+  {
+   "position": 7,
+   "problem": "embryonic_stem_cell_switch_chickarmane2006",
+   "title": "Transcriptional dynamics of the embryonic stem cell switch (irreversible switch)",
+   "source": {
+    "repo": "sys-bio/temp-biomodels",
+    "commit": "6a09daf46af1bb89e4857436b623a7b8720863ad",
+    "path": "final/BIOMD0000000204/BIOMD0000000204_url.xml",
+    "sha256": "75e5dc671e271d749387e7066e16a5692e0c575519b057b55e6eb0a53a799586",
+    "format": "sbml"
+   },
+   "publications": [
+    {
+     "citation": "Chickarmane V, Troein C, Nuber UA, Sauro HM, Peterson C (2006). Transcriptional dynamics of the embryonic stem cell switch. PLoS Comput Biol 2:e123.",
+     "doi": "10.1371/journal.pcbi.0020123"
+    }
+   ],
+   "verification": {
+    "kind": "author_file",
+    "evidence": "BioModels BIOMD0000000204: its curation figure and curation notes (final/BIOMD0000000204/curation_notes.txt at the pinned commit): 'The figures 10 and 11 of the original paper is reproduced. The stable steady state behavior of the OCT4-SOX2 and NANOG concentration levels as functions of the a) Signal A+ (Figure 10 of the paper) and b) Signal B_ (Figure 11 of the paper) is reproduced.'",
+    "check": "BioModels curation: the curators reproduced the stable steady states of OCT4-SOX2 and NANOG against the signal A+ (Fig. 10 of the paper) and B- (Fig. 11) from this file",
+    "result": "curated; the curation figure reproduces Figs. 10 and 11"
+   },
+   "size": {
+    "species": 12,
+    "reactions": 10
+   }
+  },
+  {
+   "position": 8,
+   "problem": "mapk_double_phosphorylation_random_markevich2004",
+   "title": "Bistability from multisite phosphorylation: MAPK double phosphorylation, random elementary-step form",
+   "source": {
+    "repo": "sys-bio/temp-biomodels",
+    "commit": "6a09daf46af1bb89e4857436b623a7b8720863ad",
+    "path": "final/BIOMD0000000028/BIOMD0000000028_url.xml",
+    "sha256": "4b043fc91b4c688e4caf779ba736eb4a8a0b9e5acdbdce7278433750b5ec8e0b",
+    "format": "sbml"
+   },
+   "publications": [
+    {
+     "citation": "Markevich NI, Hoek JB, Kholodenko BN (2004). Signaling switches and bistability arising from multisite phosphorylation in protein kinase cascades. J Cell Biol 164:353-359.",
+     "doi": "10.1083/jcb.200308060"
+    }
+   ],
+   "verification": {
+    "kind": "author_file",
+    "evidence": "BioModels BIOMD0000000028: its curation figure and curation notes (final/BIOMD0000000028/curation_notes.txt at the pinned commit): 'Reproduction of figure 5 from the original publication using Copasi 4.6. The total concentration of ERK was 1000 nM, the one of MKP 180 nM. To obtain all steady states, two parameter scan were performed. One over the initial concentration of MEK from 300 to 400 nM with 100 intervals, and one over the initial concentration of ERK from 100 to 600 nM with 10 intervals. To assure the total concentration of ERK was 1000, ERKpp was set by the initial condition: 1000 - ERK(t=0).'",
+    "check": "BioModels curation: the curators reproduced Fig. 5 of the paper from this file in COPASI 4.6, scanning the initial MEK from 300 to 400 nM with ERK total 1000 nM and MKP 180 nM",
+    "result": "curated; the curation figure reproduces Fig. 5"
+   },
+   "size": {
+    "species": 16,
+    "reactions": 17
+   }
+  },
+  {
+   "position": 9,
+   "problem": "histone_h4_acetylation_motifs_blasi2016",
+   "title": "Combinatorial histone H4 acetylation patterns generated by motif-specific reactions",
+   "source": {
+    "repo": "Benchmarking-Initiative/Benchmark-Models-PEtab",
+    "commit": "4d2085084b289f6215a95475b1ee639fd7d42283",
+    "path": "Benchmark-Models/Blasi_CellSystems2016/model_Blasi_CellSystems2016.xml",
+    "sha256": "f9469a2b49524f5f7d3ab0fbe43f7d8cd89c30a15915e9cc99a7be32918ee9df",
+    "format": "sbml"
+   },
+   "publications": [
+    {
+     "citation": "Blasi T, Feller C, Feigelman J, Hasenauer J, Imhof A, Theis FJ, Becker PB, Marr C (2016). Combinatorial histone acetylation patterns are generated by motif-specific reactions. Cell Syst 2:49-58.",
+     "doi": "10.1016/j.cels.2016.01.002"
+    }
+   ],
+   "verification": {
+    "kind": "author_file",
+    "evidence": "PEtab benchmark problem Blasi_CellSystems2016 at Benchmark-Models-PEtab 4d20850: measurementData_Blasi_CellSystems2016.tsv (252 measurements, all at t = inf, one condition) and parameters_Blasi_CellSystems2016.tsv (nominal values, the authors fit)",
+    "check": "the PEtab benchmark collection holds the authors problem: this model, fit to 252 steady-state measurements (all at t = inf), at the nominal parameters of its parameter table; AMICI checks its gradient on the problem in its CI (proposal \u00a72.4)",
+    "result": "benchmark problem at its pinned commit; no numeric tolerance on the fit is stated"
+   },
+   "size": {
+    "species": 16,
+    "reactions": 32
+   }
+  },
+  {
+   "position": 10,
+   "problem": "carbohydrate_flux_oxidative_stress_ralser2007",
+   "title": "Dynamic rerouting of the carbohydrate flux under oxidative stress (glycolysis and pentose phosphate pathway)",
+   "source": {
+    "repo": "sys-bio/temp-biomodels",
+    "commit": "6a09daf46af1bb89e4857436b623a7b8720863ad",
+    "path": "final/BIOMD0000000247/BIOMD0000000247_url.xml",
+    "sha256": "9f1e5e655540d7d3fde9d023235478ef85f351a3490e2d678d60edb3d9b0fa57",
+    "format": "sbml"
+   },
+   "publications": [
+    {
+     "citation": "Ralser M, Wamelink MM, Kowald A, Gerisch B, Heeren G, Struys EA, Klipp E, Jakobs C, Breitenbach M, Lehrach H, Krobitsch S (2007). Dynamic rerouting of the carbohydrate flux is key to counteracting oxidative stress. J Biol 6:10.",
+     "doi": "10.1186/jbiol61"
+    }
+   ],
+   "verification": {
+    "kind": "author_file",
+    "evidence": "BioModels BIOMD0000000247: its curation figure and curation notes (final/BIOMD0000000247/curation_notes.txt at the pinned commit): 'Reproduction of figure 5 a of the original publication. Parameter scans over k_rel_TPI and k_rel_GAPDH with a subsequent steady state analysis were performed using Copasi 4.5.31.'",
+    "check": "BioModels curation: the curators reproduced Fig. 5a of the paper from this file in COPASI 4.5.31, steady states over the relative TPI and GAPDH activities (k_rel_TPI, k_rel_GAPDH)",
+    "result": "curated; the curation figure reproduces Fig. 5a"
+   },
+   "size": {
+    "species": 31,
+    "reactions": 25
+   }
+  }
+ ],
+ "jobs": [
+  {
+   "job_id": "steady_state/inflammation_rheumatoid_arthritis_baker2013/bngsim-vs-run_network-roadrunner-copasi-amici-amici_newton-amici_newton_only/amici-direct/correctness",
+   "problem": "inflammation_rheumatoid_arthritis_baker2013",
+   "kind": "correctness",
+   "outcome": "REFERENCE_FAILED",
+   "file": "jobs/steady_state/inflammation_rheumatoid_arthritis_baker2013/bngsim-vs-run_network-roadrunner-copasi-amici-amici_newton-amici_newton_only/amici-direct/correctness.json"
+  },
+  {
+   "job_id": "steady_state/inflammation_rheumatoid_arthritis_baker2013/bngsim-vs-run_network-roadrunner-copasi-amici/integration/correctness",
+   "problem": "inflammation_rheumatoid_arthritis_baker2013",
+   "kind": "correctness",
+   "outcome": "PASS",
+   "file": "jobs/steady_state/inflammation_rheumatoid_arthritis_baker2013/bngsim-vs-run_network-roadrunner-copasi-amici/integration/correctness.json"
+  },
+  {
+   "job_id": "steady_state/inflammation_rheumatoid_arthritis_baker2013/bngsim-vs-run_network-roadrunner-copasi-amici-amici_newton-amici_newton_only/amici-direct/timing",
+   "problem": "inflammation_rheumatoid_arthritis_baker2013",
+   "kind": "timing",
+   "outcome": "PASS",
+   "file": "jobs/steady_state/inflammation_rheumatoid_arthritis_baker2013/bngsim-vs-run_network-roadrunner-copasi-amici-amici_newton-amici_newton_only/amici-direct/timing.json"
+  },
+  {
+   "job_id": "steady_state/inflammation_rheumatoid_arthritis_baker2013/bngsim-vs-run_network-roadrunner-copasi-amici/integration/timing",
+   "problem": "inflammation_rheumatoid_arthritis_baker2013",
+   "kind": "timing",
+   "outcome": "PASS",
+   "file": "jobs/steady_state/inflammation_rheumatoid_arthritis_baker2013/bngsim-vs-run_network-roadrunner-copasi-amici/integration/timing.json"
+  },
+  {
+   "job_id": "steady_state/negative_feedback_homeostasis_tyson2003/bngsim-vs-run_network-roadrunner-copasi-amici-amici_newton-amici_newton_only/amici-direct/correctness",
+   "problem": "negative_feedback_homeostasis_tyson2003",
+   "kind": "correctness",
+   "outcome": "PASS",
+   "file": "jobs/steady_state/negative_feedback_homeostasis_tyson2003/bngsim-vs-run_network-roadrunner-copasi-amici-amici_newton-amici_newton_only/amici-direct/correctness.json"
+  },
+  {
+   "job_id": "steady_state/negative_feedback_homeostasis_tyson2003/bngsim-vs-run_network-roadrunner-copasi-amici/integration/correctness",
+   "problem": "negative_feedback_homeostasis_tyson2003",
+   "kind": "correctness",
+   "outcome": "PASS",
+   "file": "jobs/steady_state/negative_feedback_homeostasis_tyson2003/bngsim-vs-run_network-roadrunner-copasi-amici/integration/correctness.json"
+  },
+  {
+   "job_id": "steady_state/negative_feedback_homeostasis_tyson2003/bngsim-vs-run_network-roadrunner-copasi-amici-amici_newton-amici_newton_only/amici-direct/timing",
+   "problem": "negative_feedback_homeostasis_tyson2003",
+   "kind": "timing",
+   "outcome": "PASS",
+   "file": "jobs/steady_state/negative_feedback_homeostasis_tyson2003/bngsim-vs-run_network-roadrunner-copasi-amici-amici_newton-amici_newton_only/amici-direct/timing.json"
+  },
+  {
+   "job_id": "steady_state/negative_feedback_homeostasis_tyson2003/bngsim-vs-run_network-roadrunner-copasi-amici/integration/timing",
+   "problem": "negative_feedback_homeostasis_tyson2003",
+   "kind": "timing",
+   "outcome": "PASS",
+   "file": "jobs/steady_state/negative_feedback_homeostasis_tyson2003/bngsim-vs-run_network-roadrunner-copasi-amici/integration/timing.json"
+  },
+  {
+   "job_id": "steady_state/mutual_activation_switch_tyson2003/bngsim-vs-run_network-roadrunner-copasi-amici-amici_newton-amici_newton_only/amici-direct/correctness",
+   "problem": "mutual_activation_switch_tyson2003",
+   "kind": "correctness",
+   "outcome": "REFERENCE_FAILED",
+   "file": "jobs/steady_state/mutual_activation_switch_tyson2003/bngsim-vs-run_network-roadrunner-copasi-amici-amici_newton-amici_newton_only/amici-direct/correctness.json"
+  },
+  {
+   "job_id": "steady_state/mutual_activation_switch_tyson2003/bngsim-vs-run_network-roadrunner-copasi-amici/integration/correctness",
+   "problem": "mutual_activation_switch_tyson2003",
+   "kind": "correctness",
+   "outcome": "PASS",
+   "file": "jobs/steady_state/mutual_activation_switch_tyson2003/bngsim-vs-run_network-roadrunner-copasi-amici/integration/correctness.json"
+  },
+  {
+   "job_id": "steady_state/mutual_activation_switch_tyson2003/bngsim-vs-run_network-roadrunner-copasi-amici-amici_newton-amici_newton_only/amici-direct/timing",
+   "problem": "mutual_activation_switch_tyson2003",
+   "kind": "timing",
+   "outcome": "PASS",
+   "file": "jobs/steady_state/mutual_activation_switch_tyson2003/bngsim-vs-run_network-roadrunner-copasi-amici-amici_newton-amici_newton_only/amici-direct/timing.json"
+  },
+  {
+   "job_id": "steady_state/mutual_activation_switch_tyson2003/bngsim-vs-run_network-roadrunner-copasi-amici/integration/timing",
+   "problem": "mutual_activation_switch_tyson2003",
+   "kind": "timing",
+   "outcome": "PASS",
+   "file": "jobs/steady_state/mutual_activation_switch_tyson2003/bngsim-vs-run_network-roadrunner-copasi-amici/integration/timing.json"
+  },
+  {
+   "job_id": "steady_state/mutual_inhibition_toggle_switch_tyson2003/bngsim-vs-run_network-roadrunner-copasi-amici-amici_newton-amici_newton_only/amici-direct/correctness",
+   "problem": "mutual_inhibition_toggle_switch_tyson2003",
+   "kind": "correctness",
+   "outcome": "REFERENCE_FAILED",
+   "file": "jobs/steady_state/mutual_inhibition_toggle_switch_tyson2003/bngsim-vs-run_network-roadrunner-copasi-amici-amici_newton-amici_newton_only/amici-direct/correctness.json"
+  },
+  {
+   "job_id": "steady_state/mutual_inhibition_toggle_switch_tyson2003/bngsim-vs-run_network-roadrunner-copasi-amici/integration/correctness",
+   "problem": "mutual_inhibition_toggle_switch_tyson2003",
+   "kind": "correctness",
+   "outcome": "PASS",
+   "file": "jobs/steady_state/mutual_inhibition_toggle_switch_tyson2003/bngsim-vs-run_network-roadrunner-copasi-amici/integration/correctness.json"
+  },
+  {
+   "job_id": "steady_state/mutual_inhibition_toggle_switch_tyson2003/bngsim-vs-run_network-roadrunner-copasi-amici-amici_newton-amici_newton_only/amici-direct/timing",
+   "problem": "mutual_inhibition_toggle_switch_tyson2003",
+   "kind": "timing",
+   "outcome": "PASS",
+   "file": "jobs/steady_state/mutual_inhibition_toggle_switch_tyson2003/bngsim-vs-run_network-roadrunner-copasi-amici-amici_newton-amici_newton_only/amici-direct/timing.json"
+  },
+  {
+   "job_id": "steady_state/mutual_inhibition_toggle_switch_tyson2003/bngsim-vs-run_network-roadrunner-copasi-amici/integration/timing",
+   "problem": "mutual_inhibition_toggle_switch_tyson2003",
+   "kind": "timing",
+   "outcome": "PASS",
+   "file": "jobs/steady_state/mutual_inhibition_toggle_switch_tyson2003/bngsim-vs-run_network-roadrunner-copasi-amici/integration/timing.json"
+  },
+  {
+   "job_id": "steady_state/mapk_double_phosphorylation_ordered_markevich2004/bngsim-vs-run_network-roadrunner-copasi-amici-amici_newton-amici_newton_only/amici-direct/correctness",
+   "problem": "mapk_double_phosphorylation_ordered_markevich2004",
+   "kind": "correctness",
+   "outcome": "REFERENCE_FAILED",
+   "file": "jobs/steady_state/mapk_double_phosphorylation_ordered_markevich2004/bngsim-vs-run_network-roadrunner-copasi-amici-amici_newton-amici_newton_only/amici-direct/correctness.json"
+  },
+  {
+   "job_id": "steady_state/mapk_double_phosphorylation_ordered_markevich2004/bngsim-vs-run_network-roadrunner-copasi-amici/integration/correctness",
+   "problem": "mapk_double_phosphorylation_ordered_markevich2004",
+   "kind": "correctness",
+   "outcome": "PASS",
+   "file": "jobs/steady_state/mapk_double_phosphorylation_ordered_markevich2004/bngsim-vs-run_network-roadrunner-copasi-amici/integration/correctness.json"
+  },
+  {
+   "job_id": "steady_state/mapk_double_phosphorylation_ordered_markevich2004/bngsim-vs-run_network-roadrunner-copasi-amici-amici_newton-amici_newton_only/amici-direct/timing",
+   "problem": "mapk_double_phosphorylation_ordered_markevich2004",
+   "kind": "timing",
+   "outcome": "PASS",
+   "file": "jobs/steady_state/mapk_double_phosphorylation_ordered_markevich2004/bngsim-vs-run_network-roadrunner-copasi-amici-amici_newton-amici_newton_only/amici-direct/timing.json"
+  },
+  {
+   "job_id": "steady_state/mapk_double_phosphorylation_ordered_markevich2004/bngsim-vs-run_network-roadrunner-copasi-amici/integration/timing",
+   "problem": "mapk_double_phosphorylation_ordered_markevich2004",
+   "kind": "timing",
+   "outcome": "PASS",
+   "file": "jobs/steady_state/mapk_double_phosphorylation_ordered_markevich2004/bngsim-vs-run_network-roadrunner-copasi-amici/integration/timing.json"
+  },
+  {
+   "job_id": "steady_state/mapk_double_phosphorylation_two_kinases_markevich2004/bngsim-vs-run_network-roadrunner-copasi-amici-amici_newton-amici_newton_only/amici-direct/correctness",
+   "problem": "mapk_double_phosphorylation_two_kinases_markevich2004",
+   "kind": "correctness",
+   "outcome": "REFERENCE_FAILED",
+   "file": "jobs/steady_state/mapk_double_phosphorylation_two_kinases_markevich2004/bngsim-vs-run_network-roadrunner-copasi-amici-amici_newton-amici_newton_only/amici-direct/correctness.json"
+  },
+  {
+   "job_id": "steady_state/mapk_double_phosphorylation_two_kinases_markevich2004/bngsim-vs-run_network-roadrunner-copasi-amici/integration/correctness",
+   "problem": "mapk_double_phosphorylation_two_kinases_markevich2004",
+   "kind": "correctness",
+   "outcome": "PASS",
+   "file": "jobs/steady_state/mapk_double_phosphorylation_two_kinases_markevich2004/bngsim-vs-run_network-roadrunner-copasi-amici/integration/correctness.json"
+  },
+  {
+   "job_id": "steady_state/mapk_double_phosphorylation_two_kinases_markevich2004/bngsim-vs-run_network-roadrunner-copasi-amici-amici_newton-amici_newton_only/amici-direct/timing",
+   "problem": "mapk_double_phosphorylation_two_kinases_markevich2004",
+   "kind": "timing",
+   "outcome": "PASS",
+   "file": "jobs/steady_state/mapk_double_phosphorylation_two_kinases_markevich2004/bngsim-vs-run_network-roadrunner-copasi-amici-amici_newton-amici_newton_only/amici-direct/timing.json"
+  },
+  {
+   "job_id": "steady_state/mapk_double_phosphorylation_two_kinases_markevich2004/bngsim-vs-run_network-roadrunner-copasi-amici/integration/timing",
+   "problem": "mapk_double_phosphorylation_two_kinases_markevich2004",
+   "kind": "timing",
+   "outcome": "PASS",
+   "file": "jobs/steady_state/mapk_double_phosphorylation_two_kinases_markevich2004/bngsim-vs-run_network-roadrunner-copasi-amici/integration/timing.json"
+  },
+  {
+   "job_id": "steady_state/embryonic_stem_cell_switch_chickarmane2006/bngsim-vs-run_network-roadrunner-copasi-amici-amici_newton-amici_newton_only/amici-direct/correctness",
+   "problem": "embryonic_stem_cell_switch_chickarmane2006",
+   "kind": "correctness",
+   "outcome": "REFERENCE_FAILED",
+   "file": "jobs/steady_state/embryonic_stem_cell_switch_chickarmane2006/bngsim-vs-run_network-roadrunner-copasi-amici-amici_newton-amici_newton_only/amici-direct/correctness.json"
+  },
+  {
+   "job_id": "steady_state/embryonic_stem_cell_switch_chickarmane2006/bngsim-vs-run_network-roadrunner-copasi-amici/integration/correctness",
+   "problem": "embryonic_stem_cell_switch_chickarmane2006",
+   "kind": "correctness",
+   "outcome": "PASS",
+   "file": "jobs/steady_state/embryonic_stem_cell_switch_chickarmane2006/bngsim-vs-run_network-roadrunner-copasi-amici/integration/correctness.json"
+  },
+  {
+   "job_id": "steady_state/embryonic_stem_cell_switch_chickarmane2006/bngsim-vs-run_network-roadrunner-copasi-amici-amici_newton-amici_newton_only/amici-direct/timing",
+   "problem": "embryonic_stem_cell_switch_chickarmane2006",
+   "kind": "timing",
+   "outcome": "PASS",
+   "file": "jobs/steady_state/embryonic_stem_cell_switch_chickarmane2006/bngsim-vs-run_network-roadrunner-copasi-amici-amici_newton-amici_newton_only/amici-direct/timing.json"
+  },
+  {
+   "job_id": "steady_state/embryonic_stem_cell_switch_chickarmane2006/bngsim-vs-run_network-roadrunner-copasi-amici/integration/timing",
+   "problem": "embryonic_stem_cell_switch_chickarmane2006",
+   "kind": "timing",
+   "outcome": "PASS",
+   "file": "jobs/steady_state/embryonic_stem_cell_switch_chickarmane2006/bngsim-vs-run_network-roadrunner-copasi-amici/integration/timing.json"
+  },
+  {
+   "job_id": "steady_state/mapk_double_phosphorylation_random_markevich2004/bngsim-vs-run_network-roadrunner-copasi-amici-amici_newton-amici_newton_only/amici-direct/correctness",
+   "problem": "mapk_double_phosphorylation_random_markevich2004",
+   "kind": "correctness",
+   "outcome": "REFERENCE_FAILED",
+   "file": "jobs/steady_state/mapk_double_phosphorylation_random_markevich2004/bngsim-vs-run_network-roadrunner-copasi-amici-amici_newton-amici_newton_only/amici-direct/correctness.json"
+  },
+  {
+   "job_id": "steady_state/mapk_double_phosphorylation_random_markevich2004/bngsim-vs-run_network-roadrunner-copasi-amici/integration/correctness",
+   "problem": "mapk_double_phosphorylation_random_markevich2004",
+   "kind": "correctness",
+   "outcome": "PASS",
+   "file": "jobs/steady_state/mapk_double_phosphorylation_random_markevich2004/bngsim-vs-run_network-roadrunner-copasi-amici/integration/correctness.json"
+  },
+  {
+   "job_id": "steady_state/mapk_double_phosphorylation_random_markevich2004/bngsim-vs-run_network-roadrunner-copasi-amici-amici_newton-amici_newton_only/amici-direct/timing",
+   "problem": "mapk_double_phosphorylation_random_markevich2004",
+   "kind": "timing",
+   "outcome": "PASS",
+   "file": "jobs/steady_state/mapk_double_phosphorylation_random_markevich2004/bngsim-vs-run_network-roadrunner-copasi-amici-amici_newton-amici_newton_only/amici-direct/timing.json"
+  },
+  {
+   "job_id": "steady_state/mapk_double_phosphorylation_random_markevich2004/bngsim-vs-run_network-roadrunner-copasi-amici/integration/timing",
+   "problem": "mapk_double_phosphorylation_random_markevich2004",
+   "kind": "timing",
+   "outcome": "PASS",
+   "file": "jobs/steady_state/mapk_double_phosphorylation_random_markevich2004/bngsim-vs-run_network-roadrunner-copasi-amici/integration/timing.json"
+  },
+  {
+   "job_id": "steady_state/histone_h4_acetylation_motifs_blasi2016/bngsim-vs-run_network-roadrunner-copasi-amici-amici_newton-amici_newton_only/amici-direct/correctness",
+   "problem": "histone_h4_acetylation_motifs_blasi2016",
+   "kind": "correctness",
+   "outcome": "REFERENCE_FAILED",
+   "file": "jobs/steady_state/histone_h4_acetylation_motifs_blasi2016/bngsim-vs-run_network-roadrunner-copasi-amici-amici_newton-amici_newton_only/amici-direct/correctness.json"
+  },
+  {
+   "job_id": "steady_state/histone_h4_acetylation_motifs_blasi2016/bngsim-vs-run_network-roadrunner-copasi-amici/integration/correctness",
+   "problem": "histone_h4_acetylation_motifs_blasi2016",
+   "kind": "correctness",
+   "outcome": "PASS",
+   "file": "jobs/steady_state/histone_h4_acetylation_motifs_blasi2016/bngsim-vs-run_network-roadrunner-copasi-amici/integration/correctness.json"
+  },
+  {
+   "job_id": "steady_state/histone_h4_acetylation_motifs_blasi2016/bngsim-vs-run_network-roadrunner-copasi-amici-amici_newton-amici_newton_only/amici-direct/timing",
+   "problem": "histone_h4_acetylation_motifs_blasi2016",
+   "kind": "timing",
+   "outcome": "PASS",
+   "file": "jobs/steady_state/histone_h4_acetylation_motifs_blasi2016/bngsim-vs-run_network-roadrunner-copasi-amici-amici_newton-amici_newton_only/amici-direct/timing.json"
+  },
+  {
+   "job_id": "steady_state/histone_h4_acetylation_motifs_blasi2016/bngsim-vs-run_network-roadrunner-copasi-amici/integration/timing",
+   "problem": "histone_h4_acetylation_motifs_blasi2016",
+   "kind": "timing",
+   "outcome": "PASS",
+   "file": "jobs/steady_state/histone_h4_acetylation_motifs_blasi2016/bngsim-vs-run_network-roadrunner-copasi-amici/integration/timing.json"
+  },
+  {
+   "job_id": "steady_state/carbohydrate_flux_oxidative_stress_ralser2007/bngsim-vs-run_network-roadrunner-copasi-amici-amici_newton-amici_newton_only/amici-direct/correctness",
+   "problem": "carbohydrate_flux_oxidative_stress_ralser2007",
+   "kind": "correctness",
+   "outcome": "REFERENCE_FAILED",
+   "file": "jobs/steady_state/carbohydrate_flux_oxidative_stress_ralser2007/bngsim-vs-run_network-roadrunner-copasi-amici-amici_newton-amici_newton_only/amici-direct/correctness.json"
+  },
+  {
+   "job_id": "steady_state/carbohydrate_flux_oxidative_stress_ralser2007/bngsim-vs-run_network-roadrunner-copasi-amici/integration/correctness",
+   "problem": "carbohydrate_flux_oxidative_stress_ralser2007",
+   "kind": "correctness",
+   "outcome": "PASS",
+   "file": "jobs/steady_state/carbohydrate_flux_oxidative_stress_ralser2007/bngsim-vs-run_network-roadrunner-copasi-amici/integration/correctness.json"
+  },
+  {
+   "job_id": "steady_state/carbohydrate_flux_oxidative_stress_ralser2007/bngsim-vs-run_network-roadrunner-copasi-amici-amici_newton-amici_newton_only/amici-direct/timing",
+   "problem": "carbohydrate_flux_oxidative_stress_ralser2007",
+   "kind": "timing",
+   "outcome": "PASS",
+   "file": "jobs/steady_state/carbohydrate_flux_oxidative_stress_ralser2007/bngsim-vs-run_network-roadrunner-copasi-amici-amici_newton-amici_newton_only/amici-direct/timing.json"
+  },
+  {
+   "job_id": "steady_state/carbohydrate_flux_oxidative_stress_ralser2007/bngsim-vs-run_network-roadrunner-copasi-amici/integration/timing",
+   "problem": "carbohydrate_flux_oxidative_stress_ralser2007",
+   "kind": "timing",
+   "outcome": "PASS",
+   "file": "jobs/steady_state/carbohydrate_flux_oxidative_stress_ralser2007/bngsim-vs-run_network-roadrunner-copasi-amici/integration/timing.json"
+  }
+ ],
+ "trajectories": {
+  "in_snapshot": false,
+  "files": 0,
+  "total_bytes": 0,
+  "limit_bytes": 5000000
+ },
+ "files": {
+  "correctness": "correctness.csv",
+  "timing": "timing.csv",
+  "columns": "docs/published_format.md"
+ },
+ "release_run_cost": {
+  "read": "2026-12-23T23:42:42Z",
+  "how": "sacct, for every Slurm job the manifest records: node-hours and CPU-hours allocated (NNodes and AllocCPUS times ElapsedRaw) and CPU-hours used (TotalCPU of the job's steps), of allocations that have ended. A suite's or sweep's share of an array task is its jobs' share of the wall time the task's log gives its jobs; the chain and collect jobs are the driver's.",
+  "this_suite": {
+   "node_hours": 0.5,
+   "cpu_hours_allocated": 36.09,
+   "cpu_hours_used": 0.55
+  },
+  "all_suites": {
+   "total": {
+    "node_hours": 104.84,
+    "cpu_hours_allocated": 7548.38,
+    "cpu_hours_used": 270.8,
+    "allocations": 28
+   },
+   "phases": {
+    "chain": {
+     "node_hours": 0.15,
+     "cpu_hours_allocated": 10.94,
+     "cpu_hours_used": 0.07,
+     "allocations": 1
+    },
+    "collect": {
+     "node_hours": 0.01,
+     "cpu_hours_allocated": 0.96,
+     "cpu_hours_used": 0.04,
+     "allocations": 2
+    },
+    "collect-own": {
+     "node_hours": 0.01,
+     "cpu_hours_allocated": 0.56,
+     "cpu_hours_used": 0.02,
+     "allocations": 1
+    },
+    "correctness": {
+     "node_hours": 33.02,
+     "cpu_hours_allocated": 2377.42,
+     "cpu_hours_used": 201.33,
+     "allocations": 6
+    },
+    "own": {
+     "node_hours": 29.89,
+     "cpu_hours_allocated": 2151.92,
+     "cpu_hours_used": 10.45,
+     "allocations": 3
+    },
+    "timing": {
+     "node_hours": 41.76,
+     "cpu_hours_allocated": 3006.58,
+     "cpu_hours_used": 58.88,
+     "allocations": 15
+    }
+   }
+  },
+  "allocations_not_ended": 0,
+  "jobs_not_in_sacct": 0
+ }
+}

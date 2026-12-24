@@ -1,0 +1,919 @@
+{
+ "capability": "sens",
+ "engines": "bngsim-vs-amici-fd_roadrunner",
+ "environment": {
+  "amici": {
+   "version": "1.3.0"
+  },
+  "bionetgen": {
+   "fetched": true,
+   "sha256": "a3085ad30df037b1b117b8a82a7ff568c6b7112f281783755c4a0e29720bb648",
+   "version": "2.9.6"
+  },
+  "bng3": {
+   "version": "3.0.0a1"
+  },
+  "bngsim": {
+   "build_commit": "9396728b2e36",
+   "codegen_compiler": {
+    "command": "x86_64-conda-linux-gnu-gcc",
+    "version": "x86_64-conda-linux-gnu-gcc (conda-forge gcc 15.3.0-7) 15.3.0"
+   },
+   "features": {
+    "antimony": true,
+    "antimony_import": true,
+    "bngl": true,
+    "codegen": true,
+    "cross_compartment_sensitivities": true,
+    "effective_ic_sensitivity": true,
+    "event_sensitivities": true,
+    "klu": true,
+    "lapack_dense": false,
+    "libsbml": true,
+    "mir": true,
+    "nfsim": true,
+    "output_sensitivities": true,
+    "per_species_atol": true,
+    "rulemonkey": true,
+    "sbml_import": true,
+    "sbml_psa": true,
+    "sbml_ssa": true,
+    "tracking_atol": true,
+    "vivarium": false
+   },
+   "stale": false,
+   "version": "0.21.0"
+  },
+  "copasi": {
+   "basico": "0.93",
+   "version": "4.49.313"
+  },
+  "harness": {
+   "bench": "0.1.0",
+   "forced_env": {
+    "BNGSIM_CODEGEN_JIT": "cc",
+    "BNGSIM_CODEGEN_STRICT": "1"
+   },
+   "parity_core": {
+    "commit": "9396728b2e3627d69e3d81224da89728d740ee16",
+    "ref": "v0.21.0",
+    "upstream": "lanl/bngsim"
+   }
+  },
+  "harness_source": {
+   "commit": "de8bcaa9fd09ebe2bdbdd99d6e9ddd8def9fbfd7",
+   "dirty": false,
+   "source_sha256": "e957e1a9dc18aa91f32999d56ed49372b09cbe61747bf6ced1d0c1b5db1a18de"
+  },
+  "host": {
+   "boost": null,
+   "cpu_model": "Intel(R) Xeon(R) CPU E5-2695 v4 @ 2.10GHz",
+   "governor": "performance",
+   "logical_cpus": 72,
+   "machine": "x86_64",
+   "microcode": "0xb000038",
+   "no_turbo": "0",
+   "release": "4.18.0-553.184.1.el8_10.x86_64",
+   "system": "Linux",
+   "usable_cpus": 1
+  },
+  "loader": {
+   "glibc_version": "2.34",
+   "libstdcxx_version": "3.4.29",
+   "rpms": [
+    "9049801a0f9865ffbdb16835c2345c46c00b671582377ae7f7cf1a9a8798bfb5",
+    "c2396f89268ca7d21f0571bfd38ad33657b4a845e446d8662d41c432f1c194de"
+   ],
+   "swapped": true,
+   "tag": "rocky-9.5"
+  },
+  "nfsim": {
+   "bundled_with": "BioNetGen 2.9.6",
+   "path": "./.cache/bionetgen/BioNetGen-2.9.6/bin/NFsim",
+   "sha256": "156d4f7d581bf43c9cb2403ca9884776bf08f3babc2203c37c5d536b854e4a7e",
+   "version": "2.0.2"
+  },
+  "node_type": "Intel(R) Xeon(R) CPU E5-2695 v4 @ 2.10GHz | x86_64 | Linux",
+  "python": "3.12.16",
+  "python_bytecode": {
+   "packages": {
+    "COPASI": {
+     "compiled": 1,
+     "modules": 1
+    },
+    "amici": {
+     "compiled": 79,
+     "modules": 79
+    },
+    "basico": {
+     "compiled": 25,
+     "modules": 25
+    },
+    "bngsim": {
+     "compiled": 106,
+     "modules": 106
+    },
+    "numpy": {
+     "compiled": 407,
+     "modules": 407
+    },
+    "roadrunner": {
+     "compiled": 31,
+     "modules": 31
+    },
+    "scipy": {
+     "compiled": 988,
+     "modules": 988
+    },
+    "sympy": {
+     "compiled": 1532,
+     "modules": 1532
+    }
+   },
+   "pycache_prefix": null,
+   "writes": true
+  },
+  "roadrunner": {
+   "version": "2.12.0"
+  },
+  "text_encoding": "utf-8"
+ },
+ "job_id": "sens/jak2_stat5_dual_feedback_bachmann2011/bngsim-vs-amici-fd_roadrunner/auto/correctness",
+ "key": "09b84ef24a258daa9dc239b0ab4c6f6e1b0bfa21f1cb966887ca58a8df705f82",
+ "key_parts": {
+  "environment": {
+   "bionetgen": {
+    "sha256": "a3085ad30df037b1b117b8a82a7ff568c6b7112f281783755c4a0e29720bb648",
+    "version": "2.9.6"
+   },
+   "bngsim": {
+    "build_commit": "9396728b2e36",
+    "version": "0.21.0"
+   },
+   "harness": {
+    "bench": "0.1.0",
+    "forced_env": {
+     "BNGSIM_CODEGEN_JIT": "cc",
+     "BNGSIM_CODEGEN_STRICT": "1"
+    },
+    "parity_core": {
+     "commit": "9396728b2e3627d69e3d81224da89728d740ee16",
+     "ref": "v0.21.0",
+     "upstream": "lanl/bngsim"
+    }
+   }
+  },
+  "job": {
+   "definition": {
+    "harness": "sens/bngsim-vs-amici-fd_roadrunner/3",
+    "input": {
+     "format": "sbml",
+     "harness": "2"
+    },
+    "petab_sha256": {
+     "conditions": "d70bcbbf355afdcc304ded0948d0583ee2bcae99326e58bd1603acf4b98a7890",
+     "measurements": "e9ceb7b76e2d352b133359a6013da61048f236633c5eba2a1fe4eb14e2444fd5",
+     "observables": "54aea4be1e910e6c462b41d8e1551627271dc56a4c2b09d1356e0869c0c0c92d",
+     "parameters": "e723a6305743be9c84d03985065688eccb616ff92ecea63dffecf9a76305dcc4",
+     "yaml": "49443972f0c45231d190dbf7fcb73073624bb42331a7f4c524dd914fabb157da"
+    },
+    "protocol": {
+     "atol": 1e-10,
+     "fd_atol": 1e-12,
+     "fd_rtol": 1e-10,
+     "fd_step": 0.001,
+     "llh_reference": 418.40573341425295,
+     "parameters": [
+      "CISEqc",
+      "CISEqcOE",
+      "CISInh",
+      "CISRNADelay",
+      "CISRNATurn",
+      "CISTurn",
+      "EpoRActJAK2",
+      "EpoRCISInh",
+      "EpoRCISRemove",
+      "JAK2ActEpo",
+      "JAK2EpoRDeaSHP1",
+      "SHP1ActEpoR",
+      "SHP1Dea",
+      "SHP1ProOE",
+      "SOCS3Eqc",
+      "SOCS3EqcOE",
+      "SOCS3Inh",
+      "SOCS3RNADelay",
+      "SOCS3RNATurn",
+      "SOCS3Turn",
+      "STAT5ActEpoR",
+      "STAT5ActJAK2",
+      "STAT5Exp",
+      "STAT5Imp",
+      "init_EpoRJAK2",
+      "init_SHP1",
+      "init_STAT5"
+     ],
+     "preeq_max_time": 1000000.0,
+     "rtol": 1e-08
+    },
+    "reference_versions": {
+     "amici": "1.3.0",
+     "petab": "0.11.0",
+     "roadrunner": "2.12.0"
+    },
+    "setting": {
+     "codegen": "auto",
+     "configurations": {
+      "bngsim": {
+       "sensitivity_method": "staggered"
+      },
+      "bngsim_simultaneous": {
+       "sensitivity_method": "simultaneous"
+      }
+     },
+     "linear_solver": "auto"
+    },
+    "source_sha256": "cd7c0cead0b4b7d368b08c6b43e45d84042f799415dd47133e192ef364d18553",
+    "verdict": {
+     "fd_resolved": 0.1,
+     "floor_atol": 100.0,
+     "floor_rel": 0.001,
+     "gradient_tol": 0.001,
+     "llh_atol": 0.001,
+     "llh_rtol": 1e-06,
+     "metric": "semi-scaled column error/1",
+     "outcome_rule": 3,
+     "tol": 0.001
+    }
+   },
+   "id": "sens/jak2_stat5_dual_feedback_bachmann2011/bngsim-vs-amici-fd_roadrunner/auto/correctness"
+  }
+ },
+ "kind": "correctness",
+ "measurements": {
+  "bngsim": {
+   "analytic_sensitivity_rhs": true,
+   "atol": "ExactAtol (scalar, held exactly)",
+   "codegen_backend": "cc",
+   "codegen_seconds": 2.0822659530094825,
+   "cold_seconds": 3.706360227020923,
+   "gradient": [
+    1.7520902420314437e-06,
+    -1.740618408908603e-06,
+    1.3276794271933897e-12,
+    0.03157305929513399,
+    1.4714215347679273e-06,
+    0.21302296230944506,
+    -0.014099395120694247,
+    1.036034705984096e-09,
+    1.6752850557740428e-06,
+    -7.468907046567654e-09,
+    8.23712658747658e-06,
+    -110.85994996115588,
+    -0.02417202421968398,
+    2.0123443051229097e-05,
+    1.8223965557749297e-06,
+    9.288704106502621e-05,
+    -8.107484255150851e-07,
+    1.2788406880405467e-05,
+    0.08434452140170728,
+    2.7696284884208078e-09,
+    -8.222712777642555e-05,
+    0.0006639838496447226,
+    -0.03711671787543497,
+    0.03704031767326299,
+    -1.7214669448986982e-11,
+    7.622269494153655e-08,
+    -8.654798933819998e-07
+   ],
+   "gradient_magnitude": [
+    0.03817019959454128,
+    10.588491926943362,
+    6.950070227515316e-08,
+    1781.5819988218116,
+    8.214025729526358e-05,
+    15444.655878941034,
+    943.4730771568222,
+    1.119823838265361e-08,
+    0.031721476127538534,
+    0.0006171615622585107,
+    2.0611997731255935,
+    293119.50337449746,
+    9904.053731923812,
+    5.151208332392139,
+    0.06839575109073733,
+    43.14973695902125,
+    8.226270638962148,
+    15.328866557333233,
+    11429.722604639644,
+    2.4204456532766706e-08,
+    3.9564804680735715,
+    1561.6390206783578,
+    3169.427970895998,
+    10481.462379647312,
+    4.79351140417111e-09,
+    0.6901868675158523,
+    0.12754157927323037
+   ],
+   "input": "sbml (Model.from_sbml)",
+   "jacobian": "analytical",
+   "linear_solver": "dense",
+   "llh": 418.40572156435616,
+   "llh_without_log_jacobian": 240.14876335035927,
+   "load_seconds": 0.11531815095804632,
+   "sens_deriv_budget": {
+    "BNGSIM_SENS_DERIV_BUDGET_S": "inf"
+   },
+   "sensitivity_method": "staggered",
+   "sensitivity_rhs_decline": null,
+   "solve_seconds": 1.5033681659842841,
+   "solver_stats": {
+    "linear_solver": 0,
+    "n_dense_blas_factorizations": 0,
+    "n_err_test_fails": 4,
+    "n_jac_evals": 1768,
+    "n_jac_formations": 311,
+    "n_jac_rhs_evals": 0,
+    "n_nonlin_conv_fails": 0,
+    "n_nonlin_iters": 17624,
+    "n_rhs_evals": 35079,
+    "n_roundoff_steps": 0,
+    "n_sens_err_test_fails": 239,
+    "n_sens_nonlin_conv_fails": 11,
+    "n_steps": 17110,
+    "solves": 36,
+    "steady_state_reached": 0
+   },
+   "steady_solver_stats": null
+  },
+  "configurations": {
+   "bngsim_simultaneous": {
+    "max_error": 1.534976020903805e-05,
+    "max_error_observables": 1.534976020903805e-05,
+    "max_error_species": 9.736123542835209e-06,
+    "n_columns": 1215,
+    "n_failed": 0,
+    "n_floored": 523,
+    "n_judged": 1215,
+    "params_judged": [
+     "CISEqc",
+     "CISEqcOE",
+     "CISInh",
+     "CISRNADelay",
+     "CISRNATurn",
+     "CISTurn",
+     "EpoRActJAK2",
+     "EpoRCISInh",
+     "EpoRCISRemove",
+     "JAK2ActEpo",
+     "JAK2EpoRDeaSHP1",
+     "SHP1ActEpoR",
+     "SHP1Dea",
+     "SHP1ProOE",
+     "SOCS3Eqc",
+     "SOCS3EqcOE",
+     "SOCS3Inh",
+     "SOCS3RNADelay",
+     "SOCS3RNATurn",
+     "SOCS3Turn",
+     "STAT5ActEpoR",
+     "STAT5ActJAK2",
+     "STAT5Exp",
+     "STAT5Imp",
+     "init_EpoRJAK2",
+     "init_SHP1",
+     "init_STAT5"
+    ],
+    "passed": true,
+    "tol": 0.001,
+    "trajectory_max_err_over_peak": 2.338947441869434e-08,
+    "worst": {
+     "condition": "model1_data2",
+     "error": 1.534976020903805e-05,
+     "floored": true,
+     "output": "observable:observable_pSTAT5B_rel",
+     "parameter": "init_STAT5",
+     "time": 10.0
+    }
+   }
+  },
+  "coverage": {
+   "n_columns": 1215,
+   "n_judged": 692,
+   "n_significant": 692,
+   "unjudged": []
+  },
+  "engine_budget_seconds": 1800.0,
+  "network": {
+   "events": 0,
+   "species": 25,
+   "state_species": 25
+  },
+  "parameters": {
+   "excluded": {
+    "offset_CIS_actd": "not an SBML parameter (an observable, noise or condition-table parameter: it never reaches the state)",
+    "offset_CIS_cisoe": "not an SBML parameter (an observable, noise or condition-table parameter: it never reaches the state)",
+    "offset_CIS_long": "not an SBML parameter (an observable, noise or condition-table parameter: it never reaches the state)",
+    "offset_CIS_shp1oe": "not an SBML parameter (an observable, noise or condition-table parameter: it never reaches the state)",
+    "offset_CIS_socs3oe": "not an SBML parameter (an observable, noise or condition-table parameter: it never reaches the state)",
+    "offset_SOCS3_cisoe": "not an SBML parameter (an observable, noise or condition-table parameter: it never reaches the state)",
+    "offset_SOCS3_long": "not an SBML parameter (an observable, noise or condition-table parameter: it never reaches the state)",
+    "offset_SOCS3_socs3oe": "not an SBML parameter (an observable, noise or condition-table parameter: it never reaches the state)",
+    "offset_pEpoR_actd": "not an SBML parameter (an observable, noise or condition-table parameter: it never reaches the state)",
+    "offset_pEpoR_cisoe": "not an SBML parameter (an observable, noise or condition-table parameter: it never reaches the state)",
+    "offset_pEpoR_cisoe_pepor": "not an SBML parameter (an observable, noise or condition-table parameter: it never reaches the state)",
+    "offset_pEpoR_dr30": "not an SBML parameter (an observable, noise or condition-table parameter: it never reaches the state)",
+    "offset_pEpoR_dr7": "not an SBML parameter (an observable, noise or condition-table parameter: it never reaches the state)",
+    "offset_pEpoR_fine": "not an SBML parameter (an observable, noise or condition-table parameter: it never reaches the state)",
+    "offset_pEpoR_long": "not an SBML parameter (an observable, noise or condition-table parameter: it never reaches the state)",
+    "offset_pEpoR_shp1oe": "not an SBML parameter (an observable, noise or condition-table parameter: it never reaches the state)",
+    "offset_pEpoR_socs3oe": "not an SBML parameter (an observable, noise or condition-table parameter: it never reaches the state)",
+    "offset_pJAK2_actd": "not an SBML parameter (an observable, noise or condition-table parameter: it never reaches the state)",
+    "offset_pJAK2_cisoe": "not an SBML parameter (an observable, noise or condition-table parameter: it never reaches the state)",
+    "offset_pJAK2_dr30": "not an SBML parameter (an observable, noise or condition-table parameter: it never reaches the state)",
+    "offset_pJAK2_dr7": "not an SBML parameter (an observable, noise or condition-table parameter: it never reaches the state)",
+    "offset_pJAK2_fine": "not an SBML parameter (an observable, noise or condition-table parameter: it never reaches the state)",
+    "offset_pJAK2_long": "not an SBML parameter (an observable, noise or condition-table parameter: it never reaches the state)",
+    "offset_pJAK2_shp1oe": "not an SBML parameter (an observable, noise or condition-table parameter: it never reaches the state)",
+    "offset_pJAK2_socs3oe": "not an SBML parameter (an observable, noise or condition-table parameter: it never reaches the state)",
+    "offset_pSTAT5_actd": "not an SBML parameter (an observable, noise or condition-table parameter: it never reaches the state)",
+    "offset_pSTAT5_cisoe": "not an SBML parameter (an observable, noise or condition-table parameter: it never reaches the state)",
+    "offset_pSTAT5_conc": "not an SBML parameter (an observable, noise or condition-table parameter: it never reaches the state)",
+    "offset_pSTAT5_long": "not an SBML parameter (an observable, noise or condition-table parameter: it never reaches the state)",
+    "offset_pSTAT5_shp1oe": "not an SBML parameter (an observable, noise or condition-table parameter: it never reaches the state)",
+    "offset_pSTAT5_socs3oe": "not an SBML parameter (an observable, noise or condition-table parameter: it never reaches the state)",
+    "scale1_CIS_dr90": "not an SBML parameter (an observable, noise or condition-table parameter: it never reaches the state)",
+    "scale2_CIS_dr90": "not an SBML parameter (an observable, noise or condition-table parameter: it never reaches the state)",
+    "scale_CISRNA_foldA": "not an SBML parameter (an observable, noise or condition-table parameter: it never reaches the state)",
+    "scale_CISRNA_foldB": "not an SBML parameter (an observable, noise or condition-table parameter: it never reaches the state)",
+    "scale_CISRNA_foldC": "not an SBML parameter (an observable, noise or condition-table parameter: it never reaches the state)",
+    "scale_CIS_actd": "not an SBML parameter (an observable, noise or condition-table parameter: it never reaches the state)",
+    "scale_CIS_cisoe": "not an SBML parameter (an observable, noise or condition-table parameter: it never reaches the state)",
+    "scale_CIS_long": "not an SBML parameter (an observable, noise or condition-table parameter: it never reaches the state)",
+    "scale_CIS_shp1oe": "not an SBML parameter (an observable, noise or condition-table parameter: it never reaches the state)",
+    "scale_CIS_socs3oe": "not an SBML parameter (an observable, noise or condition-table parameter: it never reaches the state)",
+    "scale_SHP1_shp1oe": "not an SBML parameter (an observable, noise or condition-table parameter: it never reaches the state)",
+    "scale_SOCS3RNA_foldA": "not an SBML parameter (an observable, noise or condition-table parameter: it never reaches the state)",
+    "scale_SOCS3RNA_foldB": "not an SBML parameter (an observable, noise or condition-table parameter: it never reaches the state)",
+    "scale_SOCS3RNA_foldC": "not an SBML parameter (an observable, noise or condition-table parameter: it never reaches the state)",
+    "scale_SOCS3_cisoe": "not an SBML parameter (an observable, noise or condition-table parameter: it never reaches the state)",
+    "scale_SOCS3_long": "not an SBML parameter (an observable, noise or condition-table parameter: it never reaches the state)",
+    "scale_SOCS3_socs3oe": "not an SBML parameter (an observable, noise or condition-table parameter: it never reaches the state)",
+    "scale_pEpoR_actd": "not an SBML parameter (an observable, noise or condition-table parameter: it never reaches the state)",
+    "scale_pEpoR_cisoe": "not an SBML parameter (an observable, noise or condition-table parameter: it never reaches the state)",
+    "scale_pEpoR_cisoe_pepor": "not an SBML parameter (an observable, noise or condition-table parameter: it never reaches the state)",
+    "scale_pEpoR_dr30": "not an SBML parameter (an observable, noise or condition-table parameter: it never reaches the state)",
+    "scale_pEpoR_dr7": "not an SBML parameter (an observable, noise or condition-table parameter: it never reaches the state)",
+    "scale_pEpoR_fine": "not an SBML parameter (an observable, noise or condition-table parameter: it never reaches the state)",
+    "scale_pEpoR_long": "not an SBML parameter (an observable, noise or condition-table parameter: it never reaches the state)",
+    "scale_pEpoR_shp1oe": "not an SBML parameter (an observable, noise or condition-table parameter: it never reaches the state)",
+    "scale_pEpoR_socs3oe": "not an SBML parameter (an observable, noise or condition-table parameter: it never reaches the state)",
+    "scale_pJAK2_actd": "not an SBML parameter (an observable, noise or condition-table parameter: it never reaches the state)",
+    "scale_pJAK2_cisoe": "not an SBML parameter (an observable, noise or condition-table parameter: it never reaches the state)",
+    "scale_pJAK2_dr30": "not an SBML parameter (an observable, noise or condition-table parameter: it never reaches the state)",
+    "scale_pJAK2_dr7": "not an SBML parameter (an observable, noise or condition-table parameter: it never reaches the state)",
+    "scale_pJAK2_fine": "not an SBML parameter (an observable, noise or condition-table parameter: it never reaches the state)",
+    "scale_pJAK2_long": "not an SBML parameter (an observable, noise or condition-table parameter: it never reaches the state)",
+    "scale_pJAK2_shp1oe": "not an SBML parameter (an observable, noise or condition-table parameter: it never reaches the state)",
+    "scale_pJAK2_socs3oe": "not an SBML parameter (an observable, noise or condition-table parameter: it never reaches the state)",
+    "scale_pSTAT5_actd": "not an SBML parameter (an observable, noise or condition-table parameter: it never reaches the state)",
+    "scale_pSTAT5_cisoe": "not an SBML parameter (an observable, noise or condition-table parameter: it never reaches the state)",
+    "scale_pSTAT5_dr10": "not an SBML parameter (an observable, noise or condition-table parameter: it never reaches the state)",
+    "scale_pSTAT5_long": "not an SBML parameter (an observable, noise or condition-table parameter: it never reaches the state)",
+    "scale_pSTAT5_shp1oe": "not an SBML parameter (an observable, noise or condition-table parameter: it never reaches the state)",
+    "scale_pSTAT5_socs3oe": "not an SBML parameter (an observable, noise or condition-table parameter: it never reaches the state)",
+    "scale_tSTAT5_actd": "not an SBML parameter (an observable, noise or condition-table parameter: it never reaches the state)",
+    "scale_tSTAT5_long": "not an SBML parameter (an observable, noise or condition-table parameter: it never reaches the state)",
+    "scale_tSTAT5_shp1oe": "not an SBML parameter (an observable, noise or condition-table parameter: it never reaches the state)",
+    "sd_CIS_abs": "not an SBML parameter (an observable, noise or condition-table parameter: it never reaches the state)",
+    "sd_CIS_au": "not an SBML parameter (an observable, noise or condition-table parameter: it never reaches the state)",
+    "sd_JAK2EpoR_au": "not an SBML parameter (an observable, noise or condition-table parameter: it never reaches the state)",
+    "sd_RNA_fold": "not an SBML parameter (an observable, noise or condition-table parameter: it never reaches the state)",
+    "sd_SHP1_abs": "not an SBML parameter (an observable, noise or condition-table parameter: it never reaches the state)",
+    "sd_SHP1_au": "not an SBML parameter (an observable, noise or condition-table parameter: it never reaches the state)",
+    "sd_SOCS3_abs": "not an SBML parameter (an observable, noise or condition-table parameter: it never reaches the state)",
+    "sd_SOCS3_au": "not an SBML parameter (an observable, noise or condition-table parameter: it never reaches the state)",
+    "sd_STAT5_abs": "not an SBML parameter (an observable, noise or condition-table parameter: it never reaches the state)",
+    "sd_STAT5_au": "not an SBML parameter (an observable, noise or condition-table parameter: it never reaches the state)",
+    "sd_pSTAT5_rel": "not an SBML parameter (an observable, noise or condition-table parameter: it never reaches the state)",
+    "sd_pSTAT5_socs3oe": "not an SBML parameter (an observable, noise or condition-table parameter: it never reaches the state)"
+   },
+   "n": 27,
+   "names": [
+    "CISEqc",
+    "CISEqcOE",
+    "CISInh",
+    "CISRNADelay",
+    "CISRNATurn",
+    "CISTurn",
+    "EpoRActJAK2",
+    "EpoRCISInh",
+    "EpoRCISRemove",
+    "JAK2ActEpo",
+    "JAK2EpoRDeaSHP1",
+    "SHP1ActEpoR",
+    "SHP1Dea",
+    "SHP1ProOE",
+    "SOCS3Eqc",
+    "SOCS3EqcOE",
+    "SOCS3Inh",
+    "SOCS3RNADelay",
+    "SOCS3RNATurn",
+    "SOCS3Turn",
+    "STAT5ActEpoR",
+    "STAT5ActJAK2",
+    "STAT5Exp",
+    "STAT5Imp",
+    "init_EpoRJAK2",
+    "init_SHP1",
+    "init_STAT5"
+   ],
+   "scales_in_petab": {
+    "CISEqc": "log10",
+    "CISEqcOE": "log10",
+    "CISInh": "log10",
+    "CISRNADelay": "log10",
+    "CISRNATurn": "log10",
+    "CISTurn": "log10",
+    "EpoRActJAK2": "log10",
+    "EpoRCISInh": "log10",
+    "EpoRCISRemove": "log10",
+    "JAK2ActEpo": "log10",
+    "JAK2EpoRDeaSHP1": "log10",
+    "SHP1ActEpoR": "log10",
+    "SHP1Dea": "log10",
+    "SHP1ProOE": "log10",
+    "SOCS3Eqc": "log10",
+    "SOCS3EqcOE": "log10",
+    "SOCS3Inh": "log10",
+    "SOCS3RNADelay": "log10",
+    "SOCS3RNATurn": "log10",
+    "SOCS3Turn": "log10",
+    "STAT5ActEpoR": "log10",
+    "STAT5ActJAK2": "log10",
+    "STAT5Exp": "log10",
+    "STAT5Imp": "log10",
+    "init_EpoRJAK2": "log10",
+    "init_SHP1": "log10",
+    "init_STAT5": "log10"
+   },
+   "selection": "estimated SBML parameters"
+  },
+  "petab": {
+   "condition_columns": {
+    "ActD": "parameter",
+    "CISoe": "parameter",
+    "Epo": "parameter",
+    "SOCS3oe": "parameter",
+    "init_CIS_multiplier": "parameter",
+    "init_EpoRJAK2_CIS": "parameter",
+    "init_SHP1_multiplier": "parameter",
+    "init_SOCS3_multiplier": "parameter"
+   },
+   "conditions": 36,
+   "estimated": 113,
+   "measurement_times": 128,
+   "measurements": 541,
+   "observables": 20,
+   "with_preequilibration": 0
+  },
+  "problem_checks": {
+   "gradient_vs_amici": {
+    "max_rel_difference": 1.3702318580915877e-07,
+    "n_parameters": 27,
+    "passed": true,
+    "semi_scaled_peak": 0.11085994996115588,
+    "semi_scaled_size": 390.758441167558,
+    "tol": 0.001,
+    "worst_parameter": "CISRNADelay"
+   },
+   "llh_vs_amici": {
+    "abs_difference": 1.4063833191357844e-06,
+    "allowed": 0.001418405720157973,
+    "bngsim": 418.40572156435616,
+    "passed": true,
+    "reference": 418.40572015797284
+   },
+   "llh_vs_amici_benchmark_reference": {
+    "abs_difference": 1.1849896793592052e-05,
+    "allowed": 0.001418405733414253,
+    "bngsim": 418.40572156435616,
+    "passed": true,
+    "reference": 418.40573341425295
+   },
+   "llh_vs_fd_roadrunner_nominal": {
+    "abs_difference": 9.604250976735784e-07,
+    "allowed": 0.001418405720603931,
+    "bngsim": 418.40572156435616,
+    "passed": true,
+    "reference": 418.40572060393106
+   }
+  },
+  "references": {
+   "amici": {
+    "codegen_build": {
+     "built": "2026-12-16T08:13:43+00:00",
+     "compile_seconds": 38.95159711968154,
+     "cpu_model": "Intel(R) Xeon(R) CPU E5-2695 v4 @ 2.10GHz",
+     "harness_seconds": 1.8770076900254935,
+     "key": "953ad490c86595b8d12ab469c1f4def5",
+     "key_seconds": 1.8770076900254935,
+     "label": "model_Bachmann_MSB2011.xml",
+     "parallelism": {
+      "amici_import_nprocs": "1",
+      "amici_parallel_compile": "",
+      "logical_cpus": 72,
+      "pinned_cpu": "22",
+      "usable_cpus": 1
+     }
+    },
+    "codegen_cache_hit": true,
+    "codegen_seconds": 38.95159711968154,
+    "codegen_seconds_source": "cache",
+    "cold_seconds": 4.129843308008276,
+    "covered": [
+     true,
+     true,
+     true,
+     true,
+     true,
+     true,
+     true,
+     true,
+     true,
+     true,
+     true,
+     true,
+     true,
+     true,
+     true,
+     true,
+     true,
+     true,
+     true,
+     true,
+     true,
+     true,
+     true,
+     true,
+     true,
+     true,
+     true
+    ],
+    "gradient": [
+     1.7486666983239018e-06,
+     -1.7398859446134817e-06,
+     1.343513339738869e-12,
+     0.03194288988240146,
+     1.4714600786745648e-06,
+     0.214002592684011,
+     -0.014265555674871422,
+     1.0360780902926745e-09,
+     1.5447905488968957e-06,
+     -7.550688105083323e-09,
+     8.344921828246088e-06,
+     -110.84459911095564,
+     -0.024171958230780888,
+     2.01884563173077e-05,
+     1.8184565902882675e-06,
+     9.332104139869735e-05,
+     -7.54275224168488e-07,
+     1.2663929508022198e-05,
+     0.08410733670189074,
+     2.7696284401548e-09,
+     -8.314401430755281e-05,
+     0.0006181841064716309,
+     -0.036990703368694255,
+     0.03754221723346163,
+     -2.1851245502542606e-10,
+     7.510128479605329e-08,
+     -8.530681587139668e-07
+    ],
+    "harness_observables_vs_amici_max_rel": 6.869428602404352e-16,
+    "importer": "amici.importers.petab.v1 (petab 0.11.0)",
+    "integrator": "CVODES BDF, forward sensitivities",
+    "integrator_settings": {
+     "linear_multistep_method": "BDF",
+     "linear_solver": "KLU",
+     "max_steps": 100000,
+     "nonlinear_solver_iteration": "newton"
+    },
+    "llh": 418.40572015797284,
+    "load_seconds": 0.9643285479978658,
+    "not_differentiated": {},
+    "sensitivities": "on the PEtab parameter scale, put back on a linear one",
+    "solve_seconds": 2.133033510996029,
+    "solver_stats": {
+     "n_err_test_fails": 219,
+     "n_nonlin_conv_fails": 4,
+     "n_rhs_evals": 24070,
+     "n_steps": 21808,
+     "solves": 36
+    },
+    "steady_solver_stats": null,
+    "version": "1.3.0"
+   },
+   "fd_roadrunner": {
+    "cold_seconds": 8.126196795026772,
+    "covered": [
+     true,
+     true,
+     true,
+     true,
+     true,
+     true,
+     true,
+     true,
+     true,
+     true,
+     true,
+     true,
+     true,
+     true,
+     true,
+     true,
+     true,
+     true,
+     true,
+     true,
+     true,
+     true,
+     true,
+     true,
+     true,
+     true,
+     true
+    ],
+    "fd_atol": 1e-12,
+    "fd_rtol": 1e-10,
+    "fd_step": 0.001,
+    "gradient": [
+     1.7489442281983142e-06,
+     -1.7403521824511595e-06,
+     1.3432596056050532e-12,
+     0.031913294580936835,
+     1.472029162177178e-06,
+     0.21388901599117816,
+     -0.014277326366001653,
+     1.0360948591546374e-09,
+     1.5669831915757259e-06,
+     -7.557740560744444e-09,
+     8.344673370855901e-06,
+     -110.84463718091664,
+     -0.024223956369931715,
+     2.0131879835480894e-05,
+     1.8174955865380057e-06,
+     9.452355992500827e-05,
+     -6.925222589863377e-07,
+     1.2612702111852145e-05,
+     0.08407077210170776,
+     2.7696204679822596e-09,
+     -8.3215267091305e-05,
+     0.0006086800021041228,
+     -0.03695414737612801,
+     0.037278400181659066,
+     -9.23922978860482e-07,
+     7.615303576804817e-08,
+     -8.69529808507916e-07
+    ],
+    "integrator": "cvode",
+    "integrator_settings": {
+     "absolute_tolerance": 1e-12,
+     "initial_time_step": 0.0,
+     "maximum_adams_order": 12,
+     "maximum_bdf_order": 5,
+     "maximum_num_steps": 1000000,
+     "maximum_time_step": 0.0,
+     "minimum_time_step": 0.0,
+     "multiple_steps": false,
+     "name": "cvode",
+     "relative_tolerance": 1e-10,
+     "stiff": true,
+     "variable_step_size": false
+    },
+    "llh": 418.40572060393106,
+    "load_seconds": 0.11370009300298989,
+    "method": "central differences at h and h/2",
+    "output": "SBML semantics (amount if hasOnlySubstanceUnits, else concentration)",
+    "version": "2.12.0"
+   }
+  },
+  "species_in_amount": []
+ },
+ "memory": {
+  "rss_children_bytes": 258723840,
+  "rss_self_bytes": 261804032,
+  "scratch_bytes": 241664
+ },
+ "not_applicable": {
+  "copasi": "COPASI is not wired for PEtab conditions on the SBML path"
+ },
+ "outcome": "PASS",
+ "peak_rss_bytes": 261804032,
+ "pinned_cpu": 8,
+ "problem": "jak2_stat5_dual_feedback_bachmann2011",
+ "schema": 1,
+ "setting": "auto",
+ "started": "2026-12-22T02:59:24.853933+00:00",
+ "verdicts": {
+  "amici": {
+   "max_error": 1.5138505453675367e-05,
+   "max_error_observables": 1.5138505453675367e-05,
+   "max_error_species": 9.714190488663296e-06,
+   "n_columns": 1215,
+   "n_failed": 0,
+   "n_floored": 523,
+   "n_judged": 1215,
+   "params_judged": [
+    "CISEqc",
+    "CISEqcOE",
+    "CISInh",
+    "CISRNADelay",
+    "CISRNATurn",
+    "CISTurn",
+    "EpoRActJAK2",
+    "EpoRCISInh",
+    "EpoRCISRemove",
+    "JAK2ActEpo",
+    "JAK2EpoRDeaSHP1",
+    "SHP1ActEpoR",
+    "SHP1Dea",
+    "SHP1ProOE",
+    "SOCS3Eqc",
+    "SOCS3EqcOE",
+    "SOCS3Inh",
+    "SOCS3RNADelay",
+    "SOCS3RNATurn",
+    "SOCS3Turn",
+    "STAT5ActEpoR",
+    "STAT5ActJAK2",
+    "STAT5Exp",
+    "STAT5Imp",
+    "init_EpoRJAK2",
+    "init_SHP1",
+    "init_STAT5"
+   ],
+   "passed": true,
+   "tol": 0.001,
+   "trajectory_max_err_over_peak": 2.5761667160617563e-08,
+   "worst": {
+    "condition": "model1_data2",
+    "error": 1.5138505453675367e-05,
+    "floored": true,
+    "output": "observable:observable_pSTAT5B_rel",
+    "parameter": "init_STAT5",
+    "time": 10.0
+   }
+  },
+  "fd_roadrunner": {
+   "max_error": 0.00017825227910709556,
+   "max_error_observables": 5.659309598563958e-05,
+   "max_error_species": 0.00017825227910709556,
+   "n_columns": 1215,
+   "n_failed": 0,
+   "n_floored": 474,
+   "n_judged": 1166,
+   "params_judged": [
+    "CISEqc",
+    "CISEqcOE",
+    "CISInh",
+    "CISRNADelay",
+    "CISRNATurn",
+    "CISTurn",
+    "EpoRActJAK2",
+    "EpoRCISInh",
+    "EpoRCISRemove",
+    "JAK2ActEpo",
+    "JAK2EpoRDeaSHP1",
+    "SHP1ActEpoR",
+    "SHP1Dea",
+    "SHP1ProOE",
+    "SOCS3Eqc",
+    "SOCS3EqcOE",
+    "SOCS3Inh",
+    "SOCS3RNADelay",
+    "SOCS3RNATurn",
+    "SOCS3Turn",
+    "STAT5ActEpoR",
+    "STAT5ActJAK2",
+    "STAT5Exp",
+    "STAT5Imp",
+    "init_EpoRJAK2",
+    "init_SHP1",
+    "init_STAT5"
+   ],
+   "passed": true,
+   "tol": 0.001,
+   "trajectory_max_err_over_peak": 3.19483969032168e-08,
+   "worst": {
+    "condition": "model1_data10",
+    "error": 0.00017825227910709556,
+    "floored": false,
+    "output": "p1EpoRpJAK2",
+    "parameter": "CISRNADelay",
+    "time": 60.0
+   }
+  }
+ },
+ "wall_seconds": 25.998543911031447,
+ "whole_node": false
+}

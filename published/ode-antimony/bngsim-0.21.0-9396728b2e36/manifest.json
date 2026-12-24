@@ -1,0 +1,759 @@
+{
+ "schema": 1,
+ "suite": "ode-antimony",
+ "capabilities": [
+  "ode"
+ ],
+ "published": "2026-12-23T23:45:11Z",
+ "bngsim": {
+  "version": "0.21.0",
+  "build_commit": "9396728b2e36",
+  "features": {
+   "antimony": true,
+   "antimony_import": true,
+   "bngl": true,
+   "codegen": true,
+   "cross_compartment_sensitivities": true,
+   "effective_ic_sensitivity": true,
+   "event_sensitivities": true,
+   "klu": true,
+   "lapack_dense": false,
+   "libsbml": true,
+   "mir": true,
+   "nfsim": true,
+   "output_sensitivities": true,
+   "per_species_atol": true,
+   "rulemonkey": true,
+   "sbml_import": true,
+   "sbml_psa": true,
+   "sbml_ssa": true,
+   "tracking_atol": true,
+   "vivarium": false
+  },
+  "codegen_compiler": {
+   "command": "x86_64-conda-linux-gnu-gcc",
+   "version": "x86_64-conda-linux-gnu-gcc (conda-forge gcc 15.3.0-7) 15.3.0"
+  }
+ },
+ "engines": {
+  "bionetgen": [
+   "2.9.6"
+  ],
+  "roadrunner": [
+   "2.12.0"
+  ],
+  "copasi": [
+   "4.49.313"
+  ],
+  "amici": [
+   "1.3.0"
+  ],
+  "antimony": [
+   "3.3.0"
+  ]
+ },
+ "node_type": "Intel(R) Xeon(R) CPU E5-2695 v4 @ 2.10GHz | x86_64 | Linux",
+ "partial": false,
+ "harness": {
+  "bench": [
+   "0.1.0"
+  ],
+  "parity_core": [
+   {
+    "commit": "9396728b2e3627d69e3d81224da89728d740ee16",
+    "ref": "v0.21.0",
+    "upstream": "lanl/bngsim"
+   }
+  ],
+  "source_commits": [
+   "de8bcaa9fd09ebe2bdbdd99d6e9ddd8def9fbfd7"
+  ]
+ },
+ "members": [
+  {
+   "position": 1,
+   "problem": "cell_cycle_mitotic_oscillator_lang2024_antimony",
+   "title": "Mitotic oscillator (Lang et al. 2024, G2/M + metaphase/anaphase) (Antimony)",
+   "source": {
+    "repo": "wshlavacek/BNGL-Models",
+    "commit": "e1ea38cf2f14aad7d770188a142118ab61c02ace",
+    "path": "models/cell_cycle_oscillator_lang2024/cell_cycle_oscillator_lang2024.bngl",
+    "sha256": "3be2a9a8a5aed197c110f27ee3b991609c7f0aae342cb64915ccfffbffebcdd7",
+    "format": "bngl"
+   },
+   "publications": [
+    {
+     "citation": "Lang PF, Penas DR, Banga JR, Weindl D, Novak B (2024). Reusable rule-based cell cycle model explains compartment-resolved dynamics of 16 observables in RPE-1 cells. PLoS Comput Biol 20(1):e1011151.",
+     "doi": "10.1371/journal.pcbi.1011151"
+    }
+   ],
+   "verification": {
+    "kind": "equations",
+    "evidence": "models/cell_cycle_oscillator_lang2024/verify_lang2024.ipynb",
+    "check": "independent SciPy (LSODA) integration of the published Eqs. 16-26 vs the BioNetGen time course of the file's own action, max |difference| < 1e-3 asserted; the paper's oscillation onset kSyCb = 0.03335 /min reproduced within 0.5% and the file's own run a sustained oscillation, asserted",
+    "result": "max |BNG - SciPy| 1.7e-6; onset 0.03335 (0.01%); period 137.8 min",
+    "pending": "the asserts are on BNGL-Models branch verify-cell_cycle_oscillator_lang2024-asserts @ 0767b22 (on e1ea38c; not merged; the .bngl is unchanged): pin the merged sha in this evidence when it lands (TODO)"
+   },
+   "size": {
+    "species": 7,
+    "reactions": 14
+   }
+  },
+  {
+   "position": 2,
+   "problem": "pi3k_akt_mapk_melanoma_pappalardo2016_antimony",
+   "title": "PI3K/AKT and MAPK signalling pathways in melanoma (Antimony)",
+   "source": {
+    "repo": "sys-bio/temp-biomodels",
+    "commit": "6a09daf46af1bb89e4857436b623a7b8720863ad",
+    "path": "final/BIOMD0000000666/BIOMD0000000666_url.xml",
+    "sha256": "66b48f943523ee1f02d1695309df3769dd898a2217af3c41b7b0820d9d99d6e6",
+    "format": "sbml"
+   },
+   "publications": [
+    {
+     "citation": "Pappalardo F, Russo G, Candido S, Pennisi M, Cavalieri S, Motta S, McCubrey JA, Nicoletti F, Libra M (2016). Computational modeling of PI3K/AKT and MAPK signaling pathways in melanoma cancer. PLoS One 11:e0152104.",
+     "doi": "10.1371/journal.pone.0152104"
+    }
+   ],
+   "verification": {
+    "kind": "author_file",
+    "evidence": "BioModels BIOMD0000000666: its curation figure and curation notes, and final/BIOMD0000000666/BIOMD0000000666.sedml at the pinned commit",
+    "check": "BioModels curation: the curators reproduced Fig. 4A of the paper in COPASI at the file's dabrafenib dose (1.25e-10); by their note the model is unstable for small times, so their plot starts at 70 s; the SED-ML beside it at the pinned commit names Figure 4a and runs exactly this file",
+    "result": "curated; the curation figure reproduces Fig. 4A"
+   },
+   "size": {
+    "species": 48,
+    "reactions": 48
+   }
+  },
+  {
+   "position": 3,
+   "problem": "scaffolded_mapk_cascade_kocieniewski2012_antimony",
+   "title": "Scaffolded MAPK cascade (Antimony)",
+   "source": {
+    "repo": "wshlavacek/BNGL-Models",
+    "commit": "e1ea38cf2f14aad7d770188a142118ab61c02ace",
+    "path": "models/scaffolded_mapk_cascade_kocieniewski2012/scaffolded_mapk_cascade_kocieniewski2012.bngl",
+    "sha256": "5199f2dbedbc5282ca2b24bd1f4276d6622a2ec7e3a693ce4e77d6e509adb1e2",
+    "format": "bngl"
+   },
+   "publications": [
+    {
+     "citation": "Kocieniewski P, Faeder JR, Lipniacki T (2012). The interplay of double phosphorylation and scaffolding in MAPK pathways. J Theor Biol 295:116-124.",
+     "doi": "10.1016/j.jtbi.2011.11.014"
+    }
+   ],
+   "verification": {
+    "kind": "data",
+    "evidence": "models/scaffolded_mapk_cascade_kocieniewski2012/verify_kocieniewski2012.ipynb",
+    "check": "digitized Fig. 2 (Scaff-22) steady states vs the generated network, 5% of full scale asserted",
+    "result": "peak amplitude error 0.46% FS, RMS 0.20% FS",
+    "supporting": "theory: active MAP3K steady state vs S*Atot/(S+u), 0.025% (printed, not asserted)"
+   },
+   "size": {
+    "species": 85,
+    "reactions": 487
+   }
+  },
+  {
+   "position": 4,
+   "problem": "p53_cell_fate_irradiation_hat2016_antimony",
+   "title": "p53 system response to irradiation in cell-fate decisions (Antimony)",
+   "source": {
+    "repo": "sys-bio/temp-biomodels",
+    "commit": "6a09daf46af1bb89e4857436b623a7b8720863ad",
+    "path": "final/BIOMD0000000943/Hat2016.xml",
+    "sha256": "1531abbe31a8a2ce96039007cb0d1de5ca6126f5ce34f08ecc8bf48943d59dcc",
+    "format": "sbml"
+   },
+   "publications": [
+    {
+     "citation": "Hat B, Kochanczyk M, Bogdal MN, Lipniacki T (2016). Feedbacks, bifurcations, and cell fate decision-making in the p53 system. PLoS Comput Biol 12:e1004787.",
+     "doi": "10.1371/journal.pcbi.1004787"
+    }
+   ],
+   "verification": {
+    "kind": "author_file",
+    "evidence": "BioModels BIOMD0000000943: its curation figure and curation notes, and final/BIOMD0000000943/Hat2016.sedml at the pinned commit",
+    "check": "BioModels curation: the curators reproduced Fig. 7 of the paper in COPASI with the SED-ML beside it (Hat2016.sedml at the pinned commit), which names Figure 7 and runs exactly this file, output from t = 2592000 s",
+    "result": "curated; the curation figure reproduces Fig. 7"
+   },
+   "size": {
+    "species": 53,
+    "reactions": 83
+   }
+  },
+  {
+   "position": 5,
+   "problem": "shp2_regulation_and_function_barua2007_antimony",
+   "title": "Shp2 regulation and function (Antimony)",
+   "source": {
+    "repo": "wshlavacek/BNGL-Models",
+    "commit": "e1ea38cf2f14aad7d770188a142118ab61c02ace",
+    "path": "models/shp2_regulation_and_function_barua2007/shp2_regulation_and_function_barua2007.bngl",
+    "sha256": "067378ad7b63bcaf6a05e05e2d78d02a20b6f5e2b19b40503dcb2165d21255ba",
+    "format": "bngl"
+   },
+   "publications": [
+    {
+     "citation": "Barua D, Faeder JR, Haugh JM (2007). Structure-based kinetic models of modular signaling protein function: focus on Shp2. Biophys J 92(7):2290-2300.",
+     "doi": "10.1529/biophysj.106.093484"
+    }
+   ],
+   "verification": {
+    "kind": "data",
+    "evidence": "models/shp2_regulation_and_function_barua2007/verify_barua2007.ipynb",
+    "check": "63 digitized Fig. 3 markers vs a steady-state grid, 90th-percentile distance < 0.03 asserted; Fig. 5b brackets within 0.05",
+    "result": "median 0.006, 90th percentile 0.014; Fig. 5b 0.596 vs ~0.60",
+    "supporting": "structure: 149 species and 1032 reactions, asserted equal to the paper"
+   },
+   "size": {
+    "species": 149,
+    "reactions": 1032
+   }
+  },
+  {
+   "position": 6,
+   "problem": "map3k8_vemurafenib_resistance_giani2019_antimony",
+   "title": "MAP3K8 as mediator of vemurafenib resistance in thyroid cancer stem cells (Antimony)",
+   "source": {
+    "repo": "sys-bio/temp-biomodels",
+    "commit": "6a09daf46af1bb89e4857436b623a7b8720863ad",
+    "path": "final/BIOMD0000000883/Giani2019.xml",
+    "sha256": "8e4ece4a7396d0ca55804c958fb16fae7edaf66198e12ed63449c984fc7ee4b3",
+    "format": "sbml"
+   },
+   "publications": [
+    {
+     "citation": "Gian\u00ec F, Russo G, Pennisi M, Sciacca L, Frasca F, Pappalardo F (2019). Computational modeling reveals MAP3K8 as mediator of resistance to vemurafenib in thyroid cancer stem cells. Bioinformatics 35:2267-2275.",
+     "doi": "10.1093/bioinformatics/bty969"
+    }
+   ],
+   "verification": {
+    "kind": "author_file",
+    "evidence": "BioModels BIOMD0000000883: its curation figure and curation notes, and final/BIOMD0000000883/Giani2019.sedml at the pinned commit",
+    "check": "BioModels curation: the curators reproduced Fig. 2C of the paper in COPASI, with the MAP3K8 inhibitor absent and present; the SED-ML beside it at the pinned commit names Fig. 2c and repeats this file's time course with MAP3K8_inhibitor at 0 and 10. The file sets it to 10, so the protocol here is the with-inhibitor curve",
+    "result": "curated; the curation figure reproduces Fig. 2C"
+   },
+   "size": {
+    "species": 75,
+    "reactions": 85
+   }
+  },
+  {
+   "position": 7,
+   "problem": "combinatorial_egfr_signaling_blinov2006_antimony",
+   "title": "Combinatorial EGFR signaling (Antimony)",
+   "source": {
+    "repo": "wshlavacek/BNGL-Models",
+    "commit": "e1ea38cf2f14aad7d770188a142118ab61c02ace",
+    "path": "models/combinatorial_egfr_signaling_blinov2006/combinatorial_egfr_signaling_blinov2006.bngl",
+    "sha256": "14f5668d43b031d4ef3e05e6b362c6ad643c617d8a74e4966a815480d3af3f4f",
+    "format": "bngl"
+   },
+   "publications": [
+    {
+     "citation": "Blinov ML, Faeder JR, Goldstein B, Hlavacek WS (2006). A network model of early events in epidermal growth factor receptor signaling that accounts for combinatorial complexity. BioSystems 83:136-151.",
+     "doi": "10.1016/j.biosystems.2005.06.014"
+    }
+   ],
+   "verification": {
+    "kind": "data",
+    "evidence": "models/combinatorial_egfr_signaling_blinov2006/verify_blinov2006.ipynb",
+    "check": "digitized Fig. 2 A/C/D/E network curves, RMS within 2-4 nM per panel asserted",
+    "result": "RMS 0.44 / 1.51 / 1.33 / 1.72 nM"
+   },
+   "size": {
+    "species": 356,
+    "reactions": 3749
+   }
+  },
+  {
+   "position": 8,
+   "problem": "glucose_phosphotransferase_system_nishio2008_antimony",
+   "title": "Phosphotransferase system for glucose uptake in E. coli (Antimony)",
+   "source": {
+    "repo": "sys-bio/temp-biomodels",
+    "commit": "6a09daf46af1bb89e4857436b623a7b8720863ad",
+    "path": "final/BIOMD0000000571/BIOMD0000000571_url.xml",
+    "sha256": "9410de3b8aff1ec7826b0fd9ff5cbc16647d9709aa5097ddc3a5b14ebeaf5cf5",
+    "format": "sbml"
+   },
+   "publications": [
+    {
+     "citation": "Nishio Y, Usuda Y, Matsui K, Kurata H (2008). Computer-aided rational design of the phosphotransferase system for enhanced glucose uptake in Escherichia coli. Mol Syst Biol 4:160.",
+     "doi": "10.1038/msb4100201"
+    }
+   ],
+   "verification": {
+    "kind": "author_file",
+    "evidence": "BioModels BIOMD0000000571: its curation figure and curation notes, and final/BIOMD0000000571/Nishio2008.sedml at the pinned commit",
+    "check": "BioModels curation: the curators reproduced Fig. 3A of the paper in COPASI, the IIAGlc time course in response to glucose depletion over 1000 min; the SED-ML beside it at the pinned commit names Fig. 3a-d and runs exactly this file",
+    "result": "curated; the curation figure reproduces Fig. 3A"
+   },
+   "size": {
+    "species": 76,
+    "reactions": 92
+   }
+  },
+  {
+   "position": 9,
+   "problem": "mapk_adaptive_resistance_frohlich2023_antimony",
+   "title": "Adaptive MAPK signaling under vemurafenib (pre-equilibrated) (Antimony)",
+   "source": {
+    "repo": "wshlavacek/BNGL-Models",
+    "commit": "e1ea38cf2f14aad7d770188a142118ab61c02ace",
+    "path": "models/mapk_adaptive_resistance_frohlich2023/mapk_adaptive_resistance_frohlich2023_preeq.bngl",
+    "sha256": "09244b803220aa9f717b46815b1056b01e7df306cbd02b614989565b91a40ae4",
+    "format": "bngl"
+   },
+   "publications": [
+    {
+     "citation": "Fr\u00f6hlich F, Gerosa L, Muhlich JL, Sorger PK (2023). Mechanistic model of MAPK signaling reveals how allostery and rewiring contribute to drug resistance. Molecular Systems Biology 19:e10988.",
+     "doi": "10.15252/msb.202210988"
+    }
+   ],
+   "verification": {
+    "kind": "author_file",
+    "evidence": "models/mapk_adaptive_resistance_frohlich2023/run_frohlich2023.py",
+    "check": "parameters, network, dy/dt and seeds vs the authors' MARM2.0 release (labsyspharm/marm2-supplement @ 7e97789, row 0), built with PySB and run under their protocol (steady state at 1 uM vemurafenib, then 100 ng/mL EGF); the committed run_network output vs the authors' trajectory over pERK_IF_obs, pMEK_IF_obs and the 30 observables, tolerance 1e-5",
+    "result": "run_network output max relative error 1.8e-6; seeds 4.6e-13; parameters 1.3e-13; network identical (1612 species, 17516 reactions)",
+    "supporting": "equations: an independent SciPy integration of the generated .net agrees with the authors' trajectory to 2.7e-11 (pERK_IF_obs), species to 9.4e-7 of peak"
+   },
+   "size": {
+    "species": 1612,
+    "reactions": 17516
+   }
+  },
+  {
+   "position": 10,
+   "problem": "alpha_synuclein_neuronal_homeostasis_ouzounoglou2014_antimony",
+   "title": "Alpha-synuclein oligomerization and dopaminergic neuronal homeostasis (Antimony)",
+   "source": {
+    "repo": "sys-bio/temp-biomodels",
+    "commit": "6a09daf46af1bb89e4857436b623a7b8720863ad",
+    "path": "final/BIOMD0000000559/BIOMD0000000559_url.xml",
+    "sha256": "883e3d8bf03ceeba5c0eb052aedef52318e025e035fb2e8a3c5bc7015ef94c97",
+    "format": "sbml"
+   },
+   "publications": [
+    {
+     "citation": "Ouzounoglou E, Kalamatianos D, Emmanouilidou E, Xilouri M, Stefanis L, Vekrellis K, Manolakos ES (2014). In silico modeling of the effects of alpha-synuclein oligomerization on dopaminergic neuronal homeostasis. BMC Syst Biol 8:54.",
+     "doi": "10.1186/1752-0509-8-54"
+    }
+   ],
+   "verification": {
+    "kind": "author_file",
+    "evidence": "BioModels BIOMD0000000559: its curation figure and curation notes, and final/BIOMD0000000559/Ouzounoglou2014.sedml at the pinned commit",
+    "check": "BioModels curation: the curators reproduced Fig. 7 of the paper's Supplementary material 5 (derived from its Fig. 5), seven days (600000 s) of alpha-synuclein conformations; the SED-ML beside it at the pinned commit names Fig. 7 and runs exactly this file",
+    "result": "curated; the curation figure reproduces Fig. 7 of Supplementary material 5"
+   },
+   "size": {
+    "species": 90,
+    "reactions": 136
+   }
+  }
+ ],
+ "jobs": [
+  {
+   "job_id": "ode/cell_cycle_mitotic_oscillator_lang2024_antimony/bngsim-vs-bngsim_net/auto/correctness",
+   "problem": "cell_cycle_mitotic_oscillator_lang2024_antimony",
+   "kind": "correctness",
+   "outcome": "PASS",
+   "file": "jobs/ode/cell_cycle_mitotic_oscillator_lang2024_antimony/bngsim-vs-bngsim_net/auto/correctness.json",
+   "trajectories": {
+    "file": "jobs/ode/cell_cycle_mitotic_oscillator_lang2024_antimony/bngsim-vs-bngsim_net/auto/correctness.npz",
+    "in_snapshot": false,
+    "bytes": 212429,
+    "sha256": "dce2d68982012e3720b2757a6245a28bd3508f18fd48e9bc8f5cbd092cbad62c"
+   }
+  },
+  {
+   "job_id": "ode/cell_cycle_mitotic_oscillator_lang2024_antimony/bngsim-vs-roadrunner-copasi-amici/auto/correctness",
+   "problem": "cell_cycle_mitotic_oscillator_lang2024_antimony",
+   "kind": "correctness",
+   "outcome": "PASS",
+   "file": "jobs/ode/cell_cycle_mitotic_oscillator_lang2024_antimony/bngsim-vs-roadrunner-copasi-amici/auto/correctness.json",
+   "trajectories": {
+    "file": "jobs/ode/cell_cycle_mitotic_oscillator_lang2024_antimony/bngsim-vs-roadrunner-copasi-amici/auto/correctness.npz",
+    "in_snapshot": false,
+    "bytes": 422533,
+    "sha256": "604cbc026a44bb378c728e07400c90effcf184aaca4cf8fd52273da406fb7259"
+   }
+  },
+  {
+   "job_id": "ode/cell_cycle_mitotic_oscillator_lang2024_antimony/bngsim-vs-roadrunner-copasi-amici/auto/timing",
+   "problem": "cell_cycle_mitotic_oscillator_lang2024_antimony",
+   "kind": "timing",
+   "outcome": "PASS",
+   "file": "jobs/ode/cell_cycle_mitotic_oscillator_lang2024_antimony/bngsim-vs-roadrunner-copasi-amici/auto/timing.json"
+  },
+  {
+   "job_id": "ode/pi3k_akt_mapk_melanoma_pappalardo2016_antimony/bngsim-vs-bngsim_sbml/auto/correctness",
+   "problem": "pi3k_akt_mapk_melanoma_pappalardo2016_antimony",
+   "kind": "correctness",
+   "outcome": "PASS",
+   "file": "jobs/ode/pi3k_akt_mapk_melanoma_pappalardo2016_antimony/bngsim-vs-bngsim_sbml/auto/correctness.json",
+   "trajectories": {
+    "file": "jobs/ode/pi3k_akt_mapk_melanoma_pappalardo2016_antimony/bngsim-vs-bngsim_sbml/auto/correctness.npz",
+    "in_snapshot": false,
+    "bytes": 332367,
+    "sha256": "aa52075fe17e2707750586578e3f399c82d8b8830645855531c1eaa5398dc864"
+   }
+  },
+  {
+   "job_id": "ode/pi3k_akt_mapk_melanoma_pappalardo2016_antimony/bngsim-vs-roadrunner-copasi-amici/auto/correctness",
+   "problem": "pi3k_akt_mapk_melanoma_pappalardo2016_antimony",
+   "kind": "correctness",
+   "outcome": "REFERENCE_FAILED",
+   "file": "jobs/ode/pi3k_akt_mapk_melanoma_pappalardo2016_antimony/bngsim-vs-roadrunner-copasi-amici/auto/correctness.json",
+   "trajectories": {
+    "file": "jobs/ode/pi3k_akt_mapk_melanoma_pappalardo2016_antimony/bngsim-vs-roadrunner-copasi-amici/auto/correctness.npz",
+    "in_snapshot": false,
+    "bytes": 511701,
+    "sha256": "837444f53015228174ee5247ad6a97435b5bb62cb2ad730e13170ad1e667b8c7"
+   }
+  },
+  {
+   "job_id": "ode/pi3k_akt_mapk_melanoma_pappalardo2016_antimony/bngsim-vs-roadrunner-copasi-amici/auto/timing",
+   "problem": "pi3k_akt_mapk_melanoma_pappalardo2016_antimony",
+   "kind": "timing",
+   "outcome": "PASS",
+   "file": "jobs/ode/pi3k_akt_mapk_melanoma_pappalardo2016_antimony/bngsim-vs-roadrunner-copasi-amici/auto/timing.json"
+  },
+  {
+   "job_id": "ode/scaffolded_mapk_cascade_kocieniewski2012_antimony/bngsim-vs-bngsim_net/auto/correctness",
+   "problem": "scaffolded_mapk_cascade_kocieniewski2012_antimony",
+   "kind": "correctness",
+   "outcome": "PASS",
+   "file": "jobs/ode/scaffolded_mapk_cascade_kocieniewski2012_antimony/bngsim-vs-bngsim_net/auto/correctness.json",
+   "trajectories": {
+    "file": "jobs/ode/scaffolded_mapk_cascade_kocieniewski2012_antimony/bngsim-vs-bngsim_net/auto/correctness.npz",
+    "in_snapshot": false,
+    "bytes": 296521,
+    "sha256": "bf27374978a76d6aa62516e71c760ffb0c8635e3b369db508f70d698988d0765"
+   }
+  },
+  {
+   "job_id": "ode/scaffolded_mapk_cascade_kocieniewski2012_antimony/bngsim-vs-roadrunner-copasi-amici/auto/correctness",
+   "problem": "scaffolded_mapk_cascade_kocieniewski2012_antimony",
+   "kind": "correctness",
+   "outcome": "PASS",
+   "file": "jobs/ode/scaffolded_mapk_cascade_kocieniewski2012_antimony/bngsim-vs-roadrunner-copasi-amici/auto/correctness.json",
+   "trajectories": {
+    "file": "jobs/ode/scaffolded_mapk_cascade_kocieniewski2012_antimony/bngsim-vs-roadrunner-copasi-amici/auto/correctness.npz",
+    "in_snapshot": false,
+    "bytes": 556793,
+    "sha256": "3d702e91e7fd4d710913d7dfede2da304a2a52ccc59901e9e568df6f5a08fa06"
+   }
+  },
+  {
+   "job_id": "ode/scaffolded_mapk_cascade_kocieniewski2012_antimony/bngsim-vs-roadrunner-copasi-amici/auto/timing",
+   "problem": "scaffolded_mapk_cascade_kocieniewski2012_antimony",
+   "kind": "timing",
+   "outcome": "PASS",
+   "file": "jobs/ode/scaffolded_mapk_cascade_kocieniewski2012_antimony/bngsim-vs-roadrunner-copasi-amici/auto/timing.json"
+  },
+  {
+   "job_id": "ode/p53_cell_fate_irradiation_hat2016_antimony/bngsim-vs-bngsim_sbml/auto/correctness",
+   "problem": "p53_cell_fate_irradiation_hat2016_antimony",
+   "kind": "correctness",
+   "outcome": "PASS",
+   "file": "jobs/ode/p53_cell_fate_irradiation_hat2016_antimony/bngsim-vs-bngsim_sbml/auto/correctness.json",
+   "trajectories": {
+    "file": "jobs/ode/p53_cell_fate_irradiation_hat2016_antimony/bngsim-vs-bngsim_sbml/auto/correctness.npz",
+    "in_snapshot": false,
+    "bytes": 475024,
+    "sha256": "5159de0fca384c6db1b5ffc5a37af384464d8c91f54ffbbc65dd93feac48b11b"
+   }
+  },
+  {
+   "job_id": "ode/p53_cell_fate_irradiation_hat2016_antimony/bngsim-vs-roadrunner-copasi-amici/auto/correctness",
+   "problem": "p53_cell_fate_irradiation_hat2016_antimony",
+   "kind": "correctness",
+   "outcome": "PASS",
+   "file": "jobs/ode/p53_cell_fate_irradiation_hat2016_antimony/bngsim-vs-roadrunner-copasi-amici/auto/correctness.json",
+   "trajectories": {
+    "file": "jobs/ode/p53_cell_fate_irradiation_hat2016_antimony/bngsim-vs-roadrunner-copasi-amici/auto/correctness.npz",
+    "in_snapshot": false,
+    "bytes": 949577,
+    "sha256": "4d3060d3d6d325479af11dfa15bac155bb766dae9324c52f151d9a0cdd5e029b"
+   }
+  },
+  {
+   "job_id": "ode/p53_cell_fate_irradiation_hat2016_antimony/bngsim-vs-roadrunner-copasi-amici/auto/timing",
+   "problem": "p53_cell_fate_irradiation_hat2016_antimony",
+   "kind": "timing",
+   "outcome": "PASS",
+   "file": "jobs/ode/p53_cell_fate_irradiation_hat2016_antimony/bngsim-vs-roadrunner-copasi-amici/auto/timing.json"
+  },
+  {
+   "job_id": "ode/shp2_regulation_and_function_barua2007_antimony/bngsim-vs-bngsim_net/auto/correctness",
+   "problem": "shp2_regulation_and_function_barua2007_antimony",
+   "kind": "correctness",
+   "outcome": "PASS",
+   "file": "jobs/ode/shp2_regulation_and_function_barua2007_antimony/bngsim-vs-bngsim_net/auto/correctness.json",
+   "trajectories": {
+    "file": "jobs/ode/shp2_regulation_and_function_barua2007_antimony/bngsim-vs-bngsim_net/auto/correctness.npz",
+    "in_snapshot": false,
+    "bytes": 277893,
+    "sha256": "83bf8c79d6502a8cf618468cfcd63e272d034ca9d1f95c7233be22671eecd12f"
+   }
+  },
+  {
+   "job_id": "ode/shp2_regulation_and_function_barua2007_antimony/bngsim-vs-roadrunner-copasi-amici/auto/correctness",
+   "problem": "shp2_regulation_and_function_barua2007_antimony",
+   "kind": "correctness",
+   "outcome": "PASS",
+   "file": "jobs/ode/shp2_regulation_and_function_barua2007_antimony/bngsim-vs-roadrunner-copasi-amici/auto/correctness.json",
+   "trajectories": {
+    "file": "jobs/ode/shp2_regulation_and_function_barua2007_antimony/bngsim-vs-roadrunner-copasi-amici/auto/correctness.npz",
+    "in_snapshot": false,
+    "bytes": 530393,
+    "sha256": "78220da3f688c6b54692dacb946f4ffd6ca2f29e936d476a2dbde54013b3e0ff"
+   }
+  },
+  {
+   "job_id": "ode/shp2_regulation_and_function_barua2007_antimony/bngsim-vs-roadrunner-copasi-amici/auto/timing",
+   "problem": "shp2_regulation_and_function_barua2007_antimony",
+   "kind": "timing",
+   "outcome": "PASS",
+   "file": "jobs/ode/shp2_regulation_and_function_barua2007_antimony/bngsim-vs-roadrunner-copasi-amici/auto/timing.json"
+  },
+  {
+   "job_id": "ode/map3k8_vemurafenib_resistance_giani2019_antimony/bngsim-vs-bngsim_sbml/auto/correctness",
+   "problem": "map3k8_vemurafenib_resistance_giani2019_antimony",
+   "kind": "correctness",
+   "outcome": "PASS",
+   "file": "jobs/ode/map3k8_vemurafenib_resistance_giani2019_antimony/bngsim-vs-bngsim_sbml/auto/correctness.json",
+   "trajectories": {
+    "file": "jobs/ode/map3k8_vemurafenib_resistance_giani2019_antimony/bngsim-vs-bngsim_sbml/auto/correctness.npz",
+    "in_snapshot": false,
+    "bytes": 415489,
+    "sha256": "9826c5c23e7ab53a36ca3b5cbd07300c6c24dc1c6d1d98827925551a191ed920"
+   }
+  },
+  {
+   "job_id": "ode/map3k8_vemurafenib_resistance_giani2019_antimony/bngsim-vs-roadrunner-copasi-amici/auto/correctness",
+   "problem": "map3k8_vemurafenib_resistance_giani2019_antimony",
+   "kind": "correctness",
+   "outcome": "PASS",
+   "file": "jobs/ode/map3k8_vemurafenib_resistance_giani2019_antimony/bngsim-vs-roadrunner-copasi-amici/auto/correctness.json",
+   "trajectories": {
+    "file": "jobs/ode/map3k8_vemurafenib_resistance_giani2019_antimony/bngsim-vs-roadrunner-copasi-amici/auto/correctness.npz",
+    "in_snapshot": false,
+    "bytes": 890177,
+    "sha256": "0c56879675f403f0b0f9ff4a8d1c82071d5b87a52aa3ec0fac0a57c9ba2bbe1f"
+   }
+  },
+  {
+   "job_id": "ode/map3k8_vemurafenib_resistance_giani2019_antimony/bngsim-vs-roadrunner-copasi-amici/auto/timing",
+   "problem": "map3k8_vemurafenib_resistance_giani2019_antimony",
+   "kind": "timing",
+   "outcome": "PASS",
+   "file": "jobs/ode/map3k8_vemurafenib_resistance_giani2019_antimony/bngsim-vs-roadrunner-copasi-amici/auto/timing.json"
+  },
+  {
+   "job_id": "ode/combinatorial_egfr_signaling_blinov2006_antimony/bngsim-vs-bngsim_net/auto/correctness",
+   "problem": "combinatorial_egfr_signaling_blinov2006_antimony",
+   "kind": "correctness",
+   "outcome": "PASS",
+   "file": "jobs/ode/combinatorial_egfr_signaling_blinov2006_antimony/bngsim-vs-bngsim_net/auto/correctness.json",
+   "trajectories": {
+    "file": "jobs/ode/combinatorial_egfr_signaling_blinov2006_antimony/bngsim-vs-bngsim_net/auto/correctness.npz",
+    "in_snapshot": false,
+    "bytes": 3091354,
+    "sha256": "c49fbbe6fa867dfc7067f79fc5abe80abe59cb959f5a230f201d8b9d88a53200"
+   }
+  },
+  {
+   "job_id": "ode/combinatorial_egfr_signaling_blinov2006_antimony/bngsim-vs-roadrunner-copasi-amici/auto/correctness",
+   "problem": "combinatorial_egfr_signaling_blinov2006_antimony",
+   "kind": "correctness",
+   "outcome": "PASS",
+   "file": "jobs/ode/combinatorial_egfr_signaling_blinov2006_antimony/bngsim-vs-roadrunner-copasi-amici/auto/correctness.json",
+   "trajectories": {
+    "file": "jobs/ode/combinatorial_egfr_signaling_blinov2006_antimony/bngsim-vs-roadrunner-copasi-amici/auto/correctness.npz",
+    "in_snapshot": false,
+    "bytes": 6239730,
+    "sha256": "5fe3e5d4fef5b4e1d2b703029652cfd3f4960a0800a0eabf9942486fa3c8873c"
+   }
+  },
+  {
+   "job_id": "ode/combinatorial_egfr_signaling_blinov2006_antimony/bngsim-vs-roadrunner-copasi-amici/auto/timing",
+   "problem": "combinatorial_egfr_signaling_blinov2006_antimony",
+   "kind": "timing",
+   "outcome": "PASS",
+   "file": "jobs/ode/combinatorial_egfr_signaling_blinov2006_antimony/bngsim-vs-roadrunner-copasi-amici/auto/timing.json"
+  },
+  {
+   "job_id": "ode/glucose_phosphotransferase_system_nishio2008_antimony/bngsim-vs-bngsim_sbml/auto/correctness",
+   "problem": "glucose_phosphotransferase_system_nishio2008_antimony",
+   "kind": "correctness",
+   "outcome": "PASS",
+   "file": "jobs/ode/glucose_phosphotransferase_system_nishio2008_antimony/bngsim-vs-bngsim_sbml/auto/correctness.json",
+   "trajectories": {
+    "file": "jobs/ode/glucose_phosphotransferase_system_nishio2008_antimony/bngsim-vs-bngsim_sbml/auto/correctness.npz",
+    "in_snapshot": false,
+    "bytes": 475632,
+    "sha256": "3daa5ebda278907dd7fd5d86651f1693a9108cbd0c287f05b222bbed0d5a4317"
+   }
+  },
+  {
+   "job_id": "ode/glucose_phosphotransferase_system_nishio2008_antimony/bngsim-vs-roadrunner-copasi-amici/auto/correctness",
+   "problem": "glucose_phosphotransferase_system_nishio2008_antimony",
+   "kind": "correctness",
+   "outcome": "PASS",
+   "file": "jobs/ode/glucose_phosphotransferase_system_nishio2008_antimony/bngsim-vs-roadrunner-copasi-amici/auto/correctness.json",
+   "trajectories": {
+    "file": "jobs/ode/glucose_phosphotransferase_system_nishio2008_antimony/bngsim-vs-roadrunner-copasi-amici/auto/correctness.npz",
+    "in_snapshot": false,
+    "bytes": 989823,
+    "sha256": "6cc31037bf1bcb52ae2d59bc83f3a0dd75fbd063e90dd4c23a76d2c341783e84"
+   }
+  },
+  {
+   "job_id": "ode/glucose_phosphotransferase_system_nishio2008_antimony/bngsim-vs-roadrunner-copasi-amici/auto/timing",
+   "problem": "glucose_phosphotransferase_system_nishio2008_antimony",
+   "kind": "timing",
+   "outcome": "PASS",
+   "file": "jobs/ode/glucose_phosphotransferase_system_nishio2008_antimony/bngsim-vs-roadrunner-copasi-amici/auto/timing.json"
+  },
+  {
+   "job_id": "ode/mapk_adaptive_resistance_frohlich2023_antimony/bngsim-vs-bngsim_net/auto/correctness",
+   "problem": "mapk_adaptive_resistance_frohlich2023_antimony",
+   "kind": "correctness",
+   "outcome": "PASS",
+   "file": "jobs/ode/mapk_adaptive_resistance_frohlich2023_antimony/bngsim-vs-bngsim_net/auto/correctness.json",
+   "trajectories": {
+    "file": "jobs/ode/mapk_adaptive_resistance_frohlich2023_antimony/bngsim-vs-bngsim_net/auto/correctness.npz",
+    "in_snapshot": false,
+    "bytes": 4902228,
+    "sha256": "b7cfb026e7d0b98217d125c4edc0a7c2e20bd5bfd1f16925aa52636228ffabca"
+   }
+  },
+  {
+   "job_id": "ode/mapk_adaptive_resistance_frohlich2023_antimony/bngsim-vs-roadrunner-copasi-amici/auto/correctness",
+   "problem": "mapk_adaptive_resistance_frohlich2023_antimony",
+   "kind": "correctness",
+   "outcome": "REFERENCE_FAILED",
+   "file": "jobs/ode/mapk_adaptive_resistance_frohlich2023_antimony/bngsim-vs-roadrunner-copasi-amici/auto/correctness.json",
+   "trajectories": {
+    "file": "jobs/ode/mapk_adaptive_resistance_frohlich2023_antimony/bngsim-vs-roadrunner-copasi-amici/auto/correctness.npz",
+    "in_snapshot": false,
+    "bytes": 7380569,
+    "sha256": "8be64802cf0624c02c305e5b78d5506b4ecea818e0f778676207415eb939c4d5"
+   }
+  },
+  {
+   "job_id": "ode/mapk_adaptive_resistance_frohlich2023_antimony/bngsim-vs-roadrunner-copasi-amici/auto/timing",
+   "problem": "mapk_adaptive_resistance_frohlich2023_antimony",
+   "kind": "timing",
+   "outcome": "PASS",
+   "file": "jobs/ode/mapk_adaptive_resistance_frohlich2023_antimony/bngsim-vs-roadrunner-copasi-amici/auto/timing.json"
+  },
+  {
+   "job_id": "ode/alpha_synuclein_neuronal_homeostasis_ouzounoglou2014_antimony/bngsim-vs-bngsim_sbml/auto/correctness",
+   "problem": "alpha_synuclein_neuronal_homeostasis_ouzounoglou2014_antimony",
+   "kind": "correctness",
+   "outcome": "PASS",
+   "file": "jobs/ode/alpha_synuclein_neuronal_homeostasis_ouzounoglou2014_antimony/bngsim-vs-bngsim_sbml/auto/correctness.json",
+   "trajectories": {
+    "file": "jobs/ode/alpha_synuclein_neuronal_homeostasis_ouzounoglou2014_antimony/bngsim-vs-bngsim_sbml/auto/correctness.npz",
+    "in_snapshot": false,
+    "bytes": 1338812,
+    "sha256": "1cdbbb10914f52c1e436fa31188d01ff77c500ea88b307084532f6527d09277d"
+   }
+  },
+  {
+   "job_id": "ode/alpha_synuclein_neuronal_homeostasis_ouzounoglou2014_antimony/bngsim-vs-roadrunner-copasi-amici/auto/correctness",
+   "problem": "alpha_synuclein_neuronal_homeostasis_ouzounoglou2014_antimony",
+   "kind": "correctness",
+   "outcome": "PASS",
+   "file": "jobs/ode/alpha_synuclein_neuronal_homeostasis_ouzounoglou2014_antimony/bngsim-vs-roadrunner-copasi-amici/auto/correctness.json",
+   "trajectories": {
+    "file": "jobs/ode/alpha_synuclein_neuronal_homeostasis_ouzounoglou2014_antimony/bngsim-vs-roadrunner-copasi-amici/auto/correctness.npz",
+    "in_snapshot": false,
+    "bytes": 2691496,
+    "sha256": "f0825bc6da52c642f3d582b2a6d78b5509977da20dfc3a31bbe6c4dc0211258c"
+   }
+  },
+  {
+   "job_id": "ode/alpha_synuclein_neuronal_homeostasis_ouzounoglou2014_antimony/bngsim-vs-roadrunner-copasi-amici/auto/timing",
+   "problem": "alpha_synuclein_neuronal_homeostasis_ouzounoglou2014_antimony",
+   "kind": "timing",
+   "outcome": "PASS",
+   "file": "jobs/ode/alpha_synuclein_neuronal_homeostasis_ouzounoglou2014_antimony/bngsim-vs-roadrunner-copasi-amici/auto/timing.json"
+  }
+ ],
+ "trajectories": {
+  "in_snapshot": false,
+  "files": 20,
+  "total_bytes": 32980541,
+  "limit_bytes": 5000000
+ },
+ "files": {
+  "correctness": "correctness.csv",
+  "timing": "timing.csv",
+  "solver_stats": "solver_stats.csv",
+  "columns": "docs/published_format.md"
+ },
+ "release_run_cost": {
+  "read": "2026-12-23T23:42:42Z",
+  "how": "sacct, for every Slurm job the manifest records: node-hours and CPU-hours allocated (NNodes and AllocCPUS times ElapsedRaw) and CPU-hours used (TotalCPU of the job's steps), of allocations that have ended. A suite's or sweep's share of an array task is its jobs' share of the wall time the task's log gives its jobs; the chain and collect jobs are the driver's.",
+  "this_suite": {
+   "node_hours": 4.23,
+   "cpu_hours_allocated": 304.4,
+   "cpu_hours_used": 6.65
+  },
+  "all_suites": {
+   "total": {
+    "node_hours": 104.84,
+    "cpu_hours_allocated": 7548.38,
+    "cpu_hours_used": 270.8,
+    "allocations": 28
+   },
+   "phases": {
+    "chain": {
+     "node_hours": 0.15,
+     "cpu_hours_allocated": 10.94,
+     "cpu_hours_used": 0.07,
+     "allocations": 1
+    },
+    "collect": {
+     "node_hours": 0.01,
+     "cpu_hours_allocated": 0.96,
+     "cpu_hours_used": 0.04,
+     "allocations": 2
+    },
+    "collect-own": {
+     "node_hours": 0.01,
+     "cpu_hours_allocated": 0.56,
+     "cpu_hours_used": 0.02,
+     "allocations": 1
+    },
+    "correctness": {
+     "node_hours": 33.02,
+     "cpu_hours_allocated": 2377.42,
+     "cpu_hours_used": 201.33,
+     "allocations": 6
+    },
+    "own": {
+     "node_hours": 29.89,
+     "cpu_hours_allocated": 2151.92,
+     "cpu_hours_used": 10.45,
+     "allocations": 3
+    },
+    "timing": {
+     "node_hours": 41.76,
+     "cpu_hours_allocated": 3006.58,
+     "cpu_hours_used": 58.88,
+     "allocations": 15
+    }
+   }
+  },
+  "allocations_not_ended": 0,
+  "jobs_not_in_sacct": 0
+ }
+}

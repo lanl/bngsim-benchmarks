@@ -1,0 +1,702 @@
+{
+ "schema": 1,
+ "suite": "ode-net",
+ "capabilities": [
+  "ode"
+ ],
+ "published": "2026-12-23T23:43:03Z",
+ "bngsim": {
+  "version": "0.21.0",
+  "build_commit": "9396728b2e36",
+  "features": {
+   "antimony": true,
+   "antimony_import": true,
+   "bngl": true,
+   "codegen": true,
+   "cross_compartment_sensitivities": true,
+   "effective_ic_sensitivity": true,
+   "event_sensitivities": true,
+   "klu": true,
+   "lapack_dense": false,
+   "libsbml": true,
+   "mir": true,
+   "nfsim": true,
+   "output_sensitivities": true,
+   "per_species_atol": true,
+   "rulemonkey": true,
+   "sbml_import": true,
+   "sbml_psa": true,
+   "sbml_ssa": true,
+   "tracking_atol": true,
+   "vivarium": false
+  },
+  "codegen_compiler": {
+   "command": "x86_64-conda-linux-gnu-gcc",
+   "version": "x86_64-conda-linux-gnu-gcc (conda-forge gcc 15.3.0-7) 15.3.0"
+  }
+ },
+ "engines": {
+  "bionetgen": [
+   "2.9.6"
+  ],
+  "roadrunner": [
+   "2.12.0"
+  ],
+  "copasi": [
+   "4.49.313"
+  ],
+  "amici": [
+   "1.3.0"
+  ],
+  "bng3": [
+   "3.0.0a1"
+  ]
+ },
+ "node_type": "Intel(R) Xeon(R) CPU E5-2695 v4 @ 2.10GHz | x86_64 | Linux",
+ "partial": false,
+ "harness": {
+  "bench": [
+   "0.1.0"
+  ],
+  "parity_core": [
+   {
+    "commit": "9396728b2e3627d69e3d81224da89728d740ee16",
+    "ref": "v0.21.0",
+    "upstream": "lanl/bngsim"
+   }
+  ],
+  "source_commits": [
+   "de8bcaa9fd09ebe2bdbdd99d6e9ddd8def9fbfd7"
+  ]
+ },
+ "members": [
+  {
+   "position": 1,
+   "problem": "cell_cycle_mitotic_oscillator_lang2024",
+   "title": "Mitotic oscillator (Lang et al. 2024, G2/M + metaphase/anaphase)",
+   "source": {
+    "repo": "wshlavacek/BNGL-Models",
+    "commit": "e1ea38cf2f14aad7d770188a142118ab61c02ace",
+    "path": "models/cell_cycle_oscillator_lang2024/cell_cycle_oscillator_lang2024.bngl",
+    "sha256": "3be2a9a8a5aed197c110f27ee3b991609c7f0aae342cb64915ccfffbffebcdd7",
+    "format": "bngl"
+   },
+   "publications": [
+    {
+     "citation": "Lang PF, Penas DR, Banga JR, Weindl D, Novak B (2024). Reusable rule-based cell cycle model explains compartment-resolved dynamics of 16 observables in RPE-1 cells. PLoS Comput Biol 20(1):e1011151.",
+     "doi": "10.1371/journal.pcbi.1011151"
+    }
+   ],
+   "verification": {
+    "kind": "equations",
+    "evidence": "models/cell_cycle_oscillator_lang2024/verify_lang2024.ipynb",
+    "check": "independent SciPy (LSODA) integration of the published Eqs. 16-26 vs the BioNetGen time course of the file's own action, max |difference| < 1e-3 asserted; the paper's oscillation onset kSyCb = 0.03335 /min reproduced within 0.5% and the file's own run a sustained oscillation, asserted",
+    "result": "max |BNG - SciPy| 1.7e-6; onset 0.03335 (0.01%); period 137.8 min",
+    "pending": "the asserts are on BNGL-Models branch verify-cell_cycle_oscillator_lang2024-asserts @ 0767b22 (on e1ea38c; not merged; the .bngl is unchanged): pin the merged sha in this evidence when it lands (TODO)"
+   },
+   "size": {
+    "species": 7,
+    "reactions": 14
+   }
+  },
+  {
+   "position": 2,
+   "problem": "tcr_signaling_bistability_lipniacki2008",
+   "title": "TCR signaling bistability",
+   "source": {
+    "repo": "wshlavacek/BNGL-Models",
+    "commit": "e1ea38cf2f14aad7d770188a142118ab61c02ace",
+    "path": "models/tcr_signaling_bistability_lipniacki2008/tcr_signaling_bistability_lipniacki2008.bngl",
+    "sha256": "82c8d6184c995b38ec82ad19c0ae1e25189b12d3a1dddeeca5b8a7e178436c6d",
+    "format": "bngl"
+   },
+   "publications": [
+    {
+     "citation": "Lipniacki T, Hat B, Faeder JR, Hlavacek WS (2008). Stochastic effects and bistability in T cell receptor signaling. J Theor Biol 254:110-122.",
+     "doi": "10.1016/j.jtbi.2008.05.001"
+    }
+   ],
+   "verification": {
+    "kind": "data",
+    "evidence": "models/tcr_signaling_bistability_lipniacki2008/verify_lipniacki2008.ipynb",
+    "check": "digitized Fig. 7B deterministic ppERK vs the BioNetGen ODE: NRMSE <= 1% FS, peak <= 2%, plateau <= 1% asserted",
+    "result": "NRMSE 0.22% FS, peak 1.1%, plateau 0.10%",
+    "supporting": "equations: hand-written 37-state SciPy ODE vs BioNetGen, max relative error 4.2e-9 (follows the supplied chemical specification rather than the paper's Appendix A)",
+    "steady_state_evidence": "models/tcr_signaling_bistability_lipniacki2008/verify_lipniacki2008_steady_state.ipynb at BNGL-Models 7d6d3660b9146abc49e45d6d21f08b59ad5d34ab",
+    "steady_state_check": "equations: BNG2.pl (a primed cell given N agonists, and a ramp from steady state) vs the independent 37-state equations run the same way and Newton-polished, at 20 log-spaced N_agonist from 1 to 1000, both branches, 1e-6 relative asserted; data: digitized Fig. 7A (d = 0.05/s) ppERK at 19 doses on both branches, 0.024 decade asserted",
+    "steady_state_result": "37 species x 20 doses x 2 protocols, 7.9e-10; folds at N = 8.8452 and 772.11 by continuation (13 doses bistable); Fig. 7A max 0.0102 decade (2.4%)"
+   },
+   "size": {
+    "species": 37,
+    "reactions": 97,
+    "ssa_events": 129000000,
+    "ssa_ms_bngsim": 64000,
+    "ssa_ms_run_network": 130000,
+    "ssa_ms_roadrunner": 279000,
+    "ssa_ms_copasi": 57000,
+    "psa_events": 129000000,
+    "psa_ms_bngsim": 64300,
+    "psa_ms_run_network": 133900,
+    "psa_ms_bngsim@nc=10": 1800,
+    "psa_ms_run_network@nc=10": 1900,
+    "psa_ms_bngsim@nc=30": 3300,
+    "psa_ms_run_network@nc=30": 2900,
+    "psa_ms_bngsim@nc=100": 7000,
+    "psa_ms_run_network@nc=100": 6700,
+    "psa_ms_bngsim@nc=300": 13600,
+    "psa_ms_run_network@nc=300": 10300,
+    "psa_ms_bngsim@nc=1000": 30700,
+    "psa_ms_run_network@nc=1000": 40000,
+    "nf_events": 6000000
+   }
+  },
+  {
+   "position": 3,
+   "problem": "scaffolded_mapk_cascade_kocieniewski2012",
+   "title": "Scaffolded MAPK cascade",
+   "source": {
+    "repo": "wshlavacek/BNGL-Models",
+    "commit": "e1ea38cf2f14aad7d770188a142118ab61c02ace",
+    "path": "models/scaffolded_mapk_cascade_kocieniewski2012/scaffolded_mapk_cascade_kocieniewski2012.bngl",
+    "sha256": "5199f2dbedbc5282ca2b24bd1f4276d6622a2ec7e3a693ce4e77d6e509adb1e2",
+    "format": "bngl"
+   },
+   "publications": [
+    {
+     "citation": "Kocieniewski P, Faeder JR, Lipniacki T (2012). The interplay of double phosphorylation and scaffolding in MAPK pathways. J Theor Biol 295:116-124.",
+     "doi": "10.1016/j.jtbi.2011.11.014"
+    }
+   ],
+   "verification": {
+    "kind": "data",
+    "evidence": "models/scaffolded_mapk_cascade_kocieniewski2012/verify_kocieniewski2012.ipynb",
+    "check": "digitized Fig. 2 (Scaff-22) steady states vs the generated network, 5% of full scale asserted",
+    "result": "peak amplitude error 0.46% FS, RMS 0.20% FS",
+    "supporting": "theory: active MAP3K steady state vs S*Atot/(S+u), 0.025% (printed, not asserted)"
+   },
+   "size": {
+    "species": 85,
+    "reactions": 487,
+    "psa_events": 50000000,
+    "psa_ms_bngsim": 70600,
+    "psa_ms_run_network": 87500,
+    "psa_ms_bngsim@nc=10": 50600,
+    "psa_ms_run_network@nc=10": 32900,
+    "psa_ms_bngsim@nc=30": 69400,
+    "psa_ms_run_network@nc=30": 38700,
+    "psa_ms_bngsim@nc=100": 71400,
+    "psa_ms_run_network@nc=100": 41800,
+    "psa_ms_bngsim@nc=300": 82100,
+    "psa_ms_run_network@nc=300": 47000,
+    "psa_ms_bngsim@nc=1000": 95900,
+    "psa_ms_run_network@nc=1000": 58900
+   }
+  },
+  {
+   "position": 4,
+   "problem": "mek_isoform_erk_feedback_miller2026_kocieniewski2013",
+   "title": "MEK1/MEK2 ERK cascade (Kocieniewski and Lipniacki 2013 parameters)",
+   "source": {
+    "repo": "wshlavacek/BNGL-Models",
+    "commit": "e1ea38cf2f14aad7d770188a142118ab61c02ace",
+    "path": "models/mek_isoform_erk_feedback_miller2026/mek_isoform_erk_feedback_miller2026_kocieniewski2013.bngl",
+    "sha256": "52219407f142e7e051cad25b3af2c57c0dbcec1ec285fc9954ceda53b59b23bf",
+    "format": "bngl"
+   },
+   "publications": [
+    {
+     "citation": "Kocieniewski P, Lipniacki T (2013). MEK1 and MEK2 differentially control the duration and amplitude of the ERK cascade response. Phys Biol 10:035006.",
+     "doi": "10.1088/1478-3975/10/3/035006"
+    }
+   ],
+   "verification": {
+    "kind": "data",
+    "evidence": "models/mek_isoform_erk_feedback_miller2026/verify_miller2026.ipynb",
+    "check": "the WT model-prediction curves of Kocieniewski and Lipniacki 2013 Fig. 4 (MEK pRDS, pERK1/2; digitized from a 300 dpi rendering) vs the BioNetGen ODE of the file's own action: p95 nearest-curve distance <= 0.01 and max <= 0.05 of the axis ranges, peak time within 0.3 min, peak within 1 point of percent, asserted",
+    "result": "within every asserted tolerance; values at 60 min within 0.17 and 0.41 points of percent",
+    "supporting": "an independent SciPy integration of the generated network vs BioNetGen, max relative-or-absolute error 7.0e-7 (tolerance 1e-5, asserted); the reference outputs regenerate exactly"
+   },
+   "size": {
+    "species": 109,
+    "reactions": 689
+   }
+  },
+  {
+   "position": 5,
+   "problem": "shp2_regulation_and_function_barua2007",
+   "title": "Shp2 regulation and function",
+   "source": {
+    "repo": "wshlavacek/BNGL-Models",
+    "commit": "e1ea38cf2f14aad7d770188a142118ab61c02ace",
+    "path": "models/shp2_regulation_and_function_barua2007/shp2_regulation_and_function_barua2007.bngl",
+    "sha256": "067378ad7b63bcaf6a05e05e2d78d02a20b6f5e2b19b40503dcb2165d21255ba",
+    "format": "bngl"
+   },
+   "publications": [
+    {
+     "citation": "Barua D, Faeder JR, Haugh JM (2007). Structure-based kinetic models of modular signaling protein function: focus on Shp2. Biophys J 92(7):2290-2300.",
+     "doi": "10.1529/biophysj.106.093484"
+    }
+   ],
+   "verification": {
+    "kind": "data",
+    "evidence": "models/shp2_regulation_and_function_barua2007/verify_barua2007.ipynb",
+    "check": "63 digitized Fig. 3 markers vs a steady-state grid, 90th-percentile distance < 0.03 asserted; Fig. 5b brackets within 0.05",
+    "result": "median 0.006, 90th percentile 0.014; Fig. 5b 0.596 vs ~0.60",
+    "supporting": "structure: 149 species and 1032 reactions, asserted equal to the paper"
+   },
+   "size": {
+    "species": 149,
+    "reactions": 1032,
+    "sens_parameters": 22
+   }
+  },
+  {
+   "position": 6,
+   "problem": "early_fceri_signaling_faeder2003",
+   "title": "Early FceRI signaling",
+   "source": {
+    "repo": "wshlavacek/BNGL-Models",
+    "commit": "e1ea38cf2f14aad7d770188a142118ab61c02ace",
+    "path": "models/early_fceri_signaling_faeder2003/early_fceri_signaling_faeder2003.bngl",
+    "sha256": "726bfe4c34967a756d2ed715077666b229ed838f35075a21c9453e1885ec2173",
+    "format": "bngl"
+   },
+   "publications": [
+    {
+     "citation": "Faeder JR, Hlavacek WS, Reischl I, Blinov ML, Metzger H, Redondo A, Wofsy C, Goldstein B (2003). Investigation of early events in Fc epsilon RI-mediated signaling using a detailed mathematical model. J Immunol 170:3769-3781."
+    }
+   ],
+   "verification": {
+    "kind": "data",
+    "evidence": "models/early_fceri_signaling_faeder2003/verify_faeder2003.ipynb",
+    "check": "the nine model curves of Fig. 3 (1.6 nM IgE dimer, 70 min; digitized from the publisher's raster, 528 points) vs the unchanged model block at the Fig. 3 dose, per curve RMSE <= 0.5% and max <= 1% of panel full scale asserted; the nine numbers the Results section reads off Fig. 3, asserted",
+    "result": "worst RMSE 0.14% (panel a), worst point 0.21%; 9 of 9 numbers; 0.9x and 1.1x the dose fail every curve",
+    "supporting": "equations: BioNetGen ODE vs SciPy on the generated network, 4.1e-7 (shipped protocol) and 4.7e-7 (Fig. 3 protocol) scaled; structure: 354 species, 3680 reactions"
+   },
+   "size": {
+    "species": 354,
+    "reactions": 3680,
+    "ssa_events": 1100000,
+    "ssa_ms_bngsim": 3800,
+    "ssa_ms_run_network": 9000,
+    "ssa_ms_roadrunner": 47000,
+    "ssa_ms_copasi": 34000,
+    "psa_events": 1100000,
+    "psa_ms_bngsim": 2900,
+    "psa_ms_run_network": 7400,
+    "psa_ms_bngsim@nc=10": 6500,
+    "psa_ms_run_network@nc=10": 8500,
+    "psa_ms_bngsim@nc=30": 6500,
+    "psa_ms_run_network@nc=30": 8600,
+    "psa_ms_bngsim@nc=100": 6100,
+    "psa_ms_run_network@nc=100": 8400,
+    "psa_ms_bngsim@nc=300": 6400,
+    "psa_ms_run_network@nc=300": 8400,
+    "psa_ms_bngsim@nc=1000": 6500,
+    "psa_ms_run_network@nc=1000": 8400,
+    "nf_events": 2200000
+   }
+  },
+  {
+   "position": 7,
+   "problem": "combinatorial_egfr_signaling_blinov2006",
+   "title": "Combinatorial EGFR signaling",
+   "source": {
+    "repo": "wshlavacek/BNGL-Models",
+    "commit": "e1ea38cf2f14aad7d770188a142118ab61c02ace",
+    "path": "models/combinatorial_egfr_signaling_blinov2006/combinatorial_egfr_signaling_blinov2006.bngl",
+    "sha256": "14f5668d43b031d4ef3e05e6b362c6ad643c617d8a74e4966a815480d3af3f4f",
+    "format": "bngl"
+   },
+   "publications": [
+    {
+     "citation": "Blinov ML, Faeder JR, Goldstein B, Hlavacek WS (2006). A network model of early events in epidermal growth factor receptor signaling that accounts for combinatorial complexity. BioSystems 83:136-151.",
+     "doi": "10.1016/j.biosystems.2005.06.014"
+    }
+   ],
+   "verification": {
+    "kind": "data",
+    "evidence": "models/combinatorial_egfr_signaling_blinov2006/verify_blinov2006.ipynb",
+    "check": "digitized Fig. 2 A/C/D/E network curves, RMS within 2-4 nM per panel asserted",
+    "result": "RMS 0.44 / 1.51 / 1.33 / 1.72 nM"
+   },
+   "size": {
+    "species": 356,
+    "reactions": 3749,
+    "sens_parameters": 43,
+    "psa_events": 30000000,
+    "psa_ms_bngsim": 96800,
+    "psa_ms_run_network": 104100,
+    "psa_ms_bngsim@nc=10": 10200,
+    "psa_ms_run_network@nc=10": 11700,
+    "psa_ms_bngsim@nc=30": 20600,
+    "psa_ms_run_network@nc=30": 17400,
+    "psa_ms_bngsim@nc=100": 38400,
+    "psa_ms_run_network@nc=100": 27900,
+    "psa_ms_bngsim@nc=300": 65900,
+    "psa_ms_run_network@nc=300": 42800,
+    "psa_ms_bngsim@nc=1000": 109800,
+    "psa_ms_run_network@nc=1000": 66000
+   }
+  },
+  {
+   "position": 8,
+   "problem": "endothelial_vegfr2_and_cd47_signaling_zhang2023",
+   "title": "Endothelial VEGFR2 and CD47 signaling",
+   "source": {
+    "repo": "wshlavacek/BNGL-Models",
+    "commit": "e1ea38cf2f14aad7d770188a142118ab61c02ace",
+    "path": "models/endothelial_vegfr2_and_cd47_signaling_zhang2023/endothelial_vegfr2_and_cd47_signaling_zhang2023.bngl",
+    "sha256": "a12dc63cabbabc4929f7bf3844a696bc320f4b0bab39c2a82bad053c98f91a26",
+    "format": "bngl"
+   },
+   "publications": [
+    {
+     "citation": "Zhang Y, Popel AS, Bazzazi H (2023). Combining multikinase tyrosine kinase inhibitors targeting the vascular endothelial growth factor and cluster of differentiation 47 signaling pathways is predicted to increase the efficacy of antiangiogenic combination therapies. ACS Pharmacol Transl Sci 6:710-726.",
+     "doi": "10.1021/acsptsci.3c00008"
+    }
+   ],
+   "verification": {
+    "kind": "data",
+    "evidence": "models/endothelial_vegfr2_and_cd47_signaling_zhang2023/verify_zhang2023.ipynb",
+    "check": "digitized Fig. 3A/3B/3G vs the file's kpr2 scan maxima, distance to the curve < 8% of the plotted range asserted",
+    "result": "3.9% (3A), 5.1% (3B), 0.5% (3G)",
+    "supporting": "structure: 870 species, the paper's 870-ODE system"
+   },
+   "size": {
+    "species": 870,
+    "reactions": 5602
+   }
+  },
+  {
+   "position": 9,
+   "problem": "mapk_adaptive_resistance_frohlich2023",
+   "title": "Adaptive MAPK signaling under vemurafenib (pre-equilibrated)",
+   "source": {
+    "repo": "wshlavacek/BNGL-Models",
+    "commit": "e1ea38cf2f14aad7d770188a142118ab61c02ace",
+    "path": "models/mapk_adaptive_resistance_frohlich2023/mapk_adaptive_resistance_frohlich2023_preeq.bngl",
+    "sha256": "09244b803220aa9f717b46815b1056b01e7df306cbd02b614989565b91a40ae4",
+    "format": "bngl"
+   },
+   "publications": [
+    {
+     "citation": "Fr\u00f6hlich F, Gerosa L, Muhlich JL, Sorger PK (2023). Mechanistic model of MAPK signaling reveals how allostery and rewiring contribute to drug resistance. Molecular Systems Biology 19:e10988.",
+     "doi": "10.15252/msb.202210988"
+    }
+   ],
+   "verification": {
+    "kind": "author_file",
+    "evidence": "models/mapk_adaptive_resistance_frohlich2023/run_frohlich2023.py",
+    "check": "parameters, network, dy/dt and seeds vs the authors' MARM2.0 release (labsyspharm/marm2-supplement @ 7e97789, row 0), built with PySB and run under their protocol (steady state at 1 uM vemurafenib, then 100 ng/mL EGF); the committed run_network output vs the authors' trajectory over pERK_IF_obs, pMEK_IF_obs and the 30 observables, tolerance 1e-5",
+    "result": "run_network output max relative error 1.8e-6; seeds 4.6e-13; parameters 1.3e-13; network identical (1612 species, 17516 reactions)",
+    "supporting": "equations: an independent SciPy integration of the generated .net agrees with the authors' trajectory to 2.7e-11 (pERK_IF_obs), species to 9.4e-7 of peak"
+   },
+   "size": {
+    "species": 1612,
+    "reactions": 17516
+   }
+  },
+  {
+   "position": 10,
+   "problem": "ksr1_raf_mek_inhibitor_response_imoto2026",
+   "title": "KSR1-RAF-MEK inhibitor response",
+   "source": {
+    "repo": "wshlavacek/BNGL-Models",
+    "commit": "e1ea38cf2f14aad7d770188a142118ab61c02ace",
+    "path": "models/ksr1_raf_mek_inhibitor_response_imoto2026/ksr1_raf_mek_inhibitor_response_imoto2026.bngl",
+    "sha256": "9b0822b831f3082b4a7196a4a24481191b56b5cc8ca00e5b50fd2f23b2602f7f",
+    "format": "bngl"
+   },
+   "publications": [
+    {
+     "citation": "Imoto H, Rauch N, Nagasato AI, Okada M, Kolch W, Rukhlenko OS, Kholodenko BN (2026). Dual RAF inhibition outperforms RAF-MEK combinations for suppressing ERK signaling in KRAS mutant cells. npj Systems Biology and Applications.",
+     "doi": "10.1038/s41540-026-00710-6"
+    }
+   ],
+   "verification": {
+    "kind": "data",
+    "evidence": "models/ksr1_raf_mek_inhibitor_response_imoto2026/verify_imoto2026.ipynb",
+    "check": "digitized Fig. 3A-F model panels vs 725 steady states of the committed network (independent SciPy integrator), median residual per panel < 0.05 asserted",
+    "result": "panel medians 0.003-0.028",
+    "supporting": "network identity with the authors' SBML (27457/27457 reactions, max rel. error 3.6e-15); not re-runnable from the commit, since the authors' SBML is git-ignored there"
+   },
+   "size": {
+    "species": 2709,
+    "reactions": 27457
+   }
+  }
+ ],
+ "jobs": [
+  {
+   "job_id": "ode/cell_cycle_mitotic_oscillator_lang2024/bngsim-vs-run_network-roadrunner-copasi-amici-bng3/auto/correctness",
+   "problem": "cell_cycle_mitotic_oscillator_lang2024",
+   "kind": "correctness",
+   "outcome": "PASS",
+   "file": "jobs/ode/cell_cycle_mitotic_oscillator_lang2024/bngsim-vs-run_network-roadrunner-copasi-amici-bng3/auto/correctness.json",
+   "trajectories": {
+    "file": "jobs/ode/cell_cycle_mitotic_oscillator_lang2024/bngsim-vs-run_network-roadrunner-copasi-amici-bng3/auto/correctness.npz",
+    "in_snapshot": false,
+    "bytes": 634511,
+    "sha256": "81d0adfe0dc1692b3336ed6a4cf61b8846bd7b778b34f16bc5575fe5976be1b8"
+   }
+  },
+  {
+   "job_id": "ode/cell_cycle_mitotic_oscillator_lang2024/bngsim-vs-run_network-roadrunner-copasi-amici-bng3/auto/timing",
+   "problem": "cell_cycle_mitotic_oscillator_lang2024",
+   "kind": "timing",
+   "outcome": "PASS",
+   "file": "jobs/ode/cell_cycle_mitotic_oscillator_lang2024/bngsim-vs-run_network-roadrunner-copasi-amici-bng3/auto/timing.json"
+  },
+  {
+   "job_id": "ode/tcr_signaling_bistability_lipniacki2008/bngsim-vs-run_network-roadrunner-copasi-amici-bng3/auto/correctness",
+   "problem": "tcr_signaling_bistability_lipniacki2008",
+   "kind": "correctness",
+   "outcome": "PASS",
+   "file": "jobs/ode/tcr_signaling_bistability_lipniacki2008/bngsim-vs-run_network-roadrunner-copasi-amici-bng3/auto/correctness.json",
+   "trajectories": {
+    "file": "jobs/ode/tcr_signaling_bistability_lipniacki2008/bngsim-vs-run_network-roadrunner-copasi-amici-bng3/auto/correctness.npz",
+    "in_snapshot": false,
+    "bytes": 572942,
+    "sha256": "7344ae40e4c835fd7c43f1938b35a42686522c15b124806336a159b71e9b0d81"
+   }
+  },
+  {
+   "job_id": "ode/tcr_signaling_bistability_lipniacki2008/bngsim-vs-run_network-roadrunner-copasi-amici-bng3/auto/timing",
+   "problem": "tcr_signaling_bistability_lipniacki2008",
+   "kind": "timing",
+   "outcome": "PASS",
+   "file": "jobs/ode/tcr_signaling_bistability_lipniacki2008/bngsim-vs-run_network-roadrunner-copasi-amici-bng3/auto/timing.json"
+  },
+  {
+   "job_id": "ode/scaffolded_mapk_cascade_kocieniewski2012/bngsim-vs-run_network-roadrunner-copasi-amici-bng3/auto/correctness",
+   "problem": "scaffolded_mapk_cascade_kocieniewski2012",
+   "kind": "correctness",
+   "outcome": "PASS",
+   "file": "jobs/ode/scaffolded_mapk_cascade_kocieniewski2012/bngsim-vs-run_network-roadrunner-copasi-amici-bng3/auto/correctness.json",
+   "trajectories": {
+    "file": "jobs/ode/scaffolded_mapk_cascade_kocieniewski2012/bngsim-vs-run_network-roadrunner-copasi-amici-bng3/auto/correctness.npz",
+    "in_snapshot": false,
+    "bytes": 820656,
+    "sha256": "bfb6321f2c4746b5e62d5c07cb8b9128c3e97f75ab17a56e78d103ef19d4a51a"
+   }
+  },
+  {
+   "job_id": "ode/scaffolded_mapk_cascade_kocieniewski2012/bngsim-vs-run_network-roadrunner-copasi-amici-bng3/auto/timing",
+   "problem": "scaffolded_mapk_cascade_kocieniewski2012",
+   "kind": "timing",
+   "outcome": "PASS",
+   "file": "jobs/ode/scaffolded_mapk_cascade_kocieniewski2012/bngsim-vs-run_network-roadrunner-copasi-amici-bng3/auto/timing.json"
+  },
+  {
+   "job_id": "ode/mek_isoform_erk_feedback_miller2026_kocieniewski2013/bngsim-vs-run_network-roadrunner-copasi-amici-bng3/auto/correctness",
+   "problem": "mek_isoform_erk_feedback_miller2026_kocieniewski2013",
+   "kind": "correctness",
+   "outcome": "PASS",
+   "file": "jobs/ode/mek_isoform_erk_feedback_miller2026_kocieniewski2013/bngsim-vs-run_network-roadrunner-copasi-amici-bng3/auto/correctness.json",
+   "trajectories": {
+    "file": "jobs/ode/mek_isoform_erk_feedback_miller2026_kocieniewski2013/bngsim-vs-run_network-roadrunner-copasi-amici-bng3/auto/correctness.npz",
+    "in_snapshot": false,
+    "bytes": 1810415,
+    "sha256": "eaf4bfd802f06e17d2b6c89aef5122f19573e5db84979d434763908e3e0464e8"
+   }
+  },
+  {
+   "job_id": "ode/mek_isoform_erk_feedback_miller2026_kocieniewski2013/bngsim-vs-run_network-roadrunner-copasi-amici-bng3/auto/timing",
+   "problem": "mek_isoform_erk_feedback_miller2026_kocieniewski2013",
+   "kind": "timing",
+   "outcome": "PASS",
+   "file": "jobs/ode/mek_isoform_erk_feedback_miller2026_kocieniewski2013/bngsim-vs-run_network-roadrunner-copasi-amici-bng3/auto/timing.json"
+  },
+  {
+   "job_id": "ode/shp2_regulation_and_function_barua2007/bngsim-vs-run_network-roadrunner-copasi-amici-bng3/auto/correctness",
+   "problem": "shp2_regulation_and_function_barua2007",
+   "kind": "correctness",
+   "outcome": "PASS",
+   "file": "jobs/ode/shp2_regulation_and_function_barua2007/bngsim-vs-run_network-roadrunner-copasi-amici-bng3/auto/correctness.json",
+   "trajectories": {
+    "file": "jobs/ode/shp2_regulation_and_function_barua2007/bngsim-vs-run_network-roadrunner-copasi-amici-bng3/auto/correctness.npz",
+    "in_snapshot": false,
+    "bytes": 1082378,
+    "sha256": "eb2a22eeda1d35d400eccbcb44741a7f0baf6b8c1e5c7bfbec1457e9884d1ddd"
+   }
+  },
+  {
+   "job_id": "ode/shp2_regulation_and_function_barua2007/bngsim-vs-run_network-roadrunner-copasi-amici-bng3/auto/timing",
+   "problem": "shp2_regulation_and_function_barua2007",
+   "kind": "timing",
+   "outcome": "PASS",
+   "file": "jobs/ode/shp2_regulation_and_function_barua2007/bngsim-vs-run_network-roadrunner-copasi-amici-bng3/auto/timing.json"
+  },
+  {
+   "job_id": "ode/early_fceri_signaling_faeder2003/bngsim-vs-run_network-roadrunner-copasi-amici-bng3/auto/correctness",
+   "problem": "early_fceri_signaling_faeder2003",
+   "kind": "correctness",
+   "outcome": "PASS",
+   "file": "jobs/ode/early_fceri_signaling_faeder2003/bngsim-vs-run_network-roadrunner-copasi-amici-bng3/auto/correctness.json",
+   "trajectories": {
+    "file": "jobs/ode/early_fceri_signaling_faeder2003/bngsim-vs-run_network-roadrunner-copasi-amici-bng3/auto/correctness.npz",
+    "in_snapshot": false,
+    "bytes": 151191,
+    "sha256": "a3d46140a77d43987ad1e214e414a8aafd3eabc4ead753edbf830ed8f18eb3a1"
+   }
+  },
+  {
+   "job_id": "ode/early_fceri_signaling_faeder2003/bngsim-vs-run_network-roadrunner-copasi-amici-bng3/auto/timing",
+   "problem": "early_fceri_signaling_faeder2003",
+   "kind": "timing",
+   "outcome": "PASS",
+   "file": "jobs/ode/early_fceri_signaling_faeder2003/bngsim-vs-run_network-roadrunner-copasi-amici-bng3/auto/timing.json"
+  },
+  {
+   "job_id": "ode/combinatorial_egfr_signaling_blinov2006/bngsim-vs-run_network-roadrunner-copasi-amici-bng3/auto/correctness",
+   "problem": "combinatorial_egfr_signaling_blinov2006",
+   "kind": "correctness",
+   "outcome": "PASS",
+   "file": "jobs/ode/combinatorial_egfr_signaling_blinov2006/bngsim-vs-run_network-roadrunner-copasi-amici-bng3/auto/correctness.json",
+   "trajectories": {
+    "file": "jobs/ode/combinatorial_egfr_signaling_blinov2006/bngsim-vs-run_network-roadrunner-copasi-amici-bng3/auto/correctness.npz",
+    "in_snapshot": false,
+    "bytes": 11121913,
+    "sha256": "15f9f183a0df9bfa3eeb126d5c647fcf4a7a0c92098f0da5c02857fcf8aa9780"
+   }
+  },
+  {
+   "job_id": "ode/combinatorial_egfr_signaling_blinov2006/bngsim-vs-run_network-roadrunner-copasi-amici-bng3/auto/timing",
+   "problem": "combinatorial_egfr_signaling_blinov2006",
+   "kind": "timing",
+   "outcome": "PASS",
+   "file": "jobs/ode/combinatorial_egfr_signaling_blinov2006/bngsim-vs-run_network-roadrunner-copasi-amici-bng3/auto/timing.json"
+  },
+  {
+   "job_id": "ode/endothelial_vegfr2_and_cd47_signaling_zhang2023/bngsim-vs-run_network-roadrunner-copasi-amici-bng3/auto/correctness",
+   "problem": "endothelial_vegfr2_and_cd47_signaling_zhang2023",
+   "kind": "correctness",
+   "outcome": "REFERENCE_FAILED",
+   "file": "jobs/ode/endothelial_vegfr2_and_cd47_signaling_zhang2023/bngsim-vs-run_network-roadrunner-copasi-amici-bng3/auto/correctness.json",
+   "trajectories": {
+    "file": "jobs/ode/endothelial_vegfr2_and_cd47_signaling_zhang2023/bngsim-vs-run_network-roadrunner-copasi-amici-bng3/auto/correctness.npz",
+    "in_snapshot": false,
+    "bytes": 9958461,
+    "sha256": "812a6a4a06c75117748fd6d8b0bb55f56a56dd6d86d72b9414eaa2565e5296af"
+   }
+  },
+  {
+   "job_id": "ode/endothelial_vegfr2_and_cd47_signaling_zhang2023/bngsim-vs-run_network-roadrunner-copasi-amici-bng3/auto/timing",
+   "problem": "endothelial_vegfr2_and_cd47_signaling_zhang2023",
+   "kind": "timing",
+   "outcome": "PASS",
+   "file": "jobs/ode/endothelial_vegfr2_and_cd47_signaling_zhang2023/bngsim-vs-run_network-roadrunner-copasi-amici-bng3/auto/timing.json"
+  },
+  {
+   "job_id": "ode/mapk_adaptive_resistance_frohlich2023/bngsim-vs-run_network-roadrunner-copasi-amici-bng3/auto/correctness",
+   "problem": "mapk_adaptive_resistance_frohlich2023",
+   "kind": "correctness",
+   "outcome": "REFERENCE_FAILED",
+   "file": "jobs/ode/mapk_adaptive_resistance_frohlich2023/bngsim-vs-run_network-roadrunner-copasi-amici-bng3/auto/correctness.json",
+   "trajectories": {
+    "file": "jobs/ode/mapk_adaptive_resistance_frohlich2023/bngsim-vs-run_network-roadrunner-copasi-amici-bng3/auto/correctness.npz",
+    "in_snapshot": false,
+    "bytes": 9863417,
+    "sha256": "639690c74be01be9cc3e47e48af1c1585171c1d3f216632442a310cc3e337e66"
+   }
+  },
+  {
+   "job_id": "ode/mapk_adaptive_resistance_frohlich2023/bngsim-vs-run_network-roadrunner-copasi-amici-bng3/auto/timing",
+   "problem": "mapk_adaptive_resistance_frohlich2023",
+   "kind": "timing",
+   "outcome": "PASS",
+   "file": "jobs/ode/mapk_adaptive_resistance_frohlich2023/bngsim-vs-run_network-roadrunner-copasi-amici-bng3/auto/timing.json"
+  },
+  {
+   "job_id": "ode/ksr1_raf_mek_inhibitor_response_imoto2026/bngsim-vs-run_network-roadrunner-copasi-amici-bng3/auto/correctness",
+   "problem": "ksr1_raf_mek_inhibitor_response_imoto2026",
+   "kind": "correctness",
+   "outcome": "REFERENCE_FAILED",
+   "file": "jobs/ode/ksr1_raf_mek_inhibitor_response_imoto2026/bngsim-vs-run_network-roadrunner-copasi-amici-bng3/auto/correctness.json",
+   "trajectories": {
+    "file": "jobs/ode/ksr1_raf_mek_inhibitor_response_imoto2026/bngsim-vs-run_network-roadrunner-copasi-amici-bng3/auto/correctness.npz",
+    "in_snapshot": false,
+    "bytes": 7521076,
+    "sha256": "04fc36f1c7bc8876d36b39b793fdce4d0ec0a6a56ad9ecc20d1f033cba38395c"
+   }
+  },
+  {
+   "job_id": "ode/ksr1_raf_mek_inhibitor_response_imoto2026/bngsim-vs-run_network-roadrunner-copasi-amici-bng3/auto/timing",
+   "problem": "ksr1_raf_mek_inhibitor_response_imoto2026",
+   "kind": "timing",
+   "outcome": "PASS",
+   "file": "jobs/ode/ksr1_raf_mek_inhibitor_response_imoto2026/bngsim-vs-run_network-roadrunner-copasi-amici-bng3/auto/timing.json"
+  }
+ ],
+ "trajectories": {
+  "in_snapshot": false,
+  "files": 10,
+  "total_bytes": 43536960,
+  "limit_bytes": 5000000
+ },
+ "files": {
+  "correctness": "correctness.csv",
+  "timing": "timing.csv",
+  "solver_stats": "solver_stats.csv",
+  "columns": "docs/published_format.md"
+ },
+ "release_run_cost": {
+  "read": "2026-12-23T23:42:42Z",
+  "how": "sacct, for every Slurm job the manifest records: node-hours and CPU-hours allocated (NNodes and AllocCPUS times ElapsedRaw) and CPU-hours used (TotalCPU of the job's steps), of allocations that have ended. A suite's or sweep's share of an array task is its jobs' share of the wall time the task's log gives its jobs; the chain and collect jobs are the driver's.",
+  "this_suite": {
+   "node_hours": 10.84,
+   "cpu_hours_allocated": 780.19,
+   "cpu_hours_used": 16.14
+  },
+  "all_suites": {
+   "total": {
+    "node_hours": 104.84,
+    "cpu_hours_allocated": 7548.38,
+    "cpu_hours_used": 270.8,
+    "allocations": 28
+   },
+   "phases": {
+    "chain": {
+     "node_hours": 0.15,
+     "cpu_hours_allocated": 10.94,
+     "cpu_hours_used": 0.07,
+     "allocations": 1
+    },
+    "collect": {
+     "node_hours": 0.01,
+     "cpu_hours_allocated": 0.96,
+     "cpu_hours_used": 0.04,
+     "allocations": 2
+    },
+    "collect-own": {
+     "node_hours": 0.01,
+     "cpu_hours_allocated": 0.56,
+     "cpu_hours_used": 0.02,
+     "allocations": 1
+    },
+    "correctness": {
+     "node_hours": 33.02,
+     "cpu_hours_allocated": 2377.42,
+     "cpu_hours_used": 201.33,
+     "allocations": 6
+    },
+    "own": {
+     "node_hours": 29.89,
+     "cpu_hours_allocated": 2151.92,
+     "cpu_hours_used": 10.45,
+     "allocations": 3
+    },
+    "timing": {
+     "node_hours": 41.76,
+     "cpu_hours_allocated": 3006.58,
+     "cpu_hours_used": 58.88,
+     "allocations": 15
+    }
+   }
+  },
+  "allocations_not_ended": 0,
+  "jobs_not_in_sacct": 0
+ }
+}

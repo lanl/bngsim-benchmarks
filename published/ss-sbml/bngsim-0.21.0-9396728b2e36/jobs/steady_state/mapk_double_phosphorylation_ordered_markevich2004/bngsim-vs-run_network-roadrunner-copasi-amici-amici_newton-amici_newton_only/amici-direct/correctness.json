@@ -1,0 +1,2168 @@
+{
+ "amici_newton_error": "OFF_MANIFOLD: at point 2 (MAPKK=15) a conservation law's total moved by 1.21 of itself (tolerance 1e-06): a state the initial state cannot reach",
+ "amici_newton_only_error": "RuntimeError: AMICI steady state failed at point 1 with status -99 (posteq_status [-3, 0, 0])",
+ "capability": "steady_state",
+ "engines": "bngsim-vs-run_network-roadrunner-copasi-amici-amici_newton-amici_newton_only",
+ "environment": {
+  "amici": {
+   "version": "1.3.0"
+  },
+  "bionetgen": {
+   "fetched": true,
+   "sha256": "a3085ad30df037b1b117b8a82a7ff568c6b7112f281783755c4a0e29720bb648",
+   "version": "2.9.6"
+  },
+  "bng3": {
+   "version": "3.0.0a1"
+  },
+  "bngsim": {
+   "build_commit": "9396728b2e36",
+   "codegen_compiler": {
+    "command": "x86_64-conda-linux-gnu-gcc",
+    "version": "x86_64-conda-linux-gnu-gcc (conda-forge gcc 15.3.0-7) 15.3.0"
+   },
+   "features": {
+    "antimony": true,
+    "antimony_import": true,
+    "bngl": true,
+    "codegen": true,
+    "cross_compartment_sensitivities": true,
+    "effective_ic_sensitivity": true,
+    "event_sensitivities": true,
+    "klu": true,
+    "lapack_dense": false,
+    "libsbml": true,
+    "mir": true,
+    "nfsim": true,
+    "output_sensitivities": true,
+    "per_species_atol": true,
+    "rulemonkey": true,
+    "sbml_import": true,
+    "sbml_psa": true,
+    "sbml_ssa": true,
+    "tracking_atol": true,
+    "vivarium": false
+   },
+   "stale": false,
+   "version": "0.21.0"
+  },
+  "copasi": {
+   "basico": "0.93",
+   "version": "4.49.313"
+  },
+  "harness": {
+   "bench": "0.1.0",
+   "forced_env": {
+    "BNGSIM_CODEGEN_JIT": "cc",
+    "BNGSIM_CODEGEN_STRICT": "1"
+   },
+   "parity_core": {
+    "commit": "9396728b2e3627d69e3d81224da89728d740ee16",
+    "ref": "v0.21.0",
+    "upstream": "lanl/bngsim"
+   }
+  },
+  "harness_source": {
+   "commit": "de8bcaa9fd09ebe2bdbdd99d6e9ddd8def9fbfd7",
+   "dirty": false,
+   "source_sha256": "e957e1a9dc18aa91f32999d56ed49372b09cbe61747bf6ced1d0c1b5db1a18de"
+  },
+  "host": {
+   "boost": null,
+   "cpu_model": "Intel(R) Xeon(R) CPU E5-2695 v4 @ 2.10GHz",
+   "governor": "performance",
+   "logical_cpus": 72,
+   "machine": "x86_64",
+   "microcode": "0xb000038",
+   "no_turbo": "0",
+   "release": "4.18.0-553.184.1.el8_10.x86_64",
+   "system": "Linux",
+   "usable_cpus": 1
+  },
+  "loader": {
+   "glibc_version": "2.34",
+   "libstdcxx_version": "3.4.29",
+   "rpms": [
+    "9049801a0f9865ffbdb16835c2345c46c00b671582377ae7f7cf1a9a8798bfb5",
+    "c2396f89268ca7d21f0571bfd38ad33657b4a845e446d8662d41c432f1c194de"
+   ],
+   "swapped": true,
+   "tag": "rocky-9.5"
+  },
+  "nfsim": {
+   "bundled_with": "BioNetGen 2.9.6",
+   "path": "./.cache/bionetgen/BioNetGen-2.9.6/bin/NFsim",
+   "sha256": "156d4f7d581bf43c9cb2403ca9884776bf08f3babc2203c37c5d536b854e4a7e",
+   "version": "2.0.2"
+  },
+  "node_type": "Intel(R) Xeon(R) CPU E5-2695 v4 @ 2.10GHz | x86_64 | Linux",
+  "python": "3.12.16",
+  "python_bytecode": {
+   "packages": {
+    "COPASI": {
+     "compiled": 1,
+     "modules": 1
+    },
+    "amici": {
+     "compiled": 79,
+     "modules": 79
+    },
+    "basico": {
+     "compiled": 25,
+     "modules": 25
+    },
+    "bngsim": {
+     "compiled": 106,
+     "modules": 106
+    },
+    "numpy": {
+     "compiled": 407,
+     "modules": 407
+    },
+    "roadrunner": {
+     "compiled": 31,
+     "modules": 31
+    },
+    "scipy": {
+     "compiled": 988,
+     "modules": 988
+    },
+    "sympy": {
+     "compiled": 1532,
+     "modules": 1532
+    }
+   },
+   "pycache_prefix": null,
+   "writes": true
+  },
+  "roadrunner": {
+   "version": "2.12.0"
+  },
+  "text_encoding": "utf-8"
+ },
+ "job_id": "steady_state/mapk_double_phosphorylation_ordered_markevich2004/bngsim-vs-run_network-roadrunner-copasi-amici-amici_newton-amici_newton_only/amici-direct/correctness",
+ "key": "08b1694faf92219bcd333846b74ca84a44c747de41a961903b538eb3fdf25968",
+ "key_parts": {
+  "environment": {
+   "bionetgen": {
+    "sha256": "a3085ad30df037b1b117b8a82a7ff568c6b7112f281783755c4a0e29720bb648",
+    "version": "2.9.6"
+   },
+   "bngsim": {
+    "build_commit": "9396728b2e36",
+    "version": "0.21.0"
+   },
+   "harness": {
+    "bench": "0.1.0",
+    "forced_env": {
+     "BNGSIM_CODEGEN_JIT": "cc",
+     "BNGSIM_CODEGEN_STRICT": "1"
+    },
+    "parity_core": {
+     "commit": "9396728b2e3627d69e3d81224da89728d740ee16",
+     "ref": "v0.21.0",
+     "upstream": "lanl/bngsim"
+    }
+   }
+  },
+  "job": {
+   "definition": {
+    "harness": "steady_state/bngsim-vs-run_network-roadrunner-copasi-amici-amici_newton-amici_newton_only/3+direct.1",
+    "input": {
+     "format": "sbml",
+     "harness": "1"
+    },
+    "protocol": {
+     "atol": 1e-10,
+     "n_steps": 20,
+     "parameters": {},
+     "rtol": 1e-08,
+     "scan": {
+      "log": false,
+      "max": 100,
+      "min": 5,
+      "points": 20,
+      "species": "MAPKK"
+     },
+     "t_end": 1000000.0
+    },
+    "reference_engine_names": [
+     "run_network",
+     "roadrunner",
+     "copasi",
+     "amici",
+     "amici_newton",
+     "amici_newton_only"
+    ],
+    "reference_settings": {
+     "amici": {
+      "mode": "integrationOnly",
+      "output": "state (concentration)",
+      "steady_state_tolerance_factor": 1.0,
+      "steady_state_tolerances": "protocol rtol/atol",
+      "tolerances": "protocol rtol/atol"
+     },
+     "amici_newton": {
+      "mask": null,
+      "mode": "integrateIfNewtonFails",
+      "newton_max_steps": 100,
+      "output": "state (concentration)",
+      "sensitivities": "off (order and method none)",
+      "steady_state_tolerance_factor": 1.0,
+      "steady_state_tolerances": "protocol rtol/atol",
+      "tolerances": "protocol rtol/atol"
+     },
+     "amici_newton_only": {
+      "mask": null,
+      "mode": "newtonOnly",
+      "newton_max_steps": 100,
+      "output": "state (concentration)",
+      "sensitivities": "off (order and method none)",
+      "steady_state_tolerance_factor": 1.0,
+      "steady_state_tolerances": "protocol rtol/atol",
+      "tolerances": "protocol rtol/atol"
+     },
+     "copasi": {
+      "method": "Enhanced Newton (COPASI's defaults)",
+      "output": "concentration",
+      "task": "Steady-State"
+     },
+     "roadrunner": {
+      "allow_presimulation": true,
+      "conserved_moiety_analysis": true,
+      "integrator": "cvode, protocol tolerances",
+      "output": "concentration",
+      "solver": "nleq2"
+     },
+     "run_network": {
+      "grid": "n_steps",
+      "horizon": "t_end",
+      "input": "network derived from the SBML (ode.derive_network)",
+      "method": "cvode (dense)"
+     }
+    },
+    "reference_versions": {
+     "amici": "1.3.0",
+     "copasi": "4.49.313",
+     "roadrunner": "2.12.0"
+    },
+    "setting": {
+     "bngsim": {
+      "atol": "protocol (float, per-species ceiling)",
+      "input": "sbml (Model.from_sbml)",
+      "mask": null,
+      "max_time": "t_end",
+      "method": "integration (BNGsim's default)",
+      "output": "concentration",
+      "rtol": "protocol"
+     },
+     "codegen": "auto"
+    },
+    "source_sha256": "555373de7ab7fee7ca5891998403c8c53fbba5a906d274306e7e5e91d551bf2b",
+    "verdict": {
+     "agreement": "species by species at every point, |a-b| <= rtol*max(|a|,|b|) + atol/1",
+     "atol_factor": 10.0,
+     "conservation_atol": "atol_factor * protocol atol, added to the law's tolerance",
+     "conservation_tol": 1e-06,
+     "law_coeff_floor": 1e-12,
+     "outcome_rule": 3,
+     "peak_floor": 1e-09,
+     "residual_floor": 1e-06,
+     "residual_floor_of": "max_j g_j at the state and at the point's initial state",
+     "residual_leaves_out": "species a rate rule moves",
+     "residual_tol": 0.0001,
+     "rtol": 0.0001,
+     "settled": 0.1
+    }
+   },
+   "id": "steady_state/mapk_double_phosphorylation_ordered_markevich2004/bngsim-vs-run_network-roadrunner-copasi-amici-amici_newton-amici_newton_only/amici-direct/correctness"
+  }
+ },
+ "kind": "correctness",
+ "measurements": {
+  "bngsim": {
+   "atol": "float (per-species ceiling)",
+   "codegen_backend": "cc",
+   "codegen_seconds": 0.017017567006405443,
+   "cold_seconds": 0.07951138203497976,
+   "input": "sbml (Model.from_sbml)",
+   "jacobian": "codegen",
+   "linear_solver": "dense",
+   "load_seconds": 0.03933423099806532,
+   "mask": null,
+   "method": "integration",
+   "methods_used": [
+    "integration"
+   ],
+   "points": [
+    {
+     "jacobian": "codegen",
+     "linear_solver": "dense",
+     "method_used": "integration",
+     "n_rhs_evals": 299,
+     "n_steps": 258,
+     "n_unstable_roots_rejected": 0,
+     "residual": 0.0,
+     "rhs_backend": "codegen-so",
+     "root_stability": ""
+    },
+    {
+     "jacobian": "codegen",
+     "linear_solver": "dense",
+     "method_used": "integration",
+     "n_rhs_evals": 297,
+     "n_steps": 256,
+     "n_unstable_roots_rejected": 0,
+     "residual": 0.0,
+     "rhs_backend": "codegen-so",
+     "root_stability": ""
+    },
+    {
+     "jacobian": "codegen",
+     "linear_solver": "dense",
+     "method_used": "integration",
+     "n_rhs_evals": 297,
+     "n_steps": 258,
+     "n_unstable_roots_rejected": 0,
+     "residual": 7.850462293418875e-18,
+     "rhs_backend": "codegen-so",
+     "root_stability": ""
+    },
+    {
+     "jacobian": "codegen",
+     "linear_solver": "dense",
+     "method_used": "integration",
+     "n_rhs_evals": 297,
+     "n_steps": 258,
+     "n_unstable_roots_rejected": 0,
+     "residual": 0.0,
+     "rhs_backend": "codegen-so",
+     "root_stability": ""
+    },
+    {
+     "jacobian": "codegen",
+     "linear_solver": "dense",
+     "method_used": "integration",
+     "n_rhs_evals": 343,
+     "n_steps": 296,
+     "n_unstable_roots_rejected": 0,
+     "residual": 0.0,
+     "rhs_backend": "codegen-so",
+     "root_stability": ""
+    },
+    {
+     "jacobian": "codegen",
+     "linear_solver": "dense",
+     "method_used": "integration",
+     "n_rhs_evals": 349,
+     "n_steps": 302,
+     "n_unstable_roots_rejected": 0,
+     "residual": 0.0,
+     "rhs_backend": "codegen-so",
+     "root_stability": ""
+    },
+    {
+     "jacobian": "codegen",
+     "linear_solver": "dense",
+     "method_used": "integration",
+     "n_rhs_evals": 361,
+     "n_steps": 317,
+     "n_unstable_roots_rejected": 0,
+     "residual": 3.14018491736755e-17,
+     "rhs_backend": "codegen-so",
+     "root_stability": ""
+    },
+    {
+     "jacobian": "codegen",
+     "linear_solver": "dense",
+     "method_used": "integration",
+     "n_rhs_evals": 372,
+     "n_steps": 327,
+     "n_unstable_roots_rejected": 0,
+     "residual": 5.661048867003675e-17,
+     "rhs_backend": "codegen-so",
+     "root_stability": ""
+    },
+    {
+     "jacobian": "codegen",
+     "linear_solver": "dense",
+     "method_used": "integration",
+     "n_rhs_evals": 410,
+     "n_steps": 345,
+     "n_unstable_roots_rejected": 0,
+     "residual": 6.377745716588144e-17,
+     "rhs_backend": "codegen-so",
+     "root_stability": ""
+    },
+    {
+     "jacobian": "codegen",
+     "linear_solver": "dense",
+     "method_used": "integration",
+     "n_rhs_evals": 376,
+     "n_steps": 340,
+     "n_unstable_roots_rejected": 0,
+     "residual": 7.447602459741819e-17,
+     "rhs_backend": "codegen-so",
+     "root_stability": ""
+    },
+    {
+     "jacobian": "codegen",
+     "linear_solver": "dense",
+     "method_used": "integration",
+     "n_rhs_evals": 425,
+     "n_steps": 383,
+     "n_unstable_roots_rejected": 0,
+     "residual": 2.8522145930998397e-16,
+     "rhs_backend": "codegen-so",
+     "root_stability": ""
+    },
+    {
+     "jacobian": "codegen",
+     "linear_solver": "dense",
+     "method_used": "integration",
+     "n_rhs_evals": 846,
+     "n_steps": 647,
+     "n_unstable_roots_rejected": 0,
+     "residual": 2.2373817536243795e-16,
+     "rhs_backend": "codegen-so",
+     "root_stability": ""
+    },
+    {
+     "jacobian": "codegen",
+     "linear_solver": "dense",
+     "method_used": "integration",
+     "n_rhs_evals": 748,
+     "n_steps": 566,
+     "n_unstable_roots_rejected": 0,
+     "residual": 3.8857805861880476e-17,
+     "rhs_backend": "codegen-so",
+     "root_stability": ""
+    },
+    {
+     "jacobian": "codegen",
+     "linear_solver": "dense",
+     "method_used": "integration",
+     "n_rhs_evals": 817,
+     "n_steps": 607,
+     "n_unstable_roots_rejected": 0,
+     "residual": 1.0387596019495524e-15,
+     "rhs_backend": "codegen-so",
+     "root_stability": ""
+    },
+    {
+     "jacobian": "codegen",
+     "linear_solver": "dense",
+     "method_used": "integration",
+     "n_rhs_evals": 718,
+     "n_steps": 553,
+     "n_unstable_roots_rejected": 0,
+     "residual": 2.832870891033895e-16,
+     "rhs_backend": "codegen-so",
+     "root_stability": ""
+    },
+    {
+     "jacobian": "codegen",
+     "linear_solver": "dense",
+     "method_used": "integration",
+     "n_rhs_evals": 777,
+     "n_steps": 586,
+     "n_unstable_roots_rejected": 0,
+     "residual": 9.768168590209457e-16,
+     "rhs_backend": "codegen-so",
+     "root_stability": ""
+    },
+    {
+     "jacobian": "codegen",
+     "linear_solver": "dense",
+     "method_used": "integration",
+     "n_rhs_evals": 781,
+     "n_steps": 598,
+     "n_unstable_roots_rejected": 0,
+     "residual": 5.368336605395314e-16,
+     "rhs_backend": "codegen-so",
+     "root_stability": ""
+    },
+    {
+     "jacobian": "codegen",
+     "linear_solver": "dense",
+     "method_used": "integration",
+     "n_rhs_evals": 765,
+     "n_steps": 595,
+     "n_unstable_roots_rejected": 0,
+     "residual": 1.3947004136484322e-17,
+     "rhs_backend": "codegen-so",
+     "root_stability": ""
+    },
+    {
+     "jacobian": "codegen",
+     "linear_solver": "dense",
+     "method_used": "integration",
+     "n_rhs_evals": 728,
+     "n_steps": 540,
+     "n_unstable_roots_rejected": 0,
+     "residual": 2.315262579970789e-16,
+     "rhs_backend": "codegen-so",
+     "root_stability": ""
+    },
+    {
+     "jacobian": "codegen",
+     "linear_solver": "dense",
+     "method_used": "integration",
+     "n_rhs_evals": 745,
+     "n_steps": 565,
+     "n_unstable_roots_rejected": 0,
+     "residual": 1.1188630228279524e-17,
+     "rhs_backend": "codegen-so",
+     "root_stability": ""
+    }
+   ],
+   "root_stability": [
+    ""
+   ]
+  },
+  "bngsim_newton": {
+   "config": {
+    "atol": "float (per-species ceiling)",
+    "codegen_backend": "cc",
+    "codegen_seconds": 0.026997746026609093,
+    "cold_seconds": 0.12697761203162372,
+    "input": "sbml (Model.from_sbml)",
+    "jacobian": "codegen",
+    "linear_solver": "dense",
+    "load_seconds": 0.06303419504547492,
+    "mask": null,
+    "method": "newton",
+    "methods_used": [
+     "newton"
+    ],
+    "points": [
+     {
+      "jacobian": "codegen",
+      "linear_solver": "dense",
+      "method_used": "newton",
+      "n_rhs_evals": 4,
+      "n_steps": 3,
+      "n_unstable_roots_rejected": 0,
+      "residual": 0.0,
+      "rhs_backend": "codegen-so",
+      "root_stability": "stable"
+     },
+     {
+      "jacobian": "codegen",
+      "linear_solver": "dense",
+      "method_used": "newton",
+      "n_rhs_evals": 8,
+      "n_steps": 6,
+      "n_unstable_roots_rejected": 0,
+      "residual": 0.0,
+      "rhs_backend": "codegen-so",
+      "root_stability": "stable"
+     },
+     {
+      "jacobian": "codegen",
+      "linear_solver": "dense",
+      "method_used": "newton",
+      "n_rhs_evals": 9,
+      "n_steps": 7,
+      "n_unstable_roots_rejected": 0,
+      "residual": 7.850462293418875e-18,
+      "rhs_backend": "codegen-so",
+      "root_stability": "stable"
+     },
+     {
+      "jacobian": "codegen",
+      "linear_solver": "dense",
+      "method_used": "newton",
+      "n_rhs_evals": 6,
+      "n_steps": 5,
+      "n_unstable_roots_rejected": 0,
+      "residual": 0.0,
+      "rhs_backend": "codegen-so",
+      "root_stability": "stable"
+     },
+     {
+      "jacobian": "codegen",
+      "linear_solver": "dense",
+      "method_used": "newton",
+      "n_rhs_evals": 9,
+      "n_steps": 7,
+      "n_unstable_roots_rejected": 0,
+      "residual": 1.3597399555105183e-17,
+      "rhs_backend": "codegen-so",
+      "root_stability": "stable"
+     },
+     {
+      "jacobian": "codegen",
+      "linear_solver": "dense",
+      "method_used": "newton",
+      "n_rhs_evals": 5,
+      "n_steps": 4,
+      "n_unstable_roots_rejected": 0,
+      "residual": 0.0,
+      "rhs_backend": "codegen-so",
+      "root_stability": "stable"
+     },
+     {
+      "jacobian": "codegen",
+      "linear_solver": "dense",
+      "method_used": "newton",
+      "n_rhs_evals": 6,
+      "n_steps": 5,
+      "n_unstable_roots_rejected": 0,
+      "residual": 0.0,
+      "rhs_backend": "codegen-so",
+      "root_stability": "stable"
+     },
+     {
+      "jacobian": "codegen",
+      "linear_solver": "dense",
+      "method_used": "newton",
+      "n_rhs_evals": 9,
+      "n_steps": 7,
+      "n_unstable_roots_rejected": 0,
+      "residual": 6.2803698347351e-17,
+      "rhs_backend": "codegen-so",
+      "root_stability": "stable"
+     },
+     {
+      "jacobian": "codegen",
+      "linear_solver": "dense",
+      "method_used": "newton",
+      "n_rhs_evals": 7,
+      "n_steps": 6,
+      "n_unstable_roots_rejected": 0,
+      "residual": 0.0,
+      "rhs_backend": "codegen-so",
+      "root_stability": "stable"
+     },
+     {
+      "jacobian": "codegen",
+      "linear_solver": "dense",
+      "method_used": "newton",
+      "n_rhs_evals": 11,
+      "n_steps": 9,
+      "n_unstable_roots_rejected": 0,
+      "residual": 8.08254562088053e-17,
+      "rhs_backend": "codegen-so",
+      "root_stability": "stable"
+     },
+     {
+      "jacobian": "codegen",
+      "linear_solver": "dense",
+      "method_used": "newton",
+      "n_rhs_evals": 12,
+      "n_steps": 11,
+      "n_unstable_roots_rejected": 0,
+      "residual": 1.2262814116578436e-16,
+      "rhs_backend": "codegen-so",
+      "root_stability": "stable"
+     },
+     {
+      "jacobian": "codegen",
+      "linear_solver": "dense",
+      "method_used": "newton",
+      "n_rhs_evals": 6,
+      "n_steps": 5,
+      "n_unstable_roots_rejected": 0,
+      "residual": 2.237209587739501e-16,
+      "rhs_backend": "codegen-so",
+      "root_stability": "stable"
+     },
+     {
+      "jacobian": "codegen",
+      "linear_solver": "dense",
+      "method_used": "newton",
+      "n_rhs_evals": 8,
+      "n_steps": 7,
+      "n_unstable_roots_rejected": 0,
+      "residual": 3.8857805861880476e-17,
+      "rhs_backend": "codegen-so",
+      "root_stability": "stable"
+     },
+     {
+      "jacobian": "codegen",
+      "linear_solver": "dense",
+      "method_used": "newton",
+      "n_rhs_evals": 8,
+      "n_steps": 7,
+      "n_unstable_roots_rejected": 0,
+      "residual": 5.551115123125783e-17,
+      "rhs_backend": "codegen-so",
+      "root_stability": "stable"
+     },
+     {
+      "jacobian": "codegen",
+      "linear_solver": "dense",
+      "method_used": "newton",
+      "n_rhs_evals": 8,
+      "n_steps": 7,
+      "n_unstable_roots_rejected": 0,
+      "residual": 5.828670879282072e-17,
+      "rhs_backend": "codegen-so",
+      "root_stability": "stable"
+     },
+     {
+      "jacobian": "codegen",
+      "linear_solver": "dense",
+      "method_used": "newton",
+      "n_rhs_evals": 10,
+      "n_steps": 8,
+      "n_unstable_roots_rejected": 0,
+      "residual": 5.55820561376792e-16,
+      "rhs_backend": "codegen-so",
+      "root_stability": "stable"
+     },
+     {
+      "jacobian": "codegen",
+      "linear_solver": "dense",
+      "method_used": "newton",
+      "n_rhs_evals": 8,
+      "n_steps": 7,
+      "n_unstable_roots_rejected": 0,
+      "residual": 8.743006318923108e-17,
+      "rhs_backend": "codegen-so",
+      "root_stability": "stable"
+     },
+     {
+      "jacobian": "codegen",
+      "linear_solver": "dense",
+      "method_used": "newton",
+      "n_rhs_evals": 8,
+      "n_steps": 7,
+      "n_unstable_roots_rejected": 0,
+      "residual": 1.3947004136484322e-17,
+      "rhs_backend": "codegen-so",
+      "root_stability": "stable"
+     },
+     {
+      "jacobian": "codegen",
+      "linear_solver": "dense",
+      "method_used": "newton",
+      "n_rhs_evals": 8,
+      "n_steps": 7,
+      "n_unstable_roots_rejected": 0,
+      "residual": 2.7365646339444145e-16,
+      "rhs_backend": "codegen-so",
+      "root_stability": "stable"
+     },
+     {
+      "jacobian": "codegen",
+      "linear_solver": "dense",
+      "method_used": "newton",
+      "n_rhs_evals": 8,
+      "n_steps": 7,
+      "n_unstable_roots_rejected": 0,
+      "residual": 2.8980994612802256e-16,
+      "rhs_backend": "codegen-so",
+      "root_stability": "stable"
+     }
+    ],
+    "root_stability": [
+     "stable"
+    ]
+   },
+   "engine_free": {
+    "conservation": {
+     "max": 9.022772970031521e-17,
+     "n_laws": 3,
+     "passed": true,
+     "tol": 1e-06,
+     "worst_point": 17
+    },
+    "evaluated": true,
+    "passed": true,
+    "residual": {
+     "evaluated": true,
+     "max": 2.0724927647433754e-16,
+     "passed": true,
+     "tol": 0.0001,
+     "worst_point": 15,
+     "worst_species": "@comp1::M()"
+    }
+   },
+   "vs_bngsim": {
+    "max_ratio": 5.424582813985662e-09,
+    "max_rel": 5.424866578335036e-13,
+    "passed": true,
+    "points": 20,
+    "points_agreed": 20,
+    "worst_point": 10,
+    "worst_species": "Mpp"
+   },
+   "vs_integration": {
+    "max_ratio": 4.995846047591469e-07,
+    "max_rel": 5.001159762479098e-11,
+    "passed": true,
+    "points": 20,
+    "points_agreed": 20,
+    "worst_point": 13,
+    "worst_species": "M"
+   }
+  },
+  "conservation_laws": 3,
+  "derived_network": {
+   "bngsim_only": [],
+   "conversion_seconds": 0.04265481897164136,
+   "converter_notes": [],
+   "faithfulness": {
+    "atol": 1e-18,
+    "max_err_over_peak": 0.0,
+    "passed": true,
+    "rows_not_compared": [],
+    "rtol": 1e-10,
+    "species_check": {
+     "floor": 1e-17,
+     "n_fail": 0,
+     "passed": true,
+     "tol": 0.01,
+     "worst": {
+      "allowed": 5.0,
+      "err": 0.0,
+      "err_over_peak": 0.0,
+      "index": 0,
+      "peak": 500.0,
+      "score": 0.0,
+      "species": "M",
+      "t": 0.0
+     }
+    }
+   },
+   "netgen_seconds": 0.5265845599933527,
+   "network": {
+    "reactions": 8,
+    "species": 5
+   },
+   "phases": 1,
+   "seconds": 1.4008234950015321
+  },
+  "doses": {
+   "MAPKK": "species"
+  },
+  "engine_budget_seconds": 1800.0,
+  "integration_reference": "run_network",
+  "network": {
+   "reactions": 4,
+   "species": 5
+  },
+  "points": [
+   {
+    "MAPKK": 5.0
+   },
+   {
+    "MAPKK": 10.0
+   },
+   {
+    "MAPKK": 15.0
+   },
+   {
+    "MAPKK": 20.0
+   },
+   {
+    "MAPKK": 25.0
+   },
+   {
+    "MAPKK": 30.0
+   },
+   {
+    "MAPKK": 35.0
+   },
+   {
+    "MAPKK": 40.0
+   },
+   {
+    "MAPKK": 45.0
+   },
+   {
+    "MAPKK": 50.0
+   },
+   {
+    "MAPKK": 55.0
+   },
+   {
+    "MAPKK": 60.0
+   },
+   {
+    "MAPKK": 65.0
+   },
+   {
+    "MAPKK": 70.0
+   },
+   {
+    "MAPKK": 75.0
+   },
+   {
+    "MAPKK": 80.0
+   },
+   {
+    "MAPKK": 85.0
+   },
+   {
+    "MAPKK": 90.0
+   },
+   {
+    "MAPKK": 95.0
+   },
+   {
+    "MAPKK": 100.0
+   }
+  ],
+  "reference_checks": {
+   "amici": {
+    "engine_free": {
+     "conservation": {
+      "max": 1.3815639215840666e-15,
+      "n_laws": 3,
+      "passed": true,
+      "tol": 1e-06,
+      "worst_point": 5
+     },
+     "evaluated": true,
+     "passed": true,
+     "residual": {
+      "evaluated": true,
+      "max": 1.091654538362029e-06,
+      "passed": true,
+      "tol": 0.0001,
+      "worst_point": 10,
+      "worst_species": "@comp1::M()"
+     }
+    },
+    "vs_integration": {
+     "max_ratio": 0.08455199774734934,
+     "max_rel": 8.455642073915104e-06,
+     "passed": true,
+     "points": 20,
+     "points_agreed": 20,
+     "worst_point": 10,
+     "worst_species": "Mpp"
+    }
+   },
+   "amici_newton": {
+    "engine_free": {
+     "conservation": {
+      "max": 1.2133502556038753,
+      "n_laws": 3,
+      "passed": false,
+      "tol": 1e-06,
+      "worst_point": 2
+     },
+     "evaluated": true,
+     "passed": false,
+     "residual": {
+      "evaluated": true,
+      "max": 1.0,
+      "passed": false,
+      "tol": 0.0001,
+      "worst_point": 14,
+      "worst_species": "@comp1::M()"
+     }
+    }
+   },
+   "copasi": {
+    "engine_free": {
+     "conservation": {
+      "max": 2.910108917971105e-14,
+      "n_laws": 3,
+      "passed": true,
+      "tol": 1e-06,
+      "worst_point": 13
+     },
+     "evaluated": true,
+     "passed": true,
+     "residual": {
+      "evaluated": true,
+      "max": 4.821594439127527e-11,
+      "passed": true,
+      "tol": 0.0001,
+      "worst_point": 18,
+      "worst_species": "@comp1::M()"
+     }
+    },
+    "vs_integration": {
+     "max_ratio": 1.277739712088149e-06,
+     "max_rel": 1.278869040752861e-10,
+     "passed": true,
+     "points": 20,
+     "points_agreed": 20,
+     "worst_point": 12,
+     "worst_species": "M"
+    }
+   },
+   "roadrunner": {
+    "engine_free": {
+     "conservation": {
+      "max": 9.022772970031521e-17,
+      "n_laws": 3,
+      "passed": true,
+      "tol": 1e-06,
+      "worst_point": 17
+     },
+     "evaluated": true,
+     "passed": true,
+     "residual": {
+      "evaluated": true,
+      "max": 2.9478543595786407e-12,
+      "passed": true,
+      "tol": 0.0001,
+      "worst_point": 6,
+      "worst_species": "@comp1::Mpp()"
+     }
+    },
+    "vs_integration": {
+     "max_ratio": 4.995884469787567e-07,
+     "max_rel": 5.0011982255420666e-11,
+     "passed": true,
+     "points": 20,
+     "points_agreed": 20,
+     "worst_point": 13,
+     "worst_species": "M"
+    }
+   },
+   "run_network": {
+    "engine_free": {
+     "conservation": {
+      "max": 2.295896039533917e-11,
+      "n_laws": 3,
+      "passed": true,
+      "tol": 1e-06,
+      "worst_point": 13
+     },
+     "evaluated": true,
+     "passed": true,
+     "residual": {
+      "evaluated": true,
+      "max": 9.769738871740056e-12,
+      "passed": true,
+      "tol": 0.0001,
+      "worst_point": 7,
+      "worst_species": "@comp1::M()"
+     }
+    }
+   }
+  },
+  "references": {
+   "amici": {
+    "codegen_build": {
+     "built": "2026-12-16T06:55:20+00:00",
+     "compile_seconds": 37.69722432689741,
+     "cpu_model": "Intel(R) Xeon(R) CPU E5-2695 v4 @ 2.10GHz",
+     "harness_seconds": 0.5294635189929977,
+     "key": "594f44008026df18ea8568fd6dbd12c6",
+     "key_seconds": 0.5294635189929977,
+     "label": "BIOMD0000000027_url.xml",
+     "parallelism": {
+      "amici_import_nprocs": "1",
+      "amici_parallel_compile": "",
+      "logical_cpus": 72,
+      "pinned_cpu": "20",
+      "usable_cpus": 1
+     }
+    },
+    "codegen_cache_hit": true,
+    "codegen_seconds": 37.69722432689741,
+    "codegen_seconds_source": "cache",
+    "cold_seconds": 0.14564165699994192,
+    "load_seconds": 0.04110387898981571,
+    "mode": "integrationOnly (simulation to steady state)",
+    "output": "state (concentration)",
+    "version": "1.3.0"
+   },
+   "amici_newton": {
+    "codegen_build": {
+     "built": "2026-12-16T06:55:20+00:00",
+     "compile_seconds": 37.69722432689741,
+     "cpu_model": "Intel(R) Xeon(R) CPU E5-2695 v4 @ 2.10GHz",
+     "harness_seconds": 0.5510642149602063,
+     "key": "594f44008026df18ea8568fd6dbd12c6",
+     "key_seconds": 0.5510642149602063,
+     "label": "BIOMD0000000027_url.xml",
+     "parallelism": {
+      "amici_import_nprocs": "1",
+      "amici_parallel_compile": "",
+      "logical_cpus": 72,
+      "pinned_cpu": "20",
+      "usable_cpus": 1
+     }
+    },
+    "codegen_cache_hit": true,
+    "codegen_seconds": 37.69722432689741,
+    "codegen_seconds_source": "cache",
+    "cold_seconds": 0.14282753004226834,
+    "load_seconds": 0.004062692052684724,
+    "mode": "integrateIfNewtonFails (damped Newton, integration fallback)",
+    "newton_max_steps": 100,
+    "output": "state (concentration)",
+    "sensitivities": "off (order and method none)",
+    "version": "1.3.0"
+   },
+   "copasi": {
+    "cold_seconds": 0.8963365830131806,
+    "load_seconds": 0.06609359401045367,
+    "method": {
+     "Iteration Limit": 50,
+     "Resolution": 1e-09,
+     "Target Criterion": "Distance and Rate",
+     "Use Back Integration": false,
+     "Use Integration": true,
+     "Use Newton": true,
+     "name": "Enhanced Newton"
+    },
+    "output": "concentration",
+    "task": "Steady-State",
+    "version": "4.49.313"
+   },
+   "roadrunner": {
+    "cold_seconds": 0.6202170070027933,
+    "conserved_moiety_analysis": true,
+    "load_seconds": 0.08603897102875635,
+    "output": "concentration",
+    "settings": {
+     "allow_presimulation": true,
+     "maximum_iterations": 100,
+     "presimulation_times": [
+      0.1,
+      1.0,
+      10.0,
+      100.0,
+      1000.0,
+      10000.0
+     ],
+     "relative_tolerance": 1e-12
+    },
+    "solver": "nleq2",
+    "version": "2.12.0"
+   },
+   "run_network": {
+    "cold_seconds": 0.342711902980227,
+    "command": [
+     "-o",
+     "<out>",
+     "-p",
+     "cvode",
+     "-a",
+     "1e-10",
+     "-r",
+     "1e-08",
+     "--cdat",
+     "1",
+     "--fdat",
+     "0",
+     "-g",
+     "<point>.net",
+     "<point>.net",
+     "50000.0",
+     "20"
+    ],
+    "input": "network derived from the SBML",
+    "method": "cvode (dense), integrated to t_end",
+    "settled": {
+     "max": 4.864114478985859e-06,
+     "per_point": [
+      9.216468597626749e-07,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      5.608938181241831e-07,
+      1.1842984198144382e-06,
+      0.0,
+      0.0,
+      4.864114478985859e-06,
+      2.933106326153407e-09,
+      1.802695539932286e-09,
+      2.1631696402954335e-09,
+      0.0,
+      4.055729195731854e-09,
+      3.398156421867588e-09,
+      3.859823665627999e-09,
+      0.0,
+      4.039659462968078e-09
+     ],
+     "tol": 0.1
+    }
+   }
+  },
+  "sbml": {
+   "compared_species": 3,
+   "events": 0,
+   "not_compared": {
+    "assignment_rule": [],
+    "constant": [
+     "MAPKK",
+     "MKP3"
+    ]
+   },
+   "reactions": 4,
+   "species": 5
+  },
+  "states": {
+   "amici": {
+    "species": [
+     "M",
+     "Mp",
+     "Mpp"
+    ],
+    "values": [
+     [
+      498.71111027964287,
+      1.0171984388138253,
+      0.27169128154365235
+     ],
+     [
+      496.83644564903267,
+      2.0528304188442115,
+      1.1107239321229965
+     ],
+     [
+      494.31389230947275,
+      3.115208862053046,
+      2.5708988284743013
+     ],
+     [
+      491.04965135643045,
+      4.214223233598766,
+      4.736125409970405
+     ],
+     [
+      486.90435239173934,
+      5.362278937905765,
+      7.733368670355066
+     ],
+     [
+      481.6679125137679,
+      6.575842233300563,
+      11.756245252930844
+     ],
+     [
+      475.01098493897257,
+      7.878249333928949,
+      17.110765727099036
+     ],
+     [
+      466.3810594558498,
+      9.305447863419845,
+      24.31349268072992
+     ],
+     [
+      454.74254867645897,
+      10.919723317548156,
+      34.3377280059935
+     ],
+     [
+      437.7301836459597,
+      12.852454469542437,
+      49.417361884497645
+     ],
+     [
+      406.71228965131104,
+      15.539327885691419,
+      77.74838246299717
+     ],
+     [
+      6.811418258245872,
+      5.038929464523166,
+      488.1496522772304
+     ],
+     [
+      5.542851010176346,
+      4.55370496693791,
+      489.90344402288616
+     ],
+     [
+      4.618350731991772,
+      4.162212959126012,
+      491.21943630888194
+     ],
+     [
+      3.91840482580696,
+      3.837848847297358,
+      492.24374632689546
+     ],
+     [
+      3.3729522025491416,
+      3.5636874195513983,
+      493.0633603778995
+     ],
+     [
+      2.9380988374459855,
+      3.3283016856096013,
+      493.7335994769442
+     ],
+     [
+      2.5849309055968575,
+      3.123626926519553,
+      494.29144216788416
+     ],
+     [
+      2.293639160886064,
+      2.9437717106417294,
+      494.7625891284726
+     ],
+     [
+      2.0502128024287636,
+      2.7843113669246504,
+      495.16547583064755
+     ]
+    ]
+   },
+   "amici_newton": {
+    "species": [
+     "M",
+     "Mp",
+     "Mpp"
+    ],
+    "values": [
+     [
+      866.5488959483021,
+      1.7336073279029025,
+      0.4541735030665541
+     ],
+     [
+      496.83644564903267,
+      2.0528304188442115,
+      1.1107239321229965
+     ],
+     [
+      -2319.0464746637967,
+      -13.782000006282193,
+      -10.725776064213564
+     ],
+     [
+      491.04965135643045,
+      4.214223233598766,
+      4.736125409970405
+     ],
+     [
+      486.90435239173934,
+      5.362278937905765,
+      7.733368670355066
+     ],
+     [
+      481.6679125137679,
+      6.575842233300563,
+      11.756245252930844
+     ],
+     [
+      475.01098493897257,
+      7.878249333928949,
+      17.110765727099036
+     ],
+     [
+      466.3810594558498,
+      9.305447863419845,
+      24.31349268072992
+     ],
+     [
+      454.74254867645897,
+      10.919723317548156,
+      34.3377280059935
+     ],
+     [
+      437.7301836459597,
+      12.852454469542437,
+      49.417361884497645
+     ],
+     [
+      406.71228965131104,
+      15.539327885691419,
+      77.74838246299717
+     ],
+     [
+      6.811418258245872,
+      5.038929464523166,
+      488.1496522772304
+     ],
+     [
+      5.542851010176346,
+      4.55370496693791,
+      489.90344402288616
+     ],
+     [
+      4.618350731991772,
+      4.162212959126012,
+      491.21943630888194
+     ],
+     [
+      10106021405019.62,
+      -241088784.75923702,
+      -180640067.55057958
+     ],
+     [
+      3.3729522025491416,
+      3.5636874195513983,
+      493.0633603778995
+     ],
+     [
+      2.9380988374459855,
+      3.3283016856096013,
+      493.7335994769442
+     ],
+     [
+      2.5849309055968575,
+      3.123626926519553,
+      494.29144216788416
+     ],
+     [
+      2.293639160886064,
+      2.9437717106417294,
+      494.7625891284726
+     ],
+     [
+      2.0502128024287636,
+      2.7843113669246504,
+      495.16547583064755
+     ]
+    ]
+   },
+   "bngsim": {
+    "species": [
+     "M",
+     "Mp",
+     "Mpp"
+    ],
+    "values": [
+     [
+      498.7111098761736,
+      1.0171986922141836,
+      0.2716914316121687
+     ],
+     [
+      496.8364443404611,
+      2.0528310798763973,
+      1.110724579669247
+     ],
+     [
+      494.31388945915074,
+      3.1152100750404492,
+      2.570900465808808
+     ],
+     [
+      491.04964433562463,
+      4.214225802603606,
+      4.7361298617717695
+     ],
+     [
+      486.90434031733724,
+      5.362282771909469,
+      7.733376910753602
+     ],
+     [
+      481.667895210059,
+      6.575847010574439,
+      11.756257779366589
+     ],
+     [
+      475.0109526847824,
+      7.878257042220806,
+      17.110790272996766
+     ],
+     [
+      466.3810084360342,
+      9.305458290688867,
+      24.313533273276892
+     ],
+     [
+      454.742429616837,
+      10.91974362248447,
+      34.337826760678546
+     ],
+     [
+      437.7299837209488,
+      12.852481482901494,
+      49.41753479605041
+     ],
+     [
+      406.7115660837386,
+      15.539394035218828,
+      77.74903988079573
+     ],
+     [
+      6.811406085274585,
+      5.038928372737652,
+      488.14966554198776
+     ],
+     [
+      5.542842546865168,
+      4.553704257924458,
+      489.9034531952104
+     ],
+     [
+      4.6183447240431175,
+      4.162212486865788,
+      491.21944278918096
+     ],
+     [
+      3.9184007601067385,
+      3.837848546180869,
+      492.2437506939002
+     ],
+     [
+      3.3729493921601037,
+      3.5636872226983343,
+      493.0633633853014
+     ],
+     [
+      2.9380964046938547,
+      3.3283015239049925,
+      493.73360207147715
+     ],
+     [
+      2.584928794630604,
+      3.123626792957485,
+      494.29144441241186
+     ],
+     [
+      2.2936374342743093,
+      2.9437716063680526,
+      494.7625909593576
+     ],
+     [
+      2.050211256343171,
+      2.784311277577513,
+      495.16547746610735
+     ]
+    ]
+   },
+   "bngsim_newton": {
+    "species": [
+     "M",
+     "Mp",
+     "Mpp"
+    ],
+    "values": [
+     [
+      498.7111098761736,
+      1.0171986922141836,
+      0.2716914316121687
+     ],
+     [
+      496.83644434045436,
+      2.052831079876371,
+      1.1107245796692338
+     ],
+     [
+      494.31388945915074,
+      3.1152100750404483,
+      2.5709004658088075
+     ],
+     [
+      491.04964433562463,
+      4.214225802603606,
+      4.7361298617717695
+     ],
+     [
+      486.90434031733696,
+      5.362282771909467,
+      7.7333769107535995
+     ],
+     [
+      481.667895210059,
+      6.575847010574437,
+      11.756257779366585
+     ],
+     [
+      475.0109526847824,
+      7.878257042220806,
+      17.110790272996763
+     ],
+     [
+      466.3810084360342,
+      9.305458290688867,
+      24.31353327327689
+     ],
+     [
+      454.74242961683694,
+      10.919743622484473,
+      34.337826760678574
+     ],
+     [
+      437.72998372103575,
+      12.852481482904041,
+      49.41753479606016
+     ],
+     [
+      406.7115660839353,
+      15.539394035226808,
+      77.74903988083791
+     ],
+     [
+      6.8114060852745855,
+      5.038928372737652,
+      488.14966554198776
+     ],
+     [
+      5.5428425468651685,
+      4.553704257924458,
+      489.9034531952104
+     ],
+     [
+      4.61834472404403,
+      4.162212486865815,
+      491.2194427890901
+     ],
+     [
+      3.9184007601083026,
+      3.837848546180897,
+      492.2437506937108
+     ],
+     [
+      3.372949392161228,
+      3.5636872226983463,
+      493.06336338514046
+     ],
+     [
+      2.938096404694312,
+      3.3283015239049942,
+      493.7336020714007
+     ],
+     [
+      2.5849287946306045,
+      3.123626792957485,
+      494.29144441241186
+     ],
+     [
+      2.293637434274309,
+      2.943771606368052,
+      494.7625909593576
+     ],
+     [
+      2.050211256343285,
+      2.7843112775775114,
+      495.1654774660792
+     ]
+    ]
+   },
+   "copasi": {
+    "species": [
+     "M",
+     "Mp",
+     "Mpp"
+    ],
+    "values": [
+     [
+      498.7111098761737,
+      1.0171986922141836,
+      0.27169143161216974
+     ],
+     [
+      496.83644434045436,
+      2.0528310798763707,
+      1.1107245796692935
+     ],
+     [
+      494.3138894591507,
+      3.1152100750404483,
+      2.5709004658088133
+     ],
+     [
+      491.04964433562463,
+      4.214225802603606,
+      4.736129861771746
+     ],
+     [
+      486.90434031733696,
+      5.362282771909465,
+      7.733376910753551
+     ],
+     [
+      481.66789521005904,
+      6.575847010574437,
+      11.756257779366498
+     ],
+     [
+      475.0109526847824,
+      7.878257042220808,
+      17.110790272996756
+     ],
+     [
+      466.3810084360343,
+      9.305458290688868,
+      24.31353327327689
+     ],
+     [
+      454.74242961683694,
+      10.91974362248447,
+      34.33782676067856
+     ],
+     [
+      437.7299837210358,
+      12.85248148290404,
+      49.41753479606018
+     ],
+     [
+      406.71156608393545,
+      15.539394035226803,
+      77.7490398808378
+     ],
+     [
+      6.811406085274576,
+      5.03892837273765,
+      488.14966554198804
+     ],
+     [
+      5.542842546345143,
+      4.553704257880891,
+      489.9034531957681
+     ],
+     [
+      4.618344723724652,
+      4.162212486840694,
+      491.2194427894057
+     ],
+     [
+      3.9184007601083026,
+      3.8378485461808975,
+      492.243750693711
+     ],
+     [
+      3.3729493921612246,
+      3.5636872226983445,
+      493.06336338514063
+     ],
+     [
+      2.9380964049879768,
+      3.3283015239245244,
+      493.7336020711116
+     ],
+     [
+      2.5849287946312365,
+      3.1236267929575345,
+      494.29144441243915
+     ],
+     [
+      2.293637434518442,
+      2.9437716063827963,
+      494.7625909590997
+     ],
+     [
+      2.050211256343285,
+      2.7843112775775114,
+      495.1654774660794
+     ]
+    ]
+   },
+   "roadrunner": {
+    "species": [
+     "M",
+     "Mp",
+     "Mpp"
+    ],
+    "values": [
+     [
+      498.71110987617465,
+      1.0171986922141842,
+      0.2716914316111456
+     ],
+     [
+      496.8364443404544,
+      2.0528310798763703,
+      1.1107245796691814
+     ],
+     [
+      494.31388945915074,
+      3.1152100750404492,
+      2.5709004658087906
+     ],
+     [
+      491.04964433562463,
+      4.214225802603607,
+      4.736129861771758
+     ],
+     [
+      486.90434031733696,
+      5.362282771909467,
+      7.733376910753577
+     ],
+     [
+      481.66789521006024,
+      6.575847010574365,
+      11.756257779365399
+     ],
+     [
+      475.0109526849265,
+      7.878257042211768,
+      17.11079027286172
+     ],
+     [
+      466.3810084360343,
+      9.30545829068887,
+      24.313533273276846
+     ],
+     [
+      454.74242961683694,
+      10.919743622484475,
+      34.33782676067858
+     ],
+     [
+      437.72998372113574,
+      12.85248148290006,
+      49.41753479596417
+     ],
+     [
+      406.7115660839385,
+      15.539394035226719,
+      77.74903988083474
+     ],
+     [
+      6.811406085274268,
+      5.03892837273767,
+      488.1496655419881
+     ],
+     [
+      5.542842546865176,
+      4.553704257924465,
+      489.9034531952104
+     ],
+     [
+      4.618344724044028,
+      4.162212486865814,
+      491.2194427890901
+     ],
+     [
+      3.918400760108304,
+      3.837848546180898,
+      492.2437506937108
+     ],
+     [
+      3.3729493921612237,
+      3.563687222698343,
+      493.06336338514046
+     ],
+     [
+      2.9380964046943103,
+      3.328301523904992,
+      493.7336020714007
+     ],
+     [
+      2.584928794630604,
+      3.123626792957485,
+      494.29144441241186
+     ],
+     [
+      2.2936374342743133,
+      2.9437716063680543,
+      494.7625909593576
+     ],
+     [
+      2.0502112563432884,
+      2.784311277577515,
+      495.1654774660792
+     ]
+    ]
+   },
+   "run_network": {
+    "species": [
+     "M",
+     "Mp",
+     "Mpp"
+    ],
+    "values": [
+     [
+      498.7111098757,
+      1.017198692213,
+      0.2716914316119
+     ],
+     [
+      496.8364443396,
+      2.052831079873,
+      1.110724579668
+     ],
+     [
+      494.3138894587,
+      3.115210075038,
+      2.570900465806
+     ],
+     [
+      491.0496443329,
+      4.214225802582,
+      4.736129861748
+     ],
+     [
+      486.9043403149,
+      5.362282771883,
+      7.733376910717
+     ],
+     [
+      481.6678952103,
+      6.575847010577,
+      11.75625777937
+     ],
+     [
+      475.0109526848,
+      7.878257042162,
+      17.11079027281
+     ],
+     [
+      466.3810084339,
+      9.305458290888,
+      24.31353327408
+     ],
+     [
+      454.7424296132,
+      10.9197436224,
+      34.33782676042
+     ],
+     [
+      437.7299837203,
+      12.85248148288,
+      49.41753479598
+     ],
+     [
+      406.7115660833,
+      15.53939403524,
+      77.74903988105
+     ],
+     [
+      6.811406085276,
+      5.038928372738,
+      488.1496655419
+     ],
+     [
+      5.542842547054,
+      4.553704257931,
+      489.90345318
+     ],
+     [
+      4.618344724275,
+      4.162212486872,
+      491.219442766
+     ],
+     [
+      3.918400760146,
+      3.837848546182,
+      492.2437506892
+     ],
+     [
+      3.372949392194,
+      3.563687222699,
+      493.0633633804
+     ],
+     [
+      2.938096404706,
+      3.328301523905,
+      493.7336020695
+     ],
+     [
+      2.584928794655,
+      3.123626792957,
+      494.2914444077
+     ],
+     [
+      2.293637434295,
+      2.943771606368,
+      494.7625909549
+     ],
+     [
+      2.050211256412,
+      2.784311277576,
+      495.1654774492
+     ]
+    ]
+   }
+  }
+ },
+ "memory": {
+  "rss_children_bytes": 202321920,
+  "rss_self_bytes": 178884608,
+  "scratch_bytes": 282624
+ },
+ "outcome": "REFERENCE_FAILED",
+ "peak_rss_bytes": 202321920,
+ "pinned_cpu": 8,
+ "problem": "mapk_double_phosphorylation_ordered_markevich2004",
+ "schema": 1,
+ "setting": "amici-direct",
+ "started": "2026-12-22T03:00:51.337372+00:00",
+ "verdicts": {
+  "amici": {
+   "max_ratio": 0.08455196504660303,
+   "max_rel": 8.455638803669414e-06,
+   "passed": true,
+   "per_point": [
+    0.005423930416259694,
+    0.005803982664137032,
+    0.006356498133797996,
+    0.009389925055372929,
+    0.010648923004856925,
+    0.01065075796338568,
+    0.014341292872632753,
+    0.01669225182834387,
+    0.028755928321329182,
+    0.034986819697341645,
+    0.08455196504660303,
+    0.017858620843526435,
+    0.01525539382613335,
+    0.01299503997446767,
+    0.010362888305025731,
+    0.00831997192983897,
+    0.008266130578981755,
+    0.008150845948631252,
+    0.007511623073702063,
+    0.007522928819744205
+   ],
+   "points": 20,
+   "points_agreed": 20,
+   "worst_point": 10,
+   "worst_species": "Mpp"
+  },
+  "copasi": {
+   "max_ratio": 1.0620999772751157e-06,
+   "max_rel": 1.0643910426750177e-10,
+   "passed": true,
+   "per_point": [
+    3.812047956663707e-11,
+    4.159506670201175e-10,
+    2.0688641610344843e-11,
+    4.870795683523144e-11,
+    6.657109201205366e-11,
+    7.702884556209477e-11,
+    6.2271717972073775e-12,
+    1.907984471280693e-12,
+    4.137994257082975e-12,
+    1.9881298345630042e-09,
+    5.4099612969668406e-09,
+    1.3030236899843962e-11,
+    9.373632574460744e-07,
+    6.888331316724633e-07,
+    3.986625924783954e-09,
+    3.3182977403045198e-09,
+    9.99383921231324e-07,
+    2.4417542869421255e-09,
+    1.0620999772751157e-06,
+    5.64794673405067e-10
+   ],
+   "points": 20,
+   "points_agreed": 20,
+   "worst_point": 18,
+   "worst_species": "M"
+  },
+  "engine_free": {
+   "conservation": {
+    "max": 4.160124689080143e-13,
+    "n_laws": 3,
+    "passed": true,
+    "per_point": [
+     4.8717500461366175e-17,
+     1.346090308574525e-14,
+     3.802667425280298e-18,
+     2.4180981844683907e-17,
+     6.191289234921329e-16,
+     3.264705183693121e-17,
+     2.9302803202840545e-17,
+     2.5946015080097902e-17,
+     4.5141682637666327e-17,
+     1.7662733724555987e-13,
+     4.160124689080143e-13,
+     1.0067965532662211e-17,
+     1.7789832140324646e-17,
+     9.02737284331423e-14,
+     1.886029193916077e-13,
+     1.6032407201384136e-13,
+     7.618766351717369e-14,
+     9.022772970031521e-17,
+     1.3877136425642693e-17,
+     2.8074306789200694e-14
+    ],
+    "tol": 1e-06,
+    "worst_point": 10
+   },
+   "evaluated": true,
+   "passed": true,
+   "residual": {
+    "evaluated": true,
+    "max": 2.2369290595092056e-16,
+    "passed": true,
+    "per_point": [
+     0.0,
+     0.0,
+     1.0783215540860892e-16,
+     0.0,
+     0.0,
+     0.0,
+     7.056841403695609e-17,
+     1.0286636446919636e-16,
+     7.619077291084556e-17,
+     1.240298791502813e-16,
+     1.5874474647302025e-16,
+     9.731343115632657e-17,
+     0.0,
+     2.2369290595092056e-16,
+     1.2821458814423357e-16,
+     2.2318279669479705e-16,
+     1.1149557172996792e-16,
+     7.88864827413906e-17,
+     1.1076893641298562e-16,
+     8.855255684392796e-17
+    ],
+    "tol": 0.0001,
+    "worst_point": 13,
+    "worst_species": "@comp1::Mpp()"
+   }
+  },
+  "roadrunner": {
+   "max_ratio": 7.890241811848228e-08,
+   "max_rel": 7.89243221405652e-12,
+   "passed": true,
+   "per_point": [
+    3.69768651796381e-08,
+    5.890975953969373e-10,
+    6.723808523362087e-11,
+    2.435397841761572e-11,
+    3.213776855754314e-11,
+    1.0119475789530096e-09,
+    7.890241811848228e-08,
+    1.899206494054073e-11,
+    1.0344985642707431e-11,
+    1.7449460812419526e-08,
+    5.0764607728088584e-09,
+    4.6387643363444506e-10,
+    1.4408756536363468e-11,
+    1.9691375501007813e-09,
+    3.990021687922611e-09,
+    3.3156683443137883e-09,
+    1.5484794535086223e-09,
+    0.0,
+    1.7388100870762574e-11,
+    5.704635421658207e-10
+   ],
+   "points": 20,
+   "points_agreed": 20,
+   "worst_point": 6,
+   "worst_species": "Mpp"
+  },
+  "run_network": {
+   "max_ratio": 5.01557584528759e-07,
+   "max_rel": 5.0209105453134225e-11,
+   "passed": true,
+   "per_point": [
+    1.1578107819680659e-08,
+    1.7331907733581728e-08,
+    1.0901190075184225e-08,
+    5.5485052038016864e-08,
+    5.005488457028387e-08,
+    5.003731579987061e-09,
+    1.0912080712639729e-07,
+    3.3025009538401155e-07,
+    7.997881575015068e-08,
+    1.6717860964297303e-08,
+    3.270102281252248e-08,
+    2.0770197618346962e-09,
+    3.403764546739806e-07,
+    5.01557584528759e-07,
+    1.0007200777423001e-07,
+    1.0034826858934463e-07,
+    4.1268285959882794e-08,
+    9.532468367191106e-08,
+    9.009491763327332e-08,
+    3.41444783076388e-07
+   ],
+   "points": 20,
+   "points_agreed": 20,
+   "worst_point": 13,
+   "worst_species": "M"
+  }
+ },
+ "wall_seconds": 9.250696960953064,
+ "whole_node": false
+}

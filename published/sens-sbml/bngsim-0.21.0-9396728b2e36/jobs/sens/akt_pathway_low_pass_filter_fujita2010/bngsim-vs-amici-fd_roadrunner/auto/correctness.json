@@ -1,0 +1,699 @@
+{
+ "capability": "sens",
+ "engines": "bngsim-vs-amici-fd_roadrunner",
+ "environment": {
+  "amici": {
+   "version": "1.3.0"
+  },
+  "bionetgen": {
+   "fetched": true,
+   "sha256": "a3085ad30df037b1b117b8a82a7ff568c6b7112f281783755c4a0e29720bb648",
+   "version": "2.9.6"
+  },
+  "bng3": {
+   "version": "3.0.0a1"
+  },
+  "bngsim": {
+   "build_commit": "9396728b2e36",
+   "codegen_compiler": {
+    "command": "x86_64-conda-linux-gnu-gcc",
+    "version": "x86_64-conda-linux-gnu-gcc (conda-forge gcc 15.3.0-7) 15.3.0"
+   },
+   "features": {
+    "antimony": true,
+    "antimony_import": true,
+    "bngl": true,
+    "codegen": true,
+    "cross_compartment_sensitivities": true,
+    "effective_ic_sensitivity": true,
+    "event_sensitivities": true,
+    "klu": true,
+    "lapack_dense": false,
+    "libsbml": true,
+    "mir": true,
+    "nfsim": true,
+    "output_sensitivities": true,
+    "per_species_atol": true,
+    "rulemonkey": true,
+    "sbml_import": true,
+    "sbml_psa": true,
+    "sbml_ssa": true,
+    "tracking_atol": true,
+    "vivarium": false
+   },
+   "stale": false,
+   "version": "0.21.0"
+  },
+  "copasi": {
+   "basico": "0.93",
+   "version": "4.49.313"
+  },
+  "harness": {
+   "bench": "0.1.0",
+   "forced_env": {
+    "BNGSIM_CODEGEN_JIT": "cc",
+    "BNGSIM_CODEGEN_STRICT": "1"
+   },
+   "parity_core": {
+    "commit": "9396728b2e3627d69e3d81224da89728d740ee16",
+    "ref": "v0.21.0",
+    "upstream": "lanl/bngsim"
+   }
+  },
+  "harness_source": {
+   "commit": "de8bcaa9fd09ebe2bdbdd99d6e9ddd8def9fbfd7",
+   "dirty": false,
+   "source_sha256": "e957e1a9dc18aa91f32999d56ed49372b09cbe61747bf6ced1d0c1b5db1a18de"
+  },
+  "host": {
+   "boost": null,
+   "cpu_model": "Intel(R) Xeon(R) CPU E5-2695 v4 @ 2.10GHz",
+   "governor": "performance",
+   "logical_cpus": 72,
+   "machine": "x86_64",
+   "microcode": "0xb000038",
+   "no_turbo": "0",
+   "release": "4.18.0-553.184.1.el8_10.x86_64",
+   "system": "Linux",
+   "usable_cpus": 1
+  },
+  "loader": {
+   "glibc_version": "2.34",
+   "libstdcxx_version": "3.4.29",
+   "rpms": [
+    "9049801a0f9865ffbdb16835c2345c46c00b671582377ae7f7cf1a9a8798bfb5",
+    "c2396f89268ca7d21f0571bfd38ad33657b4a845e446d8662d41c432f1c194de"
+   ],
+   "swapped": true,
+   "tag": "rocky-9.5"
+  },
+  "nfsim": {
+   "bundled_with": "BioNetGen 2.9.6",
+   "path": "./.cache/bionetgen/BioNetGen-2.9.6/bin/NFsim",
+   "sha256": "156d4f7d581bf43c9cb2403ca9884776bf08f3babc2203c37c5d536b854e4a7e",
+   "version": "2.0.2"
+  },
+  "node_type": "Intel(R) Xeon(R) CPU E5-2695 v4 @ 2.10GHz | x86_64 | Linux",
+  "python": "3.12.16",
+  "python_bytecode": {
+   "packages": {
+    "COPASI": {
+     "compiled": 1,
+     "modules": 1
+    },
+    "amici": {
+     "compiled": 79,
+     "modules": 79
+    },
+    "basico": {
+     "compiled": 25,
+     "modules": 25
+    },
+    "bngsim": {
+     "compiled": 106,
+     "modules": 106
+    },
+    "numpy": {
+     "compiled": 407,
+     "modules": 407
+    },
+    "roadrunner": {
+     "compiled": 31,
+     "modules": 31
+    },
+    "scipy": {
+     "compiled": 988,
+     "modules": 988
+    },
+    "sympy": {
+     "compiled": 1532,
+     "modules": 1532
+    }
+   },
+   "pycache_prefix": null,
+   "writes": true
+  },
+  "roadrunner": {
+   "version": "2.12.0"
+  },
+  "text_encoding": "utf-8"
+ },
+ "job_id": "sens/akt_pathway_low_pass_filter_fujita2010/bngsim-vs-amici-fd_roadrunner/auto/correctness",
+ "key": "e4ad0321fb6c3fbbfe222ab6b77e03af64be8c3f81be59772f75709e40894e80",
+ "key_parts": {
+  "environment": {
+   "bionetgen": {
+    "sha256": "a3085ad30df037b1b117b8a82a7ff568c6b7112f281783755c4a0e29720bb648",
+    "version": "2.9.6"
+   },
+   "bngsim": {
+    "build_commit": "9396728b2e36",
+    "version": "0.21.0"
+   },
+   "harness": {
+    "bench": "0.1.0",
+    "forced_env": {
+     "BNGSIM_CODEGEN_JIT": "cc",
+     "BNGSIM_CODEGEN_STRICT": "1"
+    },
+    "parity_core": {
+     "commit": "9396728b2e3627d69e3d81224da89728d740ee16",
+     "ref": "v0.21.0",
+     "upstream": "lanl/bngsim"
+    }
+   }
+  },
+  "job": {
+   "definition": {
+    "harness": "sens/bngsim-vs-amici-fd_roadrunner/3",
+    "input": {
+     "format": "sbml",
+     "harness": "2"
+    },
+    "petab_sha256": {
+     "conditions": "8c03ee64c2b66fb62a93dfa0cf55e115bc73d260f5094d13780f1896058e8922",
+     "measurements": "1b954ea16f0c4dc8248337c46b5af5b9da09bda6494494805d07879a13625889",
+     "observables": "d0f72fc7391d5b56923f1b7d441962872b61fb812a27d0392f8f6b2520b7b06d",
+     "parameters": "ad8605c9dc3626b8e03fb562ff1284cab3c7fde79be42eba210c5a2db189f7f7",
+     "yaml": "0cf9180d19e57f83af68f233652b97c447f74033ccd8a4fe08007b6599a82a42"
+    },
+    "protocol": {
+     "atol": 1e-10,
+     "fd_atol": 1e-12,
+     "fd_rtol": 1e-10,
+     "fd_step": 0.001,
+     "llh_reference": 53.08377736998929,
+     "parameters": [
+      "EGFR_turnover",
+      "init_AKT",
+      "init_EGFR",
+      "init_S6",
+      "reaction_1_k1",
+      "reaction_1_k2",
+      "reaction_2_k1",
+      "reaction_2_k2",
+      "reaction_3_k1",
+      "reaction_4_k1",
+      "reaction_5_k1",
+      "reaction_5_k2",
+      "reaction_6_k1",
+      "reaction_7_k1",
+      "reaction_8_k1",
+      "reaction_9_k1"
+     ],
+     "preeq_max_time": 1000000.0,
+     "rtol": 1e-08
+    },
+    "reference_versions": {
+     "amici": "1.3.0",
+     "petab": "0.11.0",
+     "roadrunner": "2.12.0"
+    },
+    "setting": {
+     "codegen": "auto",
+     "configurations": {
+      "bngsim": {
+       "sensitivity_method": "staggered"
+      },
+      "bngsim_simultaneous": {
+       "sensitivity_method": "simultaneous"
+      }
+     },
+     "linear_solver": "auto"
+    },
+    "source_sha256": "7c98367f2210b1d10b3e3edbb9d80153f8f010b7f222c6899b5d94bbf44cc6b8",
+    "verdict": {
+     "fd_resolved": 0.1,
+     "floor_atol": 100.0,
+     "floor_rel": 0.001,
+     "gradient_tol": 0.001,
+     "llh_atol": 0.001,
+     "llh_rtol": 1e-06,
+     "metric": "semi-scaled column error/1",
+     "outcome_rule": 3,
+     "tol": 0.001
+    }
+   },
+   "id": "sens/akt_pathway_low_pass_filter_fujita2010/bngsim-vs-amici-fd_roadrunner/auto/correctness"
+  }
+ },
+ "kind": "correctness",
+ "measurements": {
+  "bngsim": {
+   "analytic_sensitivity_rhs": true,
+   "atol": "ExactAtol (scalar, held exactly)",
+   "codegen_backend": "cc",
+   "codegen_seconds": 0.5327408559969626,
+   "cold_seconds": 0.7848749389522709,
+   "gradient": [
+    -11.406948674904584,
+    -3.9812531873512853,
+    1.5674981590203687e-08,
+    -0.0025620530033647892,
+    315.9976107461542,
+    -53.422109801690645,
+    513.24215322903,
+    -7.884393924553629e-06,
+    1.080849072178104,
+    28.513811582108872,
+    -147448.48856313713,
+    1210.1979034722171,
+    30426.808081855997,
+    60.235569373208136,
+    -10.088903195617604,
+    31.536838985630055
+   ],
+   "gradient_magnitude": [
+    178044.25140126952,
+    85812.35573199409,
+    3.11358162694814e-05,
+    7.219550960494413,
+    184253.0432945005,
+    20503.912960617392,
+    1178210.6243336964,
+    0.018098640064130575,
+    2633.8654241659706,
+    38983.79821794932,
+    414811522.8011415,
+    548290.8163325955,
+    233107767.58749706,
+    92270.79542743694,
+    349673.1823607694,
+    9526.973742727754
+   ],
+   "input": "sbml (Model.from_sbml)",
+   "jacobian": "analytical",
+   "linear_solver": "dense",
+   "llh": 53.083733720348015,
+   "llh_without_log_jacobian": 53.083733720348015,
+   "load_seconds": 0.0844620640273206,
+   "sens_deriv_budget": {
+    "BNGSIM_SENS_DERIV_BUDGET_S": "inf"
+   },
+   "sensitivity_method": "staggered",
+   "sensitivity_rhs_decline": null,
+   "solve_seconds": 0.16483128600521013,
+   "solver_stats": {
+    "linear_solver": 0,
+    "n_dense_blas_factorizations": 0,
+    "n_err_test_fails": 5,
+    "n_jac_evals": 559,
+    "n_jac_formations": 77,
+    "n_jac_rhs_evals": 0,
+    "n_nonlin_conv_fails": 0,
+    "n_nonlin_iters": 4588,
+    "n_rhs_evals": 9005,
+    "n_roundoff_steps": 0,
+    "n_sens_err_test_fails": 117,
+    "n_sens_nonlin_conv_fails": 0,
+    "n_steps": 4294,
+    "solves": 6,
+    "steady_state_reached": 0
+   },
+   "steady_solver_stats": null
+  },
+  "configurations": {
+   "bngsim_simultaneous": {
+    "max_error": 3.7532530419995924e-06,
+    "max_error_observables": 3.7532530419995924e-06,
+    "max_error_species": 2.534069751416535e-06,
+    "n_columns": 192,
+    "n_failed": 0,
+    "n_floored": 78,
+    "n_judged": 192,
+    "params_judged": [
+     "EGFR_turnover",
+     "init_AKT",
+     "init_EGFR",
+     "init_S6",
+     "reaction_1_k1",
+     "reaction_1_k2",
+     "reaction_2_k1",
+     "reaction_2_k2",
+     "reaction_3_k1",
+     "reaction_4_k1",
+     "reaction_5_k1",
+     "reaction_5_k2",
+     "reaction_6_k1",
+     "reaction_7_k1",
+     "reaction_8_k1",
+     "reaction_9_k1"
+    ],
+    "passed": true,
+    "tol": 0.001,
+    "trajectory_max_err_over_peak": 2.466073176305026e-06,
+    "worst": {
+     "condition": "condition_step_10_0",
+     "error": 3.7532530419995924e-06,
+     "floored": false,
+     "output": "observable:pS6_tot",
+     "parameter": "reaction_9_k1",
+     "time": 3600.0
+    }
+   }
+  },
+  "coverage": {
+   "n_columns": 192,
+   "n_judged": 114,
+   "n_significant": 114,
+   "unjudged": []
+  },
+  "engine_budget_seconds": 1800.0,
+  "network": {
+   "events": 0,
+   "species": 9,
+   "state_species": 9
+  },
+  "parameters": {
+   "excluded": {
+    "scaling_pAkt_tot": "not an SBML parameter (an observable, noise or condition-table parameter: it never reaches the state)",
+    "scaling_pEGFR_tot": "not an SBML parameter (an observable, noise or condition-table parameter: it never reaches the state)",
+    "scaling_pS6_tot": "not an SBML parameter (an observable, noise or condition-table parameter: it never reaches the state)"
+   },
+   "n": 16,
+   "names": [
+    "EGFR_turnover",
+    "init_AKT",
+    "init_EGFR",
+    "init_S6",
+    "reaction_1_k1",
+    "reaction_1_k2",
+    "reaction_2_k1",
+    "reaction_2_k2",
+    "reaction_3_k1",
+    "reaction_4_k1",
+    "reaction_5_k1",
+    "reaction_5_k2",
+    "reaction_6_k1",
+    "reaction_7_k1",
+    "reaction_8_k1",
+    "reaction_9_k1"
+   ],
+   "scales_in_petab": {
+    "EGFR_turnover": "log10",
+    "init_AKT": "log10",
+    "init_EGFR": "log10",
+    "init_S6": "log10",
+    "reaction_1_k1": "log10",
+    "reaction_1_k2": "log10",
+    "reaction_2_k1": "log10",
+    "reaction_2_k2": "log10",
+    "reaction_3_k1": "log10",
+    "reaction_4_k1": "log10",
+    "reaction_5_k1": "log10",
+    "reaction_5_k2": "log10",
+    "reaction_6_k1": "log10",
+    "reaction_7_k1": "log10",
+    "reaction_8_k1": "log10",
+    "reaction_9_k1": "log10"
+   },
+   "selection": "estimated SBML parameters"
+  },
+  "petab": {
+   "condition_columns": {
+    "EGF_0": "parameter",
+    "EGF_end": "parameter",
+    "EGF_rate": "parameter"
+   },
+   "conditions": 6,
+   "estimated": 19,
+   "measurement_times": 48,
+   "measurements": 144,
+   "observables": 3,
+   "with_preequilibration": 0
+  },
+  "problem_checks": {
+   "gradient_vs_amici": {
+    "max_rel_difference": 6.655234941988394e-08,
+    "n_parameters": 16,
+    "passed": true,
+    "semi_scaled_peak": 1.1662732786219079,
+    "semi_scaled_size": 2311.005947159704,
+    "tol": 0.001,
+    "worst_parameter": "reaction_8_k1"
+   },
+   "llh_vs_amici": {
+    "abs_difference": 3.556105967561507e-05,
+    "allowed": 0.0010530837692814077,
+    "bngsim": 53.083733720348015,
+    "passed": true,
+    "reference": 53.08376928140769
+   },
+   "llh_vs_amici_benchmark_reference": {
+    "abs_difference": 4.364964127745452e-05,
+    "allowed": 0.0010530837773699894,
+    "bngsim": 53.083733720348015,
+    "passed": true,
+    "reference": 53.08377736998929
+   },
+   "llh_vs_fd_roadrunner_nominal": {
+    "abs_difference": 4.714216154866335e-05,
+    "allowed": 0.0010530837808625096,
+    "bngsim": 53.083733720348015,
+    "passed": true,
+    "reference": 53.08378086250956
+   }
+  },
+  "references": {
+   "amici": {
+    "codegen_build": {
+     "built": "2026-12-16T06:55:48+00:00",
+     "compile_seconds": 39.07448313012719,
+     "cpu_model": "Intel(R) Xeon(R) CPU E5-2695 v4 @ 2.10GHz",
+     "harness_seconds": 2.0166193630429916,
+     "key": "cdf774046a8a0037c751353315962e0c",
+     "key_seconds": 2.0166193630429916,
+     "label": "model_Fujita_SciSignal2010.xml",
+     "parallelism": {
+      "amici_import_nprocs": "1",
+      "amici_parallel_compile": "",
+      "logical_cpus": 72,
+      "pinned_cpu": "13",
+      "usable_cpus": 1
+     }
+    },
+    "codegen_cache_hit": true,
+    "codegen_seconds": 39.07448313012719,
+    "codegen_seconds_source": "cache",
+    "cold_seconds": 1.7786046649562195,
+    "covered": [
+     true,
+     true,
+     true,
+     true,
+     true,
+     true,
+     true,
+     true,
+     true,
+     true,
+     true,
+     true,
+     true,
+     true,
+     true,
+     true
+    ],
+    "gradient": [
+     -11.407394531633559,
+     -3.977199675052371,
+     1.567579069785097e-08,
+     -0.002561294132443895,
+     315.9893858874179,
+     -53.420879052713424,
+     513.2773925664287,
+     -7.884934860622931e-06,
+     1.080930514768017,
+     28.512042452160863,
+     -147404.8864591782,
+     1209.9623107816712,
+     30454.955936417482,
+     60.22968143020752,
+     -10.25169860008706,
+     31.53597442500981
+    ],
+    "harness_observables_vs_amici_max_rel": 7.307839450125069e-16,
+    "importer": "amici.importers.petab.v1 (petab 0.11.0)",
+    "integrator": "CVODES BDF, forward sensitivities",
+    "integrator_settings": {
+     "linear_multistep_method": "BDF",
+     "linear_solver": "KLU",
+     "max_steps": 100000,
+     "nonlinear_solver_iteration": "newton"
+    },
+    "llh": 53.08376928140769,
+    "load_seconds": 0.3631459170137532,
+    "not_differentiated": {},
+    "sensitivities": "on the PEtab parameter scale, put back on a linear one",
+    "solve_seconds": 0.40548831096384674,
+    "solver_stats": {
+     "n_err_test_fails": 540,
+     "n_nonlin_conv_fails": 164,
+     "n_rhs_evals": 10142,
+     "n_steps": 6860,
+     "solves": 6
+    },
+    "steady_solver_stats": null,
+    "version": "1.3.0"
+   },
+   "fd_roadrunner": {
+    "cold_seconds": 0.9283617390319705,
+    "covered": [
+     true,
+     true,
+     true,
+     true,
+     true,
+     true,
+     true,
+     true,
+     true,
+     true,
+     true,
+     true,
+     true,
+     true,
+     true,
+     true
+    ],
+    "fd_atol": 1e-12,
+    "fd_rtol": 1e-10,
+    "fd_step": 0.001,
+    "gradient": [
+     -11.648327126865354,
+     -3.9960336313697553,
+     1.5685862113852188e-08,
+     -0.0025612144412868326,
+     316.3857563310671,
+     -55.2666891585654,
+     516.898227056844,
+     -7.941851900861564e-06,
+     1.0819310274722937,
+     28.35459225234007,
+     -147397.27943696268,
+     1209.7858706994011,
+     30462.148894718848,
+     60.68569650403879,
+     -10.276414926971484,
+     31.58132191230709
+    ],
+    "integrator": "cvode",
+    "integrator_settings": {
+     "absolute_tolerance": 1e-12,
+     "initial_time_step": 0.0,
+     "maximum_adams_order": 12,
+     "maximum_bdf_order": 5,
+     "maximum_num_steps": 1000000,
+     "maximum_time_step": 0.0,
+     "minimum_time_step": 0.0,
+     "multiple_steps": false,
+     "name": "cvode",
+     "relative_tolerance": 1e-10,
+     "stiff": true,
+     "variable_step_size": false
+    },
+    "llh": 53.08378086250956,
+    "load_seconds": 0.06904041301459074,
+    "method": "central differences at h and h/2",
+    "output": "SBML semantics (amount if hasOnlySubstanceUnits, else concentration)",
+    "version": "2.12.0"
+   }
+  },
+  "species_in_amount": []
+ },
+ "memory": {
+  "rss_children_bytes": 242589696,
+  "rss_self_bytes": 248758272,
+  "scratch_bytes": 122880
+ },
+ "not_applicable": {
+  "copasi": "COPASI is not wired for PEtab conditions on the SBML path"
+ },
+ "outcome": "PASS",
+ "peak_rss_bytes": 248758272,
+ "pinned_cpu": 19,
+ "problem": "akt_pathway_low_pass_filter_fujita2010",
+ "schema": 1,
+ "setting": "auto",
+ "started": "2026-12-22T03:10:45.085831+00:00",
+ "verdicts": {
+  "amici": {
+   "max_error": 3.266179215520243e-06,
+   "max_error_observables": 3.266179215520243e-06,
+   "max_error_species": 2.1597892908154674e-06,
+   "n_columns": 192,
+   "n_failed": 0,
+   "n_floored": 78,
+   "n_judged": 192,
+   "params_judged": [
+    "EGFR_turnover",
+    "init_AKT",
+    "init_EGFR",
+    "init_S6",
+    "reaction_1_k1",
+    "reaction_1_k2",
+    "reaction_2_k1",
+    "reaction_2_k2",
+    "reaction_3_k1",
+    "reaction_4_k1",
+    "reaction_5_k1",
+    "reaction_5_k2",
+    "reaction_6_k1",
+    "reaction_7_k1",
+    "reaction_8_k1",
+    "reaction_9_k1"
+   ],
+   "passed": true,
+   "tol": 0.001,
+   "trajectory_max_err_over_peak": 2.139126285993868e-06,
+   "worst": {
+    "condition": "condition_step_10_0",
+    "error": 3.266179215520243e-06,
+    "floored": false,
+    "output": "observable:pS6_tot",
+    "parameter": "reaction_9_k1",
+    "time": 3600.0
+   }
+  },
+  "fd_roadrunner": {
+   "max_error": 0.0002035956118106568,
+   "max_error_observables": 0.0002035956118106568,
+   "max_error_species": 0.0001492475267730836,
+   "n_columns": 192,
+   "n_failed": 0,
+   "n_floored": 61,
+   "n_judged": 164,
+   "params_judged": [
+    "EGFR_turnover",
+    "init_AKT",
+    "init_EGFR",
+    "init_S6",
+    "reaction_1_k1",
+    "reaction_1_k2",
+    "reaction_2_k1",
+    "reaction_2_k2",
+    "reaction_3_k1",
+    "reaction_4_k1",
+    "reaction_5_k1",
+    "reaction_5_k2",
+    "reaction_6_k1",
+    "reaction_7_k1",
+    "reaction_8_k1",
+    "reaction_9_k1"
+   ],
+   "passed": true,
+   "tol": 0.001,
+   "trajectory_max_err_over_peak": 2.3125464914935437e-06,
+   "worst": {
+    "condition": "condition_step_30_0",
+    "error": 0.0002035956118106568,
+    "floored": false,
+    "output": "observable:pS6_tot",
+    "parameter": "reaction_4_k1",
+    "time": 3600.0
+   }
+  }
+ },
+ "wall_seconds": 10.746977242000867,
+ "whole_node": false
+}

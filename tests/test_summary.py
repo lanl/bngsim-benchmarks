@@ -75,7 +75,7 @@ def test_the_index_lists_every_published_sweep():
         assert e["outcomes"]
     rr = next(e for e in idx["sweeps"] if e["sweep"] == "rr-sbml")
     assert rr["corpus"]["name"] == "biomodels" and rr["corpus"]["n_models"] == 992
-    assert rr["outcomes"]["PASS"] == 926 and rr["timed"] == 926
+    assert rr["outcomes"]["PASS"] == 938 and rr["timed"] == 938
     assert all(e["figure"] for e in idx["sweeps"])
 
 
@@ -118,10 +118,10 @@ def test_every_shown_suite_has_its_tables_on_the_correctness_and_timing_pages():
     # linking to its file, the id the link's title.
     assert ("| model | BNGsim | BioNetGen 2 (run_network) | libRoadRunner | COPASI | AMICI | "
             "BioNetGen 3 |") in timing
-    assert "| **3.14 ms** | 27.7 ms | 4.78 ms | 53.4 ms | 10.2 ms | 203 ms |" in timing
+    assert "| **3.17 ms** | 30.2 ms | 4.71 ms | 52.6 ms | 10.1 ms | 203 ms |" in timing
     assert "[Kirsch 2020 (binding)](https://raw.githubusercontent.com/" in correctness
     # A whole fit that BioNetGen did not finish within the job's limit says so.
-    assert "| 13.4 min | too slow |" in timing
+    assert "| 13.2 min | too slow |" in timing
     # fit-net's best objectives are on the correctness page.
     assert "| Kirsch 2020 (binding) | 17.1718 | 14.2364 |" in correctness
     # A reference with no time says why: here, how it failed.
@@ -321,8 +321,12 @@ def test_the_sweep_figures_are_generated_and_embedded():
     assert "reference warm solve (s)" not in files[rr] + files[amici]
     idx = json.loads((PUBLISHED / summary.INDEX_JSON).read_text())
     readme = pages_text(idx)
-    # The sweeps section leads with the figures, then the table they plot.
-    shown = {e["figure"] for e in idx["sweeps"] if e.get("figure") and not e.get("partial")}
+    # The sweeps section leads with the figures, then the table they plot. Only the
+    # shown release's sweeps are drawn: a one-off sweep of an older bngsim (copasi-sbml)
+    # is named on the front page as not yet run with it, not plotted.
+    version = (idx.get("shown_release") or {}).get("version")
+    shown = {e["figure"] for e in idx["sweeps"] if e.get("figure") and not e.get("partial")
+             and (e.get("bngsim") or {}).get("version") == version}
     assert shown
     for name in shown:
         assert f"![{plots.FIGURES[name]}](sweeps/{plots.FIGURE_DIR}/{name})" in readme
@@ -1293,11 +1297,18 @@ def test_the_standards_section_says_which_set_runs_in_the_suite_conventions():
         [{**entry, "name": "dsmts"}]))
 
 
+def _shown_snapshot(suite: str) -> Path:
+    """The suite's snapshot the committed index shows, so a new publication does not
+    leave a test reading a path it removed."""
+    idx = json.loads((PUBLISHED / summary.INDEX_JSON).read_text())
+    return PUBLISHED / next(e["snapshot"] for e in idx["suites"]
+                            if e["suite"] == suite and e.get("shown"))
+
+
 def test_psa_exact_anchor_is_both_engines_under_the_psa_protocol():
     """The ∞ row is each engine's exact SSA under the PSA suite's own protocol and
     horizons, timed in the same interleave, not the ssa-net exact row."""
-    with (PUBLISHED / "psa-net" / "bngsim-0.20.0-ffa0ddc5ec43" /
-          "timing.csv").open(newline="", encoding="utf-8") as fh:
+    with (_shown_snapshot("psa-net") / "timing.csv").open(newline="", encoding="utf-8") as fh:
         rows = list(csv.DictReader(fh))
     by_problem = {}
     for r in rows:
@@ -1316,14 +1327,14 @@ def test_psa_exact_anchor_is_both_engines_under_the_psa_protocol():
 
 
 def test_the_psa_table_compares_bngsim_with_run_network_per_trajectory():
-    snap = summary.read_snapshot(PUBLISHED / "psa-net" / "bngsim-0.20.0-ffa0ddc5ec43")
+    snap = summary.read_snapshot(_shown_snapshot("psa-net"))
     text = summary.snapshot_readme(snap)
     assert ("| model | N_c | BNGsim (s/traj) | run_network (s/traj) | "
             "BNGsim vs run_network | vs own exact | vs run_network |") in text
     assert "| model | N_c | regime | scaled | max m̄ | events |" in text
     assert ("| model | N_c | engine | means vs exact | mean shift d | variance ratio | flag |"
             ) in text
-    assert ("| #1 Lin 2016 | ∞ (exact SSA) | 0.00360 | 0.0178 | 4.9× | 1× | agrees |"
+    assert ("| #1 Lin 2016 | ∞ (exact SSA) | 0.00171 | 0.0182 | 11× | 1× | agrees |"
             ) in text
     assert "mean shift d" in text and "per trajectory" in text
 
