@@ -6,6 +6,7 @@ from __future__ import annotations
 
 import argparse
 import importlib.util
+import json
 import sys
 from pathlib import Path
 
@@ -117,6 +118,50 @@ def test_the_results_pull_request_is_pushed_then_merged_on_green():
     assert a.kind == ap.RUN
     assert argvs(a)[0][:4] == ["gh", "pr", "merge", "7"] and argvs(a)[0][-1] == "abc123"
     assert decide(publish_pr={**pr, "state": "MERGED"}).kind == ap.DONE
+
+
+def test_a_results_pull_request_that_leaves_something_out_waits_for_a_person():
+    """0.21.0's results were merged without the discontinuity set, whose publish had
+    failed: the pages show only the shown release, so the set dropped off them."""
+    body = "\n".join([
+        "bench publish on the results of the bngsim 0.21.0 release run (commit", "", "- ode-net",
+        "", ap.rr.LEFT_OUT_HEAD,
+        "- discontinuity: RuntimeError: the run is incomplete",
+        "- parameter sharding: no snapshot", "",
+        "bench sweep publish on the results", "", "- rr-sbml: 992 models", "",
+        ap.rr.LEFT_OUT_HEAD, "- copasi-sbml: 3 of 992 jobs without a current result"])
+    assert ap.left_out(body) == ["discontinuity", "parameter sharding", "copasi-sbml"]
+    assert ap.left_out("- ode-net\n- rr-sbml: 992 models\n") == []
+    pr = {"state": "OPEN", "url": "u", "number": 7}
+    left = ["discontinuity"]
+    a = decide(publish_pr=pr, publish_ci="pass", publish_head="abc", publish_left_out=left)
+    assert a.kind == ap.PERSON and "leaves out discontinuity" in a.text
+    assert "merge it by hand" in a.text
+    # CI still decides first, and a person's merge ends it.
+    assert decide(publish_pr=pr, publish_ci=None, publish_left_out=left).kind == ap.WAIT
+    assert decide(publish_pr=pr, publish_ci="fail", publish_left_out=left).kind == ap.PERSON
+    assert decide(publish_pr={**pr, "state": "MERGED"}, publish_left_out=left).kind == ap.DONE
+
+
+def test_the_body_is_read_from_github_else_from_the_file_publish_wrote(tmp_path, monkeypatch):
+    local = tmp_path / "PUBLISH-PR.md"
+    local.write_text(f"{ap.rr.LEFT_OUT_HEAD}\n- discontinuity: crashed\n")
+
+    class Gh:
+        def __init__(self, done):
+            self.done = done
+
+        def run(self, argv, **kw):
+            assert argv[:3] == ["gh", "pr", "view"]
+            return self.done
+
+    # A person published it and took its line out: GitHub's body says so.
+    monkeypatch.setattr(ap.rr, "SHELL", Gh(ap.rr.Done(0, json.dumps({"body": "- ode-net\r\n"}))))
+    assert ap.left_out(ap._pr_body(7, local)) == []
+    for done in (ap.rr.Done(1, "", "HTTP 502"), ap.rr.Done(0, "not json")):
+        monkeypatch.setattr(ap.rr, "SHELL", Gh(done))
+        assert ap.left_out(ap._pr_body(7, local)) == ["discontinuity"]
+    assert ap._pr_body(7, tmp_path / "missing.md") == ""
 
 
 def test_every_action_is_one_line_with_its_exit_code():

@@ -62,11 +62,16 @@ and SWEEPS.json, Slurm's accounting and the run's report.
 It stops for a person only for what a person must decide: a bump that is not clean, CI
 that fails, a pull request closed by hand, a disagreement that stands in a core suite
 (`needs_human` in the run report), BNGsim wrong there otherwise, jobs still without a
-result after 4 rounds, a launch that keeps submitting nothing, and any step or check that
-errs (each mailed once). A sweep's findings do not stop it: each sweep is published with
-them (its row on the results page says how many models were left out, and why), and the
-mail at DONE lists them, with any units that fit no allocation and what publish left
-out. New reference failures do not stop it either; they are results
+result after 4 rounds, a launch that keeps submitting nothing, a results pull request
+that leaves out a suite, standards set or sweep, and any step or check that errs (each
+mailed once). Publish lists what it could not include under "Not published" in the pull
+request's body; the pages show only the shown release, so a section left out would drop
+off them. Publish it into the pull request and take its line out of the body (the tick
+then merges on green), or merge the pull request by hand as it is. This covers a sweep
+still without a result after 4 rounds. A sweep's findings do not stop it: each sweep is
+published with them (its row on the results page says how many models were left out, and
+why), and the mail at DONE lists them, with any units that fit no allocation. New
+reference failures do not stop it either; they are results
 (published/reference-failures.md).
 
 The tick job is small (2 CPUs, never requeued, one at a time by a lock in its

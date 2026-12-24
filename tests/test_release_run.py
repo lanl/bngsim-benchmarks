@@ -1226,7 +1226,7 @@ def test_publish_commits_the_complete_suites_and_lists_the_rest(tmp_path, shell,
     assert show.startswith("Publish the bngsim 0.19.0 results of 1 suite\n")
     assert "- ode-net" in show and "- ssa-net: suite 'ssa-net' is not complete" in show
     assert "published/ode-net/bngsim-0.19.0-abc/manifest.json" in show
-    assert "ssa-net/" not in show.split("Not published")[0]
+    assert "ssa-net/" not in show.split(rr.LEFT_OUT_HEAD)[0] and rr.LEFT_OUT_HEAD in show
     publishes = shell.called(["fakebench", "publish"])
     assert [c[2] for c in publishes] == ["ode-net", "ssa-net", "--index"]
     out = capsys.readouterr().out
@@ -3148,6 +3148,21 @@ def test_status_shows_the_cost_and_records_it_once_every_job_has_ended(tmp_path,
     shell.handlers.insert(0, (lambda a: a[0] == "sacct", lambda a, kw: rr.Done(1, "", "down")))
     assert rr.main(["status", "0.19.0", "--home", str(home), "--plan", "none"]) == 0
     assert "cost of the suites: not read (sacct failed (1)" in capsys.readouterr().out
+
+
+def test_publish_lists_what_a_half_that_published_nothing_left_out(tmp_path, shell):
+    """No sweep publishes, so the sweeps' own commit, which lists them, is never made:
+    the pull request body lists them, so the autopilot stops on them."""
+    run, bench = launch_both(tmp_path, shell)
+    bench.sweep_plan = PLAN
+    fake_publishers(shell, broken=("structure-biomodels", "rr-sbml"))
+    home = tmp_path / "home"
+    assert rr.main(["publish", "0.19.0", "--home", str(home), "--here"]) == 0
+    body = (run / rr.STATE / "PUBLISH-PR.md").read_text().splitlines()
+    assert body.count(rr.LEFT_OUT_HEAD) == 2  # the suites' list, then the sweeps'
+    tail = body[len(body) - 1 - body[::-1].index(rr.LEFT_OUT_HEAD):]
+    assert {ln.split(": ", 1)[0] for ln in tail[1:]} == {
+        "- structure-biomodels", "- rr-sbml", "- rm-nfsim"}
 
 
 def test_publish_puts_each_sweeps_share_of_the_cost_in_its_provenance(tmp_path, shell):
