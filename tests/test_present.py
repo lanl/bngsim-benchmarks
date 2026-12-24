@@ -56,9 +56,27 @@ def test_a_sweep_row_says_too_slow_where_the_other_simulator_only_ran_out_of_tim
     assert sweep_excluded_label(slow) == SWEEP_TOO_SLOW
     assert sweep_excluded_label({"outcome": "REFERENCE_FAILED",
                                  "reference_result": "failed"}) == "other simulator failed"
-    # A row published before the column existed keeps the old wording rather than
-    # claiming to know why.
+    # A row published before the column existed is judged by its own finding, which
+    # holds the error of the engine it names -- only where that is the sweep's other
+    # engine alone -- and otherwise keeps the old wording rather than claiming to know.
     assert sweep_excluded_label({"outcome": "REFERENCE_FAILED"}) == "other simulator failed"
+    old = {"outcome": "REFERENCE_FAILED", "finding": "REFERENCE_FAILED (amici: TIMEOUT: "
+           "no result within the 1200 s per-engine budget (stopped in: first solve))"}
+    assert sweep_excluded_label(old, "amici") == SWEEP_TOO_SLOW
+    assert sweep_excluded_label(old) == "other simulator failed"  # no pair: no guess
+    assert sweep_excluded_label(old, "roadrunner") == "other simulator failed"
+    cut = {"outcome": "REFERENCE_FAILED", "finding": "REFERENCE_FAILED (run_network: "
+           "TimeoutExpired: Command '['/vast/projects/antigenaut/users/)"}
+    assert sweep_excluded_label(cut, "run_network") == SWEEP_TOO_SLOW
+    for finding in ("REFERENCE_FAILED (amici, copasi: TIMEOUT: no result within 1200 s)",
+                    "REFERENCE_FAILED (amici: RuntimeError: AMICI simulation failed "
+                    "with status -12)",
+                    "REFERENCE_FAILED: amici refuted by copasi, run_network"):
+        assert sweep_excluded_label({"outcome": "REFERENCE_FAILED", "finding": finding},
+                                    "amici") == "other simulator failed", finding
+    # A row that has the column is never second-guessed from its finding.
+    assert sweep_excluded_label({**old, "reference_result": "failed"},
+                                "amici") == "other simulator failed"
     assert sweep_excluded_label({"outcome": "DIFF"}) == "disagreed"
     assert sweep_excluded_label({"outcome": ""}) == "no outcome"
 
