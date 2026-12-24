@@ -290,7 +290,7 @@ SBML = """<?xml version="1.0" encoding="UTF-8"?>
     <apply><times/><ci>kr</ci><ci>kz</ci><ci>kia</ci></apply></math></assignmentRule>
   </listOfRules>
   <listOfReactions>
-   <reaction id="r" reversible="false">
+   <reaction id="r" reversible="false" fast="false">
     <listOfReactants><speciesReference species="A" stoichiometry="1" constant="true"/>
     </listOfReactants>
     <kineticLaw><math xmlns="http://www.w3.org/1998/Math/MathML">
@@ -460,16 +460,6 @@ def test_sens_arbitration_names_amici_when_finite_differences_and_tight_runs_sid
     assert "arbiter_fd_roadrunner" in arrays and "tight_bngsim" in arrays
 
 
-def _sbml_model(prep, hosu=(), sized=()):
-    """A read_sbml-shaped model of _sens_prep's species, in compartment c."""
-    from types import SimpleNamespace
-
-    return SimpleNamespace(model={
-        "species": {s: {"compartment": "c", "hosu": s in hosu} for s in prep["species"]},
-        "compartments": {"c": {"size": 2.5, "constant": True}},
-        "rule_targets": set(sized), "initial_assignment_targets": set()})
-
-
 def test_sens_arbitration_leaves_a_split_between_the_trajectory_engines_unattributed(
         monkeypatch, tmp_path):
     # libRoadRunner shares AMICI's convention and COPASI BNGsim's (an event triggered by
@@ -480,7 +470,6 @@ def test_sens_arbitration_leaves_a_split_between_the_trajectory_engines_unattrib
     from bench.capabilities import pair_sens
 
     prep = _sens_prep()
-    prep["petab"] = _sbml_model(prep)
     good, bad = _packed(prep), _packed(prep, x_scale=2.0)  # AMICI's trajectories off
 
     def fake(packed):
@@ -519,7 +508,7 @@ def test_sens_arbitration_leaves_a_split_between_the_trajectory_engines_unattrib
     assert copasi["vs_bngsim"]["passed"] and not copasi["vs_amici"]["passed"]
 
 
-def test_a_failed_or_unconvertible_copasi_casts_no_vote(monkeypatch, tmp_path):
+def test_a_failed_copasi_casts_no_vote(monkeypatch, tmp_path):
     from types import SimpleNamespace
 
     from bench.capabilities import pair_sens
@@ -542,15 +531,11 @@ def test_a_failed_or_unconvertible_copasi_casts_no_vote(monkeypatch, tmp_path):
     verdict = {"trajectory": {"passed": False}, "sensitivity": {"passed": True}}
     sweep = SimpleNamespace(name="amici-sens-sbml", pair="amici")
     j = pair_sens._Judge(prep)
-    for model, evidence in ((_sbml_model(prep), "copasi failed: RuntimeError"),
-                            (_sbml_model(prep, hosu={"S1"}, sized={"c"}), "not run: ")):
-        prep["petab"] = model
-        a, _ = pair_sens.arbitrate(prep, bn, am, verdict, sweep, isolated, tmp_path, 1.0, j)
-        copasi = next(c for c in a["checks"] if c["check"] == "third engine copasi "
-                                                              "(trajectories)")
-        assert copasi["votes"] == [] and copasi["evidence"].startswith(evidence), copasi
-        # libRoadRunner's vote alone stands, as before.
-        assert a["status"] == "attributed" and a["wrong"] == "bngsim"
+    a, _ = pair_sens.arbitrate(prep, bn, am, verdict, sweep, isolated, tmp_path, 1.0, j)
+    copasi = next(c for c in a["checks"] if c["check"] == "third engine copasi (trajectories)")
+    assert copasi["votes"] == [] and copasi["evidence"].startswith("copasi failed: Runtime")
+    # libRoadRunner's vote alone stands, as before.
+    assert a["status"] == "attributed" and a["wrong"] == "bngsim"
 
 
 def test_cold_copasi_runs_the_ode_adapter_on_the_sens_grid_in_sbml_units(monkeypatch,
@@ -581,6 +566,100 @@ def test_cold_copasi_runs_the_ode_adapter_on_the_sens_grid_in_sbml_units(monkeyp
     # A concentration, times the compartment's size where the SBML means an amount.
     assert np.array_equal(x, np.tile([1.0, 2.5], (11, 1)))
     assert config["engine"] == "copasi" and "SBML semantics" in config["output"]
+
+
+_GROWING_CELL = """<?xml version="1.0" encoding="UTF-8"?>
+<sbml xmlns="http://www.sbml.org/sbml/level3/version1/core" level="3" version="1">
+  <model id="m">
+    <listOfCompartments>
+      <compartment id="V" size="1.2" spatialDimensions="3" constant="{constant}"/>
+      <compartment id="W" size="2" spatialDimensions="3" constant="true"/>
+    </listOfCompartments>
+    <listOfSpecies>
+      <species id="A" compartment="V" initialAmount="1" hasOnlySubstanceUnits="true"
+               boundaryCondition="false" constant="false"/>
+      <species id="B" compartment="W" initialAmount="1" hasOnlySubstanceUnits="true"
+               boundaryCondition="false" constant="false"/>
+    </listOfSpecies>
+    <listOfParameters>
+      <parameter id="k" value="0.5" constant="true"/>
+      <parameter id="g" value="0.1" constant="true"/>
+    </listOfParameters>
+    {rules}
+    <listOfReactions>
+      <reaction id="r" reversible="false" fast="false">
+        <listOfReactants><speciesReference species="A" stoichiometry="1" constant="true"/>
+        </listOfReactants>
+        <listOfProducts><speciesReference species="B" stoichiometry="1" constant="true"/>
+        </listOfProducts>
+        <kineticLaw><math xmlns="http://www.w3.org/1998/Math/MathML">
+          <apply><times/><ci>k</ci><ci>A</ci></apply></math></kineticLaw>
+      </reaction>
+    </listOfReactions>
+  </model>
+</sbml>
+"""
+_GROWTH = """<listOfRules><rateRule variable="V"><math xmlns="http://www.w3.org/1998/Math/MathML">
+      <apply><times/><ci>g</ci><ci>V</ci></apply></math></rateRule></listOfRules>"""
+
+
+def _sens_sbml_prep(tmp_path, text):
+    import hashlib
+
+    from bench import fetch
+    from bench.capabilities import pair_sens
+
+    entry = _sbml_entry(856)
+    entry["source"]["sha256"] = hashlib.sha256(text.encode()).hexdigest()
+    cache = tmp_path / "cache"
+    dest = fetch.model_cache_path(entry["source"], cache)
+    dest.parent.mkdir(parents=True, exist_ok=True)
+    dest.write_text(text, encoding="utf-8")
+    problem = sweeps.problem(sweeps.SWEEPS["amici-sens-sbml"], entry)
+    return problem, pair_sens.prepare(problem, {"cache_dir": cache, "workdir": tmp_path / "w"})
+
+
+def test_an_amount_in_a_compartment_that_changes_size_is_amicis_unsupported_not_a_diff(
+        monkeypatch, tmp_path):
+    # biomd0000000856 (#312): the harness put BNGsim's concentration in amounts by the
+    # cell's SBML volume, a constant, while the volume grew, and blamed BNGsim. As in
+    # amici-ode-sbml, AMICI's side is refused (UNSUPPORTED): REFERENCE_FAILED.
+    import numpy as np
+
+    from bench.capabilities import pair_sens, sens
+
+    problem, prep = _sens_sbml_prep(
+        tmp_path, _GROWING_CELL.format(constant="false", rules=_GROWTH))
+    assert prep["info"]["amount_in_changing_compartment"] == {"A": "V"}
+    assert prep["amici_refusal"].startswith("UNSUPPORTED: the harness cannot compare A's")
+    with pytest.raises(RuntimeError, match="UNSUPPORTED"):
+        pair_sens._amici(prep, tmp_path / "amici")  # refused before any compile
+
+    n_t, n_x, n_p = len(prep["grid"]), len(prep["species"]), len(prep["params"])
+    packed = sens.pack(np.ones((n_t, n_x, n_p)), np.ones((n_t, n_x)))
+    monkeypatch.setattr(pair_sens, "cold_bngsim", lambda prep: lambda stage: (packed, {}))
+
+    def run_isolated(fn, budget, workdir):
+        try:
+            traj, config = fn(lambda s: None)
+        except Exception as exc:  # noqa: BLE001 - as the fork reports it
+            return {"error": f"{type(exc).__name__}: {exc}", "seconds": 0.0}
+        return {"trajectory": traj, "config": config, "seconds": 0.0}
+    monkeypatch.setattr(pair_sens, "run_isolated", run_isolated)
+    job = sweeps.jobs(sweeps.SWEEPS["amici-sens-sbml"], _corpus(tmp_path, "biomodels", [
+        _sbml_entry(856)]))[1][0]
+    rec = pair_sens.run_correctness(job, problem, {
+        "cache_dir": tmp_path / "cache", "workdir": tmp_path / "w2", "subprocess_timeout": 60},
+        sweeps.SWEEPS["amici-sens-sbml"])
+    assert rec["outcome"] == "REFERENCE_FAILED" and "attribution" not in rec
+    assert rec["amici_error"].startswith("RuntimeError: UNSUPPORTED: the harness cannot")
+
+
+def test_an_amount_in_a_compartment_of_fixed_size_is_compared_by_that_size(tmp_path):
+    _, prep = _sens_sbml_prep(tmp_path, _GROWING_CELL.format(constant="true", rules=""))
+    assert prep["amici_refusal"] is None
+    assert "amount_in_changing_compartment" not in prep["info"]
+    assert list(prep["amount_factor"]) == [1.2, 2.0]
 
 
 def test_cold_fd_moves_the_promoted_parameter_ids_it_compares(monkeypatch, tmp_path):

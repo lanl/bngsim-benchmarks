@@ -12,7 +12,10 @@ alongside them, reusing the ``sens`` capability's engines and verdict:
 - an SBML model (amici-sens-sbml): BNGsim reads the pinned SBML (``Model.from_sbml``,
   the harness of the sens-sbml suite, ``sens_sbml.BngsimPetab``, on one condition: the
   model as it is), AMICI imports the same file; outputs are the state species in SBML
-  units (an amount for a species with ``hasOnlySubstanceUnits``, else a concentration);
+  units (an amount for a species with ``hasOnlySubstanceUnits``, else a concentration;
+  such a species in a compartment whose size changes cannot be put in amounts from
+  BNGsim's concentration by a constant, so AMICI's side is refused, UNSUPPORTED:
+  ``amount_refusal``);
 - an Antimony model (amici-sens-antimony, the ``ssys`` corpus): the pinned text, its
   rate-rule variables declared species (``pair_ode.prepare_antimony``); BNGsim reads
   it with ``Model.from_antimony``, AMICI (and libRoadRunner and COPASI, for the
@@ -483,13 +486,35 @@ def prepare(problem: Problem, ctx: dict[str, Any]) -> dict[str, Any]:
                           "names": kept, "excluded": excluded, "capped_out": left}
     info["species_in_amount"] = [s for s in states if model_info["species"][s]["hosu"]]
     info["parameters"]["local"] = sum(p.startswith(LOCAL_PREFIX) for p in kept)
+    refusal = amount_refusal(sbml, states, info)
     return {"format": "sbml", "sbml": sbml, "files": files, "petab": petab,
             "engine_params": [engine_id(p) for p in kept], "sbml_promoted": promoted,
             "proto": {**sproto, "preeq_max_time": 1e6}, "params": kept, "values": values,
             "scales": np.abs(values), "states": states, "species": states,
-            "amount_factor": factor, "grid": grid, "times": [grid], "offsets": np.array([0]),
-            "steady": [False],
+            "amount_factor": factor, "amici_refusal": refusal, "grid": grid,
+            "times": [grid], "offsets": np.array([0]), "steady": [False],
             "observables": [], "cells": [], "output_names": list(states), "info": info}
+
+
+def amount_refusal(sbml: Path, states: list[str], info: dict[str, Any]) -> str | None:
+    """Why AMICI's side of the model cannot be compared here (None: it can): a compared
+    species with only substance units in a compartment whose size changes. AMICI's
+    state for it is its amount, BNGsim reports its concentration, and the harness
+    turns BNGsim's into an amount by the compartment's SBML size, a constant: on
+    biomd0000000856, whose cell volume grows, every amount AMICI and libRoadRunner gave
+    was BNGsim's times V(t)/V(0), and BNGsim was blamed (#312). ``ode.amount_sizes``
+    finds such a species, as it does for the ODE pair, whose AMICI refuses one in a
+    compartment that is no AMICI state (``ode.AmiciSBML``: UNSUPPORTED, so the
+    outcome is REFERENCE_FAILED); this path compares amounts, so it refuses every
+    such compartment. Recorded in ``info`` (``amount_in_changing_compartment``)."""
+    changing = {s: c for s, c in ode.amount_sizes(sbml, states).items() if isinstance(c, str)}
+    if not changing:
+        return None
+    info["amount_in_changing_compartment"] = changing
+    sid, cid = next(iter(changing.items()))
+    return (f"UNSUPPORTED: the harness cannot compare {sid}'s amount from AMICI with BNGsim's "
+            f"concentration: its compartment {cid} changes size, and the sensitivity path "
+            "converts by the compartment's SBML size")
 
 
 def _with(prep: dict[str, Any], **proto) -> dict[str, Any]:
@@ -510,6 +535,8 @@ class _AmiciSbml(sens.AmiciSens):
     names (no export, no name map) and no observables."""
 
     def __init__(self, prep: dict[str, Any]):
+        if prep.get("amici_refusal"):  # before the compile: nothing to build it for
+            raise RuntimeError(prep["amici_refusal"])
         ids = list(prep["states"])
         self.antimony = bool(prep["files"].get("ant"))
         super().__init__(prep["sbml"], ids, {s: s for s in ids}, prep["proto"],
@@ -621,26 +648,6 @@ def cold_third_ode(prep: dict[str, Any], workdir: Path, timeout: float):
             name = "roadrunner"
         return x, {**eng.config(), "engine": name, "cold_seconds": time.perf_counter() - t0}
     return fn
-
-
-def copasi_refusal(prep: dict[str, Any]) -> str | None:
-    """Why COPASI's trajectory cannot be put in SBML units here (None: it can).
-    COPASI reports concentrations, and an amount-only species' amount is its
-    concentration times the compartment's size from the SBML (``amount_factor``), the
-    factor BNGsim's is converted by too: in a compartment whose size the SBML does not
-    fix, the two would share the harness's error, and COPASI's vote would not be
-    independent of BNGsim's."""
-    if prep["format"] != "sbml":
-        return None
-    model = prep["petab"].model
-    sized = model["rule_targets"] | model["initial_assignment_targets"]
-    bad = [s for s in prep["species"] if model["species"][s]["hosu"]
-           and (model["species"][s]["compartment"] in sized
-                or not model["compartments"][model["species"][s]["compartment"]]["constant"])]
-    if bad:
-        return (f"the amount-only species {bad[:3]} are in a compartment whose size the "
-                "SBML does not fix, and COPASI reports concentrations")
-    return None
 
 
 def cold_copasi(prep: dict[str, Any], workdir: Path, timeout: float):
@@ -865,10 +872,6 @@ def arbitrate(prep, bn, am, verdict, sweep, isolated, workdir: Path, timeout: fl
         # "checks disagree", never one engine's convention blaming the other side.
         for name in TRAJECTORY_ARBITERS[prep["format"]]:
             label = f"third engine {name} (trajectories)"
-            why = copasi_refusal(prep) if name == "copasi" else None
-            if why:
-                checks.append(attr.check(label, [], f"not run: {why}"[:300]))
-                continue
             out = isolated(f"arbiter {name}", _third_ode(name, prep, workdir, timeout))
             if "error" in out:
                 checks.append(attr.check(label, [], f"{name} failed: {out['error']}"[:300]))

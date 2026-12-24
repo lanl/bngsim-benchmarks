@@ -411,7 +411,13 @@ with why. A model with no parameter to differentiate is compared on its trajecto
 alone, BNGsim against AMICI through the ODE pair, and its record says why its
 sensitivities were not. Outputs are the state species (in SBML units on the SBML
 path; on an Antimony model every variable it integrates, §2) and, on a `.net`, its
-observables. The time course runs from t = 0: an SBML
+observables. AMICI's state for a `hasOnlySubstanceUnits` species is its amount, BNGsim
+reports its concentration, and the harness multiplies BNGsim's by the compartment's
+SBML size; where that size changes (a rule, an initial assignment or an event sets it),
+no constant converts one into the other, so AMICI's side is refused (UNSUPPORTED, so
+REFERENCE_FAILED), as amici-ode-sbml refuses it. On biomd0000000856, whose cell volume
+grows, the amounts had differed by V(t)/V(0), and BNGsim was blamed (#312). The time
+course runs from t = 0: an SBML
 output start is not used (every output time from the start is compared), and a
 `t_start` other than 0 shifts the course to start at 0, which a model that reads the
 clock cannot take: such a model is not run here (BAD_TEST, the harness's limit, not
