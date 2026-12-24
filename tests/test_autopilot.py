@@ -6,6 +6,7 @@ from __future__ import annotations
 
 import argparse
 import importlib.util
+import json
 import sys
 from pathlib import Path
 
@@ -140,6 +141,27 @@ def test_a_results_pull_request_that_leaves_something_out_waits_for_a_person():
     assert decide(publish_pr=pr, publish_ci=None, publish_left_out=left).kind == ap.WAIT
     assert decide(publish_pr=pr, publish_ci="fail", publish_left_out=left).kind == ap.PERSON
     assert decide(publish_pr={**pr, "state": "MERGED"}, publish_left_out=left).kind == ap.DONE
+
+
+def test_the_body_is_read_from_github_else_from_the_file_publish_wrote(tmp_path, monkeypatch):
+    local = tmp_path / "PUBLISH-PR.md"
+    local.write_text(f"{ap.rr.LEFT_OUT_HEAD}\n- discontinuity: crashed\n")
+
+    class Gh:
+        def __init__(self, done):
+            self.done = done
+
+        def run(self, argv, **kw):
+            assert argv[:3] == ["gh", "pr", "view"]
+            return self.done
+
+    # A person published it and took its line out: GitHub's body says so.
+    monkeypatch.setattr(ap.rr, "SHELL", Gh(ap.rr.Done(0, json.dumps({"body": "- ode-net\r\n"}))))
+    assert ap.left_out(ap._pr_body(7, local)) == []
+    for done in (ap.rr.Done(1, "", "HTTP 502"), ap.rr.Done(0, "not json")):
+        monkeypatch.setattr(ap.rr, "SHELL", Gh(done))
+        assert ap.left_out(ap._pr_body(7, local)) == ["discontinuity"]
+    assert ap._pr_body(7, tmp_path / "missing.md") == ""
 
 
 def test_every_action_is_one_line_with_its_exit_code():

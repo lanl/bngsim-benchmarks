@@ -3937,10 +3937,11 @@ def _publish_sharding(run: Run, pub: Path) -> tuple[bool, str]:
 
 
 def _publish_suites(run: Run, pub: Path, version: str,
-                    prepared: dict[str, tuple[bool, str]] | None = None) -> list[str] | None:
+                    prepared: dict[str, tuple[bool, str]] | None = None
+                    ) -> tuple[list[str] | None, list[tuple[str, str]]]:
     """``bench publish`` of every suite, the standards sets and parameter sharding
-    into the publication worktree, then the index, and one commit; its body, or
-    None when nothing is complete. Each suite snapshot's manifest.json says what
+    into the publication worktree, then the index, and one commit; its body (None
+    when nothing is complete) and what it could not publish, each with why. Each suite snapshot's manifest.json says what
     the release run cost (``release_run_cost``). ``prepared`` is the standalone
     standards' state from ``_prepare_extra_standards``."""
     done, skipped = [], []
