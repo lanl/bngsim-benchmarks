@@ -225,16 +225,19 @@ def _prepare(problem: Problem, ctx: dict[str, Any], setting: str) -> dict[str, A
     return prep
 
 
+# The serial and plain solves hold atol exactly, as the shards do (``ShardedSens``), so
+# all three solve at one tolerance; sens-net's own solves take bngsim's float.
 def _serial(prep: dict[str, Any]):
     eng = sens.BngsimSens(prep["net"], prep["proto"], prep["params"],
-                          schedule=prep["schedule"])
+                          schedule=prep["schedule"], exact_atol=True)
     raw = eng.run()
     S, X = eng.tensors(raw)
     return eng, sens.pack(S, X)
 
 
 def _base(prep: dict[str, Any]):
-    eng = sens.BngsimPlain(prep["net"], prep["proto"], schedule=prep["schedule"])
+    eng = sens.BngsimPlain(prep["net"], prep["proto"], schedule=prep["schedule"],
+                           exact_atol=True)
     raw = eng.run()
     return eng, np.asarray(eng.trajectory(raw), dtype=float)
 

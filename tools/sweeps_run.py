@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Run every release sweep for a bngsim release, on demand: launch, status, estimate.
 
-One-off studies (``Sweep.once``, e.g. the COPASI sweep) are left out of a release's
+One-off studies (``Sweep.once``, e.g. the SciPy sweeps) are left out of a release's
 list; ``bench sweep`` still runs them on demand.
 
     sweeps_run.py launch VERSION     queue every sweep's correctness, then (chained) its

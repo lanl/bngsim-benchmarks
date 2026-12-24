@@ -101,6 +101,9 @@ CONFIGS = (TIMING_CONFIG, TIMING_LONG_CONFIG, CORRECTNESS_CONFIG, CORRECTNESS_LO
 
 MANIFEST = "RUN.json"  # in the run worktree, beside the driver's own directory:
 STATE = "release-run"  # scripts, logs, doctor output and the report (git-ignored)
+# The heading of the list of what publish could not include, in the commit and the
+# pull request body; the autopilot reads it (autopilot.left_out).
+LEFT_OUT_HEAD = "Not published, not complete and current:"
 # Conformance sets outside the core suites that a release runs and publishes too.
 # Their jobs are opt-in, so each is named by its pattern (bench submit 'dsmts/',
 # bench submit 'discontinuity/').
@@ -3633,9 +3636,7 @@ def _publish_dsmts(run: Run, pub: Path) -> tuple[bool, str]:
         check=False, log="publish-dsmts.txt")
     if r.returncode != 0:
         shutil.rmtree(tmp, ignore_errors=True)
-        why = [ln for ln in (r.err or r.out).strip().splitlines()
-               if ln.strip() and not ln.lstrip().startswith("WARN ")]
-        return False, " ".join(why[:2])[:300] or f"exit {r.returncode}"
+        return False, _failure_text(r)
     src = tmp / "standards" / "dsmts"
     if not src.is_dir():
         shutil.rmtree(tmp, ignore_errors=True)
@@ -3649,24 +3650,68 @@ def _publish_dsmts(run: Run, pub: Path) -> tuple[bool, str]:
     return True, f"{len(list(dest.iterdir()))} snapshot"
 
 
+DISCONTINUITY_UNBUILT_REASON = (
+    "AMICI's build did not finish within its build budget, so AMICI has no points "
+    "there; bngsim's points are included")
+
+
+def discontinuity_unbuilt(run_path: Path, results: Path) -> list[str]:
+    """The discontinuity cases to leave out on AMICI alone: those whose AMICI build
+    ran out of its build budget in this run. Each must hold on three counts, so the
+    skip cannot hide a broken AMICI or drop rows the run has:
+
+    - the AMICI coverage cache (``bench discontinuity``'s, one JSON per case) says
+      the build did not finish (``"in": null``) because the build budget ran out (its
+      why holds the watcher's ``'timeout':`` key) -- a crashed or erroring build is
+      ``null`` too, and the publisher should refuse that run;
+    - this run has no AMICI rows for the case (the cache is shared with every other
+      checkout, so its entry alone may be another run's);
+    - the case is one of the run's own discontinuity problems."""
+    cache = run_path / ".cache" / "discontinuity" / "coverage"
+    rows = results / "standards" / "discontinuity" / "rows" / "amici"
+    out = []
+    for path in sorted(cache.glob("*.json")):
+        case = path.stem
+        try:
+            entry = json.loads(path.read_text(encoding="utf-8"))
+        except (OSError, ValueError):
+            continue
+        if not (isinstance(entry, dict) and "in" in entry and entry["in"] is None
+                and "'timeout':" in str(entry.get("why") or "")):
+            continue
+        if (rows / f"{case}.jsonl").exists():
+            continue
+        if not (run_path / "problems" / "standards" / f"discontinuity_{case}.yaml").is_file():
+            continue
+        out.append(case)
+    return out
+
+
 def _publish_discontinuity(run: Run, pub: Path) -> tuple[bool, str]:
     """Publish the discontinuity snapshot into the publication worktree, through a
-    temporary directory so a failed or partial publish leaves no files behind."""
+    temporary directory so a failed or partial publish leaves no files behind.
+
+    A case whose AMICI build did not finish has no AMICI points, and the publisher
+    refuses a run with points missing, so such a case is left out on AMICI alone
+    (``--skip case:amici``, named on the page): bngsim's points for it still publish.
+    The 0.20.0 snapshot was published that way by hand."""
     tmp = pub / ".discontinuity-publish"
     if tmp.exists():
         shutil.rmtree(tmp)
     results = run.results or run.path / "results"
+    cache = run.path / ".cache"
+    unbuilt = discontinuity_unbuilt(run.path, results)
+    selection = (["--skip", ",".join(f"{c}:amici" for c in unbuilt),
+                  "--exclude-reason", DISCONTINUITY_UNBUILT_REASON] if unbuilt else [])
     r = run.run_bench(
         ["discontinuity", "publish", "--problems", str(run.path / "problems"),
          "--results", str(results / "standards" / "discontinuity"),
-         "--jobs-results", str(results), "--cache", str(run.path / ".cache"),
-         "--out", str(tmp), "--root", str(run.path)],
+         "--jobs-results", str(results), "--cache", str(cache),
+         "--out", str(tmp), "--root", str(run.path), *selection],
         check=False, log="publish-discontinuity.txt")
     if r.returncode != 0:
         shutil.rmtree(tmp, ignore_errors=True)
-        why = [ln for ln in (r.err or r.out).strip().splitlines()
-               if ln.strip() and not ln.lstrip().startswith("WARN ")]
-        return False, " ".join(why[:2])[:300] or f"exit {r.returncode}"
+        return False, _failure_text(r)
     src = tmp / "standards" / "discontinuity"
     if not src.is_dir():
         shutil.rmtree(tmp, ignore_errors=True)
@@ -3677,7 +3722,11 @@ def _publish_discontinuity(run: Run, pub: Path) -> tuple[bool, str]:
     dest.parent.mkdir(parents=True, exist_ok=True)
     shutil.copytree(src, dest)
     shutil.rmtree(tmp)
-    return True, f"{len(list(dest.iterdir()))} snapshot"
+    info = f"{len(list(dest.iterdir()))} snapshot"
+    if unbuilt:
+        info += (f"; AMICI left out of {', '.join(unbuilt)}: its build did not finish "
+                 "within the build budget")
+    return True, info
 
 
 EXTRA_FILES = {
@@ -3771,8 +3820,12 @@ def _extra_states_for_publish(run: Run) -> dict[str, Any] | None:
 
 
 def _failure_text(r) -> str:
+    """Why a bench command failed, in one line: what it said (pixi's own WARN lines
+    left out), or for a crash the exception, the traceback's last line."""
     why = [ln for ln in (r.err or r.out).strip().splitlines()
            if ln.strip() and not ln.lstrip().startswith("WARN ")]
+    if any(ln.startswith("Traceback (most recent call last)") for ln in why):
+        why = why[-1:]
     return " ".join(why[:2])[:300] or f"exit {r.returncode}"
 
 
@@ -3934,12 +3987,14 @@ def _publish_sharding(run: Run, pub: Path) -> tuple[bool, str]:
 
 
 def _publish_suites(run: Run, pub: Path, version: str,
-                    prepared: dict[str, tuple[bool, str]] | None = None) -> list[str] | None:
+                    prepared: dict[str, tuple[bool, str]] | None = None
+                    ) -> tuple[list[str] | None, list[tuple[str, str]]]:
     """``bench publish`` of every suite, the standards sets and parameter sharding
-    into the publication worktree, then the index, and one commit; its body, or
-    None when nothing is complete. Each suite snapshot's manifest.json says what
-    the release run cost (``release_run_cost``). ``prepared`` is the standalone
-    standards' state from ``_prepare_extra_standards``."""
+    into the publication worktree, then the index, and one commit; its body (None
+    when nothing is complete) and what it could not publish, each with why. Each
+    suite snapshot's manifest.json says what the release run cost
+    (``release_run_cost``). ``prepared`` is the standalone standards' state from
+    ``_prepare_extra_standards``."""
     done, skipped = [], []
     if prepared is None:
         prepared = _prepare_extra_standards(run)
@@ -3953,10 +4008,8 @@ def _publish_suites(run: Run, pub: Path, version: str,
             say(f"published {suite}")
         else:
             # pixi prints its own WARN lines first; the reason is what bench said.
-            why = [ln for ln in (r.err or r.out).strip().splitlines()
-                   if ln.strip() and not ln.lstrip().startswith("WARN ")]
-            skipped.append((suite, " ".join(why[:2])[:300]))
-            say(f"NOT published {suite}: {why[0] if why else r.returncode}")
+            skipped.append((suite, _failure_text(r)))
+            say(f"NOT published {suite}: {skipped[-1][1]}")
     standards_done = []
     for name, publisher in (("dsmts", _publish_dsmts),
                             ("discontinuity", _publish_discontinuity)):
@@ -3993,7 +4046,7 @@ def _publish_suites(run: Run, pub: Path, version: str,
             say(f"NOT published parameter sharding: {info}")
     if not done and not standards_done and not sharding_done:
         say("no suite, standard or sharding result is complete: nothing published")
-        return None
+        return None, skipped
     run.run_bench(["publish", "--index", "--out", str(pub / "published")], log="publish-index.txt")
     rep = {}
     if (run.state / "report.json").exists():
@@ -4011,11 +4064,11 @@ def _publish_suites(run: Run, pub: Path, version: str,
             *[f"- {s}: {what}" for s, what in standards_done],
             *[f"- {s}: {what}" for s, what in sharding_done]]
     if skipped:
-        body += ["", "Not published, not complete and current:",
+        body += ["", LEFT_OUT_HEAD,
                  *[f"- {s}: {w}" for s, w in skipped]]
     _commit(pub, f"Publish the bngsim {version} results of {len(done)} "
                  f"suite{'s' if len(done) != 1 else ''}", body)
-    return body
+    return body, skipped
 
 
 def _sweep_published(out: str) -> str:
@@ -4081,9 +4134,7 @@ def _publish_sweeps(sweeps, sr, pub: Path, version: str, names: list[str], *,
                 published.append((name, _sweep_published(r.out)))
                 say(f"published sweep {name}")
                 continue
-            why = [ln for ln in (r.err or r.out).strip().splitlines()
-                   if ln.strip() and not ln.lstrip().startswith("WARN ")]
-            pending.append((name, " ".join(why[:2])[:300] or f"exit {r.returncode}"))
+            pending.append((name, _failure_text(r)))
         say(f"NOT published sweep {pending[-1][0]}: {pending[-1][1]}")
     if not published:
         return None, pending
@@ -4092,7 +4143,7 @@ def _publish_sweeps(sweeps, sr, pub: Path, version: str, names: list[str], *,
             f"{m['commit'][:12]}; docs/sweeps.md), into published/sweeps/.", "",
             *[f"- {n}: {what}" for n, what in published]]
     if pending:
-        body += ["", "Not published, not complete and current:",
+        body += ["", LEFT_OUT_HEAD,
                  *[f"- {n}: {w}" for n, w in pending]]
     _commit(pub, f"Publish the bngsim {version} results of {len(published)} "
                  f"sweep{'s' if len(published) != 1 else ''}", body)
@@ -4234,13 +4285,21 @@ def cmd_publish(args: argparse.Namespace) -> int:
                  f"rendered with `{rendered[:12]}`, which the run predates: only how a result is "
                  "presented differs, never what was measured. Every suite and sweep published "
                  "here was still judged complete and current under that code.", ""]
+    # What a half that published nothing could not include: its own commit, which lists
+    # it, was never made, so the body lists it (the autopilot stops on the list).
+    left: list[tuple[str, str]] = []
     if run is not None:
-        body += _publish_suites(run, pub, version, prepared) or []
+        sbody, skipped = _publish_suites(run, pub, version, prepared)
+        body += sbody or []
+        if not sbody:
+            left += skipped
     pending: list[tuple[str, str]] = []
     if sweeps is not None:
         sbody, pending = _publish_sweeps(sweeps, sr, pub, version, names, on_main=on_main,
                                          remote=args.remote)
         body += ([""] if body and sbody else []) + (sbody or [])
+        if not sbody and not (sweeps.manifest.get("dry_run") or sweeps.manifest.get("sample")):
+            left += pending
     elif run is not None and not args.no_sweeps:
         say(f"no sweeps for bngsim {version} ({SWEEPS_MANIFEST}): none published")
     waiting = f"sweeps not published yet: {', '.join(n for n, _ in pending)}"
@@ -4251,6 +4310,8 @@ def cmd_publish(args: argparse.Namespace) -> int:
         if pending:
             say(waiting)
         return 1
+    if left:
+        body += ["", LEFT_OUT_HEAD, *[f"- {n}: {w}" for n, w in left]]
     pr = base.state / ("PUBLISH-SWEEPS-PR.md" if args.sweeps_only else "PUBLISH-PR.md")
     pr.parent.mkdir(parents=True, exist_ok=True)
     pr.write_text("\n".join(body) + "\n", encoding="utf-8")

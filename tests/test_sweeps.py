@@ -105,15 +105,18 @@ def test_sweep_jobs_are_their_own_and_never_a_suites(tmp_path):
     assert not set(sweeps.SWEEPS) & set(specs.SUITES)
 
 
-def test_the_copasi_sweep_is_a_one_off_not_a_release_sweep(capsys):
+def test_the_copasi_sweep_is_a_release_sweep(capsys):
+    # A one-off's section is hidden once a newer bngsim is shown, so the COPASI sweep
+    # runs with every release; the SciPy sweeps stay one-off studies.
     from bench import cli
 
     assert "copasi-sbml" in sweeps.SWEEPS
-    assert "copasi-sbml" not in sweeps.release_names()
-    assert "rr-sbml" in sweeps.release_names()
+    assert not sweeps.SWEEPS["copasi-sbml"].once
+    assert {"copasi-sbml", "rr-sbml"} <= set(sweeps.release_names())
+    assert "scipy-net" not in sweeps.release_names()
     assert cli.main(["sweep", "list", "--names", "--release"]) == 0
     names = capsys.readouterr().out.split()
-    assert "copasi-sbml" not in names and "rr-sbml" in names
+    assert "copasi-sbml" in names and "rr-sbml" in names and "scipy-net" not in names
 
 
 def test_the_copasi_sweep_is_the_one_copasi_pair(tmp_path):

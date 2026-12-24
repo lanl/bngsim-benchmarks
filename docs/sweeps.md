@@ -65,9 +65,10 @@ Why each:
   a DIFF. There are no COPASI sweeps on the BNGL corpora, for SSA, sensitivities or
   steady state. COPASI gets the sweep's per-engine wall budget (20 min), and a timing
   stops at the usual cap (5 rounds minimum, 20 at most, 120 s of measuring), so a slow
-  model is a recorded timeout rather than a run that never ends. It is a one-off
-  study (`once` in `bench.sweeps`): `bench sweep` runs it on demand, but
-  `tools/sweeps_run.py` leaves it out of later releases' sweep runs. On bngsim
+  model is a recorded timeout rather than a run that never ends. It was first a
+  one-off study (`once` in `bench.sweeps`), but the pages show only the newest
+  release's sweeps, so it vanished from them when 0.21.0 was published; it is now a
+  release sweep, run with every release. On bngsim
   0.20.0 the two engines agreed on 939 of the 992 models (all 939 timed); COPASI's
   warm solve was 6.47× BNGsim's geometric mean (95% CI 6.13–6.83), and its
   pre-simulation cost 0.179× (0.172–0.186). The other 53: 28 BAD_TEST, 9 DIFF, 5
@@ -274,7 +275,13 @@ so that a pass is the agreement of two converged solutions. bngsim's per-model
 adjudications in `ode_jobs.json` (a tolerance override, "RoadRunner steps over a
 pulse", ...) are carried in each entry as `bngsim_adjudication`, for triage, and **not
 applied**: every model runs the sweep's one protocol, and a DIFF is attributed by the
-sweep's own checks.
+sweep's own checks. In the sensitivity sweeps (amici-sens-*, settings-sens-*), BNGsim
+takes `atol` as a plain float, its own per-species ceiling, in the sensitivity solve,
+its plain partner and the tight re-runs alike. The other engines take it as a scalar, so
+BNGsim's tolerance is the same or tighter: conservative for its times. On a `.net`, the
+ODE sweeps' BNGsim holds `atol` exactly instead, as run_network holds its `-a` (DESIGN
+§5.6); so does an amici-sens-net model with no parameter to differentiate, which is
+compared on its trajectories alone through the ODE pair.
 
 ## 3. Jobs, results and reports
 
@@ -600,8 +607,9 @@ one node type the run's timing uses (DESIGN §7.4), one timing worker per node.
 `tools/sweeps_run.py` does all of that for every release sweep, and
 `tools/release_run.py go VERSION` runs it right after the suites, in the same run
 worktree; its `status` and `publish` cover the sweeps ([release_run.md](release_run.md)).
-A one-off study (`copasi-sbml` and the four SciPy sweeps) is launched on demand with
-`bench sweep`, not queued by every release.
+A one-off study (the four SciPy sweeps) is launched on demand with `bench sweep`, not
+queued by every release. The pages show only the newest release's sweeps, so a one-off
+study's section stays in `published/sweeps/` but is not shown once a newer release is.
 
 ## 6. Pilot and cost
 

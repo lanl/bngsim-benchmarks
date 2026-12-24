@@ -322,8 +322,8 @@ def test_the_sweep_figures_are_generated_and_embedded():
     idx = json.loads((PUBLISHED / summary.INDEX_JSON).read_text())
     readme = pages_text(idx)
     # The sweeps section leads with the figures, then the table they plot. Only the
-    # shown release's sweeps are drawn: a one-off sweep of an older bngsim (copasi-sbml)
-    # is named on the front page as not yet run with it, not plotted.
+    # shown release's sweeps are drawn: a sweep of an older bngsim is named on the
+    # front page as not yet run with it, not plotted.
     version = (idx.get("shown_release") or {}).get("version")
     shown = {e["figure"] for e in idx["sweeps"] if e.get("figure") and not e.get("partial")
              and (e.get("bngsim") or {}).get("version") == version}

@@ -505,6 +505,82 @@ def test_an_old_run_does_not_gain_the_new_artifacts(tmp_path):
     assert run.sharding is False
 
 
+def test_discontinuity_publish_skips_amici_on_a_case_whose_build_did_not_finish(
+        tmp_path, monkeypatch):
+    """0.21.0's discontinuity set was not published: AMICI's build of one case timed
+    out, so AMICI had no points for it and the publisher refused the run. Such a
+    case is left out on AMICI alone -- only a build that ran out of time, in this
+    run, of a case of the run's own suite."""
+    run = rr.Run(tmp_path / "run", manifest={"bench": "fakebench"})
+    cover = run.path / ".cache" / "discontinuity" / "coverage"
+    cover.mkdir(parents=True)
+    rows = run.path / "results" / "standards" / "discontinuity" / "rows" / "amici"
+    rows.mkdir(parents=True)
+    problems = run.path / "problems" / "standards"
+    problems.mkdir(parents=True)
+    timeout = {"in": None, "why": "the build did not finish: {'timeout': 'build x'}"}
+    cases = {
+        "many_switches_3000": timeout,  # skipped
+        "floor_state": {"in": False, "why": "floor"},  # AMICI cannot be given it
+        "abs_pow": {"in": True, "build_seconds": 37.3},
+        # A crashed or erroring build is null too: the publisher should refuse it.
+        "crashed": {"in": None, "why": "the build did not finish: {'crashed': 'SIGSEGV'}"},
+        # Another run's timeout in the shared cache, where this run has AMICI's rows.
+        "built_here": timeout,
+        # A case the run's suite no longer has.
+        "gone": timeout,
+    }
+    for case, entry in cases.items():
+        (cover / f"{case}.json").write_text(json.dumps(entry))
+        if case != "gone":
+            (problems / f"discontinuity_{case}.yaml").write_text("id: x\n")
+    (cover / "torn.json").write_text("{")
+    (rows / "built_here.jsonl").write_text("{}\n")
+    assert rr.discontinuity_unbuilt(run.path, run.path / "results") == ["many_switches_3000"]
+    calls = []
+
+    class Fake:
+        def __init__(self, done):
+            self.done = done
+
+        def run(self, argv, **kw):
+            calls.append(argv)
+            return self.done
+
+    crash = rr.Done(1, "", "WARN pixi\nwarning: something first\n"
+                           "Traceback (most recent call last):\n"
+                           '  File "x", line 1, in <module>\n'
+                           "RuntimeError: the run is incomplete")
+    monkeypatch.setattr(rr, "SHELL", Fake(crash))
+    pub = tmp_path / "pub"
+    pub.mkdir()
+    ok, why = rr._publish_discontinuity(run, pub)
+    argv = calls[0]
+    assert argv[argv.index("--skip") + 1] == "many_switches_3000:amici"
+    assert argv[argv.index("--exclude-reason") + 1] == rr.DISCONTINUITY_UNBUILT_REASON
+    # A crash is reported by its exception, wherever its traceback starts.
+    assert (ok, why) == (False, "RuntimeError: the run is incomplete")
+
+    def wrote(argv, kw):
+        dest = Path(argv[argv.index("--out") + 1]) / "standards" / "discontinuity" / "snap"
+        dest.mkdir(parents=True)
+        return rr.Done(0, "published\n")
+
+    class Publishes:
+        def run(self, argv, **kw):
+            calls.append(argv)
+            return wrote(argv, kw)
+
+    monkeypatch.setattr(rr, "SHELL", Publishes())
+    ok, info = rr._publish_discontinuity(run, pub)
+    assert ok and "AMICI left out of many_switches_3000" in info
+    (cover / "many_switches_3000.json").write_text(json.dumps({"in": True}))
+    calls.clear()
+    monkeypatch.setattr(rr, "SHELL", Fake(crash))
+    rr._publish_discontinuity(run, pub)
+    assert "--skip" not in calls[0] and "--exclude-reason" not in calls[0]
+
+
 def test_extra_results_are_complete_only_with_every_payload(tmp_path):
     run = rr.Run(tmp_path, manifest={})
     for name, files in (("sbml-semantic", ("record.json", "sbml_test_suite_results.json",
@@ -1150,7 +1226,7 @@ def test_publish_commits_the_complete_suites_and_lists_the_rest(tmp_path, shell,
     assert show.startswith("Publish the bngsim 0.19.0 results of 1 suite\n")
     assert "- ode-net" in show and "- ssa-net: suite 'ssa-net' is not complete" in show
     assert "published/ode-net/bngsim-0.19.0-abc/manifest.json" in show
-    assert "ssa-net/" not in show.split("Not published")[0]
+    assert "ssa-net/" not in show.split(rr.LEFT_OUT_HEAD)[0] and rr.LEFT_OUT_HEAD in show
     publishes = shell.called(["fakebench", "publish"])
     assert [c[2] for c in publishes] == ["ode-net", "ssa-net", "--index"]
     out = capsys.readouterr().out
@@ -3072,6 +3148,21 @@ def test_status_shows_the_cost_and_records_it_once_every_job_has_ended(tmp_path,
     shell.handlers.insert(0, (lambda a: a[0] == "sacct", lambda a, kw: rr.Done(1, "", "down")))
     assert rr.main(["status", "0.19.0", "--home", str(home), "--plan", "none"]) == 0
     assert "cost of the suites: not read (sacct failed (1)" in capsys.readouterr().out
+
+
+def test_publish_lists_what_a_half_that_published_nothing_left_out(tmp_path, shell):
+    """No sweep publishes, so the sweeps' own commit, which lists them, is never made:
+    the pull request body lists them, so the autopilot stops on them."""
+    run, bench = launch_both(tmp_path, shell)
+    bench.sweep_plan = PLAN
+    fake_publishers(shell, broken=("structure-biomodels", "rr-sbml"))
+    home = tmp_path / "home"
+    assert rr.main(["publish", "0.19.0", "--home", str(home), "--here"]) == 0
+    body = (run / rr.STATE / "PUBLISH-PR.md").read_text().splitlines()
+    assert body.count(rr.LEFT_OUT_HEAD) == 2  # the suites' list, then the sweeps'
+    tail = body[len(body) - 1 - body[::-1].index(rr.LEFT_OUT_HEAD):]
+    assert {ln.split(": ", 1)[0] for ln in tail[1:]} == {
+        "- structure-biomodels", "- rr-sbml", "- rm-nfsim"}
 
 
 def test_publish_puts_each_sweeps_share_of_the_cost_in_its_provenance(tmp_path, shell):

@@ -735,7 +735,10 @@ class BngsimPetab:
         with _env(SENS_DERIV_BUDGET):
             self.sim = bngsim.Simulator(self.model, method="ode", **kw)
         self.codegen_seconds = time.perf_counter() - t1
-        self.atol = bngsim.ExactAtol(float(self.proto["atol"]))
+        # A plain float, bngsim's per-species ceiling, as the plain SBML path gives it
+        # (``sens.bngsim_atol``): on every solve here, the tight re-runs and the plain
+        # partner (``sensitivity_method=None``) alike.
+        self.atol = sens.bngsim_atol(self.proto)
         self.rtol = float(self.proto["rtol"])
         names = list(self.model.species_names)
         pos = {n: i for i, n in enumerate(names)}
@@ -1025,7 +1028,7 @@ class BngsimPetab:
             "codegen_backend": getattr(self.sim, "codegen_backend", None),
             "load_seconds": self.load_seconds,
             "codegen_seconds": self.codegen_seconds,
-            "atol": "ExactAtol (scalar, held exactly)",
+            "atol": sens.ATOL_FLOAT,
             # The Jacobian, and the counters of the last evaluation: CVODE's summed
             # over its conditions' time courses, and apart from those its solves to a
             # steady state (None without any; a Newton solve's steps as Newton steps).
