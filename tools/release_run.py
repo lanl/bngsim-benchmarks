@@ -3941,9 +3941,10 @@ def _publish_suites(run: Run, pub: Path, version: str,
                     ) -> tuple[list[str] | None, list[tuple[str, str]]]:
     """``bench publish`` of every suite, the standards sets and parameter sharding
     into the publication worktree, then the index, and one commit; its body (None
-    when nothing is complete) and what it could not publish, each with why. Each suite snapshot's manifest.json says what
-    the release run cost (``release_run_cost``). ``prepared`` is the standalone
-    standards' state from ``_prepare_extra_standards``."""
+    when nothing is complete) and what it could not publish, each with why. Each
+    suite snapshot's manifest.json says what the release run cost
+    (``release_run_cost``). ``prepared`` is the standalone standards' state from
+    ``_prepare_extra_standards``."""
     done, skipped = [], []
     if prepared is None:
         prepared = _prepare_extra_standards(run)
