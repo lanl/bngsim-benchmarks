@@ -30,7 +30,9 @@ written as a number that reaches a reaction rate or an initial amount
 global parameter no rule, initial assignment or event sets, with a non-zero value,
 that a kinetic law, a rate rule or a species' initial assignment reads, directly or
 through assignment rules and function definitions, and every reaction-local
-parameter with a non-zero value. Every
+parameter with a non-zero value; but not one the size of a compartment holding a
+compared amount-only species reads (``size_parameters``: the harness converts BNGsim's
+concentration to an amount by the size, not by its sensitivity). Every
 parameter left out is recorded with why (``SENS_MAX_PARAMETERS`` and
 ``SENS_CELL_BUDGET`` can cap the set to an evenly spaced subset; the sweeps set
 neither). A model with no parameter to differentiate is compared on its trajectories
@@ -121,6 +123,10 @@ TIGHT = {"rtol_factor": 1e-3, "rtol_min": 1e-12, "atol_factor": 1e-3}
 PARAMETER_RULE_VERSION = {"bngl": 2, "sbml": 3, "antimony": 3}
 # The .net's parameter convention (sens.select_parameters).
 NET_PARAMETERS = "independent"
+# A parameter a compared amount's compartment size reads is left out of the SBML
+# sensitivity set (``size_parameters``): a correctness-only key, as no model of the
+# biomodels or ssys corpus has one, so no timing measured another set.
+SIZE_PARAMETERS = "left out: a parameter a compared amount's compartment size reads/1"
 # The SED-ML algorithm parameters an SBML protocol may carry (ode.SEDML_KISAO).
 SEDML_KEYS = tuple(ode.SEDML_KISAO)
 # The harness's own limit, not BNGsim's (so BAD_TEST, never UNSUPPORTED): this path
@@ -179,6 +185,7 @@ def jobs(problem: Problem, sweep) -> list[Job]:
         sweep.name, problem.id, sweep.engines, "auto", CORRECTNESS,
         definition={**base, **amici, **net_reader_key(fmt), **ode.bngsim_names_key(fmt),
                     **ode.amount_sizes_key(fmt),
+                    **({"size_parameters": SIZE_PARAMETERS} if fmt != "bngl" else {}),
                     "verdict": {"sens": VERDICT, "ode": ode.VERDICT_VERSION},
                     "arbitration": {"version": attr.ATTRIBUTION_VERSION,
                                     "arbiters": list(sweep.arbiters), "tight": TIGHT,
@@ -331,6 +338,41 @@ def sbml_rate_parameters(sbml: Path) -> tuple[list[str], dict[str, str]]:
     return keep + [n for n, _ in local], left
 
 
+def size_parameters(sbml: Path, species: list[str]) -> dict[str, str]:
+    """Every id the size of a compartment holding one of ``species`` reads, directly or
+    through assignment rules, initial assignments and function definitions, with the
+    compartment it sizes.
+
+    A compared amount-only species is BNGsim's concentration times the size, and so is
+    its sensitivity, V dc/dp: where the size reads a differentiated parameter, AMICI
+    and the finite differences differentiate the amount, V dc/dp + c dV/dp, and
+    BNGsim would be blamed for the term the harness leaves out. ``prepare`` leaves
+    such a parameter out of the set, with why. ``sbml_rate_parameters`` keeps one
+    that a kinetic law reaches through the size's rule."""
+    import libsbml
+
+    m = libsbml.readSBMLFromFile(str(sbml)).getModel()
+    reads: dict[str, set[str]] = {}
+    for f in (m.getFunctionDefinition(i) for i in range(m.getNumFunctionDefinitions())):
+        reads.setdefault(f.getId(), set()).update(ode._ast_names(f.getMath()))
+    for r in (m.getRule(i) for i in range(m.getNumRules())):
+        if r.isAssignment():
+            reads.setdefault(r.getVariable(), set()).update(ode._ast_names(r.getMath()))
+    for ia in (m.getInitialAssignment(i) for i in range(m.getNumInitialAssignments())):
+        reads.setdefault(ia.getSymbol(), set()).update(ode._ast_names(ia.getMath()))
+    out: dict[str, str] = {}
+    for cid in sorted({m.getSpecies(s).getCompartment() for s in species
+                       if m.getSpecies(s) is not None}):
+        todo, seen = list(reads.get(cid, ())), set()
+        while todo:
+            n = todo.pop()
+            if n not in seen:
+                seen.add(n)
+                out.setdefault(n, cid)
+                todo.extend(reads.get(n, ()))
+    return out
+
+
 def engine_id(name: str) -> str:
     """A parameter's id for AMICI and libRoadRunner: a reaction-local one as libsbml's
     local-parameter converter promotes it (what AMICI's importer does)."""
@@ -473,6 +515,13 @@ def prepare(problem: Problem, ctx: dict[str, Any]) -> dict[str, Any]:
         if "http://www.sbml.org/sbml/symbols/time" in text:
             raise ValueError(HARNESS_T0.format(what="the model reads the clock"))
     params, excluded = sbml_rate_parameters(sbml)
+    amounts = [s for s in states if model_info["species"][s]["hosu"]]
+    for pid, cid in size_parameters(sbml, amounts).items():
+        if pid in params:
+            params.remove(pid)
+            excluded[pid] = (f"sets the size of {cid}, which holds a compared amount: the "
+                             "harness converts BNGsim's concentration by the size, not by "
+                             "its sensitivity")
     if not params:
         raise NoParameters(f"no rate parameter to differentiate (left out: "
                            f"{dict(list(excluded.items())[:5])})")

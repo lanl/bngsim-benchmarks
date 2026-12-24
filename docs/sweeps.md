@@ -401,7 +401,11 @@ kinetic law, a rate rule or a species' initial assignment reads, directly or thr
 assignment rules and function definitions (both engines seed the sensitivities of an
 initial state a parameter sets), and every reaction-local parameter with a non-zero
 value (158 of the 992 BioModels have no global rate parameter, 148 of them keep their
-constants local); on an Antimony model, the SBML rule on libantimony's SBML of the text
+constants local), but not a parameter the size of a compartment holding a compared
+amount-only species reads, directly or through rules and initial assignments: the
+harness converts BNGsim's concentration to an amount by the size, not by its
+sensitivity, so AMICI's dV/dp term would blame BNGsim (no BioModels or ssys model has
+one); on an Antimony model, the SBML rule on libantimony's SBML of the text
 the engines are handed. A
 local parameter is `_lp_<reaction>_<parameter>` to BNGsim and `<reaction>_<parameter>`
 to AMICI (libsbml's local-parameter converter, which AMICI's importer runs);

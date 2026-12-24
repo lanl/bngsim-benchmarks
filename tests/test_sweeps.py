@@ -822,6 +822,30 @@ def test_the_sens_path_converts_an_amount_by_the_size_a_constant_rule_gives(tmp_
     assert list(prep["amount_factor"]) == pytest.approx([3.0, 2.0])  # not the size, 1.2
 
 
+def test_a_parameter_a_compared_amounts_size_reads_is_left_out_of_the_set(tmp_path):
+    # A's amount is BNGsim's concentration times V, and V = 30 g: AMICI and the finite
+    # differences would differentiate V dc/dg + c dV/dg, the harness gives BNGsim's
+    # V dc/dg alone. The kinetic law reads V, so g reaches it and would be kept.
+    from bench.capabilities import pair_sens
+
+    text = _cell("false", _rule(_TIMES_30)).replace(
+        "<apply><times/><ci>k</ci><ci>A</ci></apply>",
+        "<apply><times/><ci>k</ci><ci>A</ci><ci>V</ci></apply>")
+    sbml = tmp_path / "m.xml"
+    sbml.write_text(text, encoding="utf-8")
+    assert "g" in pair_sens.sbml_rate_parameters(sbml)[0]
+    assert pair_sens.size_parameters(sbml, ["A"]) == {"g": "V"}
+    assert pair_sens.size_parameters(sbml, ["B"]) == {}  # W's size is its own
+    _, prep = _sens_sbml_prep(tmp_path, text)
+    assert prep["params"] == ["k"]
+    why = prep["info"]["parameters"]["excluded"]["g"]
+    assert why.startswith("sets the size of V, which holds a compared amount")
+    assert prep["amici_refusal"] is None  # the rest is still compared
+    job = sweeps.jobs(sweeps.SWEEPS["amici-sens-sbml"],
+                      _corpus(tmp_path, "biomodels", [_sbml_entry(1)]))[1][0]
+    assert job.definition["size_parameters"] == pair_sens.SIZE_PARAMETERS
+
+
 def test_cold_fd_moves_the_promoted_parameter_ids_it_compares(monkeypatch, tmp_path):
     from bench.capabilities import pair_sens
 
