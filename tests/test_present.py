@@ -81,6 +81,22 @@ def test_a_sweep_row_says_too_slow_where_the_other_simulator_only_ran_out_of_tim
     assert sweep_excluded_label({"outcome": ""}) == "no outcome"
 
 
+def test_a_sweep_row_says_declined_where_the_other_simulator_cannot_run_the_model():
+    # UNSUPPORTED: the simulator, or our code for running it, cannot run the model
+    # faithfully (README). The row's own column, or an older row's finding.
+    from bench.present import SWEEP_DECLINED, sweep_excluded_label
+
+    assert sweep_excluded_label({"outcome": "REFERENCE_FAILED",
+                                 "reference_result": "declined"}) == SWEEP_DECLINED
+    old = {"outcome": "REFERENCE_FAILED", "finding": "REFERENCE_FAILED (amici: RuntimeError: "
+           "UNSUPPORTED: the harness cannot read TM's concentration from AMICI's amount)"}
+    assert sweep_excluded_label(old, "amici") == SWEEP_DECLINED
+    assert sweep_excluded_label(old, "roadrunner") == "other simulator failed"
+    crash = {"outcome": "REFERENCE_FAILED", "finding": "REFERENCE_FAILED (amici: "
+             "RuntimeError: AMICI simulation failed with status -12)"}
+    assert sweep_excluded_label(crash, "amici") == "other simulator failed"
+
+
 def test_every_ratio_is_the_other_simulators_time_over_bngsims():
     s = _group([_line("a", 1.0, 3.0), _line("b", 2.0, 1.0)]).summary(P.REPEAT, "amici")
     assert s.ratios == [0.5, 3.0]

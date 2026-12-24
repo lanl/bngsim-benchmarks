@@ -408,7 +408,11 @@ kinetic law, a rate rule or a species' initial assignment reads, directly or thr
 assignment rules and function definitions (both engines seed the sensitivities of an
 initial state a parameter sets), and every reaction-local parameter with a non-zero
 value (158 of the 992 BioModels have no global rate parameter, 148 of them keep their
-constants local); on an Antimony model, the SBML rule on libantimony's SBML of the text
+constants local), but not a parameter the size of a compartment holding a compared
+amount-only species reads, directly or through rules and initial assignments: the
+harness converts BNGsim's concentration to an amount by the size, not by its
+sensitivity, so AMICI's dV/dp term would blame BNGsim (no BioModels or ssys model has
+one); on an Antimony model, the SBML rule on libantimony's SBML of the text
 the engines are handed. A
 local parameter is `_lp_<reaction>_<parameter>` to BNGsim and `<reaction>_<parameter>`
 to AMICI (libsbml's local-parameter converter, which AMICI's importer runs);
@@ -418,7 +422,16 @@ with why. A model with no parameter to differentiate is compared on its trajecto
 alone, BNGsim against AMICI through the ODE pair, and its record says why its
 sensitivities were not. Outputs are the state species (in SBML units on the SBML
 path; on an Antimony model every variable it integrates, §2) and, on a `.net`, its
-observables. The time course runs from t = 0: an SBML
+observables. AMICI's state for a `hasOnlySubstanceUnits` species is its amount, BNGsim
+reports its concentration, and the harness multiplies BNGsim's by the compartment's
+size at t0 (an assignment rule's or initial assignment's value where one sets it). Where
+the size varies in time (a rate rule, an event, or an assignment rule that reads the
+time or a state), no constant converts one into the other, so AMICI's side is refused
+(UNSUPPORTED, so REFERENCE_FAILED), as amici-ode-sbml refuses it where AMICI does not
+integrate the size. On biomd0000000856, whose cell volume grows, the amounts had
+differed by V(t)/V(0), and BNGsim was blamed (#312). A size an assignment rule holds
+constant is not refused: biomd0000001027's Liver is `ModelValue_57 * 0.0549`. The time
+course runs from t = 0: an SBML
 output start is not used (every output time from the start is compared), and a
 `t_start` other than 0 shifts the course to start at 0, which a model that reads the
 clock cannot take: such a model is not run here (BAD_TEST, the harness's limit, not
@@ -505,14 +518,23 @@ engine is wrong**, by checks that each may name a side (`bench.arbitration`):
 
 | Check | ODE sweeps (including the plain AMICI sweeps) | AMICI sensitivity sweeps | rm-nfsim | bngsim-nfsim | bngsim-run_network-ssa |
 |---|---|---|---|---|---|
-| a **third engine** at the protocol's settings, compared with each side | SBML: AMICI and COPASI; `.net`: run_network on the same `.net` (libRoadRunner in `bngsim-run_network`) and COPASI on the exported SBML | trajectories: run_network (`.net`) or libRoadRunner (SBML); sensitivities: central finite differences from run_network (`.net`) or libRoadRunner (SBML), each column judged only where its own two-step error estimate resolves it | standalone NFsim 2.0.2 (the tiebreaker), exact SSA by run_network where the network is finite (independent of both) | exact SSA by run_network where the network is finite (independent of the network-free engines); BNGsim's `nf_exact` beside it, recorded without a vote | COPASI's and libRoadRunner's exact SSA on the exported SBML (each where it simulates the jump process exactly), and the exact moments where every propensity is at most linear |
+| a **third engine** at the protocol's settings, compared with each side | SBML: AMICI and COPASI; `.net`: run_network on the same `.net` (libRoadRunner in `bngsim-run_network`) and COPASI on the exported SBML | trajectories: run_network (`.net`) or libRoadRunner (SBML), and COPASI (on the SBML; on a `.net`, the SBML exported from it), each its own check; sensitivities: central finite differences from run_network (`.net`) or libRoadRunner (SBML), each column judged only where its own two-step error estimate resolves it | standalone NFsim 2.0.2 (the tiebreaker), exact SSA by run_network where the network is finite (independent of both) | exact SSA by run_network where the network is finite (independent of the network-free engines); BNGsim's `nf_exact` beside it, recorded without a vote | COPASI's and libRoadRunner's exact SSA on the exported SBML (each where it simulates the jump process exactly), and the exact moments where every propensity is at most linear |
 | a **tight-tolerance re-run** of both sides (rtol a thousandth, at least 1e-12; atol a thousandth) | yes | yes | -- | -- | -- |
 | a **capped-step re-run** of both sides, the step at most a tenth of the output interval (or the SED-ML's cap, if smaller; engines that cannot cap their step, run_network and COPASI, are not asked to) | yes (not in `bngsim-run_network`: run_network cannot cap its step) | -- | -- | -- | -- |
 | a **fresh draw** of both ensembles from new seeds | -- | -- | yes | yes | yes |
 
 The plain AMICI sweeps use the ODE column with their own third engines: libRoadRunner
-and COPASI on SBML and Antimony, run_network and COPASI on a `.net`. The COPASI
-sweep, `copasi-sbml`, uses libRoadRunner and AMICI. The BNG3 sweeps
+and COPASI on SBML and Antimony, run_network and COPASI on a `.net`. The AMICI
+sensitivity sweeps check a trajectory disagreement against the same two, on the
+sensitivity protocol's grid and in its units (SBML units: COPASI's concentration of a
+`hasOnlySubstanceUnits` species is multiplied by its compartment's size, as BNGsim's
+is), so a split between them comes out unattributed, as it does in the ODE sweeps.
+On BioModels with an event triggered by equality with a scheduled time, BNGsim and
+COPASI fire it and libRoadRunner and AMICI do not; with libRoadRunner as its only
+trajectory arbiter (and its finite differences as the sensitivity one), amici-sens-sbml
+put six of those DIFFs on BNGsim in 0.21.0 (#308).
+
+The COPASI sweep, `copasi-sbml`, uses libRoadRunner and AMICI. The BNG3 sweeps
 use libRoadRunner and COPASI on either corpus (on `.net`, both read the SBML exported
 from it), so a disagreement is checked against engines independent of both BNG3 and
 BioNetGen 2. BNG3 can cap its step, so the capped-step re-run applies to it. The SciPy
@@ -534,9 +556,11 @@ none agrees with it (`ode.refute`), the other engine's verdict records `refuted_
 and the outcome is REFERENCE_FAILED, as for a crash. In the AMICI sensitivity sweeps,
 a sensitivity disagreement the finite differences refute -- on every column AMICI
 fails, they agree with BNGsim and disagree with AMICI, two independent engines against
-one (`sensitivity.refuted`) -- is AMICI's, and REFERENCE_FAILED when the trajectories
-agree; a trajectory disagreement has one third engine there, short of the two the ODE
-rule needs, so it stays DIFF with its attribution. In `rm-nfsim` both sides are
+one (`sensitivity.refuted`) -- is AMICI's, and so is a trajectory disagreement its two
+third engines refute by the ODE rule; each part's verdict records `refuted_by`. The
+outcome is REFERENCE_FAILED only where each part passed or was refuted: AMICI's
+trajectories refuted beside sensitivities that fail unrefuted stay DIFF, with their
+attribution. In `rm-nfsim` both sides are
 BNGsim's, so a disagreement is never a reference's failure: it stays DIFF, with the
 side the tiebreaker puts it on.
 The stochastic suites refute no reference, so neither do `bngsim-nfsim` and

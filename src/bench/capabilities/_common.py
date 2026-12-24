@@ -1110,6 +1110,20 @@ def budget_expired(error: str | None) -> bool:
     return bool(_BUDGET_EXPIRED.search(str(error or "")))
 
 
+# An engine, or the harness's code for running it, saying it cannot run the model
+# faithfully: "UNSUPPORTED: ..." as an adapter raises it, bare or behind the exception's
+# type, as a forked engine's error is recorded ("RuntimeError: UNSUPPORTED: ...").
+_DECLINED = re.compile(r"\A(?:[A-Za-z_]\w*: )?UNSUPPORTED\b")
+
+
+def declined(error: str | None) -> bool:
+    """Whether ``error`` is a refusal to run the model faithfully (README: the
+    simulator, or our code for running it, cannot), not a failure. BNGsim's own
+    refusals (``SensitivityUnsupportedError: ...``) are read by each capability's
+    ``bngsim_refused``."""
+    return bool(_DECLINED.match(str(error or "")))
+
+
 def all_passed(verdicts: dict[str, Any]) -> bool | None:
     """Whether BNGsim agrees with every reference it was compared with: None when
     it was compared with none, so ``outcome`` can tell "nothing to compare" from
