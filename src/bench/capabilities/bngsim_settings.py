@@ -210,9 +210,18 @@ def jobs(problem: Problem, sweep) -> list[Job]:
     mod = _pair(kind)
     proto = mod.protocol(problem)
     vs = variants(kind)
+    harness = (f"bngsim_settings/{HARNESS_VERSION}/{mod.__name__.rsplit('.', 1)[-1]}/"
+               f"{mod.HARNESS_VERSION}")
+    if kind == "sens":
+        from . import sens
+
+        # The variants are sens's engines (``pair_sens._bngsim``), so sens's version keys
+        # these jobs too, as it keys pair_sens's: sens 4 (BNGsim's float atol) restales
+        # every settings-sens record. The ODE kind's key has no such part, so adding one
+        # would restale every settings-ode record for nothing.
+        harness += f"/sens/{sens.HARNESS_VERSION}"
     base = {
-        "harness": f"bngsim_settings/{HARNESS_VERSION}/{mod.__name__.rsplit('.', 1)[-1]}/"
-                   f"{mod.HARNESS_VERSION}",
+        "harness": harness,
         "sweep": {"name": sweep.name, "harness": SWEEP_HARNESS_VERSION},
         "source_sha256": problem.source["sha256"],
         "input": fmt,

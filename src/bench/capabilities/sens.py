@@ -149,7 +149,12 @@ CAPABILITY = "sens"
 #    on this version too); its record says so, and its cold_seconds is then the
 #    import and the solves. On the PEtab path the compile is timed without the
 #    importer's import, which is in load_seconds.
-HARNESS_VERSION = "3"
+# 4: BNGsim's sensitivity solves and their plain partners take atol as a plain float,
+#    bngsim's own per-species ceiling (``bngsim_atol``), not ExactAtol, on the .net and
+#    the PEtab path. Every job that nests this version goes stale with it: sens-net,
+#    sens-sbml, the N_p sweep, sens_shard (whose solves still hold atol exactly), the
+#    AMICI sensitivity sweeps and the sensitivity settings sweeps.
+HARNESS_VERSION = "4"
 
 TIMING_PROTOCOL = {"warmup_rounds": 1, "min_rounds": 5, "max_rounds": 20, "budget_seconds": 120.0}
 # A timing-only part of the key, as in ode. 2: each engine's first solve and the
@@ -193,6 +198,27 @@ PARAMETER_CLASSES = SENS_PARAMETER_CLASSES
 # tolerances tighter than any protocol's, so the integration's error over the step
 # is small against the derivative (bench.sensitivity).
 FD_DEFAULTS = {"fd_step": 1e-3, "fd_rtol": 1e-10, "fd_atol": 1e-12}
+
+# How BNGsim is given the protocol's atol (``bngsim_atol``), as each record names it.
+# By default a plain float, which bngsim reads as a per-species ceiling (the smaller of
+# atol and rtol times the species' scale), as the plain SBML path passes it and as an
+# SBML user would. ExactAtol held a scalar 1e-12 exactly on BIOMD0000000362 (the
+# amici-sens-sbml sweep, bngsim 0.21.0): 31 steps, and a species that peaks at 1.4e-9
+# off by 1.03% of its peak; the float took 208 steps and agreed with AMICI. Only
+# sens_shard still holds it exactly, on every one of its solves alike (``exact_atol``).
+ATOL_FLOAT = "float (per-species ceiling)"
+ATOL_EXACT = "ExactAtol (scalar, held exactly)"
+
+
+def bngsim_atol(proto: dict[str, Any], *, exact: bool = False):
+    """The protocol's atol as BNGsim's ``run`` takes it: a plain float, or with
+    ``exact`` a ``bngsim.ExactAtol`` (see ``ATOL_FLOAT``)."""
+    atol = float(proto["atol"])
+    if not exact:
+        return atol
+    import bngsim
+
+    return bngsim.ExactAtol(atol)
 
 # The job settings. ``auto``: the parameters the problem's convention names, every
 # BNGsim choice (codegen, linear solver) left to bngsim. ``fitted``: the same, over
@@ -721,10 +747,12 @@ class BngsimSens(_BngsimProtocol):
     """BNGsim's forward sensitivities on the ``.net``: one model, one Simulator built
     for the parameters (which compiles the model with its analytic sensitivity
     right-hand side), run through the protocol's phases each time, its
-    sensitivities carried from one phase to the next."""
+    sensitivities carried from one phase to the next. Its atol is a plain float, bngsim's
+    per-species ceiling, or with ``exact_atol`` held exactly (``bngsim_atol``)."""
 
     def __init__(self, net: Path, proto: dict[str, Any], params: list[str], *,
-                 sensitivity_method: str = "staggered", schedule: dict[str, Any] | None = None):
+                 sensitivity_method: str = "staggered", schedule: dict[str, Any] | None = None,
+                 exact_atol: bool = False):
         import bngsim
 
         self.proto, self.params, self.method = proto, list(params), sensitivity_method
@@ -736,8 +764,8 @@ class BngsimSens(_BngsimProtocol):
         self.sim = bngsim.Simulator(self.model, method="ode", sensitivity_params=self.params,
                                     sensitivity_method=sensitivity_method)
         self.codegen_seconds = time.perf_counter() - t1
-        # As in ode: the scalar atol held exactly, the tolerance AMICI takes too.
-        self.atol = bngsim.ExactAtol(float(proto["atol"]))
+        self.atol = bngsim_atol(proto, exact=exact_atol)
+        self.atol_record = ATOL_EXACT if exact_atol else ATOL_FLOAT
         self.species_names = list(self.model.species_names)
         self.covered = np.ones(len(self.params), bool)
         self.stats: dict[str, Any] = {}
@@ -766,6 +794,7 @@ class BngsimSens(_BngsimProtocol):
         code = self.stats.get("linear_solver")
         return {
             "sensitivity_method": self.method,
+            "atol": self.atol_record,
             "codegen_backend": self.sim.codegen_backend,
             "codegen_cache_hit": self.sim.codegen_cache_hit,
             "analytic_sensitivity_rhs": bool(self.sim.has_analytic_sens_rhs),
@@ -783,10 +812,11 @@ class BngsimSens(_BngsimProtocol):
 
 class BngsimPlain(_BngsimProtocol):
     """BNGsim's plain solve of the same protocol, no sensitivities: the unit a
-    finite-difference gradient is paid in, timed beside the sensitivity solve."""
+    finite-difference gradient is paid in, timed beside the sensitivity solve, at its
+    atol (``exact_atol`` as for ``BngsimSens``)."""
 
     def __init__(self, net: Path, proto: dict[str, Any], *,
-                 schedule: dict[str, Any] | None = None):
+                 schedule: dict[str, Any] | None = None, exact_atol: bool = False):
         import bngsim
 
         self.proto, self.params = proto, []
@@ -797,7 +827,8 @@ class BngsimPlain(_BngsimProtocol):
         t1 = time.perf_counter()
         self.sim = bngsim.Simulator(self.model, method="ode")
         self.codegen_seconds = time.perf_counter() - t1
-        self.atol = bngsim.ExactAtol(float(proto["atol"]))
+        self.atol = bngsim_atol(proto, exact=exact_atol)
+        self.atol_record = ATOL_EXACT if exact_atol else ATOL_FLOAT
         self.species_names = list(self.model.species_names)
 
     def run(self):
@@ -811,6 +842,7 @@ class BngsimPlain(_BngsimProtocol):
         from .ode import LINEAR_SOLVER_NAMES
 
         out = {"codegen_backend": getattr(self.sim, "codegen_backend", None),
+               "atol": self.atol_record,
                "load_seconds": self.load_seconds, "codegen_seconds": self.codegen_seconds,
                **self._solver_config(), **self._phases_config()}
         code = (out.get("solver_stats") or {}).get("linear_solver")

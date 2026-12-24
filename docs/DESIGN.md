@@ -841,13 +841,24 @@ sensitivities task.
 
 | Field | Meaning |
 |---|---|
-| `netgen`, `rtol`, `atol` | as for ODE; every engine runs at these tolerances |
+| `netgen`, `rtol`, `atol` | as for ODE; every engine runs at these tolerances, BNGsim taking `atol` as a plain float (below) |
 | `t_end`, `n_steps` | one measured phase from the network's initial state (or `phases`) |
 | `parameters` | the problem's convention: `independent` (every number in the `.net` that reaches a rate or an initial amount), `rate_constants`, `fitted`, or a list |
 | `fitted` | the problem's fitted set; beside another convention it is a job setting of its own (`.../fitted`) |
 | `parameter_scales` | a scale for a parameter whose value is zero (a dose not given, a switch off) |
 | `phases` | an ordered list of finite phases run back to back, each a `duration`, an `n_steps` grid when it is measured, and, as it starts, the parameter values it `set`s and the species it `reset`s (to a number or an expression of the parameters); t = 0 is the start of the first measured phase |
 | `fd_step`, `fd_rtol`, `fd_atol` | the finite differences' step (relative to each parameter's scale) and their tighter tolerances |
+
+**BNGsim's atol.** BNGsim is given `atol` as a plain float, which it reads as a
+per-species ceiling (the smaller of `atol` and `rtol` times the species' scale), on the
+`.net` and the PEtab path, in the sensitivity solve, its plain partner and (in the
+AMICI sweeps) the tight-tolerance re-runs alike: its default, as an SBML user passes
+it. This differs from the ODE `.net` path, which holds `atol` exactly
+(`bngsim.ExactAtol`) to match run_network. Held exactly at 1e-12 in the
+amici-sens-sbml sweep, BNGsim took 31 steps on BIOMD0000000362 and was 1.03% of its
+peak off on a species that peaks at 1.4e-9; given the float, it took 208 and agreed
+with AMICI. The sharding study (`sens_shard`) still holds `atol` exactly,
+on its sharded, serial and plain solves alike.
 
 **The verdict.** Columns -- one output's sensitivity to one parameter over time -- are
 compared on the semi-scaled sensitivity `s_p dy/dp` (`s_p` the parameter's value, or

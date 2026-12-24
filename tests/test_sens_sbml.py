@@ -1361,9 +1361,10 @@ def _renaming_bngsim(monkeypatch, ids=True):
                 sensitivities=np.zeros((len(t), 2, 2)), sensitivity_params=["k1", "_ant_time"],
                 solver_stats={})
 
+    # No ExactAtol: BNGsim is given a plain float atol (sens.bngsim_atol).
     mod = types.ModuleType("bngsim")
     mod.Model = types.SimpleNamespace(from_sbml=lambda path: Model())
-    mod.Simulator, mod.ExactAtol = Simulator, float
+    mod.Simulator = Simulator
     monkeypatch.setitem(sys.modules, "bngsim", mod)
     model = {"species": {"A": {"compartment": "cell", "hosu": False},
                          "null": {"compartment": "cell", "hosu": False}},
@@ -1389,6 +1390,22 @@ def test_bngsim_addresses_a_species_and_parameter_it_renamed_by_their_new_names(
         ("set_param", "time", 0.5), ("reset",), ("conc", "null", 2.0),
         ("ic", {"_ant_null": {"_ant_time": 1.0}})]
     assert x.shape == (2, 2) and s.shape == (2, 2, 2)
+
+
+def test_bngsim_takes_atol_as_its_own_per_species_float_on_the_sbml(monkeypatch):
+    # As on the plain SBML path: ExactAtol(1e-12) let BNGsim miss a 1.4e-9 species of
+    # BIOMD0000000362 by 1% of its peak in the amici-sens-sbml sweep (sens 4).
+    eng, _ = _renaming_bngsim(monkeypatch)
+    assert type(eng.atol) is float and eng.atol == 1e-10
+    seen, run = [], eng.sim.run
+    eng.sim.run = lambda **kw: seen.append(kw) or run(**kw)
+    cond = Condition(sim="c1", preeq=None, times=np.array([1.0, 2.0]), parameters={},
+                     preeq_parameters=None, species={}, preeq_species={},
+                     species_parameters={})
+    eng.tensor(eng._condition(cond))
+    assert seen and all(type(kw["atol"]) is float and kw["atol"] == 1e-10 for kw in seen)
+    eng.sim.has_analytic_sens_rhs, eng.sim.sens_rhs_decline_reason = True, None
+    assert eng.config()["atol"] == sens.ATOL_FLOAT == "float (per-species ceiling)"
 
 
 def test_an_older_bngsim_that_names_no_ids_reports_the_state_species_missing(monkeypatch):
