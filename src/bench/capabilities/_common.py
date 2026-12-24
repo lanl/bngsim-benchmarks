@@ -1093,8 +1093,15 @@ def bngsim_refused(error: str | None, extra: tuple[str, ...] = ()) -> bool:
 # allowed, which is TIMEOUT -- "too slow" -- and never EXCEPTION, a crash (#267).
 # ``TIMEOUT`` opening the message or a part of it (an adapter that re-raises one says
 # ``RuntimeError: TIMEOUT: ...``), and the compile wall's words wherever they are
-# nested.
-_BUDGET_EXPIRED = re.compile(r"(?:\A|:\s*)TIMEOUT\b|\bcompilation timed out after\b")
+# nested. A third writer is Python itself: an adapter that lets ``subprocess.run``'s
+# ``timeout`` raise records ``TimeoutExpired: Command '[...]' timed out after 24320.0
+# seconds`` (BNG2.pl driving NFsim, run_network), which is the same budget running
+# out. That is rule 3 as written, not a new rule: in the bngsim 0.21.0 run only
+# references said it (5 of 24,469 records), and a reference's failure scores
+# REFERENCE_FAILED whether it was a crash or a timeout, so no outcome moved; what
+# moved is the pages calling those references' time limits crashes.
+_BUDGET_EXPIRED = re.compile(r"(?:\A|:\s*)TIMEOUT\b|\bcompilation timed out after\b"
+                             r"|\bTimeoutExpired: Command .* timed out after [0-9.]+ seconds")
 
 
 def budget_expired(error: str | None) -> bool:
