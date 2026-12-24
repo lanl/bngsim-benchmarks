@@ -13,8 +13,8 @@ alongside them, reusing the ``sens`` capability's engines and verdict:
   the harness of the sens-sbml suite, ``sens_sbml.BngsimPetab``, on one condition: the
   model as it is), AMICI imports the same file; outputs are the state species in SBML
   units (an amount for a species with ``hasOnlySubstanceUnits``, else a concentration;
-  such a species in a compartment whose size changes cannot be put in amounts from
-  BNGsim's concentration by a constant, so AMICI's side is refused, UNSUPPORTED:
+  such a species in a compartment whose size varies in time cannot be put in amounts
+  from BNGsim's concentration by a constant, so AMICI's side is refused, UNSUPPORTED:
   ``amount_refusal``);
 - an Antimony model (amici-sens-antimony, the ``ssys`` corpus): the pinned text, its
   rate-rule variables declared species (``pair_ode.prepare_antimony``); BNGsim reads
@@ -178,6 +178,7 @@ def jobs(problem: Problem, sweep) -> list[Job]:
     correctness = Job(
         sweep.name, problem.id, sweep.engines, "auto", CORRECTNESS,
         definition={**base, **amici, **net_reader_key(fmt), **ode.bngsim_names_key(fmt),
+                    **ode.amount_sizes_key(fmt),
                     "verdict": {"sens": VERDICT, "ode": ode.VERDICT_VERSION},
                     "arbitration": {"version": attr.ATTRIBUTION_VERSION,
                                     "arbiters": list(sweep.arbiters), "tight": TIGHT,
@@ -482,8 +483,11 @@ def prepare(problem: Problem, ctx: dict[str, Any]) -> dict[str, Any]:
     promoted = None
     if any(p.startswith(LOCAL_PREFIX) for p in kept):
         promoted = promote_local_parameters(sbml, workdir / "sbml_promoted" / sbml.name)
-    factor = np.array([model_info["compartments"][model_info["species"][s]["compartment"]]
-                       ["size"] if model_info["species"][s]["hosu"] else 1.0 for s in states])
+    # An amount-only species' compartment size at t0 (``ode.amount_sizes``: an
+    # assignment rule's or initial assignment's value where one sets it), the factor
+    # from BNGsim's concentration to its amount; a size that varies in time is refused.
+    sizes = ode.amount_sizes(sbml, states)
+    factor = np.array([sizes[s] if isinstance(sizes.get(s), float) else 1.0 for s in states])
     grid = np.linspace(0.0, sproto["t_end"], sproto["n_steps"] + 1)
     # One condition: the model as it is (no parameter or species set), on the grid.
     cond = Condition(sim="model", preeq=None, times=grid, parameters={},
@@ -493,7 +497,7 @@ def prepare(problem: Problem, ctx: dict[str, Any]) -> dict[str, Any]:
                           "names": kept, "excluded": excluded, "capped_out": left}
     info["species_in_amount"] = [s for s in states if model_info["species"][s]["hosu"]]
     info["parameters"]["local"] = sum(p.startswith(LOCAL_PREFIX) for p in kept)
-    refusal = amount_refusal(sbml, states, info)
+    refusal = amount_refusal(sizes, info)
     return {"format": "sbml", "sbml": sbml, "files": files, "petab": petab,
             "engine_params": [engine_id(p) for p in kept], "sbml_promoted": promoted,
             "proto": {**sproto, "preeq_max_time": 1e6}, "params": kept, "values": values,
@@ -503,25 +507,26 @@ def prepare(problem: Problem, ctx: dict[str, Any]) -> dict[str, Any]:
             "observables": [], "cells": [], "output_names": list(states), "info": info}
 
 
-def amount_refusal(sbml: Path, states: list[str], info: dict[str, Any]) -> str | None:
+def amount_refusal(sizes: dict[str, float | str], info: dict[str, Any]) -> str | None:
     """Why AMICI's side of the model cannot be compared here (None: it can): a compared
-    species with only substance units in a compartment whose size changes. AMICI's
+    species with only substance units in a compartment whose size varies in time
+    (``sizes``, ``ode.amount_sizes``, gives such a one its compartment's id). AMICI's
     state for it is its amount, BNGsim reports its concentration, and the harness
-    turns BNGsim's into an amount by the compartment's SBML size, a constant: on
+    turns BNGsim's into an amount by the compartment's size at t0, a constant: on
     biomd0000000856, whose cell volume grows, every amount AMICI and libRoadRunner gave
-    was BNGsim's times V(t)/V(0), and BNGsim was blamed (#312). ``ode.amount_sizes``
-    finds such a species, as it does for the ODE pair, whose AMICI refuses one in a
-    compartment that is no AMICI state (``ode.AmiciSBML``: UNSUPPORTED, so the
-    outcome is REFERENCE_FAILED); this path compares amounts, so it refuses every
-    such compartment. Recorded in ``info`` (``amount_in_changing_compartment``)."""
-    changing = {s: c for s, c in ode.amount_sizes(sbml, states).items() if isinstance(c, str)}
+    was BNGsim's times V(t)/V(0), and BNGsim was blamed (#312). The ODE pair's AMICI
+    refuses such a species in a compartment that is no AMICI state (``ode.AmiciSBML``:
+    UNSUPPORTED, so the outcome is REFERENCE_FAILED); this path compares amounts, so it
+    refuses every such compartment. Recorded in ``info``
+    (``amount_in_changing_compartment``)."""
+    changing = {s: c for s, c in sizes.items() if isinstance(c, str)}
     if not changing:
         return None
     info["amount_in_changing_compartment"] = changing
     sid, cid = next(iter(changing.items()))
     return (f"UNSUPPORTED: the harness cannot compare {sid}'s amount from AMICI with BNGsim's "
             f"concentration: its compartment {cid} changes size, and the sensitivity path "
-            "converts by the compartment's SBML size")
+            "converts by the compartment's size at t0")
 
 
 def _with(prep: dict[str, Any], **proto) -> dict[str, Any]:

@@ -413,10 +413,13 @@ sensitivities were not. Outputs are the state species (in SBML units on the SBML
 path; on an Antimony model every variable it integrates, §2) and, on a `.net`, its
 observables. AMICI's state for a `hasOnlySubstanceUnits` species is its amount, BNGsim
 reports its concentration, and the harness multiplies BNGsim's by the compartment's
-SBML size; where that size changes (a rule, an initial assignment or an event sets it),
-no constant converts one into the other, so AMICI's side is refused (UNSUPPORTED, so
-REFERENCE_FAILED), as amici-ode-sbml refuses it. On biomd0000000856, whose cell volume
-grows, the amounts had differed by V(t)/V(0), and BNGsim was blamed (#312). The time
+size at t0 (an assignment rule's or initial assignment's value where one sets it). Where
+the size varies in time (a rate rule, an event, or an assignment rule that reads the
+time or a state), no constant converts one into the other, so AMICI's side is refused
+(UNSUPPORTED, so REFERENCE_FAILED), as amici-ode-sbml refuses it where AMICI does not
+integrate the size. On biomd0000000856, whose cell volume grows, the amounts had
+differed by V(t)/V(0), and BNGsim was blamed (#312). A size an assignment rule holds
+constant is not refused: biomd0000001027's Liver is `ModelValue_57 * 0.0549`. The time
 course runs from t = 0: an SBML
 output start is not used (every output time from the start is compared), and a
 `t_start` other than 0 shifts the course to start at 0, which a model that reads the

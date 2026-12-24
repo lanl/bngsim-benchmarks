@@ -674,11 +674,23 @@ _GROWING_CELL = """<?xml version="1.0" encoding="UTF-8"?>
           <apply><times/><ci>k</ci><ci>A</ci></apply></math></kineticLaw>
       </reaction>
     </listOfReactions>
+    {events}
   </model>
 </sbml>
 """
-_GROWTH = """<listOfRules><rateRule variable="V"><math xmlns="http://www.w3.org/1998/Math/MathML">
-      <apply><times/><ci>g</ci><ci>V</ci></apply></math></rateRule></listOfRules>"""
+_MATHML = '<math xmlns="http://www.w3.org/1998/Math/MathML">{}</math>'
+_GROWTH = ('<listOfRules><rateRule variable="V">'
+           + _MATHML.format("<apply><times/><ci>g</ci><ci>V</ci></apply>")
+           + "</rateRule></listOfRules>")
+
+
+def _cell(constant="true", rules="", events=""):
+    return _GROWING_CELL.format(constant=constant, rules=rules, events=events)
+
+
+def _rule(math):
+    return ('<listOfRules><assignmentRule variable="V">' + _MATHML.format(math)
+            + "</assignmentRule></listOfRules>")
 
 
 def _sens_sbml_prep(tmp_path, text):
@@ -707,7 +719,7 @@ def test_an_amount_in_a_compartment_that_changes_size_is_amicis_unsupported_not_
     from bench.capabilities import pair_sens, sens
 
     problem, prep = _sens_sbml_prep(
-        tmp_path, _GROWING_CELL.format(constant="false", rules=_GROWTH))
+        tmp_path, _cell("false", _GROWTH))
     assert prep["info"]["amount_in_changing_compartment"] == {"A": "V"}
     assert prep["amici_refusal"].startswith("UNSUPPORTED: the harness cannot compare A's")
     with pytest.raises(RuntimeError, match="UNSUPPORTED"):
@@ -734,10 +746,51 @@ def test_an_amount_in_a_compartment_that_changes_size_is_amicis_unsupported_not_
 
 
 def test_an_amount_in_a_compartment_of_fixed_size_is_compared_by_that_size(tmp_path):
-    _, prep = _sens_sbml_prep(tmp_path, _GROWING_CELL.format(constant="true", rules=""))
+    _, prep = _sens_sbml_prep(tmp_path, _cell())
     assert prep["amici_refusal"] is None
     assert "amount_in_changing_compartment" not in prep["info"]
     assert list(prep["amount_factor"]) == [1.2, 2.0]
+
+
+_TIMES_30 = "<apply><times/><ci>g</ci><cn>30</cn></apply>"
+_EVENT = ('<listOfEvents><event id="e" useValuesFromTriggerTime="true"><trigger '
+          'initialValue="true" persistent="true">'
+          + _MATHML.format("<apply><gt/><csymbol encoding='text' definitionURL="
+                           "'http://www.sbml.org/sbml/symbols/time'>t</csymbol><cn>5</cn></apply>")
+          + '</trigger><listOfEventAssignments><eventAssignment variable="V">'
+          + _MATHML.format("<cn>2</cn>") + "</eventAssignment></listOfEventAssignments>"
+          "</event></listOfEvents>")
+
+
+@pytest.mark.parametrize("constant, rules, events, want", [
+    # A size constant in time is read at t0, whatever sets it (#311 review: Liver in
+    # biomd0000001027 is ModelValue_57 * 0.0549, and AMICI was refused on it).
+    ("true", "", "", 1.2),
+    ("false", "", "", 1.2),  # declared non-constant, but nothing changes it
+    ("false", _rule(_TIMES_30), "", 3.0),  # an assignment rule of constants
+    ("true", '<listOfInitialAssignments><initialAssignment symbol="V">'
+     + _MATHML.format(_TIMES_30) + "</initialAssignment></listOfInitialAssignments>", "", 3.0),
+    # A size that varies in time is the compartment's id: refused.
+    ("false", _GROWTH, "", "V"),  # a rate rule
+    ("false", _rule("<apply><plus/><cn>1</cn><ci>A</ci></apply>"), "", "V"),  # a state
+    ("false", _rule("<apply><plus/><cn>1</cn><csymbol encoding='text' definitionURL="
+                    "'http://www.sbml.org/sbml/symbols/time'>t</csymbol></apply>"), "", "V"),
+    ("false", "", _EVENT, "V"),  # an event
+])
+def test_a_compartment_size_is_refused_only_where_it_varies_in_time(
+        constant, rules, events, want, tmp_path):
+    from bench.capabilities import ode
+
+    sbml = tmp_path / "m.xml"
+    sbml.write_text(_cell(constant, rules, events), encoding="utf-8")
+    sizes = ode.amount_sizes(sbml, ["A", "B"])
+    assert sizes == {"A": pytest.approx(want) if isinstance(want, float) else want, "B": 2.0}
+
+
+def test_the_sens_path_converts_an_amount_by_the_size_a_constant_rule_gives(tmp_path):
+    _, prep = _sens_sbml_prep(tmp_path, _cell("false", _rule(_TIMES_30)))
+    assert prep["amici_refusal"] is None
+    assert list(prep["amount_factor"]) == pytest.approx([3.0, 2.0])  # not the size, 1.2
 
 
 def test_cold_fd_moves_the_promoted_parameter_ids_it_compares(monkeypatch, tmp_path):

@@ -1450,36 +1450,127 @@ class CopasiSBML(CopasiODE):
         return np.asarray(df.index, dtype=float)
 
 
+# How a compartment's size is read for an amount-only species (``amount_sizes``): a
+# key of the correctness definitions whose recorded results it changed
+# (``amount_sizes_key``). 1: only a size that varies in time (a rate rule, an event,
+# or an assignment rule reading the time or a state) is the compartment's id; any
+# other is its value at t0, an assignment rule's or initial assignment's evaluated
+# (libsbml). Before, any compartment a rule or initial assignment set was read as
+# changing: AMICI was refused on biomd0000001027's Liver, ModelValue_57 x 0.0549.
+AMOUNT_SIZES = "a size that varies in time, else its value at t0/1"
+
+
+def amount_sizes_key(fmt: str) -> dict[str, Any]:
+    """An SBML or Antimony correctness job's key of how a compartment's size is read
+    for an amount-only species (``AMOUNT_SIZES``), where AMICI is the other engine (the
+    amici-ode and amici-sens sweeps). It changes a result only where the reader had
+    refused a size (AMICI's UNSUPPORTED): of 0.21.0's records, six amici-ode-sbml rows
+    and none of a core suite or of a sweep where AMICI arbitrates. A .net reads no
+    SBML size."""
+    return {"amount_sizes": AMOUNT_SIZES} if fmt in ("sbml", "antimony") else {}
+
+
+_CLOCK = "<time>"  # the clock, under a name no SBML id can have
+
+
+def _ast_names(ast) -> set[str]:
+    """Every identifier an SBML math expression reads, and ``_CLOCK`` for the clock."""
+    import libsbml
+
+    out: set[str] = set()
+    stack = [ast] if ast is not None else []
+    while stack:
+        node = stack.pop()
+        if node.getType() == libsbml.AST_NAME_TIME:
+            out.add(_CLOCK)
+        elif node.isName() or node.getType() == libsbml.AST_FUNCTION:
+            if node.getName():
+                out.add(node.getName())
+        stack.extend(node.getChild(i) for i in range(node.getNumChildren()))
+    return out
+
+
+def varying_in_time(model) -> set[str]:
+    """The SBML ids whose value can change during a run: every species neither
+    constant nor a boundary species (reactions move it), the target of a rate rule or
+    an event assignment, every id an algebraic rule reads, and an assignment rule's
+    target whose formula reads the clock or any of these, directly or through other
+    assignment rules and function definitions."""
+    species = [model.getSpecies(i) for i in range(model.getNumSpecies())]
+    out = {_CLOCK} | {sp.getId() for sp in species
+                      if not sp.getConstant() and not sp.getBoundaryCondition()}
+    functions = {f.getId(): _ast_names(f.getMath())
+                 for f in (model.getFunctionDefinition(i)
+                           for i in range(model.getNumFunctionDefinitions()))}
+    assigned: dict[str, set[str]] = {}
+    for rule in (model.getRule(i) for i in range(model.getNumRules())):
+        if rule.isRate():
+            out.add(rule.getVariable())
+        elif rule.isAlgebraic():
+            out |= _ast_names(rule.getMath())
+        else:
+            names, todo = set(), list(_ast_names(rule.getMath()))
+            while todo:  # through function definitions
+                n = todo.pop()
+                if n not in names:
+                    names.add(n)
+                    todo.extend(functions.get(n, ()))
+            assigned[rule.getVariable()] = names
+    for event in (model.getEvent(i) for i in range(model.getNumEvents())):
+        out |= {event.getEventAssignment(j).getVariable()
+                for j in range(event.getNumEventAssignments())}
+    grew = True
+    while grew:
+        grew = False
+        for var, names in assigned.items():
+            if var not in out and names & out:
+                out.add(var)
+                grew = True
+    return out
+
+
+def compartment_size_at_t0(model, cid: str) -> float:
+    """A compartment's size at the start: its assignment rule's or initial
+    assignment's value (libsbml's evaluator, which follows the model's other rules,
+    initial assignments and function definitions), else its ``size``; NaN where none
+    gives one."""
+    import libsbml
+
+    rule = model.getAssignmentRuleByVariable(cid)
+    ia = model.getInitialAssignmentBySymbol(cid)
+    math = rule.getMath() if rule is not None else ia.getMath() if ia is not None else None
+    if math is not None:
+        return float(libsbml.SBMLTransforms.evaluateASTNode(math, model))
+    comp = model.getCompartment(cid)
+    return float(comp.getSize()) if comp is not None and comp.isSetSize() else float("nan")
+
+
 def amount_sizes(sbml: Path, species_ids: list[str]) -> dict[str, float | str]:
     """The compared species AMICI holds as an amount: those with only substance
     units (``hasOnlySubstanceUnits``) in a compartment whose size is not 1, each with
-    its compartment's size (a number for a size the SBML fixes, else the
-    compartment's id). AMICI's state for such a species is its amount, where every
-    other engine here reports, and the SBML path compares, its concentration: the
-    harness divides by the size. Winter 2017's 60 compared species are all such."""
+    its compartment's size: a number where the size is constant in time (its value
+    at t0, ``compartment_size_at_t0``), else the compartment's id (a size that varies,
+    ``varying_in_time``, or one the SBML gives no value). AMICI's state for such a
+    species is its amount, where every other engine here reports, and the SBML path
+    compares, its concentration: the harness divides by the size. Winter 2017's 60
+    compared species are all such."""
     import libsbml
 
     model = libsbml.readSBMLFromFile(str(sbml)).getModel()
     if model is None:
         return {}
-    targets = {model.getRule(i).getVariable() for i in range(model.getNumRules())}
-    targets |= {model.getInitialAssignment(i).getSymbol()
-                for i in range(model.getNumInitialAssignments())}
-    targets |= {e.getEventAssignment(j).getVariable()
-                for e in (model.getEvent(i) for i in range(model.getNumEvents()))
-                for j in range(e.getNumEventAssignments())}
+    varying = varying_in_time(model)
     out: dict[str, float | str] = {}
     for sid in species_ids:
         sp = model.getSpecies(sid)
         if sp is None or not sp.getHasOnlySubstanceUnits():
             continue
-        comp = model.getCompartment(sp.getCompartment())
         cid = sp.getCompartment()
-        if comp is not None and comp.getConstant() and comp.isSetSize() and cid not in targets:
-            if comp.getSize() != 1.0:
-                out[sid] = float(comp.getSize())
-        else:
+        size = float("nan") if cid in varying else compartment_size_at_t0(model, cid)
+        if not np.isfinite(size):
             out[sid] = cid
+        elif size != 1.0:
+            out[sid] = size
     return out
 
 

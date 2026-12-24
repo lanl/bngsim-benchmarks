@@ -184,8 +184,12 @@ def jobs(problem: Problem, sweep) -> list[Job]:
     }
     # AMICI's whole-run step budget follows from a SED-ML's max_steps (ode's
     # set_amici_max_steps): it keys the jobs AMICI runs in, as the pair's engine or an
-    # arbiter.
+    # arbiter. How its SBML reader takes an amount-only species' compartment size
+    # (``ode.amount_sizes_key``) keys the jobs it is the pair of: of 0.21.0's records,
+    # only amici-ode-sbml's met a size the reader had refused.
     amici = amici_budget_key(proto) if "amici" in (sweep.pair, *sweep.arbiters) else {}
+    if sweep.pair == "amici":
+        amici.update(ode.amount_sizes_key(fmt))
     est_c, est_t = planning_seconds(problem, sweep)
     correctness = Job(
         sweep.name, problem.id, sweep.engines, "auto", CORRECTNESS,
