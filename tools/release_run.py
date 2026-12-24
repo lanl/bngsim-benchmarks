@@ -3658,8 +3658,9 @@ def discontinuity_unbuilt(run_path: Path, results: Path) -> list[str]:
     skip cannot hide a broken AMICI or drop rows the run has:
 
     - the AMICI coverage cache (``bench discontinuity``'s, one JSON per case) says
-      the build did not finish (``"in": null``) and why names a timeout -- a crashed
-      or erroring build is ``null`` too, and the publisher should refuse that run;
+      the build did not finish (``"in": null``) because the build budget ran out (its
+      why holds the watcher's ``'timeout':`` key) -- a crashed or erroring build is
+      ``null`` too, and the publisher should refuse that run;
     - this run has no AMICI rows for the case (the cache is shared with every other
       checkout, so its entry alone may be another run's);
     - the case is one of the run's own discontinuity problems."""
@@ -3673,7 +3674,7 @@ def discontinuity_unbuilt(run_path: Path, results: Path) -> list[str]:
         except (OSError, ValueError):
             continue
         if not (isinstance(entry, dict) and "in" in entry and entry["in"] is None
-                and "timeout" in str(entry.get("why") or "").lower()):
+                and "'timeout':" in str(entry.get("why") or "")):
             continue
         if (rows / f"{case}.jsonl").exists():
             continue
