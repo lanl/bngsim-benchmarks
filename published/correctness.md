@@ -19,7 +19,7 @@ The table below gives the results of every simulator in the same tests. A simula
 | libRoadRunner | 2.12.0 | 100 | 88 | 10 | 2 | 0 | 0 | 0 |
 | COPASI | 4.49.313 | 98 | 78 | 6 | 8 | 2 | 4 | 0 |
 | AMICI | 1.3.0 | 95 | 88 | 2 | 1 | 0 | 4 | 0 |
-| BioNetGen 2 (NFsim) | 2.0.2 | 40 | 38 | 0 | 0 | 2 | 0 | 0 |
+| BioNetGen 2 (NFsim) | 2.0.2 | 40 | 38 | 0 | 0 | 0 | 2 | 0 |
 | BioNetGen 3 | 3.0.0a1 | 19 | 17 | 0 | 1 | 1 | 0 | 0 |
 | PyBioNetFit + BioNetGen 2 | 2.9.6 | 10 | 10 | 0 | 0 | 0 | 0 | 0 |
 
@@ -305,8 +305,8 @@ This suite tests network-free simulation of signaling and gene circuit models, r
 |  | nf_reject | ✓ | – | ✓ |
 | [Creamer 2012](https://raw.githubusercontent.com/wshlavacek/BNGL-Models/e1ea38cf2f14aad7d770188a142118ab61c02ace/models/erbb_receptor_signaling_creamer2012/erbb_receptor_signaling_creamer2012.bngl) | nf_exact | ✓ | – | ✓ |
 |  | nf_reject | ✓ | – | ✓ |
-| [Lipniacki 2008](https://raw.githubusercontent.com/wshlavacek/BNGL-Models/e1ea38cf2f14aad7d770188a142118ab61c02ace/models/tcr_signaling_bistability_lipniacki2008/tcr_signaling_bistability_lipniacki2008.bngl) | nf_exact | ✓ | ✓ | crash |
-|  | nf_reject | ✓ | ✓ | crash |
+| [Lipniacki 2008](https://raw.githubusercontent.com/wshlavacek/BNGL-Models/e1ea38cf2f14aad7d770188a142118ab61c02ace/models/tcr_signaling_bistability_lipniacki2008/tcr_signaling_bistability_lipniacki2008.bngl) | nf_exact | ✓ | ✓ | too slow |
+|  | nf_reject | ✓ | ✓ | too slow |
 
 ## Standards conformance
 

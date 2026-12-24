@@ -47,7 +47,7 @@ BNGsim's result on each job (20 correctness jobs), then each reference's check o
 
 2 failures, each the reference's own, not BNGsim's: COPASI 4.49.313 (BASICO 0.93) 1; AMICI 1.3.0 1 (1 not filed yet). Every suite's: [reference-failures.md](../../reference-failures.md).
 
-1 failure, and 1 run that were only too slow (no result inside this harness's budget, which the symptom names).
+1 failure, and 1 run that was only too slow (no result inside this harness's budget, which the symptom names).
 | engine | # | model | what | symptom | upstream issue |
 |---|--:|---|---|---|---|
 | COPASI 4.49.313 (BASICO 0.93) | 2 | pi3k_akt_mapk_melanoma_pappalardo2016_antimony | crash | crashed: killed by signal 11 | <https://tracker.copasi.org/show_bug.cgi?id=3374> |

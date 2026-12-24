@@ -4,11 +4,11 @@ What the reference engines got wrong on their own, and where they only ran out o
 
 Versions are those the jobs ran; the environment now pins BioNetGen (run_network, NFsim) 2.9.6, libRoadRunner 2.12.0, COPASI 4.49.313, AMICI 1.3.0, BNG3 3.0.0a1.
 
-35 failures, and 8 runs that were only too slow. Of the 43 rows, 39 have no upstream issue filed yet and 0 are to check before one is (*to check first*: whether the failure is the engine's or our adapter's). A run that was only too slow is not a failure: it is what the engine did inside the budget this harness gave it, and its symptom names that budget:
+34 failures, and 9 runs that were only too slow. Of the 43 rows, 39 have no upstream issue filed yet and 0 are to check before one is (*to check first*: whether the failure is the engine's or our adapter's). A run that was only too slow is not a failure: it is what the engine did inside the budget this harness gave it, and its symptom names that budget:
 
 | engine | failures | too slow | not filed yet | to check first |
 |---|--:|--:|--:|--:|
-| NFsim 2.0.2 | 1 | 0 | 1 | 0 |
+| NFsim 2.0.2 | 0 | 1 | 1 | 0 |
 | libRoadRunner 2.11.0 | 2 | 0 | 2 | 0 |
 | libRoadRunner 2.12.0 | 7 | 0 | 7 | 0 |
 | COPASI 4.48.311 (BASICO 0.92) | 3 | 0 | 3 | 0 |
@@ -25,7 +25,7 @@ Versions are those the jobs ran; the environment now pins BioNetGen (run_network
 
 | model | setting | what | symptom | evidence | upstream issue |
 |---|---|---|---|---|---|
-| [tcr_signaling_bistability_lipniacki2008](https://raw.githubusercontent.com/wshlavacek/BNGL-Models/e1ea38cf2f14aad7d770188a142118ab61c02ace/models/tcr_signaling_bistability_lipniacki2008/tcr_signaling_bistability_lipniacki2008.bngl) (nf-xml-signaling #10) | nf_exact, nf_reject | crash | TimeoutExpired: Command '['perl', '$TMPDIR/bench-job-une3kaei/nfsim/bngpath/BNG2.pl', 'model.bngl']' timed out after 24320.0 seconds | [record](nf-xml-signaling/bngsim-0.21.0-9396728b2e36/jobs/nf/tcr_signaling_bistability_lipniacki2008/bngsim-vs-nfsim-run_network-bngsim_ssa/nf_exact/correctness.json), [record](nf-xml-signaling/bngsim-0.21.0-9396728b2e36/jobs/nf/tcr_signaling_bistability_lipniacki2008/bngsim-vs-nfsim-run_network-bngsim_ssa/nf_reject/correctness.json) | not filed yet |
+| [tcr_signaling_bistability_lipniacki2008](https://raw.githubusercontent.com/wshlavacek/BNGL-Models/e1ea38cf2f14aad7d770188a142118ab61c02ace/models/tcr_signaling_bistability_lipniacki2008/tcr_signaling_bistability_lipniacki2008.bngl) (nf-xml-signaling #10) | nf_exact, nf_reject | too slow | TimeoutExpired: Command '['perl', '$TMPDIR/bench-job-une3kaei/nfsim/bngpath/BNG2.pl', 'model.bngl']' timed out after 24320.0 seconds | [record](nf-xml-signaling/bngsim-0.21.0-9396728b2e36/jobs/nf/tcr_signaling_bistability_lipniacki2008/bngsim-vs-nfsim-run_network-bngsim_ssa/nf_exact/correctness.json), [record](nf-xml-signaling/bngsim-0.21.0-9396728b2e36/jobs/nf/tcr_signaling_bistability_lipniacki2008/bngsim-vs-nfsim-run_network-bngsim_ssa/nf_reject/correctness.json) | not filed yet |
 
 ### libRoadRunner 2.12.0 (7)
 
