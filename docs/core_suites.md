@@ -1058,7 +1058,9 @@ differentiated and the fitted set is a job setting of its own (D3c).
   point; 1 s, not 0.2 s), so that one engine's sensitivities stay at tens of MB. The
   cSTAR members and Lang run at rtol 1e-10 / atol 1e-12 and their finite differences at
   1e-12 / 1e-14: BioNetGen's defaults err up to 1.45e-2 of a species' peak on TrkB
-  (upstream check).
+  (upstream check). BNGsim takes `atol` as a plain float, its own per-species ceiling,
+  in the sensitivity solve and the plain one; ode-net holds it exactly instead, to
+  match run_network (DESIGN §5.6).
 - **Expected references that do not apply:** COPASI's time-course sensitivities cannot
   start from an earlier phase's, so it is `not_applicable` on 3, 5, 7 and 8. BNGsim through
   0.19.0 refuses to carry sensitivities across a species reset (7, 8), which is BNGsim's
@@ -1116,6 +1118,8 @@ configuration; each distinct `(chunk_size, n_chunks)` is measured once with its
 requested counts kept as aliases and `n_workers = n_chunks`. The stitched tensor
 must pass the sensitivity column verdict against the coupled serial solve
 (correctness oracle); a configuration that does not is a DIFF and is not timed.
+Every solve here, sharded, serial and plain, holds `atol` exactly (`bngsim.ExactAtol`),
+unlike sens-net's own solves, so all of them run at one tolerance.
 Timing reports wall and process CPU (which includes every worker thread) beside
 the serial coupled solve and the plain solve (`base`, the floor each shard
 repeats, since every chunk integrates the trajectory again). Snapshots are
@@ -1171,7 +1175,8 @@ log-likelihood at nominal against a stored value, which the specs copy as `llh_r
   in parameter-table order: not a noise, scaling or offset parameter (those never reach the
   state), not a condition-table column (the experiment's). The spec writes the set down; the
   harness and a unit test re-derive it from the pinned tables and refuse a spec that differs.
-- **Engines:** BNGsim (`Model.from_sbml`, both CVODES correctors), its pre-equilibration by
+- **Engines:** BNGsim (`Model.from_sbml`, both CVODES correctors, `atol` a plain float, its
+  per-species ceiling, as on the ode-sbml path), its pre-equilibration by
   its own recipe (`run(steady_state=True)`, then `carry_sensitivities=True`); AMICI's PEtab
   importer (`amici.importers.petab.v1`, `simulate_petab` with forward sensitivities, its
   steady-state pre-equilibration; sensitivities on the PEtab scale put back on a linear
