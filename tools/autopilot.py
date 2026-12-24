@@ -21,7 +21,9 @@ no state of its own but its log and what it has mailed (``<home>/autopilot-bngsi
 Where it stops for a person, by design: a bump that is not clean, CI that fails, a pull
 request closed by hand, a disagreement that stands in a core suite (the report's
 ``needs_human``), BNGsim wrong in a core suite otherwise (``bngsim_wrong``), jobs still
-without a result after ``MAX_ROUNDS`` rounds, and any step or check that errs. A sweep's
+without a result after ``MAX_ROUNDS`` rounds, a results pull request that leaves out a
+suite, set or sweep (it would drop off the pages, which show only the shown release),
+and any step or check that errs. A sweep's
 findings do not stop it: they are published with the sweep (its row says how many models
 were left out, and why) and listed in the mail that says the release is done; so are
 units that fit no allocation, and what publish left out. New reference failures do not
@@ -103,6 +105,8 @@ class Evidence:
     publish_pr: dict[str, Any] | None = None
     publish_ci: str | None = None              # pass / fail / skipped / timeout
     publish_head: str | None = None
+    # What the results pull request leaves out (PUBLISH-PR.md's "Not published" lines).
+    publish_left_out: list[str] = field(default_factory=list)
 
 
 # --------------------------------------------------------------------------- #
@@ -134,6 +138,25 @@ def findings(report: dict[str, Any]) -> list[str]:
     return out
 
 
+LEFT_OUT_HEAD = "Not published, not complete and current:"
+
+
+def left_out(body: str) -> list[str]:
+    """The names publish lists as not published in a pull request body it wrote: each
+    ``- <name>: <why>`` line under a ``LEFT_OUT_HEAD`` line, up to the next line that
+    is not one."""
+    out, under = [], False
+    for ln in body.splitlines():
+        if ln.strip() == LEFT_OUT_HEAD:
+            under = True
+            continue
+        if under and ln.startswith("- "):
+            out.append(ln[2:].split(": ", 1)[0].strip())
+            continue
+        under = False
+    return out
+
+
 def decide(e: Evidence, *, report_md: Path, sweeps_report: Path | None,
            cmds: dict[str, Step]) -> Action:
     """The one thing the release needs now. ``cmds``: the driver's commands by name
@@ -149,6 +172,12 @@ def decide(e: Evidence, *, report_md: Path, sweeps_report: Path | None,
             return Action(PERSON, f"the results pull request {url} was closed without being "
                                   "merged: reopen it, or remove the publish worktree and branch "
                                   "to publish again")
+        if e.publish_ci == "pass" and e.publish_left_out:
+            # A set or sweep that failed to publish would drop off the pages without a
+            # word: the pages show only the shown release's results.
+            return Action(PERSON, f"the results pull request {url} leaves out "
+                                  f"{', '.join(e.publish_left_out)} (its body says why): "
+                                  "publish them into it, or merge it as it is")
         if e.publish_ci == "pass":
             return Action(RUN, f"merge {url} (CI passed at {str(e.publish_head)[:12]})",
                           [Step(["gh", "pr", "merge", str(e.publish_pr["number"]), "--repo",
@@ -300,6 +329,9 @@ def observe(args: argparse.Namespace, version: str, *, heavy: bool = True) -> Ev
         ahead = rr.git(pub, "rev-list", "--count", f"{args.remote}/main..HEAD", check=False)
         e.publish_branch = ahead not in ("", "0")
     if e.publish_pr is not None and e.publish_pr.get("state") == "OPEN":
+        body = run_dir / rr.STATE / "PUBLISH-PR.md"
+        if body.is_file():
+            e.publish_left_out = left_out(body.read_text(encoding="utf-8"))
         e.publish_ci, _, e.publish_head = rr.wait_for_checks(
             e.publish_pr["number"], timeout=CI_LOOK_SECONDS if heavy else 0.0,
             poll=CI_LOOK_POLL)

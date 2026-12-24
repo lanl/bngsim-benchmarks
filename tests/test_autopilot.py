@@ -119,6 +119,28 @@ def test_the_results_pull_request_is_pushed_then_merged_on_green():
     assert decide(publish_pr={**pr, "state": "MERGED"}).kind == ap.DONE
 
 
+def test_a_results_pull_request_that_leaves_something_out_waits_for_a_person():
+    """0.21.0's results were merged without the discontinuity set, whose publish had
+    failed: the pages show only the shown release, so the set dropped off them."""
+    body = "\n".join([
+        "bench publish on the results of the bngsim 0.21.0 release run (commit", "", "- ode-net",
+        "", ap.LEFT_OUT_HEAD,
+        "- discontinuity: RuntimeError: the run is incomplete",
+        "- parameter sharding: no snapshot", "",
+        "bench sweep publish on the results", "", "- rr-sbml: 992 models", "",
+        ap.LEFT_OUT_HEAD, "- copasi-sbml: 3 of 992 jobs without a current result"])
+    assert ap.left_out(body) == ["discontinuity", "parameter sharding", "copasi-sbml"]
+    assert ap.left_out("- ode-net\n- rr-sbml: 992 models\n") == []
+    pr = {"state": "OPEN", "url": "u", "number": 7}
+    left = ["discontinuity"]
+    a = decide(publish_pr=pr, publish_ci="pass", publish_head="abc", publish_left_out=left)
+    assert a.kind == ap.PERSON and "leaves out discontinuity" in a.text
+    # CI still decides first, and a person's merge ends it.
+    assert decide(publish_pr=pr, publish_ci=None, publish_left_out=left).kind == ap.WAIT
+    assert decide(publish_pr=pr, publish_ci="fail", publish_left_out=left).kind == ap.PERSON
+    assert decide(publish_pr={**pr, "state": "MERGED"}, publish_left_out=left).kind == ap.DONE
+
+
 def test_every_action_is_one_line_with_its_exit_code():
     for a in (decide(), decide(**{**LAUNCHED, "suites_active": True}),
               decide(bump_pr={"state": "CLOSED", "url": "u"}),
