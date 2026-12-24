@@ -219,10 +219,10 @@ One derivative per parameter of one number, not the sensitivity matrix above, so
 |  |  |  |  |  | amici_adjoint | 48.2 | 1.68 | 50.9 | 1.67 | 1.66–1.68 |
 | 6 | shp2_regulation_and_function_barua2007 | auto | 20 | netgen 3.30 | bngsim_gradient | 11.2 | 0.181 | 14.7 | 0.0951 | 0.0945–0.0952 |
 |  |  |  |  |  | amici_adjoint | 53.1 | 2.06 | 58.5 | 2.06 | 2.06–2.09 |
-| 7 | cstar_trka_ngf_rukhlenko2022 | auto |  |  | amici_adjoint |  |  |  | not timed: crash |  |
-|  |  | fitted |  |  | amici_adjoint |  |  |  | not timed: crash |  |
-| 8 | cstar_trkb_bdnf_rukhlenko2022 | auto |  |  | amici_adjoint |  |  |  | not timed: crash |  |
-|  |  | fitted |  |  | amici_adjoint |  |  |  | not timed: crash |  |
+| 7 | cstar_trka_ngf_rukhlenko2022 | auto |  |  | amici_adjoint |  |  |  | not timed: unsupported |  |
+|  |  | fitted |  |  | amici_adjoint |  |  |  | not timed: unsupported |  |
+| 8 | cstar_trkb_bdnf_rukhlenko2022 | auto |  |  | amici_adjoint |  |  |  | not timed: unsupported |  |
+|  |  | fitted |  |  | amici_adjoint |  |  |  | not timed: unsupported |  |
 | 10 | combinatorial_egfr_signaling_blinov2006 | auto | 5 | netgen 8.44 | bngsim_gradient | 37.8 | 6.13 | 52.3 | 5.99 | 5.95–5.99 |
 |  |  |  |  |  | amici_adjoint | 289 | 6.17 | 304 | 6.04 | 5.98–6.08 |
 

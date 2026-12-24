@@ -639,12 +639,12 @@ def _why(r: dict[str, Any], name: str) -> str:
     """How a reference failed to run: ``timeout`` (a budget ran out -- its per-engine
     budget, or a build wall inside it), ``n/a`` (it cannot simulate this model
     faithfully, so it was not run) or ``crash`` (anything else)."""
-    from .capabilities._common import budget_expired
+    from .capabilities._common import budget_expired, declined
 
     err = str(r.get(f"{name}_error") or "")
     if budget_expired(err):
         return "timeout"
-    return "n/a" if err.startswith("UNSUPPORTED") else "crash"
+    return "n/a" if declined(err) else "crash"
 
 
 def reference_agreement(r: dict[str, Any]) -> str:

@@ -313,7 +313,7 @@ def reference_result(crec: dict[str, Any] | None, pair: str) -> str:
         return ""
     if _common.budget_expired(err):
         return "too slow"
-    return "declined" if err.startswith("UNSUPPORTED") else "failed"
+    return "declined" if _common.declined(err) else "failed"
 
 
 def reviewed_cells(sw, problem, crec: dict[str, Any] | None, notes) -> dict[str, Any]:

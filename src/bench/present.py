@@ -727,6 +727,9 @@ SWEEP_EXCLUDED = {"TIMEOUT": "BNGsim too slow", "EXCEPTION": "BNGsim error",
 # wrong, so the row says that rather than counting it as the engine failing: the row's
 # own ``reference_result`` (sweep_report) is what tells them apart (#280).
 SWEEP_TOO_SLOW = "other simulator too slow"
+# And one that said it cannot run the model faithfully, or our code for running it
+# cannot (an UNSUPPORTED error): it declined, as a suite's reference row says.
+SWEEP_DECLINED = "other simulator declined"
 # A row published before that column existed (the bngsim 0.21.0 sweeps ran at a commit
 # without it) still carries the evidence: its ``finding`` is ``REFERENCE_FAILED
 # (amici: TIMEOUT: no result within ...)``, the error of the engines it names, as the
@@ -738,13 +741,15 @@ _FINDING_ERROR = re.compile(r"\AREFERENCE_FAILED \((?P<names>[^:()]+): (?P<error
 
 
 def _result_from_finding(finding: str, pair: str) -> str | None:
-    """``reference_result``'s "too slow" from an older row's finding, or None."""
-    from .capabilities._common import budget_expired
+    """``reference_result``'s "too slow" or "declined" from an older row's finding, or
+    None."""
+    from .capabilities._common import budget_expired, declined
 
     m = _FINDING_ERROR.match(finding)
     if not m or [n.strip() for n in m["names"].split(",")] != [pair]:
         return None
-    return "too slow" if budget_expired(m["error"]) else None
+    return ("too slow" if budget_expired(m["error"]) else
+            "declined" if declined(m["error"]) else None)
 
 
 def sweep_excluded_label(row: dict, pair: str | None = None) -> str:
@@ -757,6 +762,8 @@ def sweep_excluded_label(row: dict, pair: str | None = None) -> str:
             result = _result_from_finding(row.get("finding") or "", pair)
         if result == "too slow":
             return SWEEP_TOO_SLOW
+        if result == "declined":
+            return SWEEP_DECLINED
     return SWEEP_EXCLUDED.get(outcome, outcome.lower() or "no outcome")
 # Sweeps whose other simulator is started as a new process for every run.
 FRESH_PROCESS = frozenset({"bngsim-run_network", "bngsim-run_network-ssa", "bngsim-nfsim",
@@ -783,7 +790,7 @@ class SweepComparison:
     def excluded_text(self) -> str:
         """``18 BNGsim too slow, 1 BNGsim error``: the models left out and why, in
         SWEEP_EXCLUDED's order."""
-        order = [*SWEEP_EXCLUDED.values(), SWEEP_TOO_SLOW, "not timed"]
+        order = [*SWEEP_EXCLUDED.values(), SWEEP_TOO_SLOW, SWEEP_DECLINED, "not timed"]
         keys = sorted(self.excluded, key=lambda k: (order.index(k) if k in order
                                                     else len(order), k))
         return ", ".join(f"{self.excluded[k]} {k}" for k in keys) or "none"

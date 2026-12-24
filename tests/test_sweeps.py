@@ -69,6 +69,14 @@ def test_a_sweeps_row_records_why_the_other_simulator_gave_no_result():
     assert reference_result({"amici_error": "UNSUPPORTED: no faithful form"},
                             "amici") == "declined"
     assert reference_result({"amici_error": "RuntimeError: status -1"}, "amici") == "failed"
+    # As a forked engine's error is recorded: the harness's refusal behind the
+    # exception's type is a decline too (856, 1027 in amici-ode-sbml read "failed").
+    harness = ("RuntimeError: UNSUPPORTED: the harness cannot read TM's concentration from "
+               "AMICI's amount: its compartment tV changes size and is no AMICI state")
+    assert reference_result({"amici_error": harness}, "amici") == "declined"
+    for failed in ("SensitivityUnsupportedError: max()", "RuntimeError: unsupported x",
+                   "RuntimeError: a message that says UNSUPPORTED: later"):
+        assert reference_result({"amici_error": failed}, "amici") == "failed", failed
     assert reference_result({"amici_error": ""}, "amici") == ""
     assert reference_result(None, "amici") == ""
     # It is the other simulator's error, never BNGsim's.
