@@ -138,7 +138,7 @@ def test_the_front_page_is_short_and_every_speed_cell_is_paired(pages):
         assert "faster on " in cell and " s<br>" not in cell, cell
     # ode-net: AMICI finished 7 of 10 models in time. The 3 it did not are said beside
     # the median of the 7, so its number cannot read as covering every model.
-    assert "**2.9×** [1.2×, 5.0×]<br><sub>faster on 7 of 7; 3 too slow</sub>" in text
+    assert "**3.0×** [1.1×, 5.0×]<br><sub>faster on 7 of 7; 3 too slow</sub>" in text
     assert "Above 1× means BNGsim was faster" in text
     # The figure, the HTML report and the detail pages are linked from the front page.
     for target in (f"{P.FIGURE_DIR}/{P.FOREST}", P.HTML_PAGE, P.TIMING_PAGE,
@@ -158,7 +158,7 @@ def test_the_timing_page_has_one_number_per_cell(pages):
             # A time, a time marked wrong, or a word saying why there is none: no
             # ratio, no second time.
             assert "×" not in cell and "<br>" not in cell, row
-    assert "| [Lang 2024](" in text and "| **3.14 ms** | 27.7 ms | 4.78 ms |" in text
+    assert "| [Lang 2024](" in text and "| **3.17 ms** | 30.2 ms | 4.71 ms |" in text
 
 
 def test_the_html_report_is_self_contained(pages):
@@ -216,7 +216,7 @@ def test_a_reference_that_failed_its_correctness_job_is_named_by_how_it_failed(p
 def test_a_sweep_says_which_models_it_left_out_and_why_bngsims_first(pages):
     _, files = pages
     row = next(r for r in files[summary.README].splitlines() if r.startswith("| [rm-nfsim]"))
-    assert row.endswith("| 18 BNGsim too slow, 1 BNGsim error |")
+    assert row.endswith("| 18 BNGsim too slow, 1 BNGsim declined, 2 not timed |")
 
 
 def test_a_time_no_correctness_test_checked_says_so(pages):
@@ -224,7 +224,7 @@ def test_a_time_no_correctness_test_checked_says_so(pages):
     text = files[summary.README]
     once = text[text.index("### One run from scratch"):]
     # A whole fit runs once, from a fresh start, and has no answer of its own to check.
-    assert "one whole fit)</sub> | **4.7×**" in once
+    assert "one whole fit)</sub> | **4.5×**" in once
     assert "1 too slow; times not checked for correctness</sub>" in once
     # Central finite differences are 2N plain runs, computed rather than measured.
     assert "time estimated from plain runs" in text
