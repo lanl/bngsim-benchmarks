@@ -37,6 +37,7 @@ Every page follows the same rules, so that no table can be misread
 from __future__ import annotations
 
 import math
+import re
 from collections import Counter
 from dataclasses import dataclass, field
 from pathlib import Path
@@ -726,13 +727,36 @@ SWEEP_EXCLUDED = {"TIMEOUT": "BNGsim too slow", "EXCEPTION": "BNGsim error",
 # wrong, so the row says that rather than counting it as the engine failing: the row's
 # own ``reference_result`` (sweep_report) is what tells them apart (#280).
 SWEEP_TOO_SLOW = "other simulator too slow"
+# A row published before that column existed (the bngsim 0.21.0 sweeps ran at a commit
+# without it) still carries the evidence: its ``finding`` is ``REFERENCE_FAILED
+# (amici: TIMEOUT: no result within ...)``, the error of the engines it names, as the
+# record holds it (sweep_report._finding). It is read only where the one engine named
+# is the sweep's other one, so the error is the one ``reference_result`` would have
+# judged; anything else keeps "other simulator failed".
+_FINDING_ERROR = re.compile(r"\AREFERENCE_FAILED \((?P<names>[^:()]+): (?P<error>.*)\)\Z",
+                            re.S)
 
 
-def sweep_excluded_label(row: dict) -> str:
-    """Why a sweep row is not in the comparison, in the words its column uses."""
+def _result_from_finding(finding: str, pair: str) -> str | None:
+    """``reference_result``'s "too slow" from an older row's finding, or None."""
+    from .capabilities._common import budget_expired
+
+    m = _FINDING_ERROR.match(finding)
+    if not m or [n.strip() for n in m["names"].split(",")] != [pair]:
+        return None
+    return "too slow" if budget_expired(m["error"]) else None
+
+
+def sweep_excluded_label(row: dict, pair: str | None = None) -> str:
+    """Why a sweep row is not in the comparison, in the words its column uses. ``pair``
+    is the sweep's other engine, for a row older than its ``reference_result``."""
     outcome = row.get("outcome") or ""
-    if outcome == "REFERENCE_FAILED" and (row.get("reference_result") or "") == "too slow":
-        return SWEEP_TOO_SLOW
+    if outcome == "REFERENCE_FAILED":
+        result = row.get("reference_result")
+        if result is None and pair:
+            result = _result_from_finding(row.get("finding") or "", pair)
+        if result == "too slow":
+            return SWEEP_TOO_SLOW
     return SWEEP_EXCLUDED.get(outcome, outcome.lower() or "no outcome")
 # Sweeps whose other simulator is started as a new process for every run.
 FRESH_PROCESS = frozenset({"bngsim-run_network", "bngsim-run_network-ssa", "bngsim-nfsim",
@@ -798,6 +822,8 @@ def sweep_comparisons(sweeps: list[dict[str, Any]],
     timed (the points of its figure), in SWEEP_PAIRS' order."""
     if published is None:
         return []
+    from .sweeps import SWEEPS
+
     by = {e["sweep"]: e for e in sweeps}
     out = []
     for sweep, column, xkey, ykey, what in SWEEP_PAIRS:
@@ -809,7 +835,8 @@ def sweep_comparisons(sweeps: list[dict[str, Any]],
         for row in rows:
             outcome = row.get("outcome") or ""
             if outcome != "PASS":
-                excluded[sweep_excluded_label(row)] += 1
+                excluded[sweep_excluded_label(
+                    row, SWEEPS[sweep].pair if sweep in SWEEPS else None)] += 1
                 continue
             x, y = S._number(row.get(xkey)), S._number(row.get(ykey))
             if row.get("timing") == "PASS" and x and y and x > 0 and y > 0 \

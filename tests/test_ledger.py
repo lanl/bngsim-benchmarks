@@ -47,7 +47,7 @@ def test_a_reference_that_was_only_too_slow_is_counted_apart_from_the_failures(t
         "label": "COPASI 4.48.311 (BASICO 0.92)", "failures": 1, "too_slow": 0,
         "not_filed": 1, "to_check": 0}
     text = ledger.markdown(led)
-    assert "1 failures, and 1 runs that were only too slow" in text
+    assert "1 failure, and 1 run that was only too slow" in text
     assert "Of the 2 rows," in text
     assert "| AMICI 1.1.0 | 0 | 1 |" in text
     assert "A run that was only too slow is not a failure" in text

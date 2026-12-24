@@ -213,6 +213,13 @@ def _section(entries: list[dict[str, Any]], *, how: bool) -> list[str]:
     return lines
 
 
+def _slow_clause(slow: int) -> str:
+    """``, and 9 runs that were only too slow`` (one run *was*), or nothing."""
+    if not slow:
+        return ""
+    return f", and {slow} {'runs that were' if slow != 1 else 'run that was'} only too slow"
+
+
 def markdown(led: dict[str, Any]) -> str:
     from .summary import _table
 
@@ -241,7 +248,8 @@ def markdown(led: dict[str, Any]) -> str:
         "",
         *([f"Versions are those the jobs ran; the environment now pins {pinned}.", ""]
           if pinned else []),
-        f"{total} failures{f', and {slow} runs that were only too slow' if slow else ''}. "
+        f"{total} failure{'s' if total != 1 else ''}"
+        f"{_slow_clause(slow)}. "
         f"Of the {total + slow} rows, {unfiled} have no upstream issue filed yet and {check} "
         "are to check before one is (*to check first*: whether the failure is the engine's "
         "or our adapter's). A run that was only too slow is not a failure: it is what the "

@@ -1035,7 +1035,8 @@ def _reference_section(snap: Snapshot, multi: bool) -> list[str]:
         n_slow = sum(1 for r in rs if r["kind"] == TOO_SLOW)
         n_wrong = len(rs) - n_slow
         return [f"{n_wrong} failure{'s' if n_wrong != 1 else ''}"
-                + (f", and {n_slow} run{'s' if n_slow != 1 else ''} that were only too slow "
+                + (f", and {n_slow} {'runs that were' if n_slow != 1 else 'run that was'} "
+                   "only too slow "
                    "(no result inside this harness's budget, which the symptom names)"
                    if n_slow else "") + ".",
                 *_table(["engine", "#", "model", *(["setting"] if multi else []), "what",
