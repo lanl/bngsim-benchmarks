@@ -502,6 +502,7 @@ def test_sens_arbitration_leaves_a_split_between_the_trajectory_engines_unattrib
     assert votes["third engine copasi (trajectories)"] == ["amici"]
     assert votes["tight tolerance (trajectories)"] == []
     assert a["reason"].startswith("checks disagree: ")
+    assert "refuted_by" not in verdict["trajectory"]  # one third engine each way
     assert ran[:2] == ["arbiter roadrunner", "arbiter copasi"]
     assert "arbiter_roadrunner" in arrays and "arbiter_copasi" in arrays
     copasi = next(c for c in a["checks"] if c["check"].startswith("third engine copasi"))
@@ -566,6 +567,83 @@ def test_cold_copasi_runs_the_ode_adapter_on_the_sens_grid_in_sbml_units(monkeyp
     # A concentration, times the compartment's size where the SBML means an amount.
     assert np.array_equal(x, np.tile([1.0, 2.5], (11, 1)))
     assert config["engine"] == "copasi" and "SBML semantics" in config["output"]
+
+
+@pytest.mark.parametrize("case", ["x refuted, s passed", "x refuted, s refuted",
+                                  "x refuted, s unrefuted", "x not refuted",
+                                  "x passed, s refuted"])
+def test_amicis_diff_is_its_own_failure_only_where_each_part_passed_or_was_refuted(
+        case, monkeypatch, tmp_path):
+    # Trajectories: refuted by the ODE sweeps' rule, both third engines agreeing with
+    # BNGsim and not with AMICI. Sensitivities: by the finite differences. A part that
+    # fails unrefuted keeps the DIFF.
+    from types import SimpleNamespace
+
+    from bench.capabilities import pair_sens, sens
+
+    prep = _sens_prep()
+    prep.update(info={}, proto={**prep["proto"], "t_end": 10.0, "n_steps": 10})
+    good = _packed(prep)
+    S, X = sens.unpack(good, len(prep["params"]))
+    x_bad, s_bad = case != "x passed, s refuted", case != "x refuted, s passed"
+    amici = sens.pack(S[0] * (1.5 if s_bad else 1.0), X * (2.0 if x_bad else 1.0))
+    copasi_fails = case == "x not refuted"
+    fd_fails = case == "x refuted, s unrefuted"
+
+    def fn(out):
+        def run(stage):
+            if isinstance(out, Exception):
+                raise out
+            return out, {}
+        return lambda *a, **k: run
+    monkeypatch.setattr(pair_sens, "prepare", lambda p, ctx: prep)
+    monkeypatch.setattr(pair_sens, "cold_bngsim", fn(good))
+    monkeypatch.setattr(pair_sens, "cold_amici", fn(amici))
+    monkeypatch.setattr(pair_sens, "cold_third_ode", fn(X))
+    monkeypatch.setattr(pair_sens, "cold_copasi",
+                        fn(RuntimeError("COPASI failed") if copasi_fails else X))
+    monkeypatch.setattr(pair_sens, "cold_fd", fn(RuntimeError("FD failed") if fd_fails
+                                                 else sens.pack(S[0], X, S[0])))
+
+    def run_isolated(f, budget, workdir):
+        try:
+            traj, config = f(lambda s: None)
+        except Exception as exc:  # noqa: BLE001 - as the fork reports it
+            return {"error": f"{type(exc).__name__}: {exc}", "seconds": 0.0}
+        return {"trajectory": traj, "config": config, "seconds": 0.0}
+    monkeypatch.setattr(pair_sens, "run_isolated", run_isolated)
+    rec = pair_sens.run_correctness(SimpleNamespace(kind="correctness"), None,
+                                    {"workdir": str(tmp_path), "subprocess_timeout": 10.0},
+                                    sweeps.SWEEPS["amici-sens-sbml"])
+    v = rec["verdicts"]["amici"]
+    x_by = v["trajectory"].get("refuted_by")
+    s_by = v["sensitivity"].get("refuted_by")
+    assert x_by == (None if case in ("x not refuted", "x passed, s refuted")
+                    else ["copasi", "roadrunner"])
+    assert s_by == (None if case in ("x refuted, s passed", "x refuted, s unrefuted")
+                    else ["fd_roadrunner"])
+    if case in ("x refuted, s unrefuted", "x not refuted"):
+        assert rec["outcome"] == "DIFF" and "refuted_by" not in v
+        assert rec["attribution"]["wrong"] == "amici"  # the votes still name it
+    else:
+        assert rec["outcome"] == "REFERENCE_FAILED"
+        assert v["refuted_by"] == rec["attribution"]["refuted_by"] == (x_by or []) + (s_by or [])
+
+
+def test_refuted_outcome_needs_every_part_passed_or_refuted():
+    from bench.capabilities.pair_sens import refuted_outcome
+
+    def v(x, s):
+        return {"trajectory": x, "sensitivity": s}
+    ok, bad = {"passed": True}, {"passed": False}
+    x_ref = {"passed": False, "refuted_by": ["copasi", "roadrunner"]}
+    s_ref = {"passed": False, "refuted_by": ["fd_roadrunner"]}
+    assert refuted_outcome(v(ok, ok)) is None  # nothing refuted: not AMICI's failure
+    assert refuted_outcome(v(x_ref, ok)) == ["copasi", "roadrunner"]
+    assert refuted_outcome(v(ok, s_ref)) == ["fd_roadrunner"]
+    assert refuted_outcome(v(x_ref, s_ref)) == ["copasi", "roadrunner", "fd_roadrunner"]
+    assert refuted_outcome(v(x_ref, bad)) is None
+    assert refuted_outcome(v(bad, s_ref)) is None
 
 
 _GROWING_CELL = """<?xml version="1.0" encoding="UTF-8"?>

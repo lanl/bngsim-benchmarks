@@ -542,9 +542,11 @@ none agrees with it (`ode.refute`), the other engine's verdict records `refuted_
 and the outcome is REFERENCE_FAILED, as for a crash. In the AMICI sensitivity sweeps,
 a sensitivity disagreement the finite differences refute -- on every column AMICI
 fails, they agree with BNGsim and disagree with AMICI, two independent engines against
-one (`sensitivity.refuted`) -- is AMICI's, and REFERENCE_FAILED when the trajectories
-agree; a trajectory disagreement is not refuted there (the ODE rule is not applied to
-it), so it stays DIFF with its attribution. In `rm-nfsim` both sides are
+one (`sensitivity.refuted`) -- is AMICI's, and so is a trajectory disagreement its two
+third engines refute by the ODE rule; each part's verdict records `refuted_by`. The
+outcome is REFERENCE_FAILED only where each part passed or was refuted: AMICI's
+trajectories refuted beside sensitivities that fail unrefuted stay DIFF, with their
+attribution. In `rm-nfsim` both sides are
 BNGsim's, so a disagreement is never a reference's failure: it stays DIFF, with the
 side the tiebreaker puts it on.
 The stochastic suites refute no reference, so neither do `bngsim-nfsim` and

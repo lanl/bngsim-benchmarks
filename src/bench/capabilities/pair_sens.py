@@ -57,10 +57,11 @@ two-step error estimate resolves it; and both by both sides re-run at tight
 tolerances. A sensitivity disagreement the finite differences refute -- on every
 column AMICI fails, they agree with BNGsim and disagree with AMICI, two independent
 engines against one, the rule of the sens suites (``sensitivity.refuted``) -- is
-AMICI's own: its verdict records ``refuted_by`` and, where the trajectories agree,
-the outcome is REFERENCE_FAILED. A trajectory disagreement is not refuted here (the
-ODE sweeps' rule, ``ode.refute``, is not applied to it), so it stays DIFF with its
-attribution.
+AMICI's own, and so is a trajectory disagreement the two third engines refute by the
+ODE sweeps' rule (``ode.refute``: both agree with BNGsim and disagree with AMICI, and
+neither agrees with AMICI): that part's verdict records ``refuted_by``. The outcome
+is REFERENCE_FAILED only where each part passed or was refuted (``refuted_outcome``);
+where one failed unrefuted, it stays DIFF with its attribution.
 
 **Timing** runs only where the correctness job found the two in agreement (PASS).
 Interleaved round-robin: BNGsim's and AMICI's forward-sensitivity solves
@@ -130,6 +131,11 @@ HARNESS_T0 = ("not run here: the time course does not start at 0 and {what}, and
 # parameter converter name it <reaction>_<parameter>.
 LOCAL_PREFIX = "_lp_"
 REPRO_TOL = sens.REPRO_TOL
+# When a DIFF is AMICI's own failure (``refuted_outcome``): a correctness-only key.
+# 1: its sensitivities refuted by the finite differences, its trajectories agreeing.
+# 2: its trajectories refuted too, by two third engines (the ODE sweeps' rule), the
+#    outcome REFERENCE_FAILED where each part passed or was refuted.
+REFUTATION = 2
 
 
 def _tag(msg: str) -> None:
@@ -175,6 +181,7 @@ def jobs(problem: Problem, sweep) -> list[Job]:
                     "verdict": {"sens": VERDICT, "ode": ode.VERDICT_VERSION},
                     "arbitration": {"version": attr.ATTRIBUTION_VERSION,
                                     "arbiters": list(sweep.arbiters), "tight": TIGHT,
+                                    "refutation": REFUTATION,
                                     "arbiter_versions": {
                                         "roadrunner": env.roadrunner_identity().get("version"),
                                         "copasi": env.copasi_identity().get("version")}}},
@@ -845,10 +852,11 @@ def run_correctness(job: Job, problem: Problem, ctx: dict[str, Any], sweep) -> d
         rec["attribution"], extra = arbitrate(prep, bn, am, v, sweep, isolated,
                                               workdir, timeout, j)
         stored.update(extra)
-        by = v["sensitivity"].get("refuted_by")
-        if by and v["trajectory"]["passed"]:
-            # The trajectories agree and the finite differences refute AMICI's
-            # sensitivities: AMICI's own failure, as in the sens suites.
+        by = refuted_outcome(v)
+        if by:
+            # Each part agrees or is refuted (AMICI's trajectories by two third engines,
+            # as in the ODE sweeps; its sensitivities by the finite differences, as in
+            # the sens suites): AMICI's own failure.
             v["refuted_by"] = by
             rec["attribution"]["refuted_by"] = by
             rec["outcome"] = "REFERENCE_FAILED"
@@ -866,6 +874,7 @@ def arbitrate(prep, bn, am, verdict, sweep, isolated, workdir: Path, timeout: fl
     arrays: dict[str, np.ndarray] = {}
     x_bad = not verdict["trajectory"]["passed"]
     s_bad = not verdict["sensitivity"]["passed"]
+    x_refs: dict[str, np.ndarray] = {}  # the third engines' comparable trajectories
     if x_bad:
         # Two third engines, each its own check, as in the ODE sweeps: a split between
         # them (BNGsim and COPASI fire an event libRoadRunner and AMICI do not) is
@@ -883,11 +892,13 @@ def arbitrate(prep, bn, am, verdict, sweep, isolated, workdir: Path, timeout: fl
                                                     f"{t.shape}, the sides' is "
                                                     f"{np.shape(bn.x)}"))
                 continue
+            x_refs[f"arbiter_{name}"] = t
             c = attr.third_engine(name, j.agree_x(t, bn.x), j.agree_x(t, am.x), "amici")
             c["check"] += " (trajectories)"
             c["vs_bngsim"] = _x_summary(j.trajectory(bn.x, t))
             c["vs_amici"] = _x_summary(j.trajectory(am.x, t))
             checks.append(c)
+        refute_trajectories(prep, bn, am, verdict, x_refs)
     if s_bad:
         out = isolated("arbiter fd", cold_fd(prep, workdir / "fd", timeout))
         name = sens.FD if prep["format"] == "bngl" else "fd_roadrunner"
@@ -931,6 +942,42 @@ def arbitrate(prep, bn, am, verdict, sweep, isolated, workdir: Path, timeout: fl
                 c[f"{n}_error"] = o["error"][:300]
         checks.append(c)
     return attr.combine(checks), arrays
+
+
+def refute_trajectories(prep: dict[str, Any], bn, am, verdict: dict[str, Any],
+                        refs: dict[str, np.ndarray]) -> bool:
+    """Whether the third engines refute AMICI's trajectories, by the ODE sweeps' rule
+    (``pair_ode.refute_pair``, ``ode.refute``): at least two agree with BNGsim and
+    disagree with AMICI, and none agrees with AMICI. Marks the trajectory verdict
+    ``refuted_by`` (and ``vs_refuters``) in place; the outcome is ``run_correctness``'s."""
+    from .pair_ode import refute_pair
+
+    if len(refs) < ode.REFUTE_MIN:
+        return False
+    grid = np.asarray(prep["grid"], dtype=float)
+    # The ODE capability's view of the job: the compared species, on the grid and at the
+    # atol ``_Judge`` compares them by.
+    view = {"format": prep["format"], "species_ids": list(prep["species"]),
+            "species_names": list(prep["species"]),
+            "proto": {"t_start": float(grid[0]), "t_end": float(grid[-1]),
+                      "n_steps": grid.size - 1, "atol": float(prep["proto"]["atol"])}}
+    return refute_pair({"amici": verdict["trajectory"]}, "amici", bn.x, am.x, refs, {}, {},
+                       view)
+
+
+def refuted_outcome(v: dict[str, Any]) -> list[str] | None:
+    """The engines that make a DIFF AMICI's own failure (REFERENCE_FAILED), or None
+    where it stays DIFF: each part (trajectories, sensitivities) passed or was refuted
+    (the trajectories by two third engines, ``refute_trajectories``; the sensitivities
+    by the finite differences, ``refutes``), and at least one was refuted. A part that
+    failed unrefuted keeps the DIFF."""
+    by: list[str] = []
+    for part in (v["trajectory"], v["sensitivity"]):
+        if part.get("refuted_by"):
+            by += [n for n in part["refuted_by"] if n not in by]
+        elif not part.get("passed"):
+            return None
+    return by or None
 
 
 def refutes(bn, am, fd, atol: float) -> bool:
