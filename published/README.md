@@ -1,6 +1,6 @@
 # BNGsim benchmark results
 
-Results for **bngsim 0.21.0** (build `9396728b2e36`), compared with the other simulators that can run the same models: BioNetGen (run_network, NFsim and BioNetGen 3), libRoadRunner, COPASI and AMICI. Every time was measured on the same type of computer: Intel(R) Xeon(R) CPU E5-2695 v4 @ 2.10GHz, x86_64, Linux. We have not yet run the discontinuity test set and copasi-sbml with bngsim 0.21.0, so their results are not shown.
+Results for **bngsim 0.21.0** (build `9396728b2e36`), compared with the other simulators that can run the same models: BioNetGen (run_network, NFsim and BioNetGen 3), libRoadRunner, COPASI and AMICI. Every time was measured on the same type of computer: Intel(R) Xeon(R) CPU E5-2695 v4 @ 2.10GHz, x86_64, Linux. We have not yet run copasi-sbml with bngsim 0.21.0, so its results are not shown.
 
 **Easier to read:** [the same results as one web page](https://lanl.github.io/bngsim-benchmarks/published/results.html), with tables you can sort and details when you point at a number. The page is the file [results.html](results.html): downloaded, it works without a network connection.
 
