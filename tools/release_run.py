@@ -101,6 +101,9 @@ CONFIGS = (TIMING_CONFIG, TIMING_LONG_CONFIG, CORRECTNESS_CONFIG, CORRECTNESS_LO
 
 MANIFEST = "RUN.json"  # in the run worktree, beside the driver's own directory:
 STATE = "release-run"  # scripts, logs, doctor output and the report (git-ignored)
+# The heading of the list of what publish could not include, in the commit and the
+# pull request body; the autopilot reads it (autopilot.left_out).
+LEFT_OUT_HEAD = "Not published, not complete and current:"
 # Conformance sets outside the core suites that a release runs and publishes too.
 # Their jobs are opt-in, so each is named by its pattern (bench submit 'dsmts/',
 # bench submit 'discontinuity/').
@@ -3993,7 +3996,7 @@ def _publish_suites(run: Run, pub: Path, version: str,
             say(f"NOT published parameter sharding: {info}")
     if not done and not standards_done and not sharding_done:
         say("no suite, standard or sharding result is complete: nothing published")
-        return None
+        return None, skipped
     run.run_bench(["publish", "--index", "--out", str(pub / "published")], log="publish-index.txt")
     rep = {}
     if (run.state / "report.json").exists():
@@ -4011,11 +4014,11 @@ def _publish_suites(run: Run, pub: Path, version: str,
             *[f"- {s}: {what}" for s, what in standards_done],
             *[f"- {s}: {what}" for s, what in sharding_done]]
     if skipped:
-        body += ["", "Not published, not complete and current:",
+        body += ["", LEFT_OUT_HEAD,
                  *[f"- {s}: {w}" for s, w in skipped]]
     _commit(pub, f"Publish the bngsim {version} results of {len(done)} "
                  f"suite{'s' if len(done) != 1 else ''}", body)
-    return body
+    return body, skipped
 
 
 def _sweep_published(out: str) -> str:
@@ -4092,7 +4095,7 @@ def _publish_sweeps(sweeps, sr, pub: Path, version: str, names: list[str], *,
             f"{m['commit'][:12]}; docs/sweeps.md), into published/sweeps/.", "",
             *[f"- {n}: {what}" for n, what in published]]
     if pending:
-        body += ["", "Not published, not complete and current:",
+        body += ["", LEFT_OUT_HEAD,
                  *[f"- {n}: {w}" for n, w in pending]]
     _commit(pub, f"Publish the bngsim {version} results of {len(published)} "
                  f"sweep{'s' if len(published) != 1 else ''}", body)
@@ -4234,13 +4237,21 @@ def cmd_publish(args: argparse.Namespace) -> int:
                  f"rendered with `{rendered[:12]}`, which the run predates: only how a result is "
                  "presented differs, never what was measured. Every suite and sweep published "
                  "here was still judged complete and current under that code.", ""]
+    # What a half that published nothing could not include: its own commit, which lists
+    # it, was never made, so the body lists it (the autopilot stops on the list).
+    left: list[tuple[str, str]] = []
     if run is not None:
-        body += _publish_suites(run, pub, version, prepared) or []
+        sbody, skipped = _publish_suites(run, pub, version, prepared)
+        body += sbody or []
+        if not sbody:
+            left += skipped
     pending: list[tuple[str, str]] = []
     if sweeps is not None:
         sbody, pending = _publish_sweeps(sweeps, sr, pub, version, names, on_main=on_main,
                                          remote=args.remote)
         body += ([""] if body and sbody else []) + (sbody or [])
+        if not sbody and not (sweeps.manifest.get("dry_run") or sweeps.manifest.get("sample")):
+            left += pending
     elif run is not None and not args.no_sweeps:
         say(f"no sweeps for bngsim {version} ({SWEEPS_MANIFEST}): none published")
     waiting = f"sweeps not published yet: {', '.join(n for n, _ in pending)}"
@@ -4251,6 +4262,8 @@ def cmd_publish(args: argparse.Namespace) -> int:
         if pending:
             say(waiting)
         return 1
+    if left:
+        body += ["", LEFT_OUT_HEAD, *[f"- {n}: {w}" for n, w in left]]
     pr = base.state / ("PUBLISH-SWEEPS-PR.md" if args.sweeps_only else "PUBLISH-PR.md")
     pr.parent.mkdir(parents=True, exist_ok=True)
     pr.write_text("\n".join(body) + "\n", encoding="utf-8")
