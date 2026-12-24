@@ -1423,6 +1423,45 @@ def test_a_refutation_counts_only_where_it_made_the_outcome_reference_failed():
     assert "amici refuted by other engines (REFERENCE_FAILED): 1." in sr.render(sw, rows)
 
 
+def test_cold_copasi_on_a_net_reads_the_exported_sbml_by_its_name_map(monkeypatch, tmp_path):
+    # A slip here would drop COPASI's vote on every amici-sens-net DIFF, silently.
+    import numpy as np
+
+    from bench.capabilities import pair_sens
+
+    seen = {}
+
+    def cold_reference(name, oprep, out_prefix, timeout):
+        seen.update(name=name, prep=oprep)
+        n_t = int(oprep["proto"]["n_steps"]) + 1
+        return lambda stage: (np.full((n_t, len(oprep["species_names"])), 2.0), {})
+
+    monkeypatch.setattr(pair_sens.ode, "_cold_reference", cold_reference)
+    names = ["A(b)", "B(a)"]
+    prep = {"format": "bngl", "sbml": "model.xml", "net": "model.net", "species_names": names,
+            "species": list(names), "name_to_id": {"A(b)": "S1", "B(a)": "S2"},
+            "proto": {"rtol": 1e-8, "atol": 1e-10, "t_end": 50.0, "n_steps": 5}}
+    x, config = pair_sens.cold_copasi(prep, tmp_path, 1.0)(lambda s: None)
+    o = seen["prep"]
+    # The .net path of the ODE capability's adapter (CopasiODE): no SBML format, so
+    # columns by the export's name map, in BNGsim's species order.
+    assert seen["name"] == "copasi" and "format" not in o and o["sbml"] == "model.xml"
+    assert o["species_names"] == names and o["name_to_id"] == prep["name_to_id"]
+    assert o["proto"] == {"t_start": 0.0, "t_end": 50.0, "n_steps": 5, "rtol": 1e-8,
+                          "atol": 1e-10}
+    # An amount on a .net (a unit compartment): no factor, and none asked of the prep.
+    assert np.array_equal(x, np.full((6, 2), 2.0)) and config["engine"] == "copasi"
+    assert "SBML semantics" not in str(config.get("output"))
+    # And it builds CopasiODE itself from that prep.
+    from bench.capabilities import ode
+
+    built = {}
+    monkeypatch.setattr(ode.CopasiODE, "__init__",
+                        lambda self, *a: built.setdefault("args", a) and None)
+    ode._build_reference("copasi", o, sparse=False, out_prefix=tmp_path, timeout=1.0)
+    assert built["args"] == ("model.xml", names, prep["name_to_id"], o["proto"])
+
+
 def _sens_timing(plain_check=None, traj_only=False):
     m = _timing_record({"bngsim": 1.0, "amici": 4.0, "bngsim_ode": 0.5, "amici_ode": 1.0})
     if plain_check is not None:
