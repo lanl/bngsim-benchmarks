@@ -1,11 +1,11 @@
 ## amici-ode-sbml: BNGsim vs AMICI: plain ODE on BioModels SBML
 
-992 of 992 models have a correctness result: BAD_TEST 26, DIFF 13, PASS 861, REFERENCE_FAILED 85, UNSUPPORTED 7.
+992 of 992 models have a correctness result: BAD_TEST 26, DIFF 13, PASS 865, REFERENCE_FAILED 81, UNSUPPORTED 7.
 DIFF attributions by the sweep's checks: attributed: amici 1, attributed: both 2, unattributed 10.
-amici refuted by other engines (REFERENCE_FAILED): 15.
-Timed where both agreed: 861 models.
-- other/bngsim warm solve, geometric mean 2.83 (95% CI 2.71-2.94; 861 models)
-- other/bngsim pre-simulation, geometric mean 44.3 (95% CI 42.2-46.5; 861 models)
+amici refuted by other engines (REFERENCE_FAILED): 16.
+Timed where both agreed: 865 models.
+- other/bngsim warm solve, geometric mean 2.82 (95% CI 2.71-2.94; 865 models)
+- other/bngsim pre-simulation, geometric mean 44.1 (95% CI 42.1-46.3; 865 models)
 
 | model | species | finding | bngsim pre-sim s | bngsim solve s | other pre-sim s | other solve s | timing |
 |---|---:|---|---:|---:|---:|---:|---|
@@ -331,7 +331,7 @@ Timed where both agreed: 861 models.
 | biomd0000000324 |  | BAD_TEST |  |  |  |  | withheld: correctness BAD_TEST |
 | biomd0000000325 | 6 | PASS | 0.3376 | 0.001466 | 31.89 | 0.009086 | PASS |
 | biomd0000000326 | 71 | PASS | 2.493 | 0.005832 | 33.02 | 0.009326 | PASS |
-| biomd0000000327 | 8 | REFERENCE_FAILED (amici: CalledProcessError: Command '['/vast/projects/antigenaut/users/wish/bngsim-release/run-bngsim-0.21.0/.pixi/envs/default/) |  |  |  |  | withheld: correctness REFERENCE_FAILED |
+| biomd0000000327 | 8 | REFERENCE_FAILED (amici: CalledProcessError: Command '['/vast/projects/antigenaut/users/wish/bngsim-release/run-bngsim-0.21.0-r2/.pixi/envs/defau) |  |  |  |  | withheld: correctness REFERENCE_FAILED |
 | biomd0000000328 | 18 | PASS | 0.549 | 0.001228 | 27.87 | 0.004867 | PASS |
 | biomd0000000329 | 3 | PASS | 0.3324 | 0.002038 | 25.62 | 0.005307 | PASS |
 | biomd0000000330 | 5 | PASS | 0.3476 | 0.0009604 | 21.4 | 0.004241 | PASS |
@@ -357,7 +357,7 @@ Timed where both agreed: 861 models.
 | biomd0000000350 | 14 | REFERENCE_FAILED (amici: SBMLException: Encountered unsupported expression "ceiling" of type "<class 'sympy.core.function.FunctionClass'>" as par) |  |  |  |  | withheld: correctness REFERENCE_FAILED |
 | biomd0000000351 | 6 | PASS | 1.385 | 0.002561 | 28.97 | 0.006693 | PASS |
 | biomd0000000352 | 6 | PASS | 1.381 | 0.000875 | 26.4 | 0.004971 | PASS |
-| biomd0000000353 | 28 | REFERENCE_FAILED (amici: CalledProcessError: Command '['/vast/projects/antigenaut/users/wish/bngsim-release/run-bngsim-0.21.0/.pixi/envs/default/) |  |  |  |  | withheld: correctness REFERENCE_FAILED |
+| biomd0000000353 | 28 | REFERENCE_FAILED (amici: CalledProcessError: Command '['/vast/projects/antigenaut/users/wish/bngsim-release/run-bngsim-0.21.0-r2/.pixi/envs/defau) |  |  |  |  | withheld: correctness REFERENCE_FAILED |
 | biomd0000000354 | 6 | PASS | 0.4664 | 0.001551 | 31.05 | 0.007662 | PASS |
 | biomd0000000355 | 9 | PASS | 0.5074 | 0.001715 | 30.87 | 0.009252 | PASS |
 | biomd0000000356 | 32 | PASS | 2.566 | 0.001607 | 30.11 | 0.006849 | PASS |
@@ -374,7 +374,7 @@ Timed where both agreed: 861 models.
 | biomd0000000367 | 3 | PASS | 0.247 | 0.0006275 | 22.6 | 0.003177 | PASS |
 | biomd0000000368 | 8 | PASS | 0.3026 | 0.0007981 | 23.87 | 0.005357 | PASS |
 | biomd0000000369 | 7 | PASS | 0.3257 | 0.002815 | 24.52 | 0.009959 | PASS |
-| biomd0000000370 | 32 | REFERENCE_FAILED (amici: CalledProcessError: Command '['/vast/projects/antigenaut/users/wish/bngsim-release/run-bngsim-0.21.0/.pixi/envs/default/) |  |  |  |  | withheld: correctness REFERENCE_FAILED |
+| biomd0000000370 | 32 | REFERENCE_FAILED (amici: CalledProcessError: Command '['/vast/projects/antigenaut/users/wish/bngsim-release/run-bngsim-0.21.0-r2/.pixi/envs/defau) |  |  |  |  | withheld: correctness REFERENCE_FAILED |
 | biomd0000000371 | 3 | PASS | 0.3332 | 0.001454 | 28.89 | 0.00894 | PASS |
 | biomd0000000372 | 6 | PASS | 1.377 | 0.0006093 | 25.83 | 0.003909 | PASS |
 | biomd0000000373 | 7 | DIFF: unattributed (no check decided) |  |  |  |  | withheld: correctness DIFF |
@@ -433,7 +433,7 @@ Timed where both agreed: 861 models.
 | biomd0000000426 | 34 | PASS | 2.207 | 0.006726 | 39.87 | 0.01852 | PASS |
 | biomd0000000427 | 21 | PASS | 0.8182 | 0.002914 | 31.75 | 0.007801 | PASS |
 | biomd0000000428 | 31 | PASS | 1.25 | 0.004951 | 35.31 | 0.009895 | PASS |
-| biomd0000000429 | 15 | REFERENCE_FAILED (amici: RuntimeError: UNSUPPORTED: the harness cannot read species_13's concentration from AMICI's amount: its compartment compa) |  |  |  |  | withheld: correctness REFERENCE_FAILED |
+| biomd0000000429 | 15 | PASS | 2.794 | 0.003307 | 152.3 | 0.006603 | PASS |
 | biomd0000000430 | 27 | PASS | 0.4908 | 0.001913 | 26.93 | 0.008486 | PASS |
 | biomd0000000431 | 27 | PASS | 0.4685 | 0.001606 | 27.52 | 0.006223 | PASS |
 | biomd0000000432 | 11 | PASS | 0.7351 | 0.00117 | 32 | 0.005675 | PASS |
@@ -546,7 +546,7 @@ Timed where both agreed: 861 models.
 | biomd0000000544 | 108 | PASS | 1.646 | 0.003044 | 36.26 | 0.01158 | PASS |
 | biomd0000000545 | 14 | PASS | 0.4139 | 0.005236 | 30.77 | 0.01165 | PASS |
 | biomd0000000546 | 3 | PASS | 0.2684 | 0.001887 | 24.38 | 0.002748 | PASS |
-| biomd0000000547 | 12 | REFERENCE_FAILED (amici: CalledProcessError: Command '['/vast/projects/antigenaut/users/wish/bngsim-release/run-bngsim-0.21.0/.pixi/envs/default/) |  |  |  |  | withheld: correctness REFERENCE_FAILED |
+| biomd0000000547 | 12 | REFERENCE_FAILED (amici: CalledProcessError: Command '['/vast/projects/antigenaut/users/wish/bngsim-release/run-bngsim-0.21.0-r2/.pixi/envs/defau) |  |  |  |  | withheld: correctness REFERENCE_FAILED |
 | biomd0000000548 | 3 | PASS | 0.2632 | 0.003153 | 24.74 | 0.007426 | PASS |
 | biomd0000000549 | 2 | PASS | 0.2935 | 0.00124 | 25.16 | 0.006937 | PASS |
 | biomd0000000550 | 2 | PASS | 0.2619 | 0.0004469 | 22.02 | 0.002729 | PASS |
@@ -969,9 +969,9 @@ Timed where both agreed: 861 models.
 | biomd0000001024 | 2 | PASS | 0.2691 | 0.003024 | 25.29 | 0.008003 | PASS |
 | biomd0000001025 | 4 | PASS | 1.485 | 0.002979 | 29.78 | 0.005139 | PASS |
 | biomd0000001026 | 1 | PASS | 0.2638 | 0.001702 | 25.1 | 0.009042 | PASS |
-| biomd0000001027 | 20 | REFERENCE_FAILED (amici: RuntimeError: UNSUPPORTED: the harness cannot read mLiver's concentration from AMICI's amount: its compartment Liver cha) |  |  |  |  | withheld: correctness REFERENCE_FAILED |
-| biomd0000001028 | 21 | REFERENCE_FAILED (amici: RuntimeError: UNSUPPORTED: the harness cannot read mLiver's concentration from AMICI's amount: its compartment Liver cha) |  |  |  |  | withheld: correctness REFERENCE_FAILED |
-| biomd0000001029 | 21 | REFERENCE_FAILED (amici: RuntimeError: UNSUPPORTED: the harness cannot read mLiver's concentration from AMICI's amount: its compartment Liver cha) |  |  |  |  | withheld: correctness REFERENCE_FAILED |
+| biomd0000001027 | 20 | PASS | 4.118 | 0.008369 | 39.75 | 0.01256 | PASS |
+| biomd0000001028 | 21 | PASS | 1.969 | 0.006968 | 34.99 | 0.01123 | PASS |
+| biomd0000001029 | 21 | REFERENCE_FAILED: amici refuted by copasi, roadrunner |  |  |  |  | withheld: correctness REFERENCE_FAILED |
 | biomd0000001030 | 3 | PASS | 1.38 | 0.002466 | 26.73 | 0.008204 | PASS |
 | biomd0000001031 | 3 | PASS | 0.3152 | 0.001787 | 26.55 | 0.007207 | PASS |
 | biomd0000001032 | 4 | PASS | 0.3155 | 0.00354 | 26.25 | 0.007031 | PASS |
@@ -981,7 +981,7 @@ Timed where both agreed: 861 models.
 | biomd0000001036 | 3 | PASS | 0.2981 | 0.003566 | 25.86 | 0.01031 | PASS |
 | biomd0000001037 | 2 | PASS | 0.2727 | 0.0006778 | 25.01 | 0.0009877 | PASS |
 | biomd0000001038 | 3 | PASS | 0.3302 | 0.001253 | 25.78 | 0.005302 | PASS |
-| biomd0000001039 | 20 | REFERENCE_FAILED (amici: RuntimeError: UNSUPPORTED: the harness cannot read mLiver's concentration from AMICI's amount: its compartment Liver cha) |  |  |  |  | withheld: correctness REFERENCE_FAILED |
+| biomd0000001039 | 20 | PASS | 1.618 | 0.006192 | 34.29 | 0.01019 | PASS |
 | biomd0000001040 | 1 | PASS | 0.2526 | 0.001221 | 24.76 | 0.006848 | PASS |
 | biomd0000001041 | 4 | PASS | 1.351 | 0.002931 | 24.91 | 0.01119 | PASS |
 | biomd0000001042 | 6 | PASS | 0.5212 | 0.002246 | 26.15 | 0.005792 | PASS |
