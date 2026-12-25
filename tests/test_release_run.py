@@ -2440,9 +2440,11 @@ def fake_extra_states(shell):
                               extra_states))
 
 
-def fake_publishers(shell, *, broken=("structure-biomodels",)):
+def fake_publishers(shell, *, broken=("structure-biomodels",), rows=None):
     """bench publish (ode-net complete, ssa-net not) and bench sweep publish (each sweep
-    gets a section with a provenance; ``broken`` refuse); sacct's accounting, nothing."""
+    gets a section with a provenance and its ``rows`` (a dict a test may change; a
+    one-row csv by default); ``broken`` refuse); sacct's accounting, nothing."""
+    rows = {} if rows is None else rows
     shell.on(lambda a: a[0] == "sacct", lambda a, kw: rr.Done(0, ""))
     def publish(argv, kw):
         out = Path(argv[argv.index("--out") + 1])
@@ -2464,8 +2466,10 @@ def fake_publishers(shell, *, broken=("structure-biomodels",)):
             return rr.Done(1, "", f"WARN x\n{name}: results from 2 builds and 1 node types; a "
                                   "published section is one build on one node type")
         sec = Path(argv[argv.index("--out") + 1]) / name / "bngsim-0.19.0-abc"
-        sec.mkdir(parents=True)
-        (sec / "provenance.json").write_text(json.dumps({"rows": 2, "timed": 1, "partial": False}))
+        sec.mkdir(parents=True, exist_ok=True)
+        (sec / "provenance.json").write_text(json.dumps({"rows": 2, "timed": 1, "partial": False,
+                                                         "created": len(shell.calls)}))
+        (sec / "rows.csv").write_text(rows.get(name, "model\nm1\n"))
         return rr.Done(0, f"published {name} -> {sec}\n")
 
     def dsmts_publish(argv, kw):
@@ -2670,7 +2674,9 @@ def test_publish_commits_the_complete_sweeps_after_the_suites(tmp_path, shell, c
                     "--sweeps", "rm-nfsim"]) == 0
     log = log_of(home / "publish-sweeps-bngsim-0.19.0", "HEAD")
     assert log.startswith("Publish the bngsim 0.19.0 results of 1 sweep\n") and "rm-nfsim" in log
-    assert len(shell.called(["fakebench", "publish"])) == n_suites
+    # No suite is published again; only the index, regenerated with the sweeps.
+    assert [c for c in shell.called(["fakebench", "publish"])[n_suites:]
+            if "--index" not in c] == []
     assert rr.main(["publish", "0.19.0", "--home", str(home), "--here", "--sweeps",
                     "nosuch"]) == rr.ERROR
 
@@ -2776,6 +2782,63 @@ def test_sweeps_already_on_main_are_not_published_again(tmp_path):
     subprocess.run(["git", "-C", str(repo), "commit", "-qm", "published"], check=True)
     assert rr.sweeps_on_main(repo, "main", "0.19.0") == {"rr-sbml"}
     assert rr.sweeps_on_main(repo, "nosuch/main", "0.19.0") == set()
+
+
+def test_a_rerun_publishes_again_only_the_sweeps_it_changed(tmp_path, shell, capsys):
+    # A re-run of a release (bench #318): main has its sweeps' sections at the version
+    # already. One the re-run left as it was is put back; one it changed replaces main's.
+    run, bench = launch_both(tmp_path, shell)
+    bench.sweep_plan = PLAN
+    rows: dict[str, str] = {}
+    fake_publishers(shell, rows=rows)
+    home, repo = tmp_path / "home", tmp_path / "repo"
+    argv = ["publish", "0.19.0", "--home", str(home), "--here", "--sweeps-only", "--no-fetch",
+            "--sweeps", "rr-sbml"]
+    assert rr.main(argv) == 0
+    pub = home / "publish-sweeps-bngsim-0.19.0"
+    first = subprocess.run(["git", "-C", str(pub), "show", "--name-only", "--format=%B", "HEAD"],
+                           capture_output=True, text=True, check=True).stdout
+    # No main to fall behind here: the index is regenerated, in the sweeps' own commit.
+    assert "then bench publish --index." in first and "published/README.md" in first
+    subprocess.run(["git", "-C", str(repo), "worktree", "remove", "--force", str(pub)], check=True)
+    subprocess.run(["git", "-C", str(repo), "update-ref", "refs/remotes/origin/main",
+                    "refs/heads/publish-sweeps-bngsim-0.19.0"], check=True)
+    capsys.readouterr()
+    # The same results again: written as main has them (but for the provenance), so
+    # nothing is published.
+    assert rr.main(argv) == 1
+    out = capsys.readouterr().out
+    assert "already published at bngsim 0.19.0 on origin/main, unchanged, so left out: rr-sbml" in out
+    assert "nothing is complete" in out and not pub.exists()
+    # The re-run changed it: it is published over main's section, and says so.
+    rows["rr-sbml"] = "model\nm1\nm2\n"
+    assert rr.main(argv) == 0
+    log = log_of(pub, "HEAD")
+    assert "- rr-sbml: 2 models, 1 timed (replaces the bngsim 0.19.0 section origin/main has)" in log
+    assert (pub / "published" / "sweeps" / "rr-sbml" / "bngsim-0.19.0-abc" / "rows.csv"
+            ).read_text() == "model\nm1\nm2\n"
+    # The branch starts at the run's commit, before main: the index would leave main's
+    # publication out, so it is not regenerated, and the body says so.
+    assert "The index (bench publish --index) is not regenerated" in log
+    assert "published/README.md" not in subprocess.run(
+        ["git", "-C", str(pub), "show", "--name-only", "--format=", "HEAD"],
+        capture_output=True, text=True, check=True).stdout
+
+
+def test_a_sweep_main_has_that_is_not_complete_here_keeps_mains_section(tmp_path, shell, capsys):
+    run, bench = launch_both(tmp_path, shell)
+    bench.sweep_plan = PLAN
+    fake_publishers(shell)
+    home = tmp_path / "home"
+    sweeps = rr._sweeps_run().SweepRun(run).load()
+    pub = tmp_path / "pub"
+    subprocess.run(["git", "-C", str(tmp_path / "repo"), "worktree", "add", "-q", "-b", "p",
+                    str(pub)], check=True)
+    body, pending = rr._publish_sweeps(sweeps, rr._sweeps_run(), pub, "0.19.0",
+                                       ["rr-sbml", "rm-nfsim"], on_main={"rm-nfsim"})
+    assert [n for n, _ in pending] == []  # rm-nfsim is not complete, but main has it
+    assert "not complete here, so main's section stays: rm-nfsim" in "\n".join(body)
+    assert "not complete here, so main's section stays: rm-nfsim" in capsys.readouterr().out
 
 
 def test_plans_read_the_runs_of_the_default_home_too(tmp_path, monkeypatch):

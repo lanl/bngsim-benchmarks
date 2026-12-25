@@ -4146,13 +4146,39 @@ def sweeps_on_main(repo: Path, ref: str, version: str) -> set[str]:
     return {m.group(1) for ln in done.out.splitlines() if (m := pat.match(ln.strip()))}
 
 
+def _unchanged_on(pub: Path, ref: str, name: str) -> bool:
+    """Whether ``bench sweep publish`` just wrote ``name``'s sweep directory exactly as
+    ``ref`` holds it, every file but each section's provenance.json (its creation time
+    and cost share differ on every publish)."""
+    where = f"published/sweeps/{name}"
+    git(pub, "add", "-A", "--", where)
+    return SHELL.run(["git", "-C", str(pub), "diff", "--cached", "--quiet", ref, "--", where,
+                      f":(exclude,glob){where}/**/provenance.json"],
+                     env=clean_env(), check=False).returncode == 0
+
+
+def _put_back(pub: Path, name: str) -> None:
+    """``name``'s sweep directory as the branch had it before ``bench sweep publish``."""
+    where = f"published/sweeps/{name}"
+    git(pub, "reset", "--quiet", "--", where)
+    git(pub, "checkout", "--quiet", "HEAD", "--", where, check=False)  # absent at HEAD: none
+    git(pub, "clean", "-fdq", "--", where)
+
+
 def _publish_sweeps(sweeps, sr, pub: Path, version: str, names: list[str], *,
-                    on_main: set[str] = frozenset(), remote: str = "origin"
+                    on_main: set[str] = frozenset(), remote: str = "origin",
+                    index: Callable[[], Any] | None = None
                     ) -> tuple[list[str] | None, list[tuple[str, str]]]:
     """``bench sweep publish`` of every complete sweep of ``names`` (``bench sweep plan``
     shows none of its jobs missing, stale or waiting) into the publication worktree's
-    published/sweeps/, and one commit; its body (None when none is published), and the
-    sweeps not published, each with why."""
+    published/sweeps/, then ``index`` (``bench publish --index``) unless the branch starts
+    before the remote's main (whose publication the index would leave out), and one commit; its body (None when none is
+    published), and the sweeps not published, each with why.
+
+    A sweep ``on_main`` (main has a section of ``version``) is published again and
+    compared: written just as main has it, it is put back and named unchanged; a re-run
+    of the release that changed it publishes it over main's section. One whose results
+    here are not complete leaves main's section as it is."""
     m = sweeps.manifest
     whole = ("a dry run: nothing was submitted" if m.get("dry_run") else
              f"a pilot of {m['sample']} models a sweep (bench sweep publish --allow-partial "
@@ -4160,14 +4186,11 @@ def _publish_sweeps(sweeps, sr, pub: Path, version: str, names: list[str], *,
     if whole:
         say(f"NOT published, the sweeps ({sweeps.path / sr.MANIFEST}): {whole}")
         return None, [(n, whole) for n in names]
-    if on_main:
-        say(f"already published at bngsim {version} on {remote}/main, so left out: "
-            + ", ".join(n for n in names if n in on_main))
-        names = [n for n in names if n not in on_main]
+    main = f"{remote}/main"
     plan = SHELL.run(sr.plan_argv(sweeps), cwd=sweeps.path, env=clean_env(), check=False,
                      log=sweeps.state / "logs" / "plan-publish.txt")
     states = sr.parse_plan(plan.out)
-    published, pending = [], []
+    published, pending, unchanged, kept = [], [], [], []
     cost = read_cost(sweeps.path / sr.MANIFEST, sweep_groups, by="sweeps")
     for name in names:
         st = states.get(name)
@@ -4175,6 +4198,9 @@ def _publish_sweeps(sweeps, sr, pub: Path, version: str, names: list[str], *,
             tail = " ".join((plan.err or plan.out).strip().splitlines()[-2:])[:300]
             pending.append((name, "bench sweep plan lists no job of it"
                             + (f" (exit {plan.returncode}: {tail})" if plan.returncode else "")))
+        elif not st["complete"] and name in on_main:
+            kept.append(name)
+            continue
         elif not st["complete"]:
             pending.append((name, f"{st['open']} of {st['jobs']} jobs without a current result ("
                             + ", ".join(f"{k} {st['states'][k]}" for k in sr.OPEN_STATES
@@ -4186,17 +4212,52 @@ def _publish_sweeps(sweeps, sr, pub: Path, version: str, names: list[str], *,
                              check=False, log=f"publish-{name}.txt")
             if r.returncode == 0:
                 add_cost(r.out, "provenance.json", cost, "sweeps")
-                published.append((name, _sweep_published(r.out)))
+                if name in on_main and _unchanged_on(pub, main, name):
+                    _put_back(pub, name)
+                    unchanged.append(name)
+                    continue
+                what = _sweep_published(r.out)
+                if name in on_main:
+                    what += f" (replaces the bngsim {version} section {main} has)"
+                published.append((name, what))
                 say(f"published sweep {name}")
                 continue
             pending.append((name, _failure_text(r)))
         say(f"NOT published sweep {pending[-1][0]}: {pending[-1][1]}")
+    if unchanged:
+        say(f"already published at bngsim {version} on {main}, unchanged, so left out: "
+            + ", ".join(unchanged))
+    if kept:
+        say(f"published at bngsim {version} on {main} and not complete here, so main's "
+            "section stays: " + ", ".join(kept))
     if not published:
         return None, pending
-    git(pub, "add", "--", "published/sweeps")
+    stale_index = None
+    if index is not None:
+        behind = SHELL.run(["git", "-C", str(pub), "rev-parse", "--verify", "--quiet",
+                            f"{main}^{{commit}}"], env=clean_env(),
+                           check=False).returncode == 0 and not _is_ancestor(pub, main, "HEAD")
+        if not behind:
+            index()
+        else:
+            stale_index = (f"The index (bench publish --index) is not regenerated for these "
+                           f"sweeps: the branch starts before {main}, whose publication it "
+                           "would leave out. Rebase on it, then run bench publish --index.")
+            say(stale_index)
+    git(pub, "add", "-A", "--", "published")
     body = [f"bench sweep publish on the results of the bngsim {version} sweeps (commit",
-            f"{m['commit'][:12]}; docs/sweeps.md), into published/sweeps/.", "",
+            f"{m['commit'][:12]}; docs/sweeps.md), into published/sweeps/"
+            + (", then bench publish --index." if index is not None and not stale_index
+               else "."), "",
             *[f"- {n}: {what}" for n, what in published]]
+    if unchanged:
+        body += ["", f"Already published at bngsim {version} on {main}, and unchanged: "
+                     + ", ".join(unchanged)]
+    if kept:
+        body += ["", f"Published at bngsim {version} on {main}, not complete here, so main's "
+                     "section stays: " + ", ".join(kept)]
+    if stale_index:
+        body += ["", stale_index]
     if pending:
         body += ["", LEFT_OUT_HEAD,
                  *[f"- {n}: {w}" for n, w in pending]]
@@ -4350,8 +4411,16 @@ def cmd_publish(args: argparse.Namespace) -> int:
             left += skipped
     pending: list[tuple[str, str]] = []
     if sweeps is not None:
+        def index() -> None:
+            out = ["publish", "--index", "--out", str(pub / "published")]
+            if run is not None:
+                run.run_bench(out, log="publish-index-sweeps.txt")
+            else:
+                SHELL.run([*sr.bench_cmd(sweeps.manifest), *out], cwd=sweeps.path,
+                          env=clean_env(), log=sweeps.state / "logs" / "publish-index.txt")
+
         sbody, pending = _publish_sweeps(sweeps, sr, pub, version, names, on_main=on_main,
-                                         remote=args.remote)
+                                         remote=args.remote, index=index)
         body += ([""] if body and sbody else []) + (sbody or [])
         if not sbody and not (sweeps.manifest.get("dry_run") or sweeps.manifest.get("sample")):
             left += pending

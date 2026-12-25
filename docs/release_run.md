@@ -663,7 +663,14 @@ Then the sweeps, in a second commit: each sweep the run launched that is complet
 one build or node type. A sweep not complete, or refused, is listed with why, in the
 commit, the PR body and what publish prints; so is a sweeps run that was a pilot
 (`--sample`) or a dry run, which publish never publishes. A sweep `origin/main` already
-holds a section of VERSION for is left out. Then publish prints the push and PR lines.
+holds a section of VERSION for is published again and compared with main's: written
+just as main has it (every file but `provenance.json`, whose creation time and cost
+differ on every publish), it is put back and named unchanged; changed, as by a re-run
+of the release, it replaces main's section and the body says so. One not complete here
+leaves main's section as it is. The same commit carries `bench publish --index`, run
+again after the sweeps so the pages show them, unless the branch starts before
+`origin/main` (the index would then leave main's publication out; the body says to
+rebase and regenerate). Then publish prints the push and PR lines.
 If nothing was complete, it commits nothing and removes the branch it made.
 
 The sweeps usually finish after the suites, and not all at once. Publish the suites
