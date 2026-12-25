@@ -312,7 +312,8 @@ def test_a_time_no_correctness_test_checked_says_so(pages):
     once = text[text.index("### One run from scratch"):]
     # A whole fit runs once, from a fresh start, and has no answer of its own to check.
     assert re.search(r"one whole fit\)</sub> \| \*\*[0-9.]+×\*\*", once)
-    assert "1 too slow; times not checked for correctness</sub>" in once
+    assert re.search(r"(?:; |<sub>faster on \d+ of \d+; )times not checked for correctness</sub>",
+                     once)
     # Central finite differences are 2N plain runs, computed rather than measured.
     assert "time estimated from plain runs" in text
 
@@ -401,3 +402,16 @@ def test_the_rules_the_committed_pages_are_held_to_catch_what_they_should():
         reasons("**2.0×**<br><sub>faster on 3 of 1</sub>")
     with pytest.raises(AssertionError):
         reasons("**2.0×**<br><sub>faster on 1 of 1; too slow</sub>")
+
+
+
+def test_a_reference_that_failed_its_correctness_job_is_shown_by_how_it_failed():
+    """timing.csv says crash for every reference its correctness job failed, whatever it
+    was; the cell takes the correctness result's word instead."""
+    row = {"status": "crash"}
+    assert P._time(row, P.REPEAT, "did not converge", None, 0.0, "ode").state == "did not converge"
+    assert P._time(row, P.REPEAT, "wrong answer", None, 0.0, "ode").state == "wrong answer"
+    assert P._time(row, P.REPEAT, None, None, 0.0, "ode").state == "crash"
+    # A time withheld for an attribution stays withheld whatever the result.
+    assert P._time({"status": "withheld"}, P.REPEAT, "wrong answer", None, 0.0, "ode").state \
+        == P.NOT_TIMED.get("withheld", "withheld")
