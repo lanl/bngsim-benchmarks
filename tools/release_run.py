@@ -5233,10 +5233,12 @@ def main(argv: list[str] | None = None) -> int:
     sys.modules.setdefault("release_run", sys.modules[__name__])
     sys.path.insert(0, str(Path(__file__).resolve().parent))
     import autopilot
+    import refresh
     import watch
 
     autopilot.add_parsers(sub, common)
     watch.add_parsers(sub, common)
+    refresh.add_parsers(sub, common)
 
     args = ap.parse_args(argv)
     _ARGV[:] = sys.argv[1:] if argv is None else list(argv)

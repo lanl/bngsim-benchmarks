@@ -55,11 +55,11 @@ def test_a_done_autopilot_with_a_release_still_waiting_is_a_persons():
 
 def test_nothing_waiting_is_quiet_and_engines_behind_are_mailed_once_per_release():
     assert w.decide(look(rr.NOTHING_TO_DO, lines=["nothing to do: x"])).text == "nothing to do: x"
-    a = w.decide(look(rr.NOTHING_TO_DO, behind=["copasi 4.45", "antimony 3.1"]))
-    b = w.decide(look(rr.NOTHING_TO_DO, behind=["antimony 3.1", "copasi 4.45"]))
+    a = w.engines_note(look(rr.NOTHING_TO_DO, behind=["copasi 4.45", "antimony 3.1"]))
+    b = w.engines_note(look(rr.NOTHING_TO_DO, behind=["antimony 3.1", "copasi 4.45"]))
     assert a.kind == w.NOTE and a.key == b.key == "engines antimony 3.1, copasi 4.45"
     # The next release of the same engine is news again.
-    assert w.decide(look(rr.NOTHING_TO_DO, behind=["antimony 3.2", "copasi 4.45"])).key != a.key
+    assert w.engines_note(look(rr.NOTHING_TO_DO, behind=["antimony 3.2", "copasi 4.45"])).key != a.key
 
 
 def test_one_release_at_a_time_and_the_one_waiting_is_said_once():
@@ -71,6 +71,35 @@ def test_a_bump_or_run_made_by_hand_is_not_taken_over():
     a = w.decide(w.Look(rr.RUN_WAITING, "0.22.0", [], [], w.NONE,
                         by_hand="<home>/run-bngsim-0.22.0"))
     assert a.kind == w.NOTE and "by hand" in a.text and a.key == "by hand 0.22.0"
+
+
+def test_engines_are_noted_beside_the_bngsim_action_not_instead_of_it():
+    assert w.engines_note(look(rr.NOTHING_TO_DO)) is None
+    b = w.engines_note(look(rr.RELEASE_WAITING, "0.22.0", behind=["copasi 4.45"]))
+    assert b.key == "engines copasi 4.45"
+    assert w.decide(look(rr.RELEASE_WAITING, "0.22.0", behind=["copasi 4.45"])).kind == w.START
+
+
+def stale_look(**kw):
+    return w.Look(rr.NOTHING_TO_DO, None, ["nothing to do"], [], w.NONE,
+                  **{"pin": "0.21.0", "stale": True, **kw})
+
+
+def test_out_of_date_results_of_the_shown_release_are_refreshed():
+    a = w.decide(stale_look())
+    assert (a.kind, a.version) == (w.REFRESH, "0.21.0")
+    for state in (w.NONE, w.DONE, w.STOPPED):
+        assert w.decide(stale_look(pin_autopilot=state)).kind == w.REFRESH
+
+
+def test_no_refresh_while_the_releases_autopilot_ticks_or_when_current():
+    assert w.decide(stale_look(pin_autopilot=w.QUEUED)).kind == w.QUIET
+    assert w.decide(stale_look(stale=False)).kind == w.QUIET
+
+
+def test_a_waiting_release_comes_before_a_refresh():
+    a = w.decide(w.Look(rr.RELEASE_WAITING, "0.22.0", [], [], w.NONE, pin="0.21.0", stale=True))
+    assert (a.kind, a.version) == (w.START, "0.22.0")
 
 
 def test_a_check_that_cannot_tell_is_mailed_not_acted_on():
@@ -108,6 +137,7 @@ def main_at(monkeypatch):
         monkeypatch.setattr(rr, "engine_pins", lambda *a: {})
         monkeypatch.setattr(rr, "engine_report", lambda pins, fetch: [])
     monkeypatch.setattr(w, "autopilots_ticking", lambda: [])
+    monkeypatch.setattr(w.refresh, "stale_issue", lambda: None)
     return at
 
 
@@ -304,3 +334,43 @@ def test_a_start_that_fails_keeps_its_error_mailed_once(tmp_path, monkeypatch):
     for _ in range(3):
         assert w.cmd_watch_tick(args) == w.REPORTED
     assert len(sent) == 1
+
+
+def test_the_look_sees_the_staleness_issue_of_the_shown_release(tmp_path, main_at, monkeypatch):
+    main_at("0.21.0", measured="0.21.0")
+    monkeypatch.setattr(w.refresh, "stale_issue", lambda: {"number": 320})
+    monkeypatch.setattr(ap, "queued_ticks", lambda v, **k: [])
+    got = w.look(_args(tmp_path), releases=["0.21.0"])
+    assert (got.pin, got.stale, got.pin_autopilot) == ("0.21.0", True, w.NONE)
+    assert w.decide(got).kind == w.REFRESH
+    # Not while any release's autopilot ticks (or the queue cannot be read).
+    for ticking in (["0.22.0"], None):
+        monkeypatch.setattr(w, "autopilots_ticking", lambda t=ticking: t)
+        got = w.look(_args(tmp_path), releases=["0.21.0"])
+        assert got.pin_autopilot == w.QUEUED and w.decide(got).kind == w.QUIET
+    monkeypatch.setattr(w, "autopilots_ticking", lambda: [])
+
+    def unreadable():
+        raise rr.DriverError("gh down")
+    monkeypatch.setattr(w.refresh, "stale_issue", unreadable)
+    got = w.look(_args(tmp_path), releases=["0.21.0"])
+    assert not got.stale and "gh down" in got.lines[-1] and w.decide(got).kind == w.QUIET
+
+
+def test_a_refresh_that_cannot_go_on_is_mailed_once_for_what_it_says(tmp_path, monkeypatch):
+    monkeypatch.setattr(w, "look", lambda args: stale_look())
+    runs, mailed = [], []
+    monkeypatch.setattr(w.subprocess, "run", lambda argv, **k: runs.append(argv) or
+                        argparse.Namespace(returncode=2, stdout="",
+                                           stderr="release_run refresh: protocol changed"))
+    monkeypatch.setattr(w, "mail_once", lambda args, key, s, b: mailed.append(key))
+    assert w.watch_tick(_args(tmp_path)) == 0
+    (argv,) = runs
+    assert argv[2:4] == ["refresh", "0.21.0"] and "--home" in argv
+    assert mailed == ["refresh 0.21.0: release_run refresh: protocol changed"]
+    # A refresh waiting for CI (10) or done (0) is not mailed.
+    mailed.clear()
+    monkeypatch.setattr(w.subprocess, "run", lambda argv, **k:
+                        argparse.Namespace(returncode=w.refresh.WAITING, stdout="", stderr=""))
+    w.watch_tick(_args(tmp_path))
+    assert mailed == []
