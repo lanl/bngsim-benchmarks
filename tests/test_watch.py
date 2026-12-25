@@ -383,7 +383,11 @@ def test_a_refresh_that_cannot_go_on_is_mailed_once_for_what_it_says(tmp_path, m
     assert mailed == []
 
 
-def _repo_with_remote(tmp_path):
+def _repo_with_remote(tmp_path, monkeypatch):
+    # A CI runner has no git identity of its own.
+    for var, value in (("GIT_AUTHOR_NAME", "t"), ("GIT_AUTHOR_EMAIL", "t@x"),
+                       ("GIT_COMMITTER_NAME", "t"), ("GIT_COMMITTER_EMAIL", "t@x")):
+        monkeypatch.setenv(var, value)
     origin, repo = tmp_path / "origin.git", tmp_path / "repo"
     rr.git(tmp_path, "init", "-q", "--bare", "-b", "main", str(origin))
     rr.git(tmp_path, "clone", "-q", str(origin), str(repo))
@@ -399,7 +403,7 @@ def _repo_with_remote(tmp_path):
 
 
 def test_the_look_syncs_its_checkout_to_main_only_when_hands_off(tmp_path, monkeypatch):
-    repo = _repo_with_remote(tmp_path)
+    repo = _repo_with_remote(tmp_path, monkeypatch)
     args = _args(tmp_path)
     args.repo = str(repo)
     monkeypatch.setattr(w, "autopilots_ticking", lambda: ["0.22.0"])
