@@ -668,7 +668,8 @@ just as main has it (every file but `provenance.json`, whose creation time and c
 differ on every publish), it is put back and named unchanged; changed, as by a re-run
 of the release, it replaces main's section and the body says so, when the branch
 started with main's copy of that sweep (else the merge would conflict, or keep both
-builds' sections: it is put back and listed, to rebase and publish again). One not
+builds' sections: it is put back and listed, to publish again with `--commit` at
+main's commit). One not
 complete here is listed like any other, main keeping its section. The same commit carries `bench publish --index`, run
 again after the sweeps so the pages show them, unless the branch starts before
 `origin/main` (the index would then leave main's publication out; the body says to

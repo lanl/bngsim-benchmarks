@@ -2847,7 +2847,8 @@ def test_a_rerun_publishes_again_only_the_sweeps_it_changed(tmp_path, shell, cap
     assert rr.main(argv) == 1
     out = capsys.readouterr().out
     assert ("NOT published sweep rr-sbml: changed, but the branch starts before origin/main's "
-            "copy of it: rebase the publication on origin/main, publish it again") in out
+            "copy of it: publish it from origin/main's commit (publish 0.19.0 --sweeps-only "
+            "--sweeps rr-sbml --commit <its sha>)") in out
 
 
 def test_a_sweep_main_has_that_is_not_complete_here_is_listed(tmp_path, shell):

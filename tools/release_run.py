@@ -4229,7 +4229,8 @@ def _publish_sweeps(sweeps, sr, pub: Path, version: str, names: list[str], *,
                 if name in on_main and not _starts_with_mains(pub, main, name):
                     _put_back(pub, name)
                     pending.append((name, f"changed, but the branch starts before {main}'s copy "
-                                    f"of it: rebase the publication on {main}, publish it again"))
+                                    f"of it: publish it from {main}'s commit (publish {version} "
+                                    f"--sweeps-only --sweeps {name} --commit <its sha>)"))
                     say(f"NOT published sweep {name}: {pending[-1][1]}")
                     continue
                 what = _sweep_published(r.out)
