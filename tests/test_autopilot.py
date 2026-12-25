@@ -266,3 +266,30 @@ def test_a_tick_that_errs_reports_and_keeps_the_chain(tmp_path, monkeypatch):
     monkeypatch.setattr(ap, "next_action", boom)
     assert ap.cmd_tick(args) == ap.EXIT["PERSON"]
     assert "gh: not logged in" in (ap.state_dir(args, V) / "log.jsonl").read_text()
+
+
+def test_a_reference_engine_behind_holds_the_release_before_its_launch():
+    a = decide(engines_behind=["BioNetGen (with NFsim) 2.9.7"])
+    assert a.kind == ap.PERSON and "BioNetGen (with NFsim) 2.9.7" in a.text
+    assert ap.ENGINES_OK in a.text
+    # Also once main pins it, until the launch; a person may say to run on the pins.
+    assert decide(pinned=True, engines_behind=["x 2"]).kind == ap.PERSON
+    a = decide(engines_behind=["x 2"], engines_ok=True)
+    assert (a.kind, argvs(a)) == (ap.RUN, [["go"]])
+    # A launched run is not held: the engines it measured are in its results.
+    assert decide(**LAUNCHED, engines_behind=["x 2"]).kind != ap.PERSON
+
+
+def test_an_engine_lookup_that_fails_holds_nothing(monkeypatch, tmp_path):
+    rr = sys.modules["release_run"]
+    monkeypatch.setattr(rr, "git_show", lambda *a: "")
+
+    def boom(pins, fetch=None):
+        raise RuntimeError("rate limited")
+    monkeypatch.setattr(rr, "engine_pins", lambda *a: {})
+    monkeypatch.setattr(rr, "engine_report", boom)
+    assert ap.engines_behind(tmp_path, "origin") == []
+    monkeypatch.setattr(rr, "engine_report", lambda pins, fetch=None: [
+        {"engine": "BioNetGen (with NFsim)", "latest": "2.9.7", "behind": True},
+        {"engine": "libRoadRunner", "latest": "2.11.0", "behind": False}])
+    assert ap.engines_behind(tmp_path, "origin") == ["BioNetGen (with NFsim) 2.9.7"]
