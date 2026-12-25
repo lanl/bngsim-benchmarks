@@ -1,32 +1,24 @@
 # Status
 
-These are the results for bngsim 0.21.0, published 2026-12-23. This is the newest release on PyPI (checked 2026-12-23). 2 suites are out of date: something they depend on has changed since they were run, such as a newer version of a simulator; the table says what for each.
+These are the results for bngsim 0.21.0, published 2026-12-25. This is the newest release on PyPI (checked 2026-12-25). Every suite is up to date.
 
-The newest bngsim release on PyPI is 0.21.0 (checked on 2026-12-23). We skipped 0.17.3 on purpose ([skipped-releases.json](skipped-releases.json)), so no results are out of date because of it.
+The newest bngsim release on PyPI is 0.21.0 (checked on 2026-12-25). We skipped 0.17.3 on purpose ([skipped-releases.json](skipped-releases.json)), so no results are out of date because of it.
 
 | suite | models | tests | bngsim, published | BNGsim's result | status |
 |---|--:|---|---|---|---|
-| [fit-net](fit-net/bngsim-0.21.0-9396728b2e36/README.md) | 10 | 10 | 0.21.0, 2026-12-23 | 10 of 10 correct, 0 wrong | current |
-| [ode-net](ode-net/bngsim-0.21.0-9396728b2e36/README.md) | 10 | 10 | 0.21.0, 2026-12-23 | 10 of 10 correct, 0 wrong | current |
-| [ode-sbml](ode-sbml/bngsim-0.21.0-9396728b2e36/README.md) | 10 | 10 | 0.21.0, 2026-12-23 | 10 of 10 correct, 0 wrong | current |
-| [ssa-sbml](ssa-sbml/bngsim-0.21.0-9396728b2e36/README.md) | 10 | 10 | 0.21.0, 2026-12-23 | 10 of 10 correct, 0 wrong | current |
-| [ss-net](ss-net/bngsim-0.21.0-9396728b2e36/README.md) | 10 | 20 (10 amici-direct, 10 integration) | 0.21.0, 2026-12-23 | 20 of 20 correct, 0 wrong | current |
-| [ss-sbml](ss-sbml/bngsim-0.21.0-9396728b2e36/README.md) | 10 | 20 (10 amici-direct, 10 integration) | 0.21.0, 2026-12-23 | 20 of 20 correct, 0 wrong | current |
-| [ssa-net](ssa-net/bngsim-0.21.0-9396728b2e36/README.md) | 10 | 10 | 0.21.0, 2026-12-23 | 10 of 10 correct, 0 wrong | current |
-| [psa-net](psa-net/bngsim-0.21.0-9396728b2e36/README.md) | 10 | 10 | 0.21.0, 2026-12-23 | 10 of 10 correct, 0 wrong | current |
-| [sens-net](sens-net/bngsim-0.21.0-9396728b2e36/README.md) | 10 | 15 (10 auto, 5 fitted) | 0.21.0, 2026-12-23 | 15 of 15 correct, 0 wrong | out of date |
-| [ode-antimony](ode-antimony/bngsim-0.21.0-9396728b2e36/README.md) | 10 | 20 (10 self-consistency, 10 with references) | 0.21.0, 2026-12-23 | 20 of 20 correct, 0 wrong | current |
-| [sens-sbml](sens-sbml/bngsim-0.21.0-9396728b2e36/README.md) | 10 | 10 | 0.21.0, 2026-12-23 | 10 of 10 correct, 0 wrong | out of date |
-| [nf-xml-aggregation](nf-xml-aggregation/bngsim-0.21.0-9396728b2e36/README.md) | 10 | 20 (10 nf_exact, 10 nf_reject) | 0.21.0, 2026-12-23 | 20 of 20 correct, 0 wrong | current |
-| [nf-xml-signaling](nf-xml-signaling/bngsim-0.21.0-9396728b2e36/README.md) | 10 | 20 (10 nf_exact, 10 nf_reject) | 0.21.0, 2026-12-23 | 20 of 20 correct, 0 wrong | current |
-
-<details>
-<summary>Why the results of 2 suites are out of date</summary>
-
-- sens-net (bngsim 0.21.0): harness changed: all 10 members.
-- sens-sbml (bngsim 0.21.0): harness changed: all 10 members.
-
-</details>
+| [fit-net](fit-net/bngsim-0.21.0-9396728b2e36/README.md) | 10 | 10 | 0.21.0, 2026-12-25 | 10 of 10 correct, 0 wrong | current |
+| [ode-net](ode-net/bngsim-0.21.0-9396728b2e36/README.md) | 10 | 10 | 0.21.0, 2026-12-25 | 10 of 10 correct, 0 wrong | current |
+| [ode-sbml](ode-sbml/bngsim-0.21.0-9396728b2e36/README.md) | 10 | 10 | 0.21.0, 2026-12-25 | 10 of 10 correct, 0 wrong | current |
+| [ssa-sbml](ssa-sbml/bngsim-0.21.0-9396728b2e36/README.md) | 10 | 10 | 0.21.0, 2026-12-25 | 10 of 10 correct, 0 wrong | current |
+| [ss-net](ss-net/bngsim-0.21.0-9396728b2e36/README.md) | 10 | 20 (10 amici-direct, 10 integration) | 0.21.0, 2026-12-25 | 20 of 20 correct, 0 wrong | current |
+| [ss-sbml](ss-sbml/bngsim-0.21.0-9396728b2e36/README.md) | 10 | 20 (10 amici-direct, 10 integration) | 0.21.0, 2026-12-25 | 20 of 20 correct, 0 wrong | current |
+| [ssa-net](ssa-net/bngsim-0.21.0-9396728b2e36/README.md) | 10 | 10 | 0.21.0, 2026-12-25 | 10 of 10 correct, 0 wrong | current |
+| [psa-net](psa-net/bngsim-0.21.0-9396728b2e36/README.md) | 10 | 10 | 0.21.0, 2026-12-25 | 10 of 10 correct, 0 wrong | current |
+| [sens-net](sens-net/bngsim-0.21.0-9396728b2e36/README.md) | 10 | 15 (10 auto, 5 fitted) | 0.21.0, 2026-12-25 | 15 of 15 correct, 0 wrong | current |
+| [ode-antimony](ode-antimony/bngsim-0.21.0-9396728b2e36/README.md) | 10 | 20 (10 self-consistency, 10 with references) | 0.21.0, 2026-12-25 | 20 of 20 correct, 0 wrong | current |
+| [sens-sbml](sens-sbml/bngsim-0.21.0-9396728b2e36/README.md) | 10 | 10 | 0.21.0, 2026-12-25 | 10 of 10 correct, 0 wrong | current |
+| [nf-xml-aggregation](nf-xml-aggregation/bngsim-0.21.0-9396728b2e36/README.md) | 10 | 20 (10 nf_exact, 10 nf_reject) | 0.21.0, 2026-12-25 | 20 of 20 correct, 0 wrong | current |
+| [nf-xml-signaling](nf-xml-signaling/bngsim-0.21.0-9396728b2e36/README.md) | 10 | 20 (10 nf_exact, 10 nf_reject) | 0.21.0, 2026-12-25 | 20 of 20 correct, 0 wrong | current |
 
 A suite's results are out of date when a newer bngsim release is on PyPI or when the repository would now test something different: the suite's models, a model file, a protocol, the way an answer is judged, our test code (problems/ and the code) or the version of a simulator. Regenerating this page (`bench publish --index`) does not rerun any test. `bench staleness` reports why results are out of date; a weekly workflow runs it and keeps an issue open while any suite is out of date. New results for a suite replace the old ones, so this directory holds the results of one bngsim release, and git history holds the rest.
 

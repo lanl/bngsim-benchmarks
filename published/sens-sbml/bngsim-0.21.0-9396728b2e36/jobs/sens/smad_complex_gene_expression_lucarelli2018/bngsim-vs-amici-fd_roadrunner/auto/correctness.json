@@ -61,9 +61,9 @@
    }
   },
   "harness_source": {
-   "commit": "de8bcaa9fd09ebe2bdbdd99d6e9ddd8def9fbfd7",
+   "commit": "21612bb242549784aa8aaf66872357f0074a485e",
    "dirty": false,
-   "source_sha256": "e957e1a9dc18aa91f32999d56ed49372b09cbe61747bf6ced1d0c1b5db1a18de"
+   "source_sha256": "72b986df4926391bc9df99c1ed36c1fbc32a23d034c61978c1a6909358ea63e6"
   },
   "host": {
    "boost": null,
@@ -122,8 +122,8 @@
      "modules": 31
     },
     "scipy": {
-     "compiled": 988,
-     "modules": 988
+     "compiled": 905,
+     "modules": 905
     },
     "sympy": {
      "compiled": 1532,
@@ -136,10 +136,13 @@
   "roadrunner": {
    "version": "2.12.0"
   },
+  "scipy": {
+   "version": "2.0.0rc1"
+  },
   "text_encoding": "utf-8"
  },
  "job_id": "sens/smad_complex_gene_expression_lucarelli2018/bngsim-vs-amici-fd_roadrunner/auto/correctness",
- "key": "95155d5a8e8ecceb0526fabadbcdbf8db3bd0da463e4928c421eba824620cc97",
+ "key": "6d8eef5ea562636345895ff1ac254f60e7af08488b658d8eb30f4ff687a9f677",
  "key_parts": {
   "environment": {
    "bionetgen": {
@@ -165,7 +168,7 @@
   },
   "job": {
    "definition": {
-    "harness": "sens/bngsim-vs-amici-fd_roadrunner/3",
+    "harness": "sens/bngsim-vs-amici-fd_roadrunner/4",
     "input": {
      "format": "sbml",
      "harness": "2"
@@ -294,10 +297,10 @@
  "measurements": {
   "bngsim": {
    "analytic_sensitivity_rhs": true,
-   "atol": "ExactAtol (scalar, held exactly)",
+   "atol": "float (per-species ceiling)",
    "codegen_backend": "cc",
-   "codegen_seconds": 2.6889128269976936,
-   "cold_seconds": 4.44818484102143,
+   "codegen_seconds": 2.6479372620233335,
+   "cold_seconds": 4.312884536047932,
    "gradient": [
     -3.6027152937028717,
     -0.008742447279229099,
@@ -445,13 +448,13 @@
    "linear_solver": "KLU",
    "llh": -1681.6059805001566,
    "llh_without_log_jacobian": -45.944292069471885,
-   "load_seconds": 0.14059661998180673,
+   "load_seconds": 0.14228824799647555,
    "sens_deriv_budget": {
     "BNGSIM_SENS_DERIV_BUDGET_S": "inf"
    },
    "sensitivity_method": "staggered",
    "sensitivity_rhs_decline": null,
-   "solve_seconds": 1.6068753349827603,
+   "solve_seconds": 1.5110411050263792,
    "solver_stats": {
     "linear_solver": 1,
     "n_dense_blas_factorizations": 0,
@@ -791,9 +794,9 @@
      "built": "2026-12-16T08:32:05+00:00",
      "compile_seconds": 55.7632879181765,
      "cpu_model": "Intel(R) Xeon(R) CPU E5-2695 v4 @ 2.10GHz",
-     "harness_seconds": 0.5512950050178915,
+     "harness_seconds": 0.7904611059930176,
      "key": "4036d0efcc609393ff960cd15179fb73",
-     "key_seconds": 0.5512950050178915,
+     "key_seconds": 0.7904611059930176,
      "label": "model_Lucarelli_CellSystems2018.xml",
      "parallelism": {
       "amici_import_nprocs": "1",
@@ -806,7 +809,7 @@
     "codegen_cache_hit": true,
     "codegen_seconds": 55.7632879181765,
     "codegen_seconds_source": "cache",
-    "cold_seconds": 4.260269394959323,
+    "cold_seconds": 4.442521218035836,
     "covered": [
      true,
      true,
@@ -959,10 +962,10 @@
      "nonlinear_solver_iteration": "newton"
     },
     "llh": -1681.60598000153,
-    "load_seconds": 0.8036326830042526,
+    "load_seconds": 0.7661756440065801,
     "not_differentiated": {},
     "sensitivities": "on the PEtab parameter scale, put back on a linear one",
-    "solve_seconds": 2.496605729975272,
+    "solve_seconds": 2.791484749002848,
     "solver_stats": {
      "n_err_test_fails": 207,
      "n_nonlin_conv_fails": 4,
@@ -974,7 +977,7 @@
     "version": "1.3.0"
    },
    "fd_roadrunner": {
-    "cold_seconds": 11.212784390023444,
+    "cold_seconds": 10.523913604032714,
     "covered": [
      true,
      true,
@@ -1136,7 +1139,7 @@
      "variable_step_size": false
     },
     "llh": -1681.6059801517042,
-    "load_seconds": 0.11826086597284302,
+    "load_seconds": 0.09419709700159729,
     "method": "central differences at h and h/2",
     "output": "SBML semantics (amount if hasOnlySubstanceUnits, else concentration)",
     "version": "2.12.0"
@@ -1145,20 +1148,20 @@
   "species_in_amount": []
  },
  "memory": {
-  "rss_children_bytes": 306700288,
-  "rss_self_bytes": 297267200,
+  "rss_children_bytes": 307068928,
+  "rss_self_bytes": 297340928,
   "scratch_bytes": 421888
  },
  "not_applicable": {
   "copasi": "COPASI is not wired for PEtab conditions on the SBML path"
  },
  "outcome": "PASS",
- "peak_rss_bytes": 306700288,
- "pinned_cpu": 35,
+ "peak_rss_bytes": 307068928,
+ "pinned_cpu": 28,
  "problem": "smad_complex_gene_expression_lucarelli2018",
  "schema": 1,
  "setting": "auto",
- "started": "2026-12-22T03:05:31.064459+00:00",
+ "started": "2026-12-24T22:03:15.350474+00:00",
  "verdicts": {
   "amici": {
    "max_error": 9.643833758604829e-08,
@@ -1343,6 +1346,6 @@
    }
   }
  },
- "wall_seconds": 33.48344086500583,
+ "wall_seconds": 34.01493429200491,
  "whole_node": false
 }

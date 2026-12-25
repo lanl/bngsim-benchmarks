@@ -2,7 +2,7 @@
 
 bngsim's discontinuity suite: switches and events against exact answers. BNGsim 0.21.0 (9396728b2e36), AMICI 1.3.0, suite v0.20.0 (`ffa0ddc5ec43`).
 
-**Named selection:** amici: every case except many_switches_3000. AMICI's build of this 3,000-switch model did not finish within the four-hour build budget; bngsim's two points are included and both are right.
+**Named selection:** amici: every case except many_switches_3000. AMICI's build did not finish within its build budget, so AMICI has no points there; bngsim's points are included.
 
 These cases were written to catch bngsim's failures during its integrator refactor (lanl/bngsim#1781), and bngsim's next integrator is being built against them. The set was not written neutrally.
 

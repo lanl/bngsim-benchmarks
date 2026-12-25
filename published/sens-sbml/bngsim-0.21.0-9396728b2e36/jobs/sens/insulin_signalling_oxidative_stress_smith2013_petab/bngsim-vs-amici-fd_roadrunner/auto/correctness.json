@@ -61,9 +61,9 @@
    }
   },
   "harness_source": {
-   "commit": "de8bcaa9fd09ebe2bdbdd99d6e9ddd8def9fbfd7",
+   "commit": "21612bb242549784aa8aaf66872357f0074a485e",
    "dirty": false,
-   "source_sha256": "e957e1a9dc18aa91f32999d56ed49372b09cbe61747bf6ced1d0c1b5db1a18de"
+   "source_sha256": "72b986df4926391bc9df99c1ed36c1fbc32a23d034c61978c1a6909358ea63e6"
   },
   "host": {
    "boost": null,
@@ -122,8 +122,8 @@
      "modules": 31
     },
     "scipy": {
-     "compiled": 988,
-     "modules": 988
+     "compiled": 905,
+     "modules": 905
     },
     "sympy": {
      "compiled": 1532,
@@ -136,10 +136,13 @@
   "roadrunner": {
    "version": "2.12.0"
   },
+  "scipy": {
+   "version": "2.0.0rc1"
+  },
   "text_encoding": "utf-8"
  },
  "job_id": "sens/insulin_signalling_oxidative_stress_smith2013_petab/bngsim-vs-amici-fd_roadrunner/auto/correctness",
- "key": "ce9cb63de8a5bac684b49c5749a02904d5c04d1a4dc76d20b6df2cc3540197d1",
+ "key": "93a24ea241f829e2c2d0188a097337d4441c04e96ca517370a3291f59a51d794",
  "key_parts": {
   "environment": {
    "bionetgen": {
@@ -165,7 +168,7 @@
   },
   "job": {
    "definition": {
-    "harness": "sens/bngsim-vs-amici-fd_roadrunner/3",
+    "harness": "sens/bngsim-vs-amici-fd_roadrunner/4",
     "input": {
      "format": "sbml",
      "harness": "2"
@@ -241,10 +244,10 @@
  "measurements": {
   "bngsim": {
    "analytic_sensitivity_rhs": true,
-   "atol": "ExactAtol (scalar, held exactly)",
+   "atol": "float (per-species ceiling)",
    "codegen_backend": "cc",
-   "codegen_seconds": 15.174160216993187,
-   "cold_seconds": 35.32193910999922,
+   "codegen_seconds": 15.301298342004884,
+   "cold_seconds": 34.63101985002868,
    "gradient": [
     -1716048940.9961536,
     2.3552947884065905,
@@ -286,13 +289,13 @@
    "linear_solver": "KLU",
    "llh": -888198.4382187556,
    "llh_without_log_jacobian": -888198.4382187556,
-   "load_seconds": 0.7578776330046821,
+   "load_seconds": 0.7637426030123606,
    "sens_deriv_budget": {
     "BNGSIM_SENS_DERIV_BUDGET_S": "inf"
    },
    "sensitivity_method": "staggered",
    "sensitivity_rhs_decline": null,
-   "solve_seconds": 19.385405218985397,
+   "solve_seconds": 18.56196035601897,
    "solver_stats": {
     "linear_solver": 1,
     "n_dense_blas_factorizations": 0,
@@ -472,9 +475,9 @@
      "built": "2026-12-16T08:10:48+00:00",
      "compile_seconds": 54.72146815061569,
      "cpu_model": "Intel(R) Xeon(R) CPU E5-2695 v4 @ 2.10GHz",
-     "harness_seconds": 3.982710014010081,
+     "harness_seconds": 0.8647045099642128,
      "key": "0512fcf726167340e60eddf2601ace70",
-     "key_seconds": 3.982710014010081,
+     "key_seconds": 0.8647045099642128,
      "label": "model_Smith_BMCSystBiol2013.xml",
      "parallelism": {
       "amici_import_nprocs": "1",
@@ -487,7 +490,7 @@
     "codegen_cache_hit": true,
     "codegen_seconds": 54.72146815061569,
     "codegen_seconds_source": "cache",
-    "cold_seconds": 11.633166147978045,
+    "cold_seconds": 9.513758763030637,
     "covered": [
      true,
      true,
@@ -534,10 +537,10 @@
      "nonlinear_solver_iteration": "newton"
     },
     "llh": -888198.4388752257,
-    "load_seconds": 0.5315174950228538,
+    "load_seconds": 0.46693346806569025,
     "not_differentiated": {},
     "sensitivities": "on the PEtab parameter scale, put back on a linear one",
-    "solve_seconds": 8.78624512598617,
+    "solve_seconds": 7.756805992976297,
     "solver_stats": {
      "n_err_test_fails": 1132,
      "n_nonlin_conv_fails": 22,
@@ -549,7 +552,7 @@
     "version": "1.3.0"
    },
    "fd_roadrunner": {
-    "cold_seconds": 46.643977194005856,
+    "cold_seconds": 41.17822161101503,
     "covered": [
      true,
      true,
@@ -605,7 +608,7 @@
      "variable_step_size": false
     },
     "llh": -888198.4389782207,
-    "load_seconds": 0.5017702030017972,
+    "load_seconds": 0.41432162997080013,
     "method": "central differences at h and h/2",
     "output": "SBML semantics (amount if hasOnlySubstanceUnits, else concentration)",
     "version": "2.12.0"
@@ -719,20 +722,20 @@
   ]
  },
  "memory": {
-  "rss_children_bytes": 292945920,
-  "rss_self_bytes": 255934464,
+  "rss_children_bytes": 317497344,
+  "rss_self_bytes": 256806912,
   "scratch_bytes": 1089536
  },
  "not_applicable": {
   "copasi": "COPASI is not wired for PEtab conditions on the SBML path"
  },
  "outcome": "PASS",
- "peak_rss_bytes": 292945920,
- "pinned_cpu": 10,
+ "peak_rss_bytes": 317497344,
+ "pinned_cpu": 19,
  "problem": "insulin_signalling_oxidative_stress_smith2013_petab",
  "schema": 1,
  "setting": "auto",
- "started": "2026-12-22T02:14:02.425075+00:00",
+ "started": "2026-12-24T22:03:15.274849+00:00",
  "verdicts": {
   "amici": {
    "max_error": 5.998725872513779e-08,
@@ -811,6 +814,6 @@
    }
   }
  },
- "wall_seconds": 129.13262513300288,
+ "wall_seconds": 111.91358825197676,
  "whole_node": false
 }

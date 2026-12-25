@@ -61,9 +61,9 @@
    }
   },
   "harness_source": {
-   "commit": "de8bcaa9fd09ebe2bdbdd99d6e9ddd8def9fbfd7",
+   "commit": "21612bb242549784aa8aaf66872357f0074a485e",
    "dirty": false,
-   "source_sha256": "e957e1a9dc18aa91f32999d56ed49372b09cbe61747bf6ced1d0c1b5db1a18de"
+   "source_sha256": "72b986df4926391bc9df99c1ed36c1fbc32a23d034c61978c1a6909358ea63e6"
   },
   "host": {
    "boost": null,
@@ -122,8 +122,8 @@
      "modules": 31
     },
     "scipy": {
-     "compiled": 988,
-     "modules": 988
+     "compiled": 905,
+     "modules": 905
     },
     "sympy": {
      "compiled": 1532,
@@ -136,10 +136,13 @@
   "roadrunner": {
    "version": "2.12.0"
   },
+  "scipy": {
+   "version": "2.0.0rc1"
+  },
   "text_encoding": "utf-8"
  },
  "job_id": "sens/ip3_receptor_type2_dynamics_sneyd2002/bngsim-vs-amici-fd_roadrunner/auto/correctness",
- "key": "754134ce6ae3fa983b60071f15e43e0308dc0b04751188aca5b3f25f903c9d43",
+ "key": "ec7fba79b9b6f24e425b93ae01661565ee1044efbcdd2a1dbfc44c1ccafc7275",
  "key_parts": {
   "environment": {
    "bionetgen": {
@@ -165,7 +168,7 @@
   },
   "job": {
    "definition": {
-    "harness": "sens/bngsim-vs-amici-fd_roadrunner/3",
+    "harness": "sens/bngsim-vs-amici-fd_roadrunner/4",
     "input": {
      "format": "sbml",
      "harness": "2"
@@ -239,10 +242,10 @@
  "measurements": {
   "bngsim": {
    "analytic_sensitivity_rhs": true,
-   "atol": "ExactAtol (scalar, held exactly)",
+   "atol": "float (per-species ceiling)",
    "codegen_backend": "cc",
-   "codegen_seconds": 1.9408919319976121,
-   "cold_seconds": 2.194288811995648,
+   "codegen_seconds": 1.9088168049929664,
+   "cold_seconds": 2.1733344200183637,
    "gradient": [
     0.0015352459824140748,
     1.2999118859645559e-10,
@@ -280,13 +283,13 @@
    "linear_solver": "dense",
    "llh": 319.79177602110786,
    "llh_without_log_jacobian": 319.79177602110786,
-   "load_seconds": 0.08818145300028846,
+   "load_seconds": 0.10010306700132787,
    "sens_deriv_budget": {
     "BNGSIM_SENS_DERIV_BUDGET_S": "inf"
    },
    "sensitivity_method": "staggered",
    "sensitivity_rhs_decline": null,
-   "solve_seconds": 0.16246543603483588,
+   "solve_seconds": 0.16162599000381306,
    "solver_stats": {
     "linear_solver": 0,
     "n_dense_blas_factorizations": 0,
@@ -445,9 +448,9 @@
      "built": "2026-12-16T06:55:20+00:00",
      "compile_seconds": 33.737290433142334,
      "cpu_model": "Intel(R) Xeon(R) CPU E5-2695 v4 @ 2.10GHz",
-     "harness_seconds": 0.47236866399180144,
+     "harness_seconds": 2.631930937001016,
      "key": "6a78cf58752658d6c0140bdf576268c6",
-     "key_seconds": 0.47236866399180144,
+     "key_seconds": 2.631930937001016,
      "label": "model_Sneyd_PNAS2002.xml",
      "parallelism": {
       "amici_import_nprocs": "1",
@@ -460,7 +463,7 @@
     "codegen_cache_hit": true,
     "codegen_seconds": 33.737290433142334,
     "codegen_seconds_source": "cache",
-    "cold_seconds": 1.8951934130163863,
+    "cold_seconds": 1.8819186440086924,
     "covered": [
      true,
      true,
@@ -503,10 +506,10 @@
      "nonlinear_solver_iteration": "newton"
     },
     "llh": 319.79177713503145,
-    "load_seconds": 0.6422242520493455,
+    "load_seconds": 0.6823375629610382,
     "not_differentiated": {},
     "sensitivities": "on the PEtab parameter scale, put back on a linear one",
-    "solve_seconds": 0.2904396249796264,
+    "solve_seconds": 0.30110416101524606,
     "solver_stats": {
      "n_err_test_fails": 86,
      "n_nonlin_conv_fails": 0,
@@ -518,7 +521,7 @@
     "version": "1.3.0"
    },
    "fd_roadrunner": {
-    "cold_seconds": 0.7473720450070687,
+    "cold_seconds": 0.7769146129721776,
     "covered": [
      true,
      true,
@@ -570,7 +573,7 @@
      "variable_step_size": false
     },
     "llh": 319.7917769886423,
-    "load_seconds": 0.04727942805038765,
+    "load_seconds": 0.06465912400744855,
     "method": "central differences at h and h/2",
     "output": "SBML semantics (amount if hasOnlySubstanceUnits, else concentration)",
     "version": "2.12.0"
@@ -579,20 +582,20 @@
   "species_in_amount": []
  },
  "memory": {
-  "rss_children_bytes": 242429952,
-  "rss_self_bytes": 247934976,
+  "rss_children_bytes": 242970624,
+  "rss_self_bytes": 248918016,
   "scratch_bytes": 155648
  },
  "not_applicable": {
   "copasi": "COPASI is not wired for PEtab conditions on the SBML path"
  },
  "outcome": "PASS",
- "peak_rss_bytes": 247934976,
- "pinned_cpu": 19,
+ "peak_rss_bytes": 248918016,
+ "pinned_cpu": 20,
  "problem": "ip3_receptor_type2_dynamics_sneyd2002",
  "schema": 1,
  "setting": "auto",
- "started": "2026-12-22T02:57:50.934088+00:00",
+ "started": "2026-12-24T22:03:15.368329+00:00",
  "verdicts": {
   "amici": {
    "max_error": 1.1667696394592163e-07,
@@ -667,6 +670,6 @@
    }
   }
  },
- "wall_seconds": 10.658895539003424,
+ "wall_seconds": 19.582673839002382,
  "whole_node": false
 }
