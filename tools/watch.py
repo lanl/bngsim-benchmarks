@@ -41,6 +41,9 @@ WATCH_TIME, WATCH_CPUS = "1:00:00", 2
 JOB_NAME = "bngsim-release-watch"
 
 START, QUIET, NOTE = "START", "QUIET", "NOTE"
+# watch-tick's exit once it has logged and mailed its own failure; any other non-zero
+# exit (an uncaught error, a bad option, no python) is mailed by the look job.
+REPORTED = 3
 # The state of a release's autopilot, from its directory and the queue.
 NONE, QUEUED, DONE, STOPPED = "none", "queued", "done", "stopped"
 
@@ -95,9 +98,12 @@ def decide(look: Look) -> Action:
                           v, key=f"done {v}")
         if look.other_autopilot:
             # One release at a time: a second go would bump the same pin and launch a
-            # second run on the same nodes.
-            return Action(QUIET, f"bngsim {v} {what}; it waits for bngsim "
-                                 f"{look.other_autopilot}'s autopilot to finish", v)
+            # second run on the same nodes. Mailed once, since an older autopilot stuck
+            # waiting for a person would hold this one back without a word.
+            o = look.other_autopilot
+            return Action(NOTE, f"bngsim {v} {what}; it waits for bngsim {o}'s autopilot "
+                                f"to finish (or `tools/release_run.py autopilot {o} --stop`)",
+                          v, key=f"waits {v} for {o}")
         if look.by_hand:
             return Action(NOTE, f"bngsim {v} {what}, but {look.by_hand} was made by hand (no "
                                 f"autopilot of {v} ever ran): the watch leaves it. Hand it to "
@@ -256,8 +262,6 @@ def watch_tick(args: argparse.Namespace) -> int:
     if getattr(args, "dry_run", False):
         return 0
     log(args, kind=action.kind, text=action.text)
-    if seen.code != rr.ERROR:
-        forget_errors(args)
     if action.kind == NOTE and action.key:
         mail_once(args, action.key, action.text[:80], action.text + "\n")
     elif action.kind == START and action.version:
@@ -266,6 +270,8 @@ def watch_tick(args: argparse.Namespace) -> int:
         mail_once(args, f"started {action.version}", f"started bngsim {action.version}",
                   action.text + f"\n\nIts log: {rr.runs_home(args)}/autopilot-bngsim-"
                   f"{action.version}/log.jsonl\n")
+    if seen.code != rr.ERROR:
+        forget_errors(args)  # the whole look went through: the next failure is news
     return 0
 
 
@@ -281,8 +287,8 @@ def cmd_watch_tick(args: argparse.Namespace) -> int:
             mail_once(args, f"error {type(exc).__name__}: {str(exc)[:120]}",
                       "the look failed", what + "\n")
         except Exception:  # noqa: BLE001
-            pass
-        return 1
+            return 1  # not reported: the look job mails it
+        return REPORTED
 
 
 # --------------------------------------------------------------------------- #
@@ -333,10 +339,11 @@ def watch_script(args: argparse.Namespace, cfg: dict) -> str:
         'the watch stops; start it again with tools/release_run.py watch"',
         shlex.join(argv),
         "rc=$?",
-        # 0: looked; 1: the look failed and said so (mailed). Anything else never got
-        # that far (no python, an import error, an option the checkout no longer has).
-        '[ $rc -gt 1 ] && notify "look job $SLURM_JOB_ID exited $rc (see its log); the '
-        'next look is queued"',
+        # 0: looked; REPORTED: the look failed and mailed it. Anything else did not get
+        # that far (no python, an import or syntax error, an option the checkout no
+        # longer has), so it is mailed here.
+        f'[ $rc -ne 0 ] && [ $rc -ne {REPORTED} ] && notify "look job $SLURM_JOB_ID '
+        'exited $rc (see its log); the next look is queued"',
         f'[ -e {stop} ] && [ -n "$next" ] && scancel "$next"',
         "exit 0", ""])
 

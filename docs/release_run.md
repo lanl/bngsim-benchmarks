@@ -104,7 +104,7 @@ of it) and then looks once, as `check` does (step 1):
 | a bngsim release on PyPI newer than main's pin, not skipped on purpose | starts that release's autopilot (`autopilot VERSION`) and mails you once |
 | main pins a release no published suite has measured | the same |
 | that release's autopilot already ticking | nothing |
-| another release's autopilot ticking | nothing: one release at a time (a second `go` would bump the same pin and launch a second run) |
+| another release's autopilot ticking | mails you once and waits: one release at a time (a second `go` would bump the same pin and launch a second run) |
 | that release's autopilot stopped by hand (its `STOP` file) or DONE | mails you once and leaves it |
 | a bump or run of that release under `<home>` that no autopilot made (a person's) | mails you once and leaves it; `autopilot VERSION` hands it over |
 | a reference engine behind its newest release | mails you once for each engine release |
@@ -114,8 +114,8 @@ A release whose autopilot chain died (no tick queued, no `DONE`, no `STOP`) is s
 again at the next look. The watch sees only runs under its own `<home>`: a run made by
 hand elsewhere (another `--home`, a `--run` outside it) looks like none, so stop the
 watch while you run a release that way. An error is mailed once, and again after a look
-that succeeds; a look job that never got as far as looking (no python, an option the
-checkout no longer has) is mailed each time. The look job is as small as a tick (2 CPUs, an hour's limit,
+that goes all the way through; a look job that never got as far as reporting (no python,
+an import or syntax error, an option the checkout no longer has) is mailed each time. The look job is as small as a tick (2 CPUs, an hour's limit,
 never requeued, one at a time by a lock) and runs on the correctness config's partition,
 account and QOS. Its files are in `<home>/watch/`: `log.jsonl` (every look), `mailed.json`,
 `tick-<job>.log`, `watch.sbatch` and `STOP`. It needs what the autopilot needs on the

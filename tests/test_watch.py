@@ -62,9 +62,9 @@ def test_nothing_waiting_is_quiet_and_engines_behind_are_mailed_once_per_release
     assert w.decide(look(rr.NOTHING_TO_DO, behind=["antimony 3.2", "copasi 4.45"])).key != a.key
 
 
-def test_one_release_at_a_time():
+def test_one_release_at_a_time_and_the_one_waiting_is_said_once():
     a = w.decide(w.Look(rr.RELEASE_WAITING, "0.23.0", [], [], w.NONE, other_autopilot="0.22.0"))
-    assert a.kind == w.QUIET and "0.22.0" in a.text
+    assert a.kind == w.NOTE and "0.22.0" in a.text and a.key == "waits 0.23.0 for 0.22.0"
 
 
 def test_a_bump_or_run_made_by_hand_is_not_taken_over():
@@ -132,7 +132,7 @@ def test_the_look_sees_another_releases_autopilot(tmp_path, main_at, monkeypatch
     assert (got.version, got.other_autopilot) == ("0.23.0", "0.22.0")
     monkeypatch.setattr(w, "autopilots_ticking", lambda: None)
     got = w.look(_args(tmp_path), releases=["0.22.0", "0.23.0"])
-    assert got.other_autopilot and w.decide(got).kind == w.QUIET
+    assert got.other_autopilot and w.decide(got).kind == w.NOTE
 
 
 def test_the_look_finds_the_release_check_would_bump(tmp_path, main_at, monkeypatch):
@@ -254,7 +254,7 @@ def test_a_look_that_errs_is_logged_and_the_chain_goes_on(tmp_path, monkeypatch)
         raise RuntimeError("bad")
     monkeypatch.setattr(w, "look", boom)
     monkeypatch.setattr(w, "mail_once", lambda *a: None)
-    assert w.cmd_watch_tick(_args(tmp_path)) == 1
+    assert w.cmd_watch_tick(_args(tmp_path)) == w.REPORTED
     assert "RuntimeError: bad" in (tmp_path / "home" / "watch" / "log.jsonl").read_text()
 
 
@@ -274,7 +274,7 @@ def test_the_watch_job_queues_its_successor_before_it_looks(tmp_path):
     assert "--mail-user me@example.org" in text and "export X=1" in text
     assert 'scancel "$next"' in text  # a STOP written during the look ends the chain
     # A look that never got as far as reporting (no python, bad options) is mailed.
-    assert "rc=$?" in text and "[ $rc -gt 1 ] && notify" in text
+    assert "rc=$?" in text and f"[ $rc -ne 0 ] && [ $rc -ne {w.REPORTED} ] && notify" in text
     assert text.index("rc=$?") > tick
     # PATH is deduplicated after setup, so a chain that never ends does not grow it.
     assert text.index("export X=1") < text.index("PATH=$(printf")
@@ -286,3 +286,19 @@ def test_the_driver_offers_watch_and_watch_tick(capsys):
         rr.main(["--help"])
     out = capsys.readouterr().out
     assert "watch" in out and "watch-tick" in out
+
+
+def test_a_start_that_fails_keeps_its_error_mailed_once(tmp_path, monkeypatch):
+    args = _args(tmp_path)
+    monkeypatch.setattr(w, "look", lambda a: look(rr.RELEASE_WAITING, "0.22.0"))
+
+    def refused(a):
+        raise rr.DriverError("sbatch: invalid qos")
+    monkeypatch.setattr(ap, "cmd_autopilot", refused)
+    sent = []
+    monkeypatch.setattr(w.shutil, "which", lambda name: "/usr/bin/mail")
+    monkeypatch.setattr(w.subprocess, "run", lambda argv, **k: sent.append(argv) or
+                        argparse.Namespace(returncode=0))
+    for _ in range(3):
+        assert w.cmd_watch_tick(args) == w.REPORTED
+    assert len(sent) == 1
