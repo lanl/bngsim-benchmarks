@@ -87,6 +87,34 @@ tick job's output), `mailed.json` (the PERSON lines already mailed), and `STOP` 
 PyPI, and `mail`; the tick job runs on the correctness config's partition, account and
 QOS. Slurm's `scrontab` is not used, since some clusters disable it.
 
+### The watch: start the autopilot when a release comes out
+
+```
+tools/release_run.py watch                  # start it; safe to run again
+tools/release_run.py watch-tick --dry-run   # what it would do now, in one line
+tools/release_run.py watch --stop           # stop it
+```
+
+The autopilot takes a release once someone starts it. The watch starts it. `watch`
+submits one small Slurm job that queues its successor (6 hours later, whatever becomes
+of it) and then looks once, as `check` does (step 1):
+
+| it sees | it does |
+|---|---|
+| a bngsim release on PyPI newer than main's pin, not skipped on purpose | starts that release's autopilot (`autopilot VERSION`) and mails you once |
+| main pins a release no published suite has measured | the same |
+| that release's autopilot already ticking | nothing |
+| that release's autopilot stopped by hand (its `STOP` file) or DONE | mails you once and leaves it |
+| a reference engine behind its newest release | mails you once for each set of engines |
+| nothing waiting | nothing |
+
+A release whose autopilot chain died (no tick queued, no `DONE`, no `STOP`) is started
+again at the next look. The look job is as small as a tick (2 CPUs, an hour's limit,
+never requeued, one at a time by a lock) and runs on the correctness config's partition,
+account and QOS. Its files are in `<home>/watch/`: `log.jsonl` (every look), `mailed.json`,
+`tick-<job>.log`, `watch.sbatch` and `STOP`. It needs what the autopilot needs on the
+compute nodes: `gh` logged in, PyPI, and `mail`.
+
 The sections below are the steps it takes, for a person who wants to take one by hand.
 
 ## Before the first run
@@ -283,7 +311,8 @@ a newer release carries them all. A lookup that fails is printed and does not co
 
 The weekly staleness workflow (`.github/workflows/staleness.yml`) already opens an issue
 when a published suite goes out of date, a new release included; `check` is the local,
-daily version. To run it daily under Slurm's cron and be mailed when there is
+daily version, and the watch (above) runs it every 6 hours and acts on it. Without the
+watch, to run it daily under Slurm's cron and be mailed when there is
 something to do (a non-zero exit fails the job, and Slurm mails on failure; add
 `--no-engines` to be mailed about bngsim only),
 `scrontab -e` and add:

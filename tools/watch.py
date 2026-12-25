@@ -1,0 +1,334 @@
+"""The release watch: notice a new bngsim release and start its autopilot, unattended.
+
+``tools/release_run.py autopilot VERSION`` takes one release from bump to merged results,
+but someone has to start it, and on a cluster that disables ``scrontab`` nothing runs
+``check`` on a schedule. The watch closes that gap: ``tools/release_run.py watch``
+submits a small Slurm job that queues its successor (``WATCH_MINUTES`` later) and then
+looks once, the way ``check`` does:
+
+- a bngsim release on PyPI newer than main's pin (not skipped on purpose), or a pinned
+  release no published suite has measured: it starts that release's autopilot, unless
+  its ticks are already queued (then there is nothing to do), it was stopped by hand
+  (a STOP file: mailed once, left alone), or it is DONE (mailed once);
+- a reference engine behind its newest release: mailed once for each set of engines;
+- nothing waiting: nothing.
+
+So the chain is one small job every few hours, forever, until ``watch --stop``. An
+autopilot chain that died (no tick queued, no DONE, no STOP) is started again by the
+next look. Its files are in ``<home>/watch/``: ``log.jsonl`` (every look), ``mailed.json``,
+``tick-<job>.log``, ``watch.sbatch`` and the ``STOP`` marker.
+"""
+
+from __future__ import annotations
+
+import argparse
+import json
+import os
+import shlex
+import shutil
+import subprocess
+import sys
+from dataclasses import dataclass, field
+from pathlib import Path
+
+import autopilot as ap
+import release_run as rr
+
+# How often the watch looks, and the look job's size: it fetches, asks PyPI and GitHub,
+# and at most submits an autopilot tick, so it is small and short.
+WATCH_MINUTES = 360
+WATCH_TIME, WATCH_CPUS = "1:00:00", 2
+JOB_NAME = "bngsim-release-watch"
+
+START, QUIET, NOTE = "START", "QUIET", "NOTE"
+# The state of a release's autopilot, from its directory and the queue.
+NONE, QUEUED, DONE, STOPPED = "none", "queued", "done", "stopped"
+
+
+@dataclass
+class Look:
+    """What the watch sees: check's bngsim code and release, its lines, the reference
+    engines behind their newest release, and that release's autopilot."""
+    code: int
+    version: str | None = None
+    lines: list[str] = field(default_factory=list)
+    behind: list[str] = field(default_factory=list)
+    autopilot: str = NONE
+
+
+@dataclass
+class Action:
+    kind: str                 # START: the version's autopilot; NOTE: mail once; QUIET
+    text: str
+    version: str | None = None
+    key: str | None = None    # what a NOTE is mailed once for
+
+    def line(self) -> str:
+        return f"{self.kind}: {self.text}"
+
+
+def decide(look: Look) -> Action:
+    """The one thing the watch does now: a pure function of what it sees."""
+    if look.code == rr.ERROR:
+        why = look.lines[0] if look.lines else "check could not tell"
+        return Action(NOTE, f"the watch could not tell whether a release waits: {why}",
+                      key=f"error: {why[:120]}")
+    if look.code in (rr.RELEASE_WAITING, rr.RUN_WAITING) and look.version:
+        v = look.version
+        what = ("is on PyPI and main does not pin it" if look.code == rr.RELEASE_WAITING
+                else "is pinned on main but no published suite measured it")
+        if look.autopilot == QUEUED:
+            return Action(QUIET, f"bngsim {v} {what}; its autopilot is running", v)
+        if look.autopilot == STOPPED:
+            return Action(NOTE, f"bngsim {v} {what}, but its autopilot was stopped by hand "
+                                f"(<home>/autopilot-bngsim-{v}/STOP): the watch leaves it. "
+                                f"Start it with `tools/release_run.py autopilot {v}`",
+                          v, key=f"stopped {v}")
+        if look.autopilot == DONE:
+            return Action(NOTE, f"bngsim {v} {what}, but its autopilot says its results are "
+                                f"merged (<home>/autopilot-bngsim-{v}/DONE): look at "
+                                f"published/index.json and `tools/release_run.py next {v}`",
+                          v, key=f"done {v}")
+        return Action(START, f"bngsim {v} {what}: start its autopilot", v)
+    if look.behind:
+        names = ", ".join(sorted(look.behind))
+        return Action(NOTE, f"reference engines behind their newest release: {names} "
+                            "(`tools/release_run.py check` says which versions; bump them "
+                            "in pixi.toml / src/bench/fetch.py)", key=f"engines {names}")
+    return Action(QUIET, look.lines[0] if look.lines else "nothing to do")
+
+
+# --------------------------------------------------------------------------- #
+# Looking
+# --------------------------------------------------------------------------- #
+def autopilot_state(args: argparse.Namespace, version: str) -> str:
+    """The release's autopilot: queued ticks, else DONE or STOP in its directory, else
+    none. A queue that cannot be read counts as queued, so the watch starts no second
+    chain."""
+    queued = ap.queued_ticks(version)
+    if queued is None or queued:
+        return QUEUED
+    sd = rr.runs_home(args) / f"autopilot-bngsim-{version}"
+    if (sd / "STOP").exists():
+        return STOPPED
+    if (sd / "DONE").exists():
+        return DONE
+    return NONE
+
+
+def look(args: argparse.Namespace, *, releases=None, fetch=None) -> Look:
+    """check's view of bngsim and the reference engines, from origin/main and PyPI."""
+    repo = Path(args.repo).resolve()
+    ref = f"{args.remote}/main"
+    try:
+        rr.git(repo, "fetch", "--quiet", args.remote)
+        toml = rr.git_show(repo, ref, "pixi.toml")
+        if toml is None:
+            raise rr.DriverError(f"no pixi.toml at {ref} in {repo}")
+        pin = rr.pinned_bngsim(toml)
+        skipped = json.loads(rr.git_show(repo, ref, "published/skipped-releases.json") or "{}")
+        found = releases if releases is not None else rr.pypi_releases()
+    except (rr.DriverError, OSError, ValueError) as exc:
+        return Look(rr.ERROR, lines=[str(exc)])
+    if not found:
+        return Look(rr.ERROR, lines=["PyPI lists no final bngsim release"])
+    code, version, lines = rr.bngsim_step(pin, skipped, found,
+                                          lambda: rr.git_show(repo, ref, "published/index.json"))
+    behind: list[str] = []
+    try:
+        pins = rr.engine_pins(toml, rr.git_show(repo, ref, "pixi.lock") or "",
+                              rr.git_show(repo, ref, "src/bench/fetch.py") or "",
+                              rr.git_show(repo, ref, "src/bench/env.py") or "")
+        behind = [r["engine"] for r in rr.engine_report(pins, fetch) if r["behind"]]
+    except Exception as exc:  # noqa: BLE001 - an engine lookup must not stop the watch
+        lines.append(f"the reference engines could not be compared: {exc}")
+    out = Look(code, version, lines, behind)
+    if version:
+        out.autopilot = autopilot_state(args, version)
+    return out
+
+
+# --------------------------------------------------------------------------- #
+# Doing it
+# --------------------------------------------------------------------------- #
+def state_dir(args: argparse.Namespace) -> Path:
+    d = rr.runs_home(args) / "watch"
+    d.mkdir(parents=True, exist_ok=True)
+    return d
+
+
+def log(args: argparse.Namespace, **entry) -> None:
+    with open(state_dir(args) / "log.jsonl", "a", encoding="utf-8") as fh:
+        fh.write(json.dumps({"at": rr.now(), **entry}) + "\n")
+
+
+def mail_once(args: argparse.Namespace, key: str, subject: str, body: str) -> None:
+    """Mail ``body`` unless a mail with ``key`` was sent before; one that could not be
+    sent is tried again at the next look."""
+    if getattr(args, "no_mail", False):
+        return
+    sd = state_dir(args)
+    mailed = rr.read_json(sd / "mailed.json") or {}
+    if key in mailed:
+        return
+    user = ap.mail_to(args)
+    sent = bool(user) and shutil.which("mail") is not None and subprocess.run(
+        ["mail", "-s", f"bngsim release watch: {subject}", user], input=body, text=True,
+        check=False).returncode == 0
+    if sent:
+        mailed[key] = rr.now()
+        (sd / "mailed.json").write_text(json.dumps(mailed, indent=1) + "\n", encoding="utf-8")
+    else:
+        log(args, kind="mail-failed", key=key)
+
+
+def start_autopilot(args: argparse.Namespace, version: str) -> None:
+    """``tools/release_run.py autopilot VERSION`` with the watch's own checkout, home,
+    configs and mail."""
+    ap.cmd_autopilot(argparse.Namespace(
+        version=version, stop=False, run=None, repo=args.repo, remote=args.remote,
+        home=getattr(args, "home", None), configs=getattr(args, "configs", None),
+        mail_user=getattr(args, "mail_user", None), no_mail=getattr(args, "no_mail", False),
+        no_fetch=True))
+
+
+def watch_tick(args: argparse.Namespace) -> int:
+    action = decide(look(args))
+    rr.say(action.line())
+    if getattr(args, "dry_run", False):
+        return 0
+    log(args, kind=action.kind, text=action.text)
+    if action.kind == NOTE and action.key:
+        mail_once(args, action.key, action.text[:80], action.text + "\n")
+    elif action.kind == START and action.version:
+        start_autopilot(args, action.version)
+        log(args, kind="started", version=action.version)
+        mail_once(args, f"started {action.version}", f"started bngsim {action.version}",
+                  action.text + f"\n\nIts log: {rr.runs_home(args)}/autopilot-bngsim-"
+                  f"{action.version}/log.jsonl\n")
+    return 0
+
+
+def cmd_watch_tick(args: argparse.Namespace) -> int:
+    """One look. Any error is logged and mailed (once for its kind); the chain goes on."""
+    try:
+        return watch_tick(args)
+    except Exception as exc:  # noqa: BLE001 - the watch must report, not die silently
+        what = f"{type(exc).__name__}: {exc}"
+        rr.say(f"the look failed: {what}")
+        try:
+            log(args, kind="error", text=what)
+            mail_once(args, f"error {type(exc).__name__}: {str(exc)[:120]}",
+                      "the look failed", what + "\n")
+        except Exception:  # noqa: BLE001
+            pass
+        return 1
+
+
+# --------------------------------------------------------------------------- #
+# The watch job: a Slurm job that queues the next look, then looks
+# --------------------------------------------------------------------------- #
+def watch_script(args: argparse.Namespace, cfg: dict) -> str:
+    """The look job. One at a time (a lock in the state directory: a second chain's job
+    exits at once and so ends that chain); it queues its successor first, so a look
+    killed by its time limit or a node failure does not end the chain; a STOP file ends
+    it. A successor it cannot queue is mailed."""
+    sd = state_dir(args)
+    q = shlex.quote
+    py = sys.executable
+    me = Path(__file__).resolve().parent / "release_run.py"
+    sb = ["#!/bin/bash", f"#SBATCH --job-name={JOB_NAME}", f"#SBATCH --output={sd}/tick-%j.log",
+          f"#SBATCH --time={WATCH_TIME}", "#SBATCH --nodes=1", "#SBATCH --ntasks=1",
+          f"#SBATCH --cpus-per-task={WATCH_CPUS}", "#SBATCH --no-requeue"]
+    for key in ("account", "partition", "qos"):
+        if cfg.get(key):
+            sb.append(f"#SBATCH --{key}={cfg[key]}")
+    setup = [str(s) for s in cfg.get("setup") or []]
+    argv = [py, str(me), "watch-tick", "--repo", str(Path(args.repo).resolve()),
+            "--home", str(rr.runs_home(args)),
+            *(["--configs", args.configs] if getattr(args, "configs", None) else []),
+            *(["--mail-user", args.mail_user] if getattr(args, "mail_user", None) else []),
+            *(["--no-mail"] if getattr(args, "no_mail", False) else [])]
+    to = "" if getattr(args, "no_mail", False) else ap.mail_to(args)
+    say_mail = (f'echo "$1" | mail -s "bngsim release watch: look job" {q(to)}'
+                if to else 'echo "$1" >&2')
+    stop = q(str(sd / "STOP"))
+    return "\n".join([
+        *sb, "set -u", *setup,
+        f"notify() {{ {say_mail}; }}",
+        f"cd {q(str(Path(args.repo).resolve()))}",
+        f"exec 9>{q(str(sd / 'watch.lock'))}",
+        'flock -n 9 || { echo "another look holds the lock: this chain ends"; exit 0; }',
+        f"[ -e {stop} ] && exit 0",
+        "next=",
+        "for try in 1 2 3; do",
+        "  next=$(sbatch --parsable --dependency=afterany:$SLURM_JOB_ID "
+        f"--begin=now+{WATCH_MINUTES}minutes {q(str(sd / 'watch.sbatch'))}) && break",
+        "  sleep 60",
+        "done",
+        '[ -z "$next" ] && notify "could not queue the next look after job $SLURM_JOB_ID: '
+        'the watch stops; start it again with tools/release_run.py watch"',
+        shlex.join(argv),
+        f'[ -e {stop} ] && [ -n "$next" ] && scancel "$next"',
+        "exit 0", ""])
+
+
+def queued_looks(*, pending_only: bool = False) -> list[str] | None:
+    done = rr.SHELL.run(["squeue", "-h", "-u", os.environ.get("USER", ""), "-n", JOB_NAME,
+                         *(["-t", "PENDING"] if pending_only else []), "-o", "%i"],
+                        env=rr.clean_env(), check=False)
+    return done.out.split() if done.returncode == 0 else None
+
+
+def cmd_watch(args: argparse.Namespace) -> int:
+    """Start (or stop, with --stop) the watch's look jobs."""
+    sd = state_dir(args)
+    if args.stop:
+        (sd / "STOP").write_text(rr.now() + "\n", encoding="utf-8")
+        pending = queued_looks(pending_only=True)
+        if pending is None:
+            raise rr.DriverError("squeue could not be read: the STOP file is written, so "
+                                 "the next look ends the chain")
+        for j in pending:
+            rr.SHELL.run(["scancel", j], env=rr.clean_env(), check=False)
+        rr.say(f"the release watch stopped: {len(pending)} queued look(s) cancelled. Remove "
+               f"{sd / 'STOP'} and run watch again to start it")
+        return 0
+    queued = queued_looks()
+    if queued is None:
+        raise rr.DriverError("squeue could not be read, so whether a look is queued is not "
+                             "known: try again")
+    if queued:
+        rr.say(f"the release watch is already running: job(s) {', '.join(queued)}; log "
+               f"{sd / 'log.jsonl'}")
+        return 0
+    (sd / "STOP").unlink(missing_ok=True)
+    cfg = rr.load_yaml(rr.configs_in(Path(args.configs or args.repo).resolve())[
+        rr.CORRECTNESS_CONFIG])
+    script = sd / "watch.sbatch"
+    script.write_text(watch_script(args, cfg), encoding="utf-8")
+    script.chmod(0o755)
+    done = rr.SHELL.run(["sbatch", "--parsable", str(script)], env=rr.clean_env(slurm=True))
+    rr.say(f"the release watch: job {done.out.strip()} submitted; it looks every "
+           f"{WATCH_MINUTES // 60} h and starts a release's autopilot when one waits. Log: "
+           f"{sd / 'log.jsonl'}; what it would do now: `tools/release_run.py watch-tick "
+           "--dry-run`; stop: `tools/release_run.py watch --stop`")
+    return 0
+
+
+def add_parsers(sub, common) -> None:
+    """``watch`` and ``watch-tick``, for release_run.py's command line."""
+    p = sub.add_parser("watch", help="look for a new bngsim release every few hours, in "
+                                     "Slurm jobs, and start its autopilot")
+    common(p, configs=True)
+    p.add_argument("--mail-user", help="who is mailed (default: git config user.email)")
+    p.add_argument("--no-mail", action="store_true")
+    p.add_argument("--stop", action="store_true", help="cancel the queued looks and stop")
+    p.set_defaults(fn=cmd_watch)
+    p = sub.add_parser("watch-tick", help="look once (the watch's job); --dry-run only says "
+                                          "what it would do")
+    common(p, configs=True)
+    p.add_argument("--mail-user", help="who is mailed (default: git config user.email)")
+    p.add_argument("--no-mail", action="store_true")
+    p.add_argument("--dry-run", action="store_true", help="say what it would do; do nothing")
+    p.set_defaults(fn=cmd_watch_tick)
