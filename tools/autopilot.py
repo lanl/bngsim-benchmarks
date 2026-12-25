@@ -114,7 +114,7 @@ class Evidence:
     publish_left_out: list[str] = field(default_factory=list)
     # Before the launch: the reference engines behind their newest release on main's pins
     # ("<engine> <newest>"), and whether a person said to run on the pins as they are.
-    engines_behind: list[str] = field(default_factory=list)
+    engines_behind: list[str] | None = field(default_factory=list)  # None: not known
     engines_ok: bool = False
 
 
@@ -214,11 +214,18 @@ def decide(e: Evidence, *, report_md: Path, sweeps_report: Path | None,
         if e.run_exists and e.run_round >= MAX_ROUNDS:
             return Action(PERSON, f"the launch of bngsim {v} has submitted nothing in "
                                   f"{e.run_round} rounds (RUN.json's events say why)")
+        if e.engines_behind is None and not e.engines_ok:
+            # Not known is not current: a lookup that failed must not let a release
+            # past a hold. The next tick looks again.
+            return Action(WAIT, "the reference engines could not be compared with their "
+                                "newest releases: looking again next tick")
         if e.engines_behind and not e.engines_ok:
             # A release is measured against the newest engines: bump them on main first.
+            where = (f"; then remove <home>/run-bngsim-{v} (made at the old pins, never "
+                     "launched) so go makes it again at main" if e.run_exists else "")
             return Action(PERSON, f"reference engines behind their newest release: "
                                   f"{', '.join(e.engines_behind)}. Bump them on main first "
-                                  f"(bngsim {v} then runs on them), or write "
+                                  f"(bngsim {v} then runs on them){where}; or write "
                                   f"<home>/autopilot-bngsim-{v}/{ENGINES_OK} to run on the "
                                   "pins as they are")
         what = ("launch the run and the sweeps" if e.pinned else
@@ -315,21 +322,24 @@ def _pr_body(number: int, local: Path) -> str:
     return local.read_text(encoding="utf-8") if local.is_file() else ""
 
 
-def engines_behind(repo: Path, remote: str, fetch=None) -> list[str]:
-    """The reference engines origin/main runs that are behind their newest release, as
-    ``check`` reports them (AMICI by its backports); a lookup that fails counts as not
-    behind, so a network hiccup never holds a release."""
-    ref = f"{remote}/main"
+def engines_behind(repo: Path, ref: str, fetch=None) -> list[str] | None:
+    """The reference engines ``ref`` pins that are behind their newest release, as
+    ``check`` reports them (AMICI by its backports); None when any lookup failed, since
+    an engine not looked up is not known to be current."""
     try:
         pins = rr.engine_pins(rr.git_show(repo, ref, "pixi.toml") or "",
                               rr.git_show(repo, ref, "pixi.lock") or "",
                               rr.git_show(repo, ref, "src/bench/fetch.py") or "",
                               rr.git_show(repo, ref, "src/bench/env.py") or "")
-        return [f"{r['engine']} {r.get('latest')}" for r in rr.engine_report(pins, fetch)
-                if r.get("behind")]
-    except Exception as exc:  # noqa: BLE001 - never hold a release on a failed lookup
+        rows = rr.engine_report(pins, fetch)
+    except Exception as exc:  # noqa: BLE001 - said, and treated as not known
         rr.say(f"the reference engines could not be compared: {exc}")
-        return []
+        return None
+    if any(r.get("error") for r in rows):
+        rr.say("the reference engines could not all be compared: "
+               + "; ".join(f"{r.get('engine')}: {r['error']}" for r in rows if r.get("error")))
+        return None
+    return [f"{r['engine']} {r.get('latest')}" for r in rows if r.get("behind")]
 
 
 def observe(args: argparse.Namespace, version: str, *, heavy: bool = True) -> Evidence:
@@ -357,7 +367,10 @@ def observe(args: argparse.Namespace, version: str, *, heavy: bool = True) -> Ev
             _newest_submission(m)
     if not e.launched:
         e.bump_pr = rr.find_pr(f"bump-bngsim-{version}", _head(home / f"bump-bngsim-{version}"))
-        e.engines_behind = engines_behind(repo, args.remote)
+        # The pins the launch would run on: a run worktree made but never launched is
+        # resumed at its own commit, so it is its pins that count; else main's.
+        ref = (_head(run_dir) if e.run_exists else None) or f"{args.remote}/main"
+        e.engines_behind = engines_behind(repo, ref)
         e.engines_ok = (home / f"autopilot-bngsim-{version}" / ENGINES_OK).exists()
     spath = rr.sweeps_path(args, version)
     if spath is not None:

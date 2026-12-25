@@ -280,7 +280,7 @@ def test_a_reference_engine_behind_holds_the_release_before_its_launch():
     assert decide(**LAUNCHED, engines_behind=["x 2"]).kind != ap.PERSON
 
 
-def test_an_engine_lookup_that_fails_holds_nothing(monkeypatch, tmp_path):
+def test_an_engine_lookup_that_fails_is_not_known(monkeypatch, tmp_path):
     rr = ap.rr  # the module the autopilot calls (another test may have loaded its own)
     monkeypatch.setattr(rr, "git_show", lambda *a: "")
 
@@ -288,8 +288,20 @@ def test_an_engine_lookup_that_fails_holds_nothing(monkeypatch, tmp_path):
         raise RuntimeError("rate limited")
     monkeypatch.setattr(rr, "engine_pins", lambda *a: {})
     monkeypatch.setattr(rr, "engine_report", boom)
-    assert ap.engines_behind(tmp_path, "origin") == []
-    monkeypatch.setattr(rr, "engine_report", lambda pins, fetch=None: [
-        {"engine": "BioNetGen (with NFsim)", "latest": "2.9.7", "behind": True},
-        {"engine": "libRoadRunner", "latest": "2.11.0", "behind": False}])
-    assert ap.engines_behind(tmp_path, "origin") == ["BioNetGen (with NFsim) 2.9.7"]
+    assert ap.engines_behind(tmp_path, "origin/main") is None
+    rows = [{"engine": "BioNetGen (with NFsim)", "latest": "2.9.7", "behind": True},
+            {"engine": "libRoadRunner", "latest": "2.11.0", "behind": False}]
+    monkeypatch.setattr(rr, "engine_report", lambda pins, fetch=None: rows)
+    assert ap.engines_behind(tmp_path, "origin/main") == ["BioNetGen (with NFsim) 2.9.7"]
+    # One engine not looked up: not known, so not current.
+    rows[1] = {**rows[1], "behind": False, "error": "PyPI timed out"}
+    assert ap.engines_behind(tmp_path, "origin/main") is None
+
+
+def test_engines_not_known_wait_rather_than_launch():
+    a = decide(engines_behind=None)
+    assert a.kind == ap.WAIT and "could not be compared" in a.text
+    assert decide(engines_behind=None, engines_ok=True).kind == ap.RUN
+    # A run made at the old pins and never launched: the hold says to remove it.
+    a = decide(engines_behind=["x 2"], run_exists=True)
+    assert a.kind == ap.PERSON and "remove <home>/run-bngsim-" in a.text

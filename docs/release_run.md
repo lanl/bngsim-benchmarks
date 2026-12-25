@@ -63,7 +63,10 @@ It stops for a person only for what a person must decide: a reference engine beh
 newest release before the launch (a release is measured against the newest engines, so
 bump the engine on main first, and the autopilot goes on at its next tick; or write
 `<home>/autopilot-bngsim-VERSION/ENGINES-OK` to run on the pins as they are; AMICI counts
-as behind only by `check`'s backport rule), a bump that is not clean, CI
+as behind only by `check`'s backport rule; an engine whose newest release cannot be looked
+up is not known to be current, so the tick waits and looks again; a run worktree made but
+never launched is judged by its own pins, since go resumes it at its commit), a bump that
+is not clean, CI
 that fails, a pull request closed by hand, a disagreement that stands in a core suite
 (`needs_human` in the run report), BNGsim wrong there otherwise, jobs still without a
 result after 4 rounds, a launch that keeps submitting nothing, a results pull request
