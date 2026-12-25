@@ -53,11 +53,24 @@ def test_a_done_autopilot_with_a_release_still_waiting_is_a_persons():
     assert a.kind == w.NOTE and a.key == "done 0.22.0"
 
 
-def test_nothing_waiting_is_quiet_and_engines_behind_are_mailed_once_per_set():
+def test_nothing_waiting_is_quiet_and_engines_behind_are_mailed_once_per_release():
     assert w.decide(look(rr.NOTHING_TO_DO, lines=["nothing to do: x"])).text == "nothing to do: x"
-    a = w.decide(look(rr.NOTHING_TO_DO, behind=["copasi", "antimony"]))
-    b = w.decide(look(rr.NOTHING_TO_DO, behind=["antimony", "copasi"]))
-    assert a.kind == w.NOTE and a.key == b.key == "engines antimony, copasi"
+    a = w.decide(look(rr.NOTHING_TO_DO, behind=["copasi 4.45", "antimony 3.1"]))
+    b = w.decide(look(rr.NOTHING_TO_DO, behind=["antimony 3.1", "copasi 4.45"]))
+    assert a.kind == w.NOTE and a.key == b.key == "engines antimony 3.1, copasi 4.45"
+    # The next release of the same engine is news again.
+    assert w.decide(look(rr.NOTHING_TO_DO, behind=["antimony 3.2", "copasi 4.45"])).key != a.key
+
+
+def test_one_release_at_a_time():
+    a = w.decide(w.Look(rr.RELEASE_WAITING, "0.23.0", [], [], w.NONE, other_autopilot="0.22.0"))
+    assert a.kind == w.QUIET and "0.22.0" in a.text
+
+
+def test_a_bump_or_run_made_by_hand_is_not_taken_over():
+    a = w.decide(w.Look(rr.RUN_WAITING, "0.22.0", [], [], w.NONE,
+                        by_hand="<home>/run-bngsim-0.22.0"))
+    assert a.kind == w.NOTE and "by hand" in a.text and a.key == "by hand 0.22.0"
 
 
 def test_a_check_that_cannot_tell_is_mailed_not_acted_on():
@@ -77,7 +90,7 @@ def _git_show(files):
 def _args(tmp_path, **kw):
     return argparse.Namespace(repo=str(tmp_path), remote="origin", home=str(tmp_path / "home"),
                               configs=None, mail_user="me@example.org", no_mail=False,
-                              dry_run=False, **kw)
+                              dry_run=False, no_fetch=False, **kw)
 
 
 @pytest.fixture
@@ -94,7 +107,32 @@ def main_at(monkeypatch):
         monkeypatch.setattr(rr, "git_show", _git_show(files))
         monkeypatch.setattr(rr, "engine_pins", lambda *a: {})
         monkeypatch.setattr(rr, "engine_report", lambda pins, fetch: [])
+    monkeypatch.setattr(w, "autopilots_ticking", lambda: [])
     return at
+
+
+def test_what_was_made_by_hand_is_told_from_what_an_autopilot_made(tmp_path):
+    args = _args(tmp_path)
+    home = tmp_path / "home"
+    assert w.made_by_hand(args, "0.22.0") is None
+    (home / "run-bngsim-0.22.0-r2").mkdir(parents=True)
+    assert w.made_by_hand(args, "0.22.0") == "<home>/run-bngsim-0.22.0-r2"
+    (home / "bump-bngsim-0.22.0").mkdir()
+    assert w.made_by_hand(args, "0.22.0") == "<home>/bump-bngsim-0.22.0"
+    (home / "autopilot-bngsim-0.22.0").mkdir()
+    (home / "autopilot-bngsim-0.22.0" / "log.jsonl").write_text("{}\n")
+    assert w.made_by_hand(args, "0.22.0") is None  # its autopilot's; restart it
+
+
+def test_the_look_sees_another_releases_autopilot(tmp_path, main_at, monkeypatch):
+    main_at("0.22.0", measured="0.21.0")
+    monkeypatch.setattr(ap, "queued_ticks", lambda v, **k: [])
+    monkeypatch.setattr(w, "autopilots_ticking", lambda: ["0.22.0"])
+    got = w.look(_args(tmp_path), releases=["0.22.0", "0.23.0"])
+    assert (got.version, got.other_autopilot) == ("0.23.0", "0.22.0")
+    monkeypatch.setattr(w, "autopilots_ticking", lambda: None)
+    got = w.look(_args(tmp_path), releases=["0.22.0", "0.23.0"])
+    assert got.other_autopilot and w.decide(got).kind == w.QUIET
 
 
 def test_the_look_finds_the_release_check_would_bump(tmp_path, main_at, monkeypatch):
@@ -147,10 +185,30 @@ def test_an_engine_lookup_that_fails_does_not_stop_the_look(tmp_path, main_at, m
 
 def test_no_network_is_an_error_look(tmp_path, monkeypatch):
     def fail(*a, **k):
-        raise rr.DriverError("fetch failed")
+        raise rr.DriverError("fetch failed:\nfatal: unable to access")
     monkeypatch.setattr(rr, "git", fail)
     got = w.look(_args(tmp_path), releases=["0.22.0"])
-    assert got.code == rr.ERROR and w.decide(got).kind == w.NOTE
+    a = w.decide(got)
+    assert got.code == rr.ERROR and a.kind == w.NOTE and "\n" not in a.line()
+
+
+def test_no_fetch_is_honoured(tmp_path, main_at, monkeypatch):
+    main_at("0.21.0", measured="0.21.0")
+    calls = []
+    monkeypatch.setattr(rr, "git", lambda *a, **k: calls.append(a) or "")
+    args = _args(tmp_path)
+    args.no_fetch = True
+    w.look(args, releases=["0.21.0"])
+    assert calls == []
+
+
+def test_an_error_is_mailed_again_once_a_look_has_succeeded_in_between(tmp_path, monkeypatch):
+    args = _args(tmp_path)
+    sd = w.state_dir(args)
+    (sd / "mailed.json").write_text(json.dumps({"error: x": "t", "engines a 1": "t"}))
+    monkeypatch.setattr(w, "look", lambda a: look(rr.NOTHING_TO_DO))
+    w.watch_tick(args)
+    assert json.loads((sd / "mailed.json").read_text()) == {"engines a 1": "t"}
 
 
 def test_a_start_runs_the_autopilot_with_the_watchs_own_settings_and_mails_once(
@@ -215,6 +273,12 @@ def test_the_watch_job_queues_its_successor_before_it_looks(tmp_path):
     assert lock < queue < tick
     assert "--mail-user me@example.org" in text and "export X=1" in text
     assert 'scancel "$next"' in text  # a STOP written during the look ends the chain
+    # A look that never got as far as reporting (no python, bad options) is mailed.
+    assert "rc=$?" in text and "[ $rc -gt 1 ] && notify" in text
+    assert text.index("rc=$?") > tick
+    # PATH is deduplicated after setup, so a chain that never ends does not grow it.
+    assert text.index("export X=1") < text.index("PATH=$(printf")
+    assert "--remote origin" in text
 
 
 def test_the_driver_offers_watch_and_watch_tick(capsys):
