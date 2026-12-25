@@ -1365,6 +1365,46 @@ def engine_lines(rows: list[dict[str, Any]]) -> list[str]:
 # --------------------------------------------------------------------------- #
 # check
 # --------------------------------------------------------------------------- #
+def bngsim_step(pin: str | None, skipped: dict[str, Any], found: list[str],
+                index_json: Callable[[], str | None]) -> tuple[int, str | None, list[str]]:
+    """What check says of bngsim, from main's pin, the releases skipped on purpose and
+    PyPI's final releases (``found``, oldest first): RELEASE_WAITING and the release to
+    bump; RUN_WAITING and the pinned release no published suite measured; or
+    NOTHING_TO_DO and no release. ``index_json`` reads main's published/index.json (only
+    when no release waits). The lines are what check prints."""
+    lines: list[str] = []
+    newer = [v for v in found if pin is None or release_key(v) > release_key(pin)]
+    waiting = [v for v in newer if v not in skipped]
+    for v in newer:
+        if v in skipped:
+            lines.append(f"bngsim {v} is skipped on purpose: {skipped[v]}")
+    if waiting:
+        target = waiting[-1]
+        lines.insert(0, f"bngsim {target} is on PyPI; main pins {pin}. Next: "
+                        f"`tools/release_run.py bump {target}` (docs/release_run.md)")
+        return RELEASE_WAITING, target, lines
+    index = index_json()
+    measured = published_versions(index)
+    partial, provisional = published_marks(index)
+    at_pin = sorted(s for s, v in measured.items() if v == pin)
+    if pin is not None and not at_pin:
+        lines.insert(0, f"main pins bngsim {pin}, but no published suite measured it. "
+                        f"Next: `tools/release_run.py launch {pin}` (docs/release_run.md)")
+        return RUN_WAITING, pin, lines
+    behind = sorted(s for s, v in measured.items() if v != pin)
+    lines.insert(0, f"nothing to do: main pins bngsim {pin}, the newest release on "
+                    f"PyPI ({found[-1]})" if pin == found[-1] else
+                 f"nothing to do: main pins bngsim {pin}; PyPI's newest is {found[-1]}")
+    if behind:
+        lines.append(f"not published at {pin}: {', '.join(behind)}")
+    if partial:
+        lines.append(f"partial (jobs pending; publish again when they finish): "
+                     f"{', '.join(partial)}")
+    for version, why in provisional.items():
+        lines.append(f"bngsim {version}'s results are provisional: {why}")
+    return NOTHING_TO_DO, None, lines
+
+
 def cmd_check(args: argparse.Namespace, releases=None, fetch=None) -> int:
     """Whether a bngsim release is waiting: on PyPI, newer than main's pin and not
     skipped on purpose (10); or pinned on main but in no published snapshot (11). Then
@@ -1398,38 +1438,9 @@ def cmd_check(args: argparse.Namespace, releases=None, fetch=None) -> int:
     if not found:
         print("release_run check: PyPI lists no final bngsim release", file=sys.stderr)
         return ERROR
-    newer = [v for v in found if pin is None or release_key(v) > release_key(pin)]
-    waiting = [v for v in newer if v not in skipped]
-    for v in newer:
-        if v in skipped:
-            lines.append(f"bngsim {v} is skipped on purpose: {skipped[v]}")
-    if waiting:
-        target = waiting[-1]
-        lines.insert(0, f"bngsim {target} is on PyPI; main pins {pin}. Next: "
-                        f"`tools/release_run.py bump {target}` (docs/release_run.md)")
-        code = RELEASE_WAITING
-    else:
-        index_json = git_show(repo, ref, "published/index.json")
-        measured = published_versions(index_json)
-        partial, provisional = published_marks(index_json)
-        at_pin = sorted(s for s, v in measured.items() if v == pin)
-        if pin is not None and not at_pin:
-            lines.insert(0, f"main pins bngsim {pin}, but no published suite measured it. "
-                            f"Next: `tools/release_run.py launch {pin}` (docs/release_run.md)")
-            code = RUN_WAITING
-        else:
-            behind = sorted(s for s, v in measured.items() if v != pin)
-            lines.insert(0, f"nothing to do: main pins bngsim {pin}, the newest release on "
-                            f"PyPI ({found[-1]})" if pin == found[-1] else
-                         f"nothing to do: main pins bngsim {pin}; PyPI's newest is {found[-1]}")
-            if behind:
-                lines.append(f"not published at {pin}: {', '.join(behind)}")
-            if partial:
-                lines.append(f"partial (jobs pending; publish again when they finish): "
-                             f"{', '.join(partial)}")
-            for version, why in provisional.items():
-                lines.append(f"bngsim {version}'s results are provisional: {why}")
-            code = NOTHING_TO_DO
+    code, _, found_lines = bngsim_step(pin, skipped, found,
+                                       lambda: git_show(repo, ref, "published/index.json"))
+    lines = found_lines + lines
     late = [r for r in engines if r["behind"]]
     if late:
         lines.append(f"reference engines behind their newest release: "
@@ -5194,13 +5205,16 @@ def main(argv: list[str] | None = None) -> int:
                         "(repeatable), as launch does")
     p.set_defaults(fn=cmd_estimate)
 
-    # The autopilot (tools/autopilot.py): next, tick and autopilot. It imports this
+    # The autopilot (tools/autopilot.py): next, tick and autopilot; and the watch
+    # (tools/watch.py) that starts it. Each imports this
     # module by name, so it must be this one (one SHELL, one DriverError).
     sys.modules.setdefault("release_run", sys.modules[__name__])
     sys.path.insert(0, str(Path(__file__).resolve().parent))
     import autopilot
+    import watch
 
     autopilot.add_parsers(sub, common)
+    watch.add_parsers(sub, common)
 
     args = ap.parse_args(argv)
     _ARGV[:] = sys.argv[1:] if argv is None else list(argv)
