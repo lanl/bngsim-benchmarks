@@ -140,7 +140,7 @@
   "text_encoding": "utf-8"
  },
  "job_id": "ode/endothelial_vegfr2_and_cd47_signaling_zhang2023/bngsim-vs-run_network-roadrunner-copasi-amici-bng3/auto/correctness",
- "key": "dda9c82f6e5d61dcf9ac015f64867a22b331d303caf5d6af773fd4cbda2a64bb",
+ "key": "e3178bfaf31b9bb97608556422890a8e41e5679cb0707d2f60ca006e76ca2e8f",
  "key_parts": {
   "environment": {
    "bionetgen": {
@@ -187,7 +187,7 @@
      "solver": "auto"
     },
     "source_sha256": "a12dc63cabbabc4929f7bf3844a696bc320f4b0bab39c2a82bad053c98f91a26",
-    "verdict": 4
+    "verdict": 5
    },
    "id": "ode/endothelial_vegfr2_and_cd47_signaling_zhang2023/bngsim-vs-run_network-roadrunner-copasi-amici-bng3/auto/correctness"
   }
@@ -311,17 +311,19 @@
    "species_check": {
     "floor": 1e-11,
     "n_fail": 0,
+    "n_judged": 312,
+    "n_species": 870,
     "passed": true,
     "tol": 0.01,
     "worst": {
      "allowed": 1e-11,
-     "err": 1.081617869952e-12,
-     "err_over_peak": 0.9509503398614562,
-     "index": 35,
-     "peak": 1.137407312047e-12,
-     "score": 0.10816178699520002,
-     "species": "vegfr1(c~s,dimer!1,l2,nrp1bd).vegfr2(CD47bd,Y1175~Y,c~s,dimer!1,l1)",
-     "t": 5.0
+     "err": 2.0993089253999471e-13,
+     "err_over_peak": 0.001809880941638106,
+     "index": 72,
+     "peak": 1.159915482341e-10,
+     "score": 0.020993089253999474,
+     "species": "NRP1(c~s,vegfabd!1).vegf(c~s,nrp1bd,r!2,r!3).vegfr1(c~s,dimer,l2!3,nrp1bd!1).vegfr2(CD47bd,Y1175~Y,c~s,dimer,l1!2)",
+     "t": 30.0
     }
    }
   }
@@ -335,6 +337,19 @@
  "peak_rss_bytes": 1614123008,
  "pinned_cpu": 16,
  "problem": "endothelial_vegfr2_and_cd47_signaling_zhang2023",
+ "rescored": [
+  {
+   "at": "2026-12-25T22:49:27+00:00",
+   "from_key": "dda9c82f6e5d61dcf9ac015f64867a22b331d303caf5d6af773fd4cbda2a64bb",
+   "from_outcome": "REFERENCE_FAILED",
+   "parity_core": {
+    "commit": "9396728b2e3627d69e3d81224da89728d740ee16",
+    "ref": "v0.21.0",
+    "upstream": "lanl/bngsim"
+   },
+   "verdict": 5
+  }
+ ],
  "schema": 1,
  "setting": "auto",
  "started": "2026-12-22T03:18:44.031277+00:00",
@@ -383,19 +398,21 @@
     "atol_factor": 10.0,
     "failing": [],
     "floor": 1e-11,
+    "floor_signal": 3.0,
     "n_at_floor": 576,
     "n_fail": 0,
+    "n_judged": 312,
     "n_species": 870,
     "passed": true,
     "tol": 0.01,
     "worst": {
      "allowed": 1e-11,
-     "err": 1.0374496860862795e-12,
-     "err_over_peak": 0.5612491793249859,
-     "index": 96,
-     "peak": 1.848465395235e-12,
-     "score": 0.10374496860862796,
-     "species": "NRP1(c~s,vegfabd!1).vegf(c~s,nrp1bd,r!2,r!3).vegfr1(c~s,dimer!4,l2!3,nrp1bd!1).vegfr2(CD47bd,Y1175~Y,c~s,dimer!4,l1!2)",
+     "err": 4.233420596310243e-13,
+     "err_over_peak": 0.0036497664362247525,
+     "index": 72,
+     "peak": 1.1599154823422649e-10,
+     "score": 0.04233420596310243,
+     "species": "NRP1(c~s,vegfabd!1).vegf(c~s,nrp1bd,r!2,r!3).vegfr1(c~s,dimer,l2!3,nrp1bd!1).vegfr2(CD47bd,Y1175~Y,c~s,dimer,l1!2)",
      "t": 40.0
     }
    },
@@ -428,8 +445,10 @@
     "atol_factor": 10.0,
     "failing": [],
     "floor": 1e-11,
+    "floor_signal": 3.0,
     "n_at_floor": 576,
     "n_fail": 0,
+    "n_judged": 312,
     "n_species": 870,
     "passed": true,
     "tol": 0.01,
@@ -473,8 +492,10 @@
     "atol_factor": 10.0,
     "failing": [],
     "floor": 1e-11,
+    "floor_signal": 3.0,
     "n_at_floor": 576,
     "n_fail": 0,
+    "n_judged": 312,
     "n_species": 870,
     "passed": true,
     "tol": 0.01,
@@ -518,8 +539,10 @@
     "atol_factor": 10.0,
     "failing": [],
     "floor": 1e-11,
+    "floor_signal": 3.0,
     "n_at_floor": 576,
     "n_fail": 0,
+    "n_judged": 312,
     "n_species": 870,
     "passed": true,
     "tol": 0.01,
