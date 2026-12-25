@@ -275,8 +275,12 @@ def _p_value(v: dict[str, Any]) -> float | None:
 def _species_summary(check: dict[str, Any] | None) -> dict[str, Any] | None:
     if not check:
         return None
+    # ``n_judged`` travels with ``worst`` so a reader can reconcile a pass against the cell
+    # it reports: species under ``ode.SPECIES_FLOOR_SIGNAL`` floors are not judged when
+    # another species clears them (when none does, every species is), so ``worst`` is
+    # always a judged species.
     return {k: check.get(k) for k in ("passed", "n_fail", "n_species", "n_at_floor", "tol",
-                                      "floor", "failing", "worst")}
+                                      "floor", "floor_signal", "n_judged", "failing", "worst")}
 
 
 def _engine_free_summary(check: dict[str, Any] | None) -> dict[str, Any] | None:

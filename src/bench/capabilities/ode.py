@@ -36,7 +36,9 @@ The correctness job records a verdict of BNGsim against *each* reference and
 passes only when BNGsim agrees with every one -- a genuine cross-engine check. A
 reference agrees only when bngsim's own deterministic verdict (``parity_core.differ``,
 vendored unmodified) passes AND a per-species check does, which judges every compared
-species against its own peak, with a floor tied to the protocol's atol (see
+species with signal against its own peak, with a floor tied to the protocol's atol and
+no verdict on a species whose whole range sits at that floor -- unless no species clears
+it, when every species is judged, and a non-finite value is always judged (see
 ``species_check`` and the constants beside ``VERDICT_VERSION``). The job stores the
 trajectories it compared, so a verdict change is re-scored (``rescore``) rather than
 re-simulated. The timing job
@@ -430,9 +432,12 @@ def _copasi_check_steps(dm, proto: dict[str, Any]) -> None:
 # never judged: of the ode-sbml suite it judged 1 of Nishio 2008's 59 compared
 # species and 16 of Smith 2013's 105, and passed AMICI on Smith although AMICI never
 # gave the first of its two insulin doses. The per-species check judges every species
-# on its own scale: its worst disagreement over the run against the larger of
-# SPECIES_TOL of its own peak (over both engines) and SPECIES_ATOL_FACTOR times the
-# protocol's atol.
+# with signal on its own scale: its worst disagreement over the run against the larger
+# of SPECIES_TOL of its own peak (over both engines) and SPECIES_ATOL_FACTOR times the
+# protocol's atol. A species whose peak does not clear SPECIES_FLOOR_SIGNAL floors has
+# no signal to judge and is left out (``n_judged``) when another species clears it;
+# when none does, every species is judged. A non-finite value is judged whatever its
+# peak, since it has no magnitude to be at the floor with.
 #
 # Calibrated on the ode-net and ode-sbml suites (docs/DESIGN.md §6.4):
 # - SPECIES_TOL = 1e-2, the vendored movement gate's own ceiling, now on every
@@ -462,12 +467,33 @@ def _copasi_check_steps(dm, proto: dict[str, Any]) -> None:
 #    capabilities. Any other disagreement is still DIFF.
 # 4: outcome rule 3 -- a budget running out is TIMEOUT wherever the budget is, and a
 #    state BNGsim declines is UNSUPPORTED (``_common.OUTCOME_RULE``).
-VERDICT_VERSION = 4
+# 5: a species with no signal above the floor is not judged (``SPECIES_FLOOR_SIGNAL``).
+VERDICT_VERSION = 5
 # How many other references must agree with BNGsim and disagree with a reference for
 # its disagreement to be refuted: two independent engines against one.
 REFUTE_MIN = 2
 SPECIES_TOL = 1e-2
 SPECIES_ATOL_FACTOR = 10.0
+# - SPECIES_FLOOR_SIGNAL = 3. A species whose largest value over the whole run is within a
+#   few multiples of the floor has no signal above the magnitude the floor declares
+#   untrustworthy: one engine holding zero where the other holds noise is then a
+#   full-amplitude error, and the check fails a species it has itself classified as sitting
+#   at the floor. Such a species is not judged. Calibrated over the 5,283 comparisons of the
+#   0.21.0 run that carry this check: of the 98 that fail, 96 do so on a species above ten
+#   floors and 94 above a hundred. 109 comparisons have their worst species inside ten
+#   floors; 107 of them pass already and the 2 that fail are the artifact (biomd0000000480's
+#   s6 at 0.98 floors, err 1.662e-11 against a peak of 1.663e-11, where the vendored verdict
+#   passes; and biomd0000000608's x_52 at 2.02), so the rule costs no detection we make
+#   today. The nearest real failure is biomd0000000951's VIIIa at 49.6 floors, a 16x margin
+#   (bench #293).
+# When no species clears the floor every species is judged, and a comparison in which
+# neither engine returned a number does not pass: review of #293 found that the floor
+# alone let a model whose every species sits at it pass vacuously (and that judging only
+# its largest species let a full-amplitude error on a smaller one through). Both guards
+# live in species_check rather than in a second threshold -- a relative one (1e-3 of the
+# model's largest species, say) stops skipping anything at all once that largest species
+# is under about 3000 floors, which is common.
+SPECIES_FLOOR_SIGNAL = 3.0
 
 
 def protocol(problem: Problem) -> dict[str, Any]:
@@ -2734,11 +2760,21 @@ def species_check(a: np.ndarray, b: np.ndarray, atol: float, *,
     peak, floor)``, where ``peak`` is its largest magnitude over time on either
     side (so an engine that moves a species the other holds at zero is judged
     against what it moved it to) and ``floor = atol_factor * atol``. A
-    non-finite value against a finite one always fails. Reports the worst species
-    by ``err / allowed`` (its name, error, peak, the floor, and the time of its
-    worst cell), how many species fail and which, and how many sit at the floor
-    (their peak is so small that the floor, not their peak, sets what they may
-    be off by)."""
+    non-finite value against a finite one always fails.
+
+    A species whose ``peak`` is within ``SPECIES_FLOOR_SIGNAL`` floors is **not judged**
+    when another species clears that: its whole range sits at the magnitude the floor
+    declares untrustworthy, so one engine holding zero where the other holds noise would
+    otherwise read as a full-amplitude error. When no species clears it, every species is
+    judged, so that a model the protocol does not resolve cannot pass for want of anything
+    to judge. A non-finite value is judged regardless: it has no magnitude to be at the
+    floor with. A comparison in which neither engine returned a number anywhere does not
+    pass at all (``reason``).
+
+    Reports the worst judged species by ``err / allowed`` (its name, error, peak, the
+    floor, and the time of its worst cell), how many species fail and which, how many sit
+    at the floor (their peak is so small that the floor, not their peak, sets what they may
+    be off by) and how many were judged at all."""
     a = np.asarray(a, dtype=float)
     b = np.asarray(b, dtype=float)
     if a.shape != b.shape:
@@ -2759,8 +2795,30 @@ def species_check(a: np.ndarray, b: np.ndarray, atol: float, *,
     with np.errstate(divide="ignore", invalid="ignore"):
         score = np.where(err > 0, err / np.where(allowed > 0, allowed, np.inf), 0.0)
     score = np.where(np.isnan(score), np.inf, score)
-    fails = score > 1.0
-    j = int(np.argmax(score))
+    # A species with no signal above the floor is not judged (``SPECIES_FLOOR_SIGNAL``):
+    # there is nothing there to compare, and the worst cell is taken among the species that
+    # are judged, so it names one the check actually decided. A non-finite value is judged
+    # whatever its peak -- ``peak`` is built from the finite values alone, so a species the
+    # reference reports as nan contributes nothing to its own peak and would otherwise look
+    # negligible; it has no magnitude to be at the floor with, and the rule above is that it
+    # always fails.
+    signal = peak > SPECIES_FLOOR_SIGNAL * floor
+    # When no species clears the floor, every species is judged, as before the floor had a
+    # signal threshold. A model whose every species sits at the floor is one whose protocol
+    # does not resolve it, not one where the engines agree, so "nothing cleared the floor"
+    # must never be the reason a disagreement passes. (Judging only its largest species
+    # would let a full-amplitude error on a smaller one through.) Otherwise the floor is
+    # absolute: beyond whether any species clears it, which are skipped does not depend on
+    # how large the others are, which a relative floor does not give (one of 1e-3 of the
+    # model's largest species silently stops skipping anything once that species is under
+    # about 3000 floors).
+    judged = (signal if signal.any() else np.ones_like(signal)) | ~np.isfinite(err)
+    # Two engines that both returned no number at all have not agreed: nan against nan is a
+    # zero difference and contributes no peak, so without this the comparison would pass on
+    # an empty judgment (as ``sens.Comparison.passed`` guards with ``judged.any()``).
+    comparable = bool(np.isfinite(a).any() or np.isfinite(b).any())
+    fails = (score > 1.0) & judged
+    j = int(np.argmax(np.where(judged, score, -np.inf)) if judged.any() else np.argmax(score))
     names = list(species) if species is not None else [f"#{k}" for k in range(a.shape[1])]
 
     def name(k: int) -> str:
@@ -2774,9 +2832,14 @@ def species_check(a: np.ndarray, b: np.ndarray, atol: float, *,
     if times is not None and len(times) == a.shape[0]:
         worst["t"] = float(np.asarray(times)[int(np.argmax(diff[:, j]))])
     failing = [name(int(k)) for k in np.argsort(-score) if fails[k]]
-    return {**out, "passed": not bool(fails.any()), "n_fail": int(fails.sum()),
-            "failing": failing[:10], "n_at_floor": int(np.sum(tol * peak < floor)),
-            "worst": worst}
+    result = {**out, "passed": comparable and not bool(fails.any()),
+              "n_fail": int(fails.sum()), "failing": failing[:10],
+              "n_at_floor": int(np.sum(tol * peak < floor)),
+              "floor_signal": float(SPECIES_FLOOR_SIGNAL),
+              "n_judged": int(judged.sum()), "worst": worst}
+    if not comparable:
+        result["reason"] = "neither engine returned a number for any species"
+    return result
 
 
 def sparse_check(net: Path, proto: dict[str, Any], workdir: Path, dense: np.ndarray,
@@ -3016,7 +3079,8 @@ def refute(verdicts: dict[str, Any], refs: dict[str, np.ndarray], configs: dict[
 def _check_summary(check: dict[str, Any]) -> dict[str, Any]:
     """A per-species check as an informational field beside a decision it does
     not take part in (the faithfulness and sparse checks)."""
-    return {k: check.get(k) for k in ("passed", "n_fail", "floor", "tol", "worst")}
+    return {k: check.get(k) for k in ("passed", "n_fail", "floor", "tol", "n_judged",
+                                      "n_species", "worst")}
 
 
 def _sparse_species_check(sparse: np.ndarray, dense: np.ndarray, proto: dict[str, Any],

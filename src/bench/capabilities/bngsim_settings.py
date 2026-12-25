@@ -430,7 +430,8 @@ class _Judge:
         sc = v.get("species_check") or {}
         return {"passed": bool(v.get("passed")), "vendored_passed": v.get("vendored_passed"),
                 "max_err_over_peak": v.get("max_err_over_peak"), "worst": sc.get("worst"),
-                "n_fail": sc.get("n_fail")}
+                "n_fail": sc.get("n_fail"), "n_judged": sc.get("n_judged"),
+                "n_species": sc.get("n_species")}
 
 
 def _nothing_to_compare(exc: BaseException, msg: str) -> bool:

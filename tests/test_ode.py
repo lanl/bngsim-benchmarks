@@ -327,6 +327,136 @@ def test_error_where_a_species_has_decayed_is_judged_against_its_peak():
     assert ode._verdict(small, _decay(), atol=1e-8)["passed"] is True
 
 
+def test_a_species_with_no_signal_above_the_floor_is_not_judged():
+    # bench #293: the species' whole range is at the floor, so one engine holding zero
+    # where the other holds noise is not a disagreement. biomd0000000480's s6 to scale:
+    # err 1.662e-11 against a peak of 1.663e-11 and a floor of 1e-11.
+    atol = 1e-12
+    floor = atol * ode.SPECIES_ATOL_FACTOR
+    a, b = _decay(), _decay()
+    a[:, 1] = 0.0
+    b[:, 1] = 1.663 * floor                     # 1.66 floors: under SPECIES_FLOOR_SIGNAL
+    check = ode.species_check(a, b, atol)
+    assert check["passed"] is True
+    assert check["n_fail"] == 0
+    assert check["n_judged"] == 1               # the decaying species, not this one
+    assert check["n_species"] == 2
+    # The worst cell names a species the check actually decided, not the skipped one.
+    assert check["worst"]["species"] == "#0"
+
+
+def test_a_model_whose_every_species_is_at_the_floor_does_not_pass_vacuously():
+    # Found in review of bench #293: with the floor as the only rule, two engines differing
+    # by the full amplitude of *every* species judged nothing and so "passed". Such a model
+    # is one whose protocol does not resolve it; when no species clears the floor, every
+    # species is judged.
+    atol = 1e-12
+    a, b = np.zeros((5, 2)), np.full((5, 2), 2e-11)
+    check = ode.species_check(a, b, atol)
+    assert check["passed"] is False
+    assert check["n_judged"] == 2
+
+
+def test_a_model_at_the_floor_is_judged_on_every_species_not_only_its_largest():
+    # Review round 4 of bench #293: judging only the largest species of a model that nothing
+    # lifts off the floor passed a full-amplitude disagreement on a smaller one (species 1,
+    # zero against 2.4 floors, beside an agreeing species at 2.5 floors).
+    atol = 1e-12
+    floor = atol * ode.SPECIES_ATOL_FACTOR
+    a, b = np.zeros((5, 2)), np.zeros((5, 2))
+    a[:, 0] = b[:, 0] = 2.5 * floor
+    b[:, 1] = 2.4 * floor
+    check = ode.species_check(a, b, atol)
+    assert check["passed"] is False
+    assert check["n_judged"] == 2 and check["failing"] == ["#1"]
+
+
+def test_the_signal_cut_is_strictly_above_three_floors():
+    # Beside a species with signal, one whose peak is exactly SPECIES_FLOOR_SIGNAL floors is
+    # not judged; one just past it is.
+    atol = 1e-12
+    floor = atol * ode.SPECIES_ATOL_FACTOR
+    assert ode.SPECIES_FLOOR_SIGNAL == 3.0
+    for level, judged in ((ode.SPECIES_FLOOR_SIGNAL, 1), (1.01 * ode.SPECIES_FLOOR_SIGNAL, 2)):
+        a, b = np.zeros((5, 2)), np.zeros((5, 2))
+        a[:, 0] = b[:, 0] = 100 * floor
+        b[:, 1] = level * floor
+        check = ode.species_check(a, b, atol)
+        assert check["n_judged"] == judged, level
+        assert check["passed"] is (judged == 1), level
+
+
+def test_the_artifact_is_skipped_beside_any_species_with_signal():
+    # A relative second axis was tried and failed here: 1e-3 of the model's largest species
+    # stops excluding anything once that species is under ~3000 floors, so the artifact came
+    # back on any model without three decades of range. The floor must stay absolute: the
+    # artifact is skipped however little its neighbour clears the floor by.
+    atol = 1e-12
+    floor = atol * ode.SPECIES_ATOL_FACTOR
+    for model_max in (1e6, 1e3, 1e2, 1e1, 3.01):
+        a, b = np.zeros((5, 2)), np.zeros((5, 2))
+        a[:, 0] = b[:, 0] = model_max * floor      # a real species, both engines agree
+        b[:, 1] = 1.663 * floor                    # the artifact: 1.66 floors, zero vs noise
+        check = ode.species_check(a, b, atol)
+        assert check["passed"] is True, model_max
+        assert check["n_judged"] == 1, model_max
+
+
+def test_two_engines_that_both_returned_no_number_have_not_agreed():
+    # nan against nan is a zero difference and contributes no peak, so without a guard the
+    # comparison passes on an empty judgment. Found in review of bench #293.
+    nan = np.full((5, 2), np.nan)
+    check = ode.species_check(nan, nan.copy(), 1e-9)
+    assert check["passed"] is False
+    assert check["n_judged"] == 2              # nothing clears the floor, so all are judged
+    assert "number" in check["reason"]
+    # but two engines that both hold every species at zero HAVE agreed
+    zero = ode.species_check(np.zeros((5, 2)), np.zeros((5, 2)), 1e-9)
+    assert zero["passed"] is True
+
+
+def test_a_species_far_above_the_floor_is_judged_however_small_beside_its_neighbours():
+    # The floor is absolute: 1e-6 against an atol of 1e-12 is 1e5 floors and is judged, even
+    # though it is 1e-18 of the model's largest species.
+    atol = 1e-12
+    a, b = np.zeros((5, 2)), np.zeros((5, 2))
+    a[:, 0] = b[:, 0] = 1e12
+    b[:, 1] = 1e-6
+    check = ode.species_check(a, b, atol)
+    assert check["passed"] is False
+    assert check["n_judged"] == 2
+
+
+def test_a_non_finite_value_is_judged_whatever_its_peak():
+    # The floor-signal rule must not swallow the rule above it: `peak` is built from the
+    # finite values alone, so a species the reference reports as nan contributes nothing to
+    # its own peak and would be skipped as "at the floor". It has no magnitude to be at the
+    # floor with. Found in review of bench #293.
+    atol = 1e-12
+    for bad in (np.nan, np.inf):
+        a, b = _decay(), _decay()
+        a[:, 1] = 0.0
+        b[:, 1] = bad
+        check = ode.species_check(a, b, atol)
+        assert check["passed"] is False, bad
+        assert check["n_fail"] == 1, bad
+        assert check["worst"]["species"] == "#1", bad
+
+
+def test_a_species_just_above_the_floor_is_still_judged():
+    # The rule must not swallow a species with real signal: the nearest real failure in
+    # the 0.21.0 run sits at 49.6 floors, so an order of magnitude above the cut must fail.
+    atol = 1e-12
+    floor = atol * ode.SPECIES_ATOL_FACTOR
+    a, b = _decay(), _decay()
+    a[:, 1] = 0.0
+    b[:, 1] = 50.0 * floor
+    check = ode.species_check(a, b, atol)
+    assert check["passed"] is False
+    assert check["n_fail"] == 1
+    assert check["n_judged"] == 2
+
+
 def test_extra_trailing_row_is_ignored_not_misaligned():
     longer = np.vstack([_decay(), _decay()[-1:]])
     v = ode._verdict(longer, _decay(), atol=1e-8)
@@ -1334,7 +1464,7 @@ def test_a_verdict_scored_before_refutation_is_rescored_to_reference_failed(monk
            "verdicts": {n: {k: x for k, x in v.items() if k not in ("refuted_by", "vs_refuters")}
                         for n, v in rec["verdicts"].items()}}
     assert _rescored(old)["outcome"] == "REFERENCE_FAILED"
-    assert ode.VERDICT_VERSION == 4
+    assert ode.VERDICT_VERSION == 5
 
 
 def test_correctness_records_a_reference_timeout_and_scores_the_rest(monkeypatch, tmp_path):

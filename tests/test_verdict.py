@@ -65,6 +65,8 @@ def test_round_off_on_a_species_one_engine_holds_at_zero_cannot_fail():
 
 
 def test_the_floor_is_a_multiple_of_atol():
+    # A lone species at the floor is still judged: when no species clears
+    # SPECIES_FLOOR_SIGNAL floors, every species is (bench #293).
     atol = 1e-9
     floor = ode.SPECIES_ATOL_FACTOR * atol
     ref = np.zeros((5, 1))
@@ -72,6 +74,7 @@ def test_the_floor_is_a_multiple_of_atol():
     c = ode.species_check(ref + 1.01 * floor, ref, atol)
     assert c["passed"] is False and c["floor"] == pytest.approx(floor)
     assert c["worst"]["allowed"] == pytest.approx(floor)
+    assert c["n_judged"] == 1
 
 
 def test_the_tolerance_is_a_fraction_of_each_species_own_peak():

@@ -205,4 +205,4 @@ def test_every_capability_that_scores_an_error_carries_the_outcome_rule():
     for mod in (ssa, nf, psa, sens, sens_sbml, sens_shard, steady):
         assert mod.VERDICT["outcome_rule"] == _common.OUTCOME_RULE, mod.CAPABILITY
     assert (_common.OUTCOME_RULE, ode.VERDICT_VERSION, sweeps.SWEEP_HARNESS_VERSION) \
-        == (3, 4, "2")
+        == (3, 5, "2")
