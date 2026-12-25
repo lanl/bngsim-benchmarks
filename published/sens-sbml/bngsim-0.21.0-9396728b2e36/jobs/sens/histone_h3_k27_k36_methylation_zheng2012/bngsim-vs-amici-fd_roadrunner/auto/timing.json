@@ -61,9 +61,9 @@
    }
   },
   "harness_source": {
-   "commit": "de8bcaa9fd09ebe2bdbdd99d6e9ddd8def9fbfd7",
+   "commit": "21612bb242549784aa8aaf66872357f0074a485e",
    "dirty": false,
-   "source_sha256": "e957e1a9dc18aa91f32999d56ed49372b09cbe61747bf6ced1d0c1b5db1a18de"
+   "source_sha256": "72b986df4926391bc9df99c1ed36c1fbc32a23d034c61978c1a6909358ea63e6"
   },
   "host": {
    "boost": null,
@@ -122,8 +122,8 @@
      "modules": 31
     },
     "scipy": {
-     "compiled": 988,
-     "modules": 988
+     "compiled": 905,
+     "modules": 905
     },
     "sympy": {
      "compiled": 1532,
@@ -136,10 +136,13 @@
   "roadrunner": {
    "version": "2.12.0"
   },
+  "scipy": {
+   "version": "2.0.0rc1"
+  },
   "text_encoding": "utf-8"
  },
  "job_id": "sens/histone_h3_k27_k36_methylation_zheng2012/bngsim-vs-amici-fd_roadrunner/auto/timing",
- "key": "3dbe22ee651f5b28f29b08680d8fa7bf65a29057318b4d2b2cde3daf9fed46cb",
+ "key": "b1066988681a5f8ea6ab3d056770a6d333e616e0363be21674e3c00f0dd8de96",
  "key_parts": {
   "environment": {
    "bionetgen": {
@@ -171,7 +174,7 @@
   },
   "job": {
    "definition": {
-    "harness": "sens/bngsim-vs-amici-fd_roadrunner/3",
+    "harness": "sens/bngsim-vs-amici-fd_roadrunner/4",
     "input": {
      "format": "sbml",
      "harness": "2"
@@ -272,13 +275,13 @@
  "measurements": {
   "bngsim": {
    "analytic_sensitivity_rhs": true,
-   "atol": "ExactAtol (scalar, held exactly)",
+   "atol": "float (per-species ceiling)",
    "codegen_backend": "cc",
-   "codegen_seconds": 2.0128068360500038,
+   "codegen_seconds": 2.070972650020849,
    "input": "sbml (Model.from_sbml)",
    "jacobian": "analytical",
    "linear_solver": "dense",
-   "load_seconds": 0.10251709498697892,
+   "load_seconds": 0.102044440980535,
    "preequilibration": [
     {
      "condition": "preequilibration:simCondition",
@@ -295,16 +298,16 @@
     "linear_solver": 0,
     "n_dense_blas_factorizations": 0,
     "n_err_test_fails": 1,
-    "n_jac_evals": 30,
+    "n_jac_evals": 33,
     "n_jac_formations": 5,
     "n_jac_rhs_evals": 0,
     "n_nonlin_conv_fails": 0,
-    "n_nonlin_iters": 272,
-    "n_rhs_evals": 530,
+    "n_nonlin_iters": 303,
+    "n_rhs_evals": 585,
     "n_roundoff_steps": 0,
-    "n_sens_err_test_fails": 0,
+    "n_sens_err_test_fails": 3,
     "n_sens_nonlin_conv_fails": 0,
-    "n_steps": 255,
+    "n_steps": 276,
     "solves": 1,
     "steady_state_reached": 0
    },
@@ -312,30 +315,30 @@
     "linear_solver": 0,
     "n_dense_blas_factorizations": 0,
     "n_err_test_fails": 0,
-    "n_jac_evals": 75,
-    "n_jac_formations": 10,
+    "n_jac_evals": 79,
+    "n_jac_formations": 9,
     "n_jac_rhs_evals": 0,
     "n_nonlin_conv_fails": 0,
-    "n_nonlin_iters": 540,
-    "n_rhs_evals": 1078,
+    "n_nonlin_iters": 514,
+    "n_rhs_evals": 1026,
     "n_roundoff_steps": 0,
-    "n_sens_err_test_fails": 8,
+    "n_sens_err_test_fails": 14,
     "n_sens_nonlin_conv_fails": 0,
-    "n_steps": 529,
+    "n_steps": 497,
     "solves": 1,
     "steady_state_reached": 1
    }
   },
-  "bngsim_cold_seconds": 2.267913577030413,
+  "bngsim_cold_seconds": 2.4153254230041057,
   "configurations": {
    "bngsim_ode": {
-    "atol": "ExactAtol (scalar, held exactly)",
+    "atol": "float (per-species ceiling)",
     "codegen_backend": "cc",
-    "codegen_seconds": 0.3483929789508693,
+    "codegen_seconds": 0.35140619199955836,
     "input": "sbml (Model.from_sbml)",
     "jacobian": "analytical",
     "linear_solver": "dense",
-    "load_seconds": 0.08496472198748961,
+    "load_seconds": 0.0852971319691278,
     "preequilibration": [
      {
       "condition": "preequilibration:simCondition",
@@ -347,47 +350,47 @@
     "solver_stats": {
      "linear_solver": 0,
      "n_dense_blas_factorizations": 0,
-     "n_err_test_fails": 6,
-     "n_jac_evals": 35,
+     "n_err_test_fails": 3,
+     "n_jac_evals": 32,
      "n_jac_formations": 5,
      "n_jac_rhs_evals": 0,
      "n_nonlin_conv_fails": 0,
-     "n_nonlin_iters": 278,
-     "n_rhs_evals": 281,
+     "n_nonlin_iters": 275,
+     "n_rhs_evals": 278,
      "n_roundoff_steps": 0,
      "n_sens_err_test_fails": 0,
      "n_sens_nonlin_conv_fails": 0,
-     "n_steps": 229,
+     "n_steps": 238,
      "solves": 1,
      "steady_state_reached": 0
     },
     "steady_solver_stats": {
      "linear_solver": 0,
      "n_dense_blas_factorizations": 0,
-     "n_err_test_fails": 8,
-     "n_jac_evals": 58,
-     "n_jac_formations": 6,
+     "n_err_test_fails": 4,
+     "n_jac_evals": 52,
+     "n_jac_formations": 7,
      "n_jac_rhs_evals": 0,
      "n_nonlin_conv_fails": 0,
-     "n_nonlin_iters": 402,
-     "n_rhs_evals": 405,
+     "n_nonlin_iters": 403,
+     "n_rhs_evals": 406,
      "n_roundoff_steps": 0,
      "n_sens_err_test_fails": 0,
      "n_sens_nonlin_conv_fails": 0,
-     "n_steps": 342,
+     "n_steps": 349,
      "solves": 1,
      "steady_state_reached": 1
     }
    },
    "bngsim_simultaneous": {
     "analytic_sensitivity_rhs": true,
-    "atol": "ExactAtol (scalar, held exactly)",
+    "atol": "float (per-species ceiling)",
     "codegen_backend": "cc",
-    "codegen_seconds": 0.010793462977744639,
+    "codegen_seconds": 0.010719078010879457,
     "input": "sbml (Model.from_sbml)",
     "jacobian": "analytical",
     "linear_solver": "dense",
-    "load_seconds": 0.08856485801516101,
+    "load_seconds": 0.0885462180012837,
     "preequilibration": [
      {
       "condition": "preequilibration:simCondition",
@@ -403,34 +406,34 @@
     "solver_stats": {
      "linear_solver": 0,
      "n_dense_blas_factorizations": 0,
-     "n_err_test_fails": 5,
-     "n_jac_evals": 34,
+     "n_err_test_fails": 2,
+     "n_jac_evals": 32,
      "n_jac_formations": 5,
      "n_jac_rhs_evals": 0,
      "n_nonlin_conv_fails": 0,
-     "n_nonlin_iters": 314,
-     "n_rhs_evals": 317,
+     "n_nonlin_iters": 327,
+     "n_rhs_evals": 330,
      "n_roundoff_steps": 0,
      "n_sens_err_test_fails": 0,
      "n_sens_nonlin_conv_fails": 0,
-     "n_steps": 265,
+     "n_steps": 289,
      "solves": 1,
      "steady_state_reached": 0
     },
     "steady_solver_stats": {
      "linear_solver": 0,
      "n_dense_blas_factorizations": 0,
-     "n_err_test_fails": 7,
-     "n_jac_evals": 66,
-     "n_jac_formations": 9,
+     "n_err_test_fails": 13,
+     "n_jac_evals": 77,
+     "n_jac_formations": 10,
      "n_jac_rhs_evals": 0,
      "n_nonlin_conv_fails": 0,
-     "n_nonlin_iters": 565,
-     "n_rhs_evals": 566,
+     "n_nonlin_iters": 620,
+     "n_rhs_evals": 621,
      "n_roundoff_steps": 0,
      "n_sens_err_test_fails": 0,
      "n_sens_nonlin_conv_fails": 0,
-     "n_steps": 496,
+     "n_steps": 527,
      "solves": 1,
      "steady_state_reached": 1
     }
@@ -446,44 +449,44 @@
   },
   "fd_baselines": {
    "bngsim_ode": {
-    "central_seconds": 0.15834289428312331,
-    "forward_seconds": 0.08093081263359636,
+    "central_seconds": 0.18558526353444904,
+    "forward_seconds": 0.09485469025094062,
     "parameters": 45
    },
    "roadrunner": {
-    "central_seconds": 0.1569170251605101,
-    "forward_seconds": 0.08020203508203849,
+    "central_seconds": 0.17036446603015065,
+    "forward_seconds": 0.08707517152652144,
     "parameters": 45
    }
   },
   "first_solve": {
    "amici": {
-    "seconds": 0.17061574599938467,
+    "seconds": 0.1767934579984285,
     "source": "after build",
     "warmup_round": false
    },
    "amici_adjoint": {
-    "seconds": 0.14117576699936762,
+    "seconds": 0.14746578404447064,
     "source": "after build",
     "warmup_round": false
    },
    "bngsim": {
-    "seconds": 0.15247250604443252,
+    "seconds": 0.24212504201568663,
     "source": "after build",
     "warmup_round": false
    },
    "bngsim_ode": {
-    "seconds": 0.0044818969909101725,
+    "seconds": 0.0049039339646697044,
     "source": "after build",
     "warmup_round": false
    },
    "bngsim_simultaneous": {
-    "seconds": 0.1298478189855814,
+    "seconds": 0.1330938310129568,
     "source": "after build",
     "warmup_round": false
    },
    "roadrunner": {
-    "seconds": 0.0021036519901826978,
+    "seconds": 0.0021319439983926713,
     "source": "after build",
     "warmup_round": false
    }
@@ -616,12 +619,12 @@
        "cpu_model": "Intel(R) Xeon(R) CPU E5-2695 v4 @ 2.10GHz"
       }
      },
-     "harness_seconds": 0.5654517409857363,
+     "harness_seconds": 0.5509185850387439,
      "key": "d4877e59aad60a2343cb09fea1d3a60b",
-     "key_seconds": 0.5654517409857363
+     "key_seconds": 0.5509185850387439
     },
     "codegen_cache_hit": false,
-    "codegen_seconds": 29.695505401003174,
+    "codegen_seconds": 30.81563351600198,
     "codegen_seconds_source": "measured",
     "importer": "amici.importers.petab.v1 (petab 0.11.0)",
     "integrator": "CVODES BDF, forward sensitivities",
@@ -631,7 +634,7 @@
      "max_steps": 100000,
      "nonlinear_solver_iteration": "newton"
     },
-    "load_seconds": 0.23032913799397647,
+    "load_seconds": 0.2325078200083226,
     "not_differentiated": {},
     "sensitivities": "on the PEtab parameter scale, put back on a linear one",
     "solver_stats": {
@@ -685,7 +688,7 @@
      "stiff": true,
      "variable_step_size": false
     },
-    "load_seconds": 0.13220898597501218,
+    "load_seconds": 0.11477433401159942,
     "output": "SBML semantics (amount if hasOnlySubstanceUnits, else concentration)",
     "preeq_max_scaled_rate": 1.8480003896466234e-13,
     "version": "2.12.0"
@@ -695,164 +698,164 @@
    "engines": {
     "amici": {
      "seconds": [
-      0.06756062101339921,
-      0.06651205703383312,
-      0.06703747401479632,
-      0.06744194100610912,
-      0.06740037497365847,
-      0.06799570296425372,
-      0.06711975898360834,
-      0.06683963898103684,
-      0.06786969298264012,
-      0.06655417499132454,
-      0.0672934899921529,
-      0.06876288598868996,
-      0.06983655202202499,
-      0.0693007480003871,
-      0.07019813399529085,
-      0.06925354298437014,
-      0.07101776101626456,
-      0.06980320304865018,
-      0.07004874298581854,
-      0.06993962900014594
+      0.09890181600349024,
+      0.06660924199968576,
+      0.06661174102919176,
+      0.06685263500548899,
+      0.06799224799033254,
+      0.06717692600795999,
+      0.0667149779619649,
+      0.06656593101797625,
+      0.06637457496253774,
+      0.066524415044114,
+      0.07039919699309394,
+      0.06786773598287255,
+      0.1514206329593435,
+      0.06842152000172064,
+      0.06856394000351429,
+      0.06890728598227724,
+      0.0691417430061847,
+      0.06820692797191441,
+      0.06878657598281279,
+      0.06910064804833382
      ],
      "warmup_seconds": [
-      0.06641246000071988
+      0.10003134899307042
      ]
     },
     "amici_adjoint": {
      "seconds": [
-      0.05606650095432997,
-      0.05633598897838965,
-      0.055728740990161896,
-      0.05606182699557394,
-      0.05597401299746707,
-      0.05882648198166862,
-      0.0573441720334813,
-      0.055937814991921186,
-      0.056237688986584544,
-      0.057442641991656274,
-      0.05632418399909511,
-      0.05903262895299122,
-      0.056791351991705596,
-      0.05752619099803269,
-      0.060540851030964404,
-      0.057040956045966595,
-      0.05686639802297577,
-      0.057447492028586566,
-      0.056551225017756224,
-      0.057194615015760064
+      0.05646809400059283,
+      0.05675718002021313,
+      0.05602467298740521,
+      0.0556455870391801,
+      0.05562681599985808,
+      0.05644504900556058,
+      0.060259682999458164,
+      0.05593826400581747,
+      0.05609597102738917,
+      0.05650639097439125,
+      0.05632616899674758,
+      0.05570634099422023,
+      0.058302968041971326,
+      0.057684722007252276,
+      0.05698874098015949,
+      0.0572929410263896,
+      0.05751502199564129,
+      0.05742758698761463,
+      0.05615252401912585,
+      0.056535408017225564
      ],
      "warmup_seconds": [
-      0.056216494005639106
+      0.08449128799838945
      ]
     },
     "bngsim": {
      "seconds": [
-      0.05457636999199167,
-      0.055646047985646874,
-      0.05595588102005422,
-      0.05564094497822225,
-      0.05636157502885908,
-      0.05933912697946653,
-      0.05475997197208926,
-      0.05535380000947043,
-      0.055660562007687986,
-      0.05584662995534018,
-      0.14398729096865281,
-      0.06110920401988551,
-      0.06378845596918836,
-      0.06026849098270759,
-      0.061673616990447044,
-      0.061772004002705216,
-      0.06176356499781832,
-      0.0604761479771696,
-      0.06127962004393339,
-      0.06168970203725621
+      0.08591143798548728,
+      0.05551222601206973,
+      0.05621770699508488,
+      0.056586435995996,
+      0.05682309000985697,
+      0.05650844099000096,
+      0.05665122298523784,
+      0.05601419397862628,
+      0.05705769296037033,
+      0.05624901701230556,
+      0.05622779700206593,
+      0.05659236200153828,
+      0.056665340962354094,
+      0.05988744698697701,
+      0.06058840703917667,
+      0.060443572991061956,
+      0.060573414026293904,
+      0.06043351098196581,
+      0.06012311700033024,
+      0.05991064402041957
      ],
      "warmup_seconds": [
-      0.0609872909844853
+      0.08685708499979228
      ]
     },
     "bngsim_ode": {
      "seconds": [
-      0.0016988999559544027,
-      0.001761102001182735,
-      0.001700083026662469,
-      0.001833220012485981,
-      0.0017566020251251757,
-      0.0019293429795652628,
-      0.0017591869691386819,
-      0.0017901380197145045,
-      0.0017601869767531753,
-      0.0018002510187216103,
-      0.001912061998154968,
-      0.0018481480074115098,
-      0.0017089970060624182,
-      0.0017335180309601128,
-      0.00174548797076568,
-      0.001709320000372827,
-      0.001759544014930725,
-      0.0018010589992627501,
-      0.001713845005724579,
-      0.0017493420164100826
+      0.0029969289898872375,
+      0.0020568459876812994,
+      0.0019849870004691184,
+      0.0020484660053625703,
+      0.002046882000286132,
+      0.0020626619807444513,
+      0.0020536690135486424,
+      0.0020641119917854667,
+      0.0020446080015972257,
+      0.002066310029476881,
+      0.002054674958344549,
+      0.00195331999566406,
+      0.0019798839930444956,
+      0.002140922995749861,
+      0.0020781269995495677,
+      0.0020614549866877496,
+      0.002066651009954512,
+      0.0021607860107906163,
+      0.002076458011288196,
+      0.002070130023639649
      ],
      "warmup_seconds": [
-      0.0018589859828352928
+      0.003087938006501645
      ]
     },
     "bngsim_simultaneous": {
      "seconds": [
-      0.052956474013626575,
-      0.05457663303241134,
-      0.053596118988934904,
-      0.053970968001522124,
-      0.05355702096130699,
-      0.05911210394697264,
-      0.053578728053253144,
-      0.05457546602701768,
-      0.054227008018642664,
-      0.05367577099241316,
-      0.058885980979539454,
-      0.05902794300345704,
-      0.05782973300665617,
-      0.05950343405129388,
-      0.0593002499663271,
-      0.05866780097130686,
-      0.060008808970451355,
-      0.0594145130016841,
-      0.05948602798162028,
-      0.05894339398946613
+      0.08825113100465387,
+      0.057646544999442995,
+      0.0569050990161486,
+      0.057825948984827846,
+      0.05771181097952649,
+      0.05787051998777315,
+      0.058630315004847944,
+      0.058553165988996625,
+      0.058491184026934206,
+      0.059039107989519835,
+      0.05889320495771244,
+      0.058130366960540414,
+      0.05983696400653571,
+      0.06259943300392479,
+      0.062204782967455685,
+      0.06156357500003651,
+      0.06123875902267173,
+      0.06254746299237013,
+      0.06149034295231104,
+      0.06291300797602162
      ],
      "warmup_seconds": [
-      0.05490872199879959
+      0.08668981300434098
      ]
     },
     "roadrunner": {
      "seconds": [
-      0.0017669700318947434,
-      0.0017381460056640208,
-      0.001721947977785021,
-      0.0017525400035083294,
-      0.0018218180048279464,
-      0.0018776020151562989,
-      0.0017393219750374556,
-      0.0017164060263894498,
-      0.001753479999024421,
-      0.0017830380238592625,
-      0.0018878219998441637,
-      0.001764093991369009,
-      0.0017331750132143497,
-      0.0017296280129812658,
-      0.0017477230285294354,
-      0.0017144300509244204,
-      0.0017893000040203333,
-      0.001705461007077247,
-      0.001716346014291048,
-      0.0017078709788620472
+      0.002625763008836657,
+      0.0018494260148145258,
+      0.0018943100003525615,
+      0.001896063971798867,
+      0.001900897012092173,
+      0.0019023430068045855,
+      0.0018597489688545465,
+      0.0017924410058185458,
+      0.0019040449988096952,
+      0.001802621001843363,
+      0.001955796033143997,
+      0.0017881609965115786,
+      0.0018328709993511438,
+      0.001974969985894859,
+      0.0019164789700880647,
+      0.0017711800173856318,
+      0.0018992650439031422,
+      0.0017878020298667252,
+      0.0018915670225396752,
+      0.0018221859936602414
      ],
      "warmup_seconds": [
-      0.0019340639701113105
+      0.003091067017521709
      ]
     }
    },
@@ -1034,65 +1037,65 @@
   "species_in_amount": [],
   "times": {
    "amici": {
-    "ci_high": 0.06955197552451864,
-    "ci_low": 0.06734693248290569,
+    "ci_high": 0.06890728598227724,
+    "ci_low": 0.06678380648372695,
     "confidence": 0.95,
-    "median_seconds": 0.06793269797344692,
+    "median_seconds": 0.06809958798112348,
     "rounds": 20
    },
    "amici_adjoint": {
-    "ci_high": 0.05739340701256879,
-    "ci_low": 0.056237688986584544,
+    "ci_high": 0.057140841003274545,
+    "ci_low": 0.05612424752325751,
     "confidence": 0.95,
-    "median_seconds": 0.056828875007340685,
+    "median_seconds": 0.05648724248749204,
     "rounds": 20
    },
    "bngsim": {
-    "ci_high": 0.06147661851719022,
-    "ci_low": 0.05575359598151408,
+    "ci_high": 0.060016880510374904,
+    "ci_low": 0.05654715386845055,
     "confidence": 0.95,
-    "median_seconds": 0.05980380898108706,
+    "median_seconds": 0.05674421548610553,
     "rounds": 20
    },
    "bngsim_ode": {
-    "ci_high": 0.0017951945192180574,
-    "ci_low": 0.0017395030008628964,
+    "ci_high": 0.0020683905167970806,
+    "ci_low": 0.0020510675094556063,
     "confidence": 0.95,
-    "median_seconds": 0.0017593654920347035,
+    "median_seconds": 0.0020620584837161005,
     "rounds": 20
    },
    "bngsim_simultaneous": {
-    "ci_high": 0.05907002347521484,
-    "ci_low": 0.054098988010082394,
+    "ci_high": 0.06152695897617377,
+    "ci_low": 0.05831077549373731,
     "confidence": 0.95,
-    "median_seconds": 0.058248766988981515,
+    "median_seconds": 0.05896615647361614,
     "rounds": 20
    },
    "roadrunner": {
-    "ci_high": 0.0017655320116318762,
-    "ci_low": 0.0017257879953831434,
+    "ci_high": 0.0019016200094483793,
+    "ci_low": 0.0018275284965056926,
     "confidence": 0.95,
-    "median_seconds": 0.0017435225017834455,
+    "median_seconds": 0.0018929385114461184,
     "rounds": 20
    }
   }
  },
  "memory": {
   "ran_alone": true,
-  "rss_children_bytes": 349806592,
-  "rss_self_bytes": 351784960,
-  "scratch_bytes": 6889472
+  "rss_children_bytes": 349794304,
+  "rss_self_bytes": 353165312,
+  "scratch_bytes": 6897664
  },
  "not_applicable": {
   "copasi": "COPASI is not wired for PEtab conditions on the SBML path"
  },
  "outcome": "PASS",
- "peak_rss_bytes": 351784960,
+ "peak_rss_bytes": 353165312,
  "pinned_cpu": 0,
  "problem": "histone_h3_k27_k36_methylation_zheng2012",
  "schema": 1,
  "setting": "auto",
- "started": "2026-12-22T17:28:02.183691+00:00",
- "wall_seconds": 48.71381903102156,
+ "started": "2026-12-24T23:33:24.977136+00:00",
+ "wall_seconds": 50.709879104979336,
  "whole_node": false
 }

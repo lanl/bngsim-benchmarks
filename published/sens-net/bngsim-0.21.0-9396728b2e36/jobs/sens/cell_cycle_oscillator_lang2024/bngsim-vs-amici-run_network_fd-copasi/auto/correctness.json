@@ -63,9 +63,9 @@
    }
   },
   "harness_source": {
-   "commit": "de8bcaa9fd09ebe2bdbdd99d6e9ddd8def9fbfd7",
+   "commit": "21612bb242549784aa8aaf66872357f0074a485e",
    "dirty": false,
-   "source_sha256": "e957e1a9dc18aa91f32999d56ed49372b09cbe61747bf6ced1d0c1b5db1a18de"
+   "source_sha256": "72b986df4926391bc9df99c1ed36c1fbc32a23d034c61978c1a6909358ea63e6"
   },
   "host": {
    "boost": null,
@@ -124,8 +124,8 @@
      "modules": 31
     },
     "scipy": {
-     "compiled": 988,
-     "modules": 988
+     "compiled": 905,
+     "modules": 905
     },
     "sympy": {
      "compiled": 1532,
@@ -138,10 +138,13 @@
   "roadrunner": {
    "version": "2.12.0"
   },
+  "scipy": {
+   "version": "2.0.0rc1"
+  },
   "text_encoding": "utf-8"
  },
  "job_id": "sens/cell_cycle_oscillator_lang2024/bngsim-vs-amici-run_network_fd-copasi/auto/correctness",
- "key": "39eeb76f3343f65a5adb8e0917eb0fb3e360766dd075b51f69f8267cd13d58ad",
+ "key": "c0f4a9d9fd9b368e04201e57f9c037a94f632be4c8340aaba154de0509987fe3",
  "key_parts": {
   "environment": {
    "bionetgen": {
@@ -167,7 +170,7 @@
   },
   "job": {
    "definition": {
-    "harness": "sens/bngsim-vs-amici-run_network_fd-copasi/3",
+    "harness": "sens/bngsim-vs-amici-run_network_fd-copasi/4",
     "protocol": {
      "atol": 1e-12,
      "fd_atol": 1e-14,
@@ -375,13 +378,14 @@
  "measurements": {
   "bngsim": {
    "analytic_sensitivity_rhs": true,
+   "atol": "float (per-species ceiling)",
    "codegen_backend": "cc",
    "codegen_cache_hit": false,
-   "codegen_seconds": 5.20463929901598,
-   "cold_seconds": 17.22553280199645,
+   "codegen_seconds": 5.239687975030392,
+   "cold_seconds": 16.6684073729557,
    "jacobian": "analytical",
    "linear_solver": "KLU",
-   "load_seconds": 0.013482028967700899,
+   "load_seconds": 0.013866599008906633,
    "observables_check": {
     "max_error": 0.0,
     "n_failed": 0,
@@ -390,21 +394,21 @@
    },
    "sensitivity_method": "staggered",
    "sensitivity_rhs_decline": null,
-   "solve_seconds": 11.9819128139643,
+   "solve_seconds": 11.391010198974982,
    "solver_stats": {
     "linear_solver": 1,
     "n_dense_blas_factorizations": 0,
-    "n_err_test_fails": 7,
-    "n_jac_evals": 1093,
-    "n_jac_formations": 196,
+    "n_err_test_fails": 2,
+    "n_jac_evals": 1074,
+    "n_jac_formations": 197,
     "n_jac_rhs_evals": 0,
     "n_nonlin_conv_fails": 0,
-    "n_nonlin_iters": 12144,
-    "n_rhs_evals": 23912,
+    "n_nonlin_iters": 12263,
+    "n_rhs_evals": 24153,
     "n_roundoff_steps": 0,
-    "n_sens_err_test_fails": 435,
+    "n_sens_err_test_fails": 420,
     "n_sens_nonlin_conv_fails": 0,
-    "n_steps": 11331,
+    "n_steps": 11468,
     "solves": 1,
     "steady_state_reached": 0
    }
@@ -412,13 +416,14 @@
   "configuration_configs": {
    "bngsim_simultaneous": {
     "analytic_sensitivity_rhs": true,
+    "atol": "float (per-species ceiling)",
     "codegen_backend": "cc",
     "codegen_cache_hit": true,
-    "codegen_seconds": 0.021491135994438082,
-    "cold_seconds": 11.432899578998331,
+    "codegen_seconds": 0.01744583999970928,
+    "cold_seconds": 10.94605061301263,
     "jacobian": "analytical",
     "linear_solver": "KLU",
-    "load_seconds": 0.021273103018756956,
+    "load_seconds": 0.011899759992957115,
     "observables_check": {
      "max_error": 0.0,
      "n_failed": 0,
@@ -427,21 +432,21 @@
     },
     "sensitivity_method": "simultaneous",
     "sensitivity_rhs_decline": null,
-    "solve_seconds": 11.364548226003535,
+    "solve_seconds": 10.894644196960144,
     "solver_stats": {
      "linear_solver": 1,
      "n_dense_blas_factorizations": 0,
-     "n_err_test_fails": 394,
-     "n_jac_evals": 1021,
-     "n_jac_formations": 197,
+     "n_err_test_fails": 442,
+     "n_jac_evals": 1109,
+     "n_jac_formations": 207,
      "n_jac_rhs_evals": 0,
-     "n_nonlin_conv_fails": 1,
-     "n_nonlin_iters": 13699,
-     "n_rhs_evals": 13701,
+     "n_nonlin_conv_fails": 0,
+     "n_nonlin_iters": 14299,
+     "n_rhs_evals": 14301,
      "n_roundoff_steps": 0,
      "n_sens_err_test_fails": 0,
      "n_sens_nonlin_conv_fails": 0,
-     "n_steps": 11460,
+     "n_steps": 11945,
      "solves": 1,
      "steady_state_reached": 0
     }
@@ -449,9 +454,9 @@
   },
   "configurations": {
    "bngsim_simultaneous": {
-    "max_error": 1.108203046606259e-08,
-    "max_error_observables": 8.737454144925623e-09,
-    "max_error_species": 1.108203046606259e-08,
+    "max_error": 9.439486953380254e-09,
+    "max_error_observables": 6.00315939306008e-09,
+    "max_error_species": 9.439486953380254e-09,
     "n_columns": 12956,
     "n_failed": 0,
     "n_floored": 2243,
@@ -618,9 +623,9 @@
     ],
     "passed": true,
     "tol": 0.001,
-    "trajectory_max_err_over_peak": 3.784832661535247e-09,
+    "trajectory_max_err_over_peak": 2.4203025879684297e-09,
     "worst": {
-     "error": 1.108203046606259e-08,
+     "error": 9.439486953380254e-09,
      "floored": false,
      "output": "@cell::E2F(DBD,RB1,Ser332~p)",
      "parameter": "kSySkp2",
@@ -703,7 +708,7 @@
    ]
   },
   "engine_budget_seconds": 1800.0,
-  "netgen_seconds": 1.4983663340099156,
+  "netgen_seconds": 2.0078484179684892,
   "network": {
    "observables": 9,
    "reactions": 332,
@@ -884,7 +889,7 @@
   "references": {
    "run_network_fd": {
     "atol": 1e-14,
-    "cold_seconds": 457.04078604100505,
+    "cold_seconds": 388.1805959669873,
     "command": [
      "-o",
      "<out>",
@@ -1067,29 +1072,29 @@
     "engine": "run_network (fresh process per solve)",
     "method": "central differences at steps h and h/2 (relative to each parameter's scale)",
     "rtol": 1e-12,
-    "solve_seconds": 457.03423204203136,
+    "solve_seconds": 388.17724651499884,
     "solves": 633,
     "step": 0.001
    }
   }
  },
  "memory": {
-  "rss_children_bytes": 1561903104,
-  "rss_self_bytes": 497582080,
+  "rss_children_bytes": 1563144192,
+  "rss_self_bytes": 497356800,
   "scratch_bytes": 112361472
  },
  "outcome": "REFERENCE_FAILED",
- "peak_rss_bytes": 1561903104,
+ "peak_rss_bytes": 1563144192,
  "pinned_cpu": 4,
  "problem": "cell_cycle_oscillator_lang2024",
  "schema": 1,
  "setting": "auto",
- "started": "2026-12-22T03:15:08.696827+00:00",
+ "started": "2026-12-24T22:03:15.265544+00:00",
  "verdicts": {
   "run_network_fd": {
-   "max_error": 0.00028922497695655844,
-   "max_error_observables": 0.00016025858566237115,
-   "max_error_species": 0.00028922497695655844,
+   "max_error": 0.00028922498580005246,
+   "max_error_observables": 0.0001602584937112274,
+   "max_error_species": 0.00028922498580005246,
    "n_columns": 12956,
    "n_failed": 0,
    "n_floored": 1710,
@@ -1256,9 +1261,9 @@
    ],
    "passed": true,
    "tol": 0.001,
-   "trajectory_max_err_over_peak": 1.2284927229692673e-08,
+   "trajectory_max_err_over_peak": 1.0772161306196354e-08,
    "worst": {
-    "error": 0.00028922497695655844,
+    "error": 0.00028922498580005246,
     "floored": true,
     "output": "@cell::CCNB(CDK1_Thr14_Tyr15~p,CDKN1A!1).CDKN1A(CCNE_A_B!1,Ser130~u)",
     "parameter": "kDipEB55",
@@ -1266,6 +1271,6 @@
    }
   }
  },
- "wall_seconds": 2306.867454925028,
+ "wall_seconds": 2235.1854515869636,
  "whole_node": false
 }

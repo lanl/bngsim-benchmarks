@@ -156,8 +156,9 @@ This suite tests exact stochastic simulation (Gillespie's algorithm) of publishe
 | [Passos 2010](https://raw.githubusercontent.com/sys-bio/temp-biomodels/6a09daf46af1bb89e4857436b623a7b8720863ad/final/BIOMD0000000287/BIOMD0000000287_url.xml) | **45.5 s** | – | 1.21 min | 59.4 s |
 | [Besozzi 2012](https://raw.githubusercontent.com/sys-bio/temp-biomodels/6a09daf46af1bb89e4857436b623a7b8720863ad/final/BIOMD0000000478/BIOMD0000000478_url.xml) | **9.71 s** | – | 30.7 s | 16.3 s |
 | [Proctor 2007 (proteasome)](https://raw.githubusercontent.com/sys-bio/temp-biomodels/6a09daf46af1bb89e4857436b623a7b8720863ad/final/BIOMD0000000105/BIOMD0000000105_url.xml) | **41.4 ms** | – | 60.1 ms | 73.3 ms |
+| [Proctor 2007 (telomere)](https://raw.githubusercontent.com/sys-bio/temp-biomodels/6a09daf46af1bb89e4857436b623a7b8720863ad/final/BIOMD0000000087/BIOMD0000000087_url.xml) | 24.0 ms | – | 51.9 ms ✗ | 2.50 s ✗ |
 | [Proctor 2010](https://raw.githubusercontent.com/sys-bio/temp-biomodels/6a09daf46af1bb89e4857436b623a7b8720863ad/final/BIOMD0000000293/BIOMD0000000293_url.xml) | **4.03 s** | – | 32.1 s | 10.0 s |
-| **BNGsim speedup** |  | **9.4×** [2.5×, 36×]<br><sub>faster on 2 of 2</sub> | **2.0×** [0.95×, 8.0×]<br><sub>faster on 7 of 8; 1 wrong answer</sub> | **1.6×** [1.1×, 5.7×]<br><sub>faster on 9 of 9</sub> |
+| **BNGsim speedup** |  | **9.4×** [2.5×, 36×]<br><sub>faster on 2 of 2</sub> | **2.0×** [0.95×, 8.0×]<br><sub>faster on 7 of 8; 2 wrong answer</sub> | **1.6×** [1.1×, 5.7×]<br><sub>faster on 9 of 9; 1 wrong answer</sub> |
 
 <details>
 <summary>One run from scratch (load the model, compile it where the simulator does, and run it once), for one ensemble of trajectories</summary>
@@ -172,8 +173,9 @@ This suite tests exact stochastic simulation (Gillespie's algorithm) of publishe
 | [Passos 2010](https://raw.githubusercontent.com/sys-bio/temp-biomodels/6a09daf46af1bb89e4857436b623a7b8720863ad/final/BIOMD0000000287/BIOMD0000000287_url.xml) | **47.9 s** | – | 1.22 min | 1.02 min |
 | [Besozzi 2012](https://raw.githubusercontent.com/sys-bio/temp-biomodels/6a09daf46af1bb89e4857436b623a7b8720863ad/final/BIOMD0000000478/BIOMD0000000478_url.xml) | **10.8 s** | – | 31.2 s | 16.6 s |
 | [Proctor 2007 (proteasome)](https://raw.githubusercontent.com/sys-bio/temp-biomodels/6a09daf46af1bb89e4857436b623a7b8720863ad/final/BIOMD0000000105/BIOMD0000000105_url.xml) | **4.79 s** | – | 6.31 s | 7.48 s |
+| [Proctor 2007 (telomere)](https://raw.githubusercontent.com/sys-bio/temp-biomodels/6a09daf46af1bb89e4857436b623a7b8720863ad/final/BIOMD0000000087/BIOMD0000000087_url.xml) | 1.20 s | – | 1.18 s ✗ | 49.7 s ✗ |
 | [Proctor 2010](https://raw.githubusercontent.com/sys-bio/temp-biomodels/6a09daf46af1bb89e4857436b623a7b8720863ad/final/BIOMD0000000293/BIOMD0000000293_url.xml) | **5.43 s** | – | 32.7 s | 10.9 s |
-| **BNGsim speedup** |  | **3.2×** [2.4×, 4.3×]<br><sub>faster on 2 of 2</sub> | **1.8×** [1.2×, 6.0×]<br><sub>faster on 8 of 8; 1 wrong answer</sub> | **1.5×** [0.38×, 4.8×]<br><sub>faster on 7 of 9</sub> |
+| **BNGsim speedup** |  | **3.2×** [2.4×, 4.3×]<br><sub>faster on 2 of 2</sub> | **1.8×** [1.2×, 6.0×]<br><sub>faster on 8 of 8; 2 wrong answer</sub> | **1.5×** [0.38×, 4.8×]<br><sub>faster on 7 of 9; 1 wrong answer</sub> |
 
 </details>
 
@@ -442,44 +444,44 @@ This suite tests forward sensitivity analysis of reaction networks (.net files) 
 
 | model | BNGsim | BioNetGen 2 (run_network) | COPASI | AMICI |
 |---|--:|--:|--:|--:|
-| [Jaruszewicz-Blonska 2023](https://raw.githubusercontent.com/wshlavacek/BNGL-Models/e1ea38cf2f14aad7d770188a142118ab61c02ace/pybnf-jobs/Jaruszewicz-Blonska-2023/reduced_onoff/reduced_onoff.bngl) | **15.1 ms** | 277 ms | wrong answer | 30.9 ms |
-| [Erickson 2019](https://raw.githubusercontent.com/wshlavacek/BNGL-Models/e1ea38cf2f14aad7d770188a142118ab61c02ace/models/igf1r_ligand_binding_erickson2019/igf1r_ligand_binding_erickson2019.bngl) | **10.9 ms** | 236 ms | crash | 28.2 ms |
-| [Erickson 2019](https://raw.githubusercontent.com/wshlavacek/BNGL-Models/e1ea38cf2f14aad7d770188a142118ab61c02ace/models/igf1r_ligand_binding_erickson2019/igf1r_ligand_binding_erickson2019.bngl) | **5.65 ms** | 150 ms | wrong answer | 20.0 ms |
-| [Kirsch 2020](https://raw.githubusercontent.com/wshlavacek/BNGL-Models/e1ea38cf2f14aad7d770188a142118ab61c02ace/pybnf-jobs/Kirsch-2020/p38atf2_binding/p38atf2_binding.bngl) | **52.7 ms** | 1.21 s | – | 111 ms |
-| [Kirsch 2020](https://raw.githubusercontent.com/wshlavacek/BNGL-Models/e1ea38cf2f14aad7d770188a142118ab61c02ace/pybnf-jobs/Kirsch-2020/p38atf2_binding/p38atf2_binding.bngl) | **15.0 ms** | 233 ms | – | 41.7 ms |
-| [Salazar-Cavazos 2020](https://raw.githubusercontent.com/wshlavacek/BNGL-Models/e1ea38cf2f14aad7d770188a142118ab61c02ace/models/multisite_egfr_phosphorylation_salazarcavazos2020/multisite_egfr_phosphorylation_salazarcavazos2020.bngl) | **183 ms** | 3.67 s | too slow | 642 ms |
-| [Salazar-Cavazos 2020](https://raw.githubusercontent.com/wshlavacek/BNGL-Models/e1ea38cf2f14aad7d770188a142118ab61c02ace/models/multisite_egfr_phosphorylation_salazarcavazos2020/multisite_egfr_phosphorylation_salazarcavazos2020.bngl) | **56.4 ms** | 894 ms | wrong answer | 273 ms |
-| [Rukhlenko 2022 (SKMEL-133)](https://raw.githubusercontent.com/wshlavacek/BNGL-Models/e1ea38cf2f14aad7d770188a142118ab61c02ace/pybnf-jobs/Rukhlenko-2022/cstar_skmel133_bmra_exact/cstar_skmel133_bmra_exact.bngl) | **378 ms** | 9.21 s | – | 571 ms |
-| [Barua 2007](https://raw.githubusercontent.com/wshlavacek/BNGL-Models/e1ea38cf2f14aad7d770188a142118ab61c02ace/models/shp2_regulation_and_function_barua2007/shp2_regulation_and_function_barua2007.bngl) | **93.9 ms** | 3.72 s | too slow | 221 ms |
-| [Rukhlenko 2022 (TrkA)](https://raw.githubusercontent.com/wshlavacek/BNGL-Models/e1ea38cf2f14aad7d770188a142118ab61c02ace/pybnf-jobs/Rukhlenko-2022/cstar_trka/cstar_trka.bngl) | **2.90 s** | 40.3 s | – | 3.36 s |
-| [Rukhlenko 2022 (TrkA)](https://raw.githubusercontent.com/wshlavacek/BNGL-Models/e1ea38cf2f14aad7d770188a142118ab61c02ace/pybnf-jobs/Rukhlenko-2022/cstar_trka/cstar_trka.bngl) | **318 ms** | 3.58 s | – | 642 ms |
-| [Rukhlenko 2022 (TrkB)](https://raw.githubusercontent.com/wshlavacek/BNGL-Models/e1ea38cf2f14aad7d770188a142118ab61c02ace/pybnf-jobs/Rukhlenko-2022/cstar_trkb/cstar_trkb.bngl) | **5.54 s** | 1.51 min | – | 6.82 s |
-| [Rukhlenko 2022 (TrkB)](https://raw.githubusercontent.com/wshlavacek/BNGL-Models/e1ea38cf2f14aad7d770188a142118ab61c02ace/pybnf-jobs/Rukhlenko-2022/cstar_trkb/cstar_trkb.bngl) | **621 ms** | 8.09 s | – | 1.32 s |
-| [Lang 2024](https://raw.githubusercontent.com/wshlavacek/BNGL-Models/e1ea38cf2f14aad7d770188a142118ab61c02ace/models/cell_cycle_oscillator_lang2024/cell_cycle_oscillator_lang2024_fitted.bngl) | **8.66 s** | 1.92 min | too slow | did not converge |
-| [Blinov 2006](https://raw.githubusercontent.com/wshlavacek/BNGL-Models/e1ea38cf2f14aad7d770188a142118ab61c02ace/models/combinatorial_egfr_signaling_blinov2006/combinatorial_egfr_signaling_blinov2006.bngl) | **6.05 s** | 2.81 min | too slow | 19.5 s |
-| **BNGsim speedup** |  | **18×** [11×, 40×]<br><sub>faster on 15 of 15; time estimated from plain runs</sub> | no time to compare<br><sub>4 too slow, 1 crash, 3 wrong answer</sub> | **2.2×** [1.2×, 4.8×]<br><sub>faster on 14 of 14; 1 did not converge</sub> |
+| [Jaruszewicz-Blonska 2023](https://raw.githubusercontent.com/wshlavacek/BNGL-Models/e1ea38cf2f14aad7d770188a142118ab61c02ace/pybnf-jobs/Jaruszewicz-Blonska-2023/reduced_onoff/reduced_onoff.bngl) | **15.3 ms** | 254 ms | wrong answer | 31.3 ms |
+| [Erickson 2019](https://raw.githubusercontent.com/wshlavacek/BNGL-Models/e1ea38cf2f14aad7d770188a142118ab61c02ace/models/igf1r_ligand_binding_erickson2019/igf1r_ligand_binding_erickson2019.bngl) | **11.0 ms** | 232 ms | crash | 28.2 ms |
+| [Erickson 2019](https://raw.githubusercontent.com/wshlavacek/BNGL-Models/e1ea38cf2f14aad7d770188a142118ab61c02ace/models/igf1r_ligand_binding_erickson2019/igf1r_ligand_binding_erickson2019.bngl) | **8.34 ms** | 189 ms | wrong answer | 30.3 ms |
+| [Kirsch 2020](https://raw.githubusercontent.com/wshlavacek/BNGL-Models/e1ea38cf2f14aad7d770188a142118ab61c02ace/pybnf-jobs/Kirsch-2020/p38atf2_binding/p38atf2_binding.bngl) | **68.2 ms** | 1.18 s | – | 113 ms |
+| [Kirsch 2020](https://raw.githubusercontent.com/wshlavacek/BNGL-Models/e1ea38cf2f14aad7d770188a142118ab61c02ace/pybnf-jobs/Kirsch-2020/p38atf2_binding/p38atf2_binding.bngl) | **20.0 ms** | 227 ms | – | 41.6 ms |
+| [Salazar-Cavazos 2020](https://raw.githubusercontent.com/wshlavacek/BNGL-Models/e1ea38cf2f14aad7d770188a142118ab61c02ace/models/multisite_egfr_phosphorylation_salazarcavazos2020/multisite_egfr_phosphorylation_salazarcavazos2020.bngl) | **187 ms** | 3.60 s | too slow | 652 ms |
+| [Salazar-Cavazos 2020](https://raw.githubusercontent.com/wshlavacek/BNGL-Models/e1ea38cf2f14aad7d770188a142118ab61c02ace/models/multisite_egfr_phosphorylation_salazarcavazos2020/multisite_egfr_phosphorylation_salazarcavazos2020.bngl) | **58.6 ms** | 897 ms | wrong answer | 275 ms |
+| [Rukhlenko 2022 (SKMEL-133)](https://raw.githubusercontent.com/wshlavacek/BNGL-Models/e1ea38cf2f14aad7d770188a142118ab61c02ace/pybnf-jobs/Rukhlenko-2022/cstar_skmel133_bmra_exact/cstar_skmel133_bmra_exact.bngl) | **370 ms** | 9.05 s | – | 576 ms |
+| [Barua 2007](https://raw.githubusercontent.com/wshlavacek/BNGL-Models/e1ea38cf2f14aad7d770188a142118ab61c02ace/models/shp2_regulation_and_function_barua2007/shp2_regulation_and_function_barua2007.bngl) | **137 ms** | 3.71 s | too slow | 222 ms |
+| [Rukhlenko 2022 (TrkA)](https://raw.githubusercontent.com/wshlavacek/BNGL-Models/e1ea38cf2f14aad7d770188a142118ab61c02ace/pybnf-jobs/Rukhlenko-2022/cstar_trka/cstar_trka.bngl) | **3.04 s** | 39.9 s | – | 3.35 s |
+| [Rukhlenko 2022 (TrkA)](https://raw.githubusercontent.com/wshlavacek/BNGL-Models/e1ea38cf2f14aad7d770188a142118ab61c02ace/pybnf-jobs/Rukhlenko-2022/cstar_trka/cstar_trka.bngl) | **326 ms** | 3.55 s | – | 671 ms |
+| [Rukhlenko 2022 (TrkB)](https://raw.githubusercontent.com/wshlavacek/BNGL-Models/e1ea38cf2f14aad7d770188a142118ab61c02ace/pybnf-jobs/Rukhlenko-2022/cstar_trkb/cstar_trkb.bngl) | **6.04 s** | 1.53 min | – | 6.72 s |
+| [Rukhlenko 2022 (TrkB)](https://raw.githubusercontent.com/wshlavacek/BNGL-Models/e1ea38cf2f14aad7d770188a142118ab61c02ace/pybnf-jobs/Rukhlenko-2022/cstar_trkb/cstar_trkb.bngl) | **640 ms** | 8.03 s | – | 1.30 s |
+| [Lang 2024](https://raw.githubusercontent.com/wshlavacek/BNGL-Models/e1ea38cf2f14aad7d770188a142118ab61c02ace/models/cell_cycle_oscillator_lang2024/cell_cycle_oscillator_lang2024_fitted.bngl) | **8.67 s** | 1.93 min | too slow | did not converge |
+| [Blinov 2006](https://raw.githubusercontent.com/wshlavacek/BNGL-Models/e1ea38cf2f14aad7d770188a142118ab61c02ace/models/combinatorial_egfr_signaling_blinov2006/combinatorial_egfr_signaling_blinov2006.bngl) | **5.67 s** | 2.83 min | too slow | 19.4 s |
+| **BNGsim speedup** |  | **17×** [11×, 30×]<br><sub>faster on 15 of 15; time estimated from plain runs</sub> | no time to compare<br><sub>4 too slow, 1 crash, 3 wrong answer</sub> | **2.1×** [1.1×, 4.7×]<br><sub>faster on 14 of 14; 1 did not converge</sub> |
 
 <details>
 <summary>One run from scratch (load the model, compile it where the simulator does, and run it once), for one run</summary>
 
 | model | BNGsim | BioNetGen 2 (run_network) | COPASI | AMICI |
 |---|--:|--:|--:|--:|
-| [Jaruszewicz-Blonska 2023](https://raw.githubusercontent.com/wshlavacek/BNGL-Models/e1ea38cf2f14aad7d770188a142118ab61c02ace/pybnf-jobs/Jaruszewicz-Blonska-2023/reduced_onoff/reduced_onoff.bngl) | 2.63 s | **1.34 s** | wrong answer | 32.1 s |
-| [Erickson 2019](https://raw.githubusercontent.com/wshlavacek/BNGL-Models/e1ea38cf2f14aad7d770188a142118ab61c02ace/models/igf1r_ligand_binding_erickson2019/igf1r_ligand_binding_erickson2019.bngl) | 4.48 s | **1.42 s** | crash | 28.1 s |
-| [Erickson 2019](https://raw.githubusercontent.com/wshlavacek/BNGL-Models/e1ea38cf2f14aad7d770188a142118ab61c02ace/models/igf1r_ligand_binding_erickson2019/igf1r_ligand_binding_erickson2019.bngl) | 4.04 s | **1.37 s** | wrong answer | 28.0 s |
-| [Kirsch 2020](https://raw.githubusercontent.com/wshlavacek/BNGL-Models/e1ea38cf2f14aad7d770188a142118ab61c02ace/pybnf-jobs/Kirsch-2020/p38atf2_binding/p38atf2_binding.bngl) | 4.05 s | **3.12 s** | – | 31.9 s |
-| [Kirsch 2020](https://raw.githubusercontent.com/wshlavacek/BNGL-Models/e1ea38cf2f14aad7d770188a142118ab61c02ace/pybnf-jobs/Kirsch-2020/p38atf2_binding/p38atf2_binding.bngl) | 4.19 s | **1.85 s** | – | 29.4 s |
-| [Salazar-Cavazos 2020](https://raw.githubusercontent.com/wshlavacek/BNGL-Models/e1ea38cf2f14aad7d770188a142118ab61c02ace/models/multisite_egfr_phosphorylation_salazarcavazos2020/multisite_egfr_phosphorylation_salazarcavazos2020.bngl) | 15.3 s | **5.89 s** | too slow | 48.9 s |
-| [Salazar-Cavazos 2020](https://raw.githubusercontent.com/wshlavacek/BNGL-Models/e1ea38cf2f14aad7d770188a142118ab61c02ace/models/multisite_egfr_phosphorylation_salazarcavazos2020/multisite_egfr_phosphorylation_salazarcavazos2020.bngl) | 15.0 s | **2.73 s** | wrong answer | 47.8 s |
-| [Rukhlenko 2022 (SKMEL-133)](https://raw.githubusercontent.com/wshlavacek/BNGL-Models/e1ea38cf2f14aad7d770188a142118ab61c02ace/pybnf-jobs/Rukhlenko-2022/cstar_skmel133_bmra_exact/cstar_skmel133_bmra_exact.bngl) | **8.09 s** | 10.9 s | – | 49.8 s |
-| [Barua 2007](https://raw.githubusercontent.com/wshlavacek/BNGL-Models/e1ea38cf2f14aad7d770188a142118ab61c02ace/models/shp2_regulation_and_function_barua2007/shp2_regulation_and_function_barua2007.bngl) | 14.6 s | **7.54 s** | too slow | 56.7 s |
-| [Rukhlenko 2022 (TrkA)](https://raw.githubusercontent.com/wshlavacek/BNGL-Models/e1ea38cf2f14aad7d770188a142118ab61c02ace/pybnf-jobs/Rukhlenko-2022/cstar_trka/cstar_trka.bngl) | **17.8 s** | 44.2 s | – | 1.01 min |
-| [Rukhlenko 2022 (TrkA)](https://raw.githubusercontent.com/wshlavacek/BNGL-Models/e1ea38cf2f14aad7d770188a142118ab61c02ace/pybnf-jobs/Rukhlenko-2022/cstar_trka/cstar_trka.bngl) | 15.3 s | **5.59 s** | – | 50.1 s |
-| [Rukhlenko 2022 (TrkB)](https://raw.githubusercontent.com/wshlavacek/BNGL-Models/e1ea38cf2f14aad7d770188a142118ab61c02ace/pybnf-jobs/Rukhlenko-2022/cstar_trkb/cstar_trkb.bngl) | **24.2 s** | 1.59 min | – | 1.30 min |
-| [Rukhlenko 2022 (TrkB)](https://raw.githubusercontent.com/wshlavacek/BNGL-Models/e1ea38cf2f14aad7d770188a142118ab61c02ace/pybnf-jobs/Rukhlenko-2022/cstar_trkb/cstar_trkb.bngl) | 14.8 s | **10.6 s** | – | 1.08 min |
-| [Lang 2024](https://raw.githubusercontent.com/wshlavacek/BNGL-Models/e1ea38cf2f14aad7d770188a142118ab61c02ace/models/cell_cycle_oscillator_lang2024/cell_cycle_oscillator_lang2024_fitted.bngl) | **15.6 s** | 1.99 min | too slow | did not converge |
-| [Blinov 2006](https://raw.githubusercontent.com/wshlavacek/BNGL-Models/e1ea38cf2f14aad7d770188a142118ab61c02ace/models/combinatorial_egfr_signaling_blinov2006/combinatorial_egfr_signaling_blinov2006.bngl) | **52.3 s** | 2.95 min | too slow | 5.29 min |
-| **BNGsim speedup** |  | **0.52×** [0.18×, 7.7×]<br><sub>faster on 5 of 15; time estimated from plain runs</sub> | no time to compare<br><sub>4 too slow, 1 crash, 3 wrong answer</sub> | **5.2×** [3.2×, 12×]<br><sub>faster on 14 of 14; 1 did not converge</sub> |
+| [Jaruszewicz-Blonska 2023](https://raw.githubusercontent.com/wshlavacek/BNGL-Models/e1ea38cf2f14aad7d770188a142118ab61c02ace/pybnf-jobs/Jaruszewicz-Blonska-2023/reduced_onoff/reduced_onoff.bngl) | 2.72 s | **1.19 s** | wrong answer | 32.9 s |
+| [Erickson 2019](https://raw.githubusercontent.com/wshlavacek/BNGL-Models/e1ea38cf2f14aad7d770188a142118ab61c02ace/models/igf1r_ligand_binding_erickson2019/igf1r_ligand_binding_erickson2019.bngl) | 4.54 s | **1.50 s** | crash | 29.2 s |
+| [Erickson 2019](https://raw.githubusercontent.com/wshlavacek/BNGL-Models/e1ea38cf2f14aad7d770188a142118ab61c02ace/models/igf1r_ligand_binding_erickson2019/igf1r_ligand_binding_erickson2019.bngl) | 3.97 s | **1.23 s** | wrong answer | 29.9 s |
+| [Kirsch 2020](https://raw.githubusercontent.com/wshlavacek/BNGL-Models/e1ea38cf2f14aad7d770188a142118ab61c02ace/pybnf-jobs/Kirsch-2020/p38atf2_binding/p38atf2_binding.bngl) | 4.33 s | **3.12 s** | – | 30.9 s |
+| [Kirsch 2020](https://raw.githubusercontent.com/wshlavacek/BNGL-Models/e1ea38cf2f14aad7d770188a142118ab61c02ace/pybnf-jobs/Kirsch-2020/p38atf2_binding/p38atf2_binding.bngl) | 4.38 s | **1.63 s** | – | 31.4 s |
+| [Salazar-Cavazos 2020](https://raw.githubusercontent.com/wshlavacek/BNGL-Models/e1ea38cf2f14aad7d770188a142118ab61c02ace/models/multisite_egfr_phosphorylation_salazarcavazos2020/multisite_egfr_phosphorylation_salazarcavazos2020.bngl) | 15.1 s | **5.60 s** | too slow | 48.7 s |
+| [Salazar-Cavazos 2020](https://raw.githubusercontent.com/wshlavacek/BNGL-Models/e1ea38cf2f14aad7d770188a142118ab61c02ace/models/multisite_egfr_phosphorylation_salazarcavazos2020/multisite_egfr_phosphorylation_salazarcavazos2020.bngl) | 15.2 s | **2.96 s** | wrong answer | 48.7 s |
+| [Rukhlenko 2022 (SKMEL-133)](https://raw.githubusercontent.com/wshlavacek/BNGL-Models/e1ea38cf2f14aad7d770188a142118ab61c02ace/pybnf-jobs/Rukhlenko-2022/cstar_skmel133_bmra_exact/cstar_skmel133_bmra_exact.bngl) | **7.95 s** | 10.8 s | – | 50.1 s |
+| [Barua 2007](https://raw.githubusercontent.com/wshlavacek/BNGL-Models/e1ea38cf2f14aad7d770188a142118ab61c02ace/models/shp2_regulation_and_function_barua2007/shp2_regulation_and_function_barua2007.bngl) | 15.2 s | **7.18 s** | too slow | 55.4 s |
+| [Rukhlenko 2022 (TrkA)](https://raw.githubusercontent.com/wshlavacek/BNGL-Models/e1ea38cf2f14aad7d770188a142118ab61c02ace/pybnf-jobs/Rukhlenko-2022/cstar_trka/cstar_trka.bngl) | **18.7 s** | 44.4 s | – | 55.5 s |
+| [Rukhlenko 2022 (TrkA)](https://raw.githubusercontent.com/wshlavacek/BNGL-Models/e1ea38cf2f14aad7d770188a142118ab61c02ace/pybnf-jobs/Rukhlenko-2022/cstar_trka/cstar_trka.bngl) | 15.6 s | **5.70 s** | – | 49.7 s |
+| [Rukhlenko 2022 (TrkB)](https://raw.githubusercontent.com/wshlavacek/BNGL-Models/e1ea38cf2f14aad7d770188a142118ab61c02ace/pybnf-jobs/Rukhlenko-2022/cstar_trkb/cstar_trkb.bngl) | **19.1 s** | 1.59 min | – | 1.18 min |
+| [Rukhlenko 2022 (TrkB)](https://raw.githubusercontent.com/wshlavacek/BNGL-Models/e1ea38cf2f14aad7d770188a142118ab61c02ace/pybnf-jobs/Rukhlenko-2022/cstar_trkb/cstar_trkb.bngl) | 15.0 s | **10.5 s** | – | 1.10 min |
+| [Lang 2024](https://raw.githubusercontent.com/wshlavacek/BNGL-Models/e1ea38cf2f14aad7d770188a142118ab61c02ace/models/cell_cycle_oscillator_lang2024/cell_cycle_oscillator_lang2024_fitted.bngl) | **19.6 s** | 2.00 min | too slow | did not converge |
+| [Blinov 2006](https://raw.githubusercontent.com/wshlavacek/BNGL-Models/e1ea38cf2f14aad7d770188a142118ab61c02ace/models/combinatorial_egfr_signaling_blinov2006/combinatorial_egfr_signaling_blinov2006.bngl) | **52.3 s** | 2.96 min | too slow | 5.34 min |
+| **BNGsim speedup** |  | **0.47×** [0.19×, 6.1×]<br><sub>faster on 5 of 15; time estimated from plain runs</sub> | no time to compare<br><sub>4 too slow, 1 crash, 3 wrong answer</sub> | **5.2×** [3.0×, 12×]<br><sub>faster on 14 of 14; 1 did not converge</sub> |
 
 </details>
 
@@ -496,42 +498,42 @@ This suite tests forward sensitivity analysis of reaction networks (.net files) 
 
 | model | BNGsim | AMICI |
 |---|--:|--:|
-| [Jaruszewicz-Blonska 2023](https://raw.githubusercontent.com/wshlavacek/BNGL-Models/e1ea38cf2f14aad7d770188a142118ab61c02ace/pybnf-jobs/Jaruszewicz-Blonska-2023/reduced_onoff/reduced_onoff.bngl) | **15.4 ms** | 38.0 ms |
-| [Erickson 2019](https://raw.githubusercontent.com/wshlavacek/BNGL-Models/e1ea38cf2f14aad7d770188a142118ab61c02ace/models/igf1r_ligand_binding_erickson2019/igf1r_ligand_binding_erickson2019.bngl) | **11.0 ms** | 58.8 ms |
-| [Erickson 2019](https://raw.githubusercontent.com/wshlavacek/BNGL-Models/e1ea38cf2f14aad7d770188a142118ab61c02ace/models/igf1r_ligand_binding_erickson2019/igf1r_ligand_binding_erickson2019.bngl) | **5.85 ms** | 60.9 ms |
-| [Kirsch 2020](https://raw.githubusercontent.com/wshlavacek/BNGL-Models/e1ea38cf2f14aad7d770188a142118ab61c02ace/pybnf-jobs/Kirsch-2020/p38atf2_binding/p38atf2_binding.bngl) | **53.2 ms** | 71.7 ms |
-| [Kirsch 2020](https://raw.githubusercontent.com/wshlavacek/BNGL-Models/e1ea38cf2f14aad7d770188a142118ab61c02ace/pybnf-jobs/Kirsch-2020/p38atf2_binding/p38atf2_binding.bngl) | **15.1 ms** | 66.2 ms |
-| [Salazar-Cavazos 2020](https://raw.githubusercontent.com/wshlavacek/BNGL-Models/e1ea38cf2f14aad7d770188a142118ab61c02ace/models/multisite_egfr_phosphorylation_salazarcavazos2020/multisite_egfr_phosphorylation_salazarcavazos2020.bngl) | **184 ms** | 1.11 s |
-| [Salazar-Cavazos 2020](https://raw.githubusercontent.com/wshlavacek/BNGL-Models/e1ea38cf2f14aad7d770188a142118ab61c02ace/models/multisite_egfr_phosphorylation_salazarcavazos2020/multisite_egfr_phosphorylation_salazarcavazos2020.bngl) | **57.0 ms** | 1.04 s |
-| [Rukhlenko 2022 (SKMEL-133)](https://raw.githubusercontent.com/wshlavacek/BNGL-Models/e1ea38cf2f14aad7d770188a142118ab61c02ace/pybnf-jobs/Rukhlenko-2022/cstar_skmel133_bmra_exact/cstar_skmel133_bmra_exact.bngl) | **381 ms** | 1.67 s |
-| [Barua 2007](https://raw.githubusercontent.com/wshlavacek/BNGL-Models/e1ea38cf2f14aad7d770188a142118ab61c02ace/models/shp2_regulation_and_function_barua2007/shp2_regulation_and_function_barua2007.bngl) | **95.1 ms** | 2.06 s |
+| [Jaruszewicz-Blonska 2023](https://raw.githubusercontent.com/wshlavacek/BNGL-Models/e1ea38cf2f14aad7d770188a142118ab61c02ace/pybnf-jobs/Jaruszewicz-Blonska-2023/reduced_onoff/reduced_onoff.bngl) | **15.4 ms** | 38.9 ms |
+| [Erickson 2019](https://raw.githubusercontent.com/wshlavacek/BNGL-Models/e1ea38cf2f14aad7d770188a142118ab61c02ace/models/igf1r_ligand_binding_erickson2019/igf1r_ligand_binding_erickson2019.bngl) | **11.2 ms** | 60.3 ms |
+| [Erickson 2019](https://raw.githubusercontent.com/wshlavacek/BNGL-Models/e1ea38cf2f14aad7d770188a142118ab61c02ace/models/igf1r_ligand_binding_erickson2019/igf1r_ligand_binding_erickson2019.bngl) | **8.74 ms** | 90.6 ms |
+| [Kirsch 2020](https://raw.githubusercontent.com/wshlavacek/BNGL-Models/e1ea38cf2f14aad7d770188a142118ab61c02ace/pybnf-jobs/Kirsch-2020/p38atf2_binding/p38atf2_binding.bngl) | 68.3 ms | **67.5 ms** |
+| [Kirsch 2020](https://raw.githubusercontent.com/wshlavacek/BNGL-Models/e1ea38cf2f14aad7d770188a142118ab61c02ace/pybnf-jobs/Kirsch-2020/p38atf2_binding/p38atf2_binding.bngl) | **20.0 ms** | 66.4 ms |
+| [Salazar-Cavazos 2020](https://raw.githubusercontent.com/wshlavacek/BNGL-Models/e1ea38cf2f14aad7d770188a142118ab61c02ace/models/multisite_egfr_phosphorylation_salazarcavazos2020/multisite_egfr_phosphorylation_salazarcavazos2020.bngl) | **188 ms** | 1.04 s |
+| [Salazar-Cavazos 2020](https://raw.githubusercontent.com/wshlavacek/BNGL-Models/e1ea38cf2f14aad7d770188a142118ab61c02ace/models/multisite_egfr_phosphorylation_salazarcavazos2020/multisite_egfr_phosphorylation_salazarcavazos2020.bngl) | **59.3 ms** | 1.10 s |
+| [Rukhlenko 2022 (SKMEL-133)](https://raw.githubusercontent.com/wshlavacek/BNGL-Models/e1ea38cf2f14aad7d770188a142118ab61c02ace/pybnf-jobs/Rukhlenko-2022/cstar_skmel133_bmra_exact/cstar_skmel133_bmra_exact.bngl) | **375 ms** | 1.69 s |
+| [Barua 2007](https://raw.githubusercontent.com/wshlavacek/BNGL-Models/e1ea38cf2f14aad7d770188a142118ab61c02ace/models/shp2_regulation_and_function_barua2007/shp2_regulation_and_function_barua2007.bngl) | **137 ms** | 2.09 s |
 | [Rukhlenko 2022 (TrkA)](https://raw.githubusercontent.com/wshlavacek/BNGL-Models/e1ea38cf2f14aad7d770188a142118ab61c02ace/pybnf-jobs/Rukhlenko-2022/cstar_trka/cstar_trka.bngl) | – | unsupported |
 | [Rukhlenko 2022 (TrkA)](https://raw.githubusercontent.com/wshlavacek/BNGL-Models/e1ea38cf2f14aad7d770188a142118ab61c02ace/pybnf-jobs/Rukhlenko-2022/cstar_trka/cstar_trka.bngl) | – | unsupported |
 | [Rukhlenko 2022 (TrkB)](https://raw.githubusercontent.com/wshlavacek/BNGL-Models/e1ea38cf2f14aad7d770188a142118ab61c02ace/pybnf-jobs/Rukhlenko-2022/cstar_trkb/cstar_trkb.bngl) | – | unsupported |
 | [Rukhlenko 2022 (TrkB)](https://raw.githubusercontent.com/wshlavacek/BNGL-Models/e1ea38cf2f14aad7d770188a142118ab61c02ace/pybnf-jobs/Rukhlenko-2022/cstar_trkb/cstar_trkb.bngl) | – | unsupported |
-| [Blinov 2006](https://raw.githubusercontent.com/wshlavacek/BNGL-Models/e1ea38cf2f14aad7d770188a142118ab61c02ace/models/combinatorial_egfr_signaling_blinov2006/combinatorial_egfr_signaling_blinov2006.bngl) | **5.99 s** | 6.04 s |
-| **BNGsim speedup** |  | **4.8×** [1.0×, 22×]<br><sub>faster on 10 of 10; times not checked for correctness</sub> |
+| [Blinov 2006](https://raw.githubusercontent.com/wshlavacek/BNGL-Models/e1ea38cf2f14aad7d770188a142118ab61c02ace/models/combinatorial_egfr_signaling_blinov2006/combinatorial_egfr_signaling_blinov2006.bngl) | **5.68 s** | 5.98 s |
+| **BNGsim speedup** |  | **4.9×** [0.99×, 19×]<br><sub>faster on 9 of 10; times not checked for correctness</sub> |
 
 <details>
 <summary>One run from scratch (load the model, compile it where the simulator does, and run it once), for one run</summary>
 
 | model | BNGsim | AMICI |
 |---|--:|--:|
-| [Jaruszewicz-Blonska 2023](https://raw.githubusercontent.com/wshlavacek/BNGL-Models/e1ea38cf2f14aad7d770188a142118ab61c02ace/pybnf-jobs/Jaruszewicz-Blonska-2023/reduced_onoff/reduced_onoff.bngl) | **2.63 s** | 32.1 s |
-| [Erickson 2019](https://raw.githubusercontent.com/wshlavacek/BNGL-Models/e1ea38cf2f14aad7d770188a142118ab61c02ace/models/igf1r_ligand_binding_erickson2019/igf1r_ligand_binding_erickson2019.bngl) | **4.42 s** | 28.1 s |
-| [Erickson 2019](https://raw.githubusercontent.com/wshlavacek/BNGL-Models/e1ea38cf2f14aad7d770188a142118ab61c02ace/models/igf1r_ligand_binding_erickson2019/igf1r_ligand_binding_erickson2019.bngl) | **3.97 s** | 28.0 s |
-| [Kirsch 2020](https://raw.githubusercontent.com/wshlavacek/BNGL-Models/e1ea38cf2f14aad7d770188a142118ab61c02ace/pybnf-jobs/Kirsch-2020/p38atf2_binding/p38atf2_binding.bngl) | **4.13 s** | 31.8 s |
-| [Kirsch 2020](https://raw.githubusercontent.com/wshlavacek/BNGL-Models/e1ea38cf2f14aad7d770188a142118ab61c02ace/pybnf-jobs/Kirsch-2020/p38atf2_binding/p38atf2_binding.bngl) | **4.21 s** | 29.5 s |
-| [Salazar-Cavazos 2020](https://raw.githubusercontent.com/wshlavacek/BNGL-Models/e1ea38cf2f14aad7d770188a142118ab61c02ace/models/multisite_egfr_phosphorylation_salazarcavazos2020/multisite_egfr_phosphorylation_salazarcavazos2020.bngl) | **15.3 s** | 49.3 s |
-| [Salazar-Cavazos 2020](https://raw.githubusercontent.com/wshlavacek/BNGL-Models/e1ea38cf2f14aad7d770188a142118ab61c02ace/models/multisite_egfr_phosphorylation_salazarcavazos2020/multisite_egfr_phosphorylation_salazarcavazos2020.bngl) | **15.0 s** | 48.5 s |
-| [Rukhlenko 2022 (SKMEL-133)](https://raw.githubusercontent.com/wshlavacek/BNGL-Models/e1ea38cf2f14aad7d770188a142118ab61c02ace/pybnf-jobs/Rukhlenko-2022/cstar_skmel133_bmra_exact/cstar_skmel133_bmra_exact.bngl) | **8.08 s** | 50.9 s |
-| [Barua 2007](https://raw.githubusercontent.com/wshlavacek/BNGL-Models/e1ea38cf2f14aad7d770188a142118ab61c02ace/models/shp2_regulation_and_function_barua2007/shp2_regulation_and_function_barua2007.bngl) | **14.7 s** | 58.5 s |
+| [Jaruszewicz-Blonska 2023](https://raw.githubusercontent.com/wshlavacek/BNGL-Models/e1ea38cf2f14aad7d770188a142118ab61c02ace/pybnf-jobs/Jaruszewicz-Blonska-2023/reduced_onoff/reduced_onoff.bngl) | **2.71 s** | 32.9 s |
+| [Erickson 2019](https://raw.githubusercontent.com/wshlavacek/BNGL-Models/e1ea38cf2f14aad7d770188a142118ab61c02ace/models/igf1r_ligand_binding_erickson2019/igf1r_ligand_binding_erickson2019.bngl) | **4.47 s** | 29.2 s |
+| [Erickson 2019](https://raw.githubusercontent.com/wshlavacek/BNGL-Models/e1ea38cf2f14aad7d770188a142118ab61c02ace/models/igf1r_ligand_binding_erickson2019/igf1r_ligand_binding_erickson2019.bngl) | **3.90 s** | 30.0 s |
+| [Kirsch 2020](https://raw.githubusercontent.com/wshlavacek/BNGL-Models/e1ea38cf2f14aad7d770188a142118ab61c02ace/pybnf-jobs/Kirsch-2020/p38atf2_binding/p38atf2_binding.bngl) | **4.42 s** | 30.9 s |
+| [Kirsch 2020](https://raw.githubusercontent.com/wshlavacek/BNGL-Models/e1ea38cf2f14aad7d770188a142118ab61c02ace/pybnf-jobs/Kirsch-2020/p38atf2_binding/p38atf2_binding.bngl) | **4.37 s** | 31.5 s |
+| [Salazar-Cavazos 2020](https://raw.githubusercontent.com/wshlavacek/BNGL-Models/e1ea38cf2f14aad7d770188a142118ab61c02ace/models/multisite_egfr_phosphorylation_salazarcavazos2020/multisite_egfr_phosphorylation_salazarcavazos2020.bngl) | **15.1 s** | 49.0 s |
+| [Salazar-Cavazos 2020](https://raw.githubusercontent.com/wshlavacek/BNGL-Models/e1ea38cf2f14aad7d770188a142118ab61c02ace/models/multisite_egfr_phosphorylation_salazarcavazos2020/multisite_egfr_phosphorylation_salazarcavazos2020.bngl) | **15.2 s** | 49.5 s |
+| [Rukhlenko 2022 (SKMEL-133)](https://raw.githubusercontent.com/wshlavacek/BNGL-Models/e1ea38cf2f14aad7d770188a142118ab61c02ace/pybnf-jobs/Rukhlenko-2022/cstar_skmel133_bmra_exact/cstar_skmel133_bmra_exact.bngl) | **7.87 s** | 51.1 s |
+| [Barua 2007](https://raw.githubusercontent.com/wshlavacek/BNGL-Models/e1ea38cf2f14aad7d770188a142118ab61c02ace/models/shp2_regulation_and_function_barua2007/shp2_regulation_and_function_barua2007.bngl) | **15.2 s** | 57.2 s |
 | [Rukhlenko 2022 (TrkA)](https://raw.githubusercontent.com/wshlavacek/BNGL-Models/e1ea38cf2f14aad7d770188a142118ab61c02ace/pybnf-jobs/Rukhlenko-2022/cstar_trka/cstar_trka.bngl) | – | unsupported |
 | [Rukhlenko 2022 (TrkA)](https://raw.githubusercontent.com/wshlavacek/BNGL-Models/e1ea38cf2f14aad7d770188a142118ab61c02ace/pybnf-jobs/Rukhlenko-2022/cstar_trka/cstar_trka.bngl) | – | unsupported |
 | [Rukhlenko 2022 (TrkB)](https://raw.githubusercontent.com/wshlavacek/BNGL-Models/e1ea38cf2f14aad7d770188a142118ab61c02ace/pybnf-jobs/Rukhlenko-2022/cstar_trkb/cstar_trkb.bngl) | – | unsupported |
 | [Rukhlenko 2022 (TrkB)](https://raw.githubusercontent.com/wshlavacek/BNGL-Models/e1ea38cf2f14aad7d770188a142118ab61c02ace/pybnf-jobs/Rukhlenko-2022/cstar_trkb/cstar_trkb.bngl) | – | unsupported |
-| [Blinov 2006](https://raw.githubusercontent.com/wshlavacek/BNGL-Models/e1ea38cf2f14aad7d770188a142118ab61c02ace/models/combinatorial_egfr_signaling_blinov2006/combinatorial_egfr_signaling_blinov2006.bngl) | **52.3 s** | 5.07 min |
-| **BNGsim speedup** |  | **6.3×** [3.2×, 12×]<br><sub>faster on 10 of 10; times not checked for correctness</sub> |
+| [Blinov 2006](https://raw.githubusercontent.com/wshlavacek/BNGL-Models/e1ea38cf2f14aad7d770188a142118ab61c02ace/models/combinatorial_egfr_signaling_blinov2006/combinatorial_egfr_signaling_blinov2006.bngl) | **52.4 s** | 5.11 min |
+| **BNGsim speedup** |  | **6.5×** [3.2×, 12×]<br><sub>faster on 10 of 10; times not checked for correctness</sub> |
 
 </details>
 
@@ -586,34 +588,34 @@ This suite tests forward sensitivity analysis of SBML models from the PEtab benc
 
 | model | BNGsim | libRoadRunner | AMICI |
 |---|--:|--:|--:|
-| [Armistead 2024](https://raw.githubusercontent.com/Benchmarking-Initiative/Benchmark-Models-PEtab/4d2085084b289f6215a95475b1ee639fd7d42283/Benchmark-Models/Armistead_CellDeathDis2024/model_Armistead_CellDeathDis2024.xml) | **4.82 ms** | 18.4 ms | 11.4 ms |
-| [Boehm 2014](https://raw.githubusercontent.com/Benchmarking-Initiative/Benchmark-Models-PEtab/4d2085084b289f6215a95475b1ee639fd7d42283/Benchmark-Models/Boehm_JProteomeRes2014/model_Boehm_JProteomeRes2014.xml) | **6.15 ms** | 12.7 ms | 16.1 ms |
-| [Sneyd 2002](https://raw.githubusercontent.com/Benchmarking-Initiative/Benchmark-Models-PEtab/4d2085084b289f6215a95475b1ee639fd7d42283/Benchmark-Models/Sneyd_PNAS2002/model_Sneyd_PNAS2002.xml) | **46.2 ms** | 135 ms | 81.5 ms |
-| [Fujita 2010](https://raw.githubusercontent.com/Benchmarking-Initiative/Benchmark-Models-PEtab/4d2085084b289f6215a95475b1ee639fd7d42283/Benchmark-Models/Fujita_SciSignal2010/model_Fujita_SciSignal2010.xml) | **71.0 ms** | 155 ms | 157 ms |
-| [Raia 2011](https://raw.githubusercontent.com/Benchmarking-Initiative/Benchmark-Models-PEtab/4d2085084b289f6215a95475b1ee639fd7d42283/Benchmark-Models/Raia_CancerResearch2011/model_Raia_CancerResearch2011.xml) | **58.8 ms** | 149 ms | 131 ms |
-| [Giordano 2020](https://raw.githubusercontent.com/Benchmarking-Initiative/Benchmark-Models-PEtab/4d2085084b289f6215a95475b1ee639fd7d42283/Benchmark-Models/Giordano_Nature2020/model_Giordano_Nature2020.xml) | 34.0 ms | 130 ms | **30.7 ms** |
-| [Zheng 2012](https://raw.githubusercontent.com/Benchmarking-Initiative/Benchmark-Models-PEtab/4d2085084b289f6215a95475b1ee639fd7d42283/Benchmark-Models/Zheng_PNAS2012/model_Zheng_PNAS2012.xml) | **59.8 ms** | 157 ms | 67.9 ms |
-| [Bachmann 2011](https://raw.githubusercontent.com/Benchmarking-Initiative/Benchmark-Models-PEtab/4d2085084b289f6215a95475b1ee639fd7d42283/Benchmark-Models/Bachmann_MSB2011/model_Bachmann_MSB2011.xml) | **1.06 s** | 1.68 s | 1.24 s |
-| [Smith 2013](https://raw.githubusercontent.com/Benchmarking-Initiative/Benchmark-Models-PEtab/4d2085084b289f6215a95475b1ee639fd7d42283/Benchmark-Models/Smith_BMCSystBiol2013/model_Smith_BMCSystBiol2013.xml) | 14.1 s | 11.1 s | **6.56 s** |
+| [Armistead 2024](https://raw.githubusercontent.com/Benchmarking-Initiative/Benchmark-Models-PEtab/4d2085084b289f6215a95475b1ee639fd7d42283/Benchmark-Models/Armistead_CellDeathDis2024/model_Armistead_CellDeathDis2024.xml) | **8.37 ms** | 26.7 ms | 17.6 ms |
+| [Boehm 2014](https://raw.githubusercontent.com/Benchmarking-Initiative/Benchmark-Models-PEtab/4d2085084b289f6215a95475b1ee639fd7d42283/Benchmark-Models/Boehm_JProteomeRes2014/model_Boehm_JProteomeRes2014.xml) | **6.24 ms** | 12.6 ms | 15.1 ms |
+| [Sneyd 2002](https://raw.githubusercontent.com/Benchmarking-Initiative/Benchmark-Models-PEtab/4d2085084b289f6215a95475b1ee639fd7d42283/Benchmark-Models/Sneyd_PNAS2002/model_Sneyd_PNAS2002.xml) | **46.9 ms** | 137 ms | 80.8 ms |
+| [Fujita 2010](https://raw.githubusercontent.com/Benchmarking-Initiative/Benchmark-Models-PEtab/4d2085084b289f6215a95475b1ee639fd7d42283/Benchmark-Models/Fujita_SciSignal2010/model_Fujita_SciSignal2010.xml) | **72.1 ms** | 158 ms | 157 ms |
+| [Raia 2011](https://raw.githubusercontent.com/Benchmarking-Initiative/Benchmark-Models-PEtab/4d2085084b289f6215a95475b1ee639fd7d42283/Benchmark-Models/Raia_CancerResearch2011/model_Raia_CancerResearch2011.xml) | **60.2 ms** | 152 ms | 131 ms |
+| [Giordano 2020](https://raw.githubusercontent.com/Benchmarking-Initiative/Benchmark-Models-PEtab/4d2085084b289f6215a95475b1ee639fd7d42283/Benchmark-Models/Giordano_Nature2020/model_Giordano_Nature2020.xml) | 52.9 ms | 131 ms | **30.7 ms** |
+| [Zheng 2012](https://raw.githubusercontent.com/Benchmarking-Initiative/Benchmark-Models-PEtab/4d2085084b289f6215a95475b1ee639fd7d42283/Benchmark-Models/Zheng_PNAS2012/model_Zheng_PNAS2012.xml) | **56.7 ms** | 170 ms | 68.1 ms |
+| [Bachmann 2011](https://raw.githubusercontent.com/Benchmarking-Initiative/Benchmark-Models-PEtab/4d2085084b289f6215a95475b1ee639fd7d42283/Benchmark-Models/Bachmann_MSB2011/model_Bachmann_MSB2011.xml) | **1.08 s** | 1.74 s | 1.25 s |
+| [Smith 2013](https://raw.githubusercontent.com/Benchmarking-Initiative/Benchmark-Models-PEtab/4d2085084b289f6215a95475b1ee639fd7d42283/Benchmark-Models/Smith_BMCSystBiol2013/model_Smith_BMCSystBiol2013.xml) | 14.2 s | 11.4 s | **6.62 s** |
 | [Lucarelli 2018](https://raw.githubusercontent.com/Benchmarking-Initiative/Benchmark-Models-PEtab/4d2085084b289f6215a95475b1ee639fd7d42283/Benchmark-Models/Lucarelli_CellSystems2018/model_Lucarelli_CellSystems2018.xml) | **1.12 s** | 3.14 s | 1.68 s |
-| **BNGsim speedup** |  | **2.6×** [0.79×, 3.8×]<br><sub>faster on 9 of 10; time estimated from plain runs</sub> | **1.6×** [0.47×, 2.6×]<br><sub>faster on 8 of 10</sub> |
+| **BNGsim speedup** |  | **2.5×** [0.80×, 3.2×]<br><sub>faster on 9 of 10; time estimated from plain runs</sub> | **1.6×** [0.47×, 2.4×]<br><sub>faster on 8 of 10</sub> |
 
 <details>
 <summary>One run from scratch (load the model, compile it where the simulator does, and run it once), for one run</summary>
 
 | model | BNGsim | libRoadRunner | AMICI |
 |---|--:|--:|--:|
-| [Armistead 2024](https://raw.githubusercontent.com/Benchmarking-Initiative/Benchmark-Models-PEtab/4d2085084b289f6215a95475b1ee639fd7d42283/Benchmark-Models/Armistead_CellDeathDis2024/model_Armistead_CellDeathDis2024.xml) | 849 ms | **111 ms** | 29.3 s |
-| [Boehm 2014](https://raw.githubusercontent.com/Benchmarking-Initiative/Benchmark-Models-PEtab/4d2085084b289f6215a95475b1ee639fd7d42283/Benchmark-Models/Boehm_JProteomeRes2014/model_Boehm_JProteomeRes2014.xml) | 812 ms | **79.1 ms** | 31.4 s |
-| [Sneyd 2002](https://raw.githubusercontent.com/Benchmarking-Initiative/Benchmark-Models-PEtab/4d2085084b289f6215a95475b1ee639fd7d42283/Benchmark-Models/Sneyd_PNAS2002/model_Sneyd_PNAS2002.xml) | 2.07 s | **409 ms** | 28.6 s |
-| [Fujita 2010](https://raw.githubusercontent.com/Benchmarking-Initiative/Benchmark-Models-PEtab/4d2085084b289f6215a95475b1ee639fd7d42283/Benchmark-Models/Fujita_SciSignal2010/model_Fujita_SciSignal2010.xml) | 707 ms | **485 ms** | 33.6 s |
-| [Raia 2011](https://raw.githubusercontent.com/Benchmarking-Initiative/Benchmark-Models-PEtab/4d2085084b289f6215a95475b1ee639fd7d42283/Benchmark-Models/Raia_CancerResearch2011/model_Raia_CancerResearch2011.xml) | 852 ms | **478 ms** | 30.1 s |
-| [Giordano 2020](https://raw.githubusercontent.com/Benchmarking-Initiative/Benchmark-Models-PEtab/4d2085084b289f6215a95475b1ee639fd7d42283/Benchmark-Models/Giordano_Nature2020/model_Giordano_Nature2020.xml) | 2.64 s | **287 ms** | 34.7 s |
-| [Zheng 2012](https://raw.githubusercontent.com/Benchmarking-Initiative/Benchmark-Models-PEtab/4d2085084b289f6215a95475b1ee639fd7d42283/Benchmark-Models/Zheng_PNAS2012/model_Zheng_PNAS2012.xml) | 2.27 s | **322 ms** | 30.1 s |
-| [Bachmann 2011](https://raw.githubusercontent.com/Benchmarking-Initiative/Benchmark-Models-PEtab/4d2085084b289f6215a95475b1ee639fd7d42283/Benchmark-Models/Bachmann_MSB2011/model_Bachmann_MSB2011.xml) | 3.24 s | **1.90 s** | 36.3 s |
-| [Smith 2013](https://raw.githubusercontent.com/Benchmarking-Initiative/Benchmark-Models-PEtab/4d2085084b289f6215a95475b1ee639fd7d42283/Benchmark-Models/Smith_BMCSystBiol2013/model_Smith_BMCSystBiol2013.xml) | 27.8 s | **11.2 s** | 1.01 min |
-| [Lucarelli 2018](https://raw.githubusercontent.com/Benchmarking-Initiative/Benchmark-Models-PEtab/4d2085084b289f6215a95475b1ee639fd7d42283/Benchmark-Models/Lucarelli_CellSystems2018/model_Lucarelli_CellSystems2018.xml) | **3.31 s** | 5.87 s | 47.7 s |
-| **BNGsim speedup** |  | **0.28×** [0.097×, 1.8×]<br><sub>faster on 1 of 10; time estimated from plain runs</sub> | **14×** [2.2×, 48×]<br><sub>faster on 10 of 10</sub> |
+| [Armistead 2024](https://raw.githubusercontent.com/Benchmarking-Initiative/Benchmark-Models-PEtab/4d2085084b289f6215a95475b1ee639fd7d42283/Benchmark-Models/Armistead_CellDeathDis2024/model_Armistead_CellDeathDis2024.xml) | 692 ms | **116 ms** | 29.2 s |
+| [Boehm 2014](https://raw.githubusercontent.com/Benchmarking-Initiative/Benchmark-Models-PEtab/4d2085084b289f6215a95475b1ee639fd7d42283/Benchmark-Models/Boehm_JProteomeRes2014/model_Boehm_JProteomeRes2014.xml) | 805 ms | **69.6 ms** | 31.3 s |
+| [Sneyd 2002](https://raw.githubusercontent.com/Benchmarking-Initiative/Benchmark-Models-PEtab/4d2085084b289f6215a95475b1ee639fd7d42283/Benchmark-Models/Sneyd_PNAS2002/model_Sneyd_PNAS2002.xml) | 2.11 s | **404 ms** | 29.4 s |
+| [Fujita 2010](https://raw.githubusercontent.com/Benchmarking-Initiative/Benchmark-Models-PEtab/4d2085084b289f6215a95475b1ee639fd7d42283/Benchmark-Models/Fujita_SciSignal2010/model_Fujita_SciSignal2010.xml) | 960 ms | **498 ms** | 40.4 s |
+| [Raia 2011](https://raw.githubusercontent.com/Benchmarking-Initiative/Benchmark-Models-PEtab/4d2085084b289f6215a95475b1ee639fd7d42283/Benchmark-Models/Raia_CancerResearch2011/model_Raia_CancerResearch2011.xml) | 861 ms | **480 ms** | 30.0 s |
+| [Giordano 2020](https://raw.githubusercontent.com/Benchmarking-Initiative/Benchmark-Models-PEtab/4d2085084b289f6215a95475b1ee639fd7d42283/Benchmark-Models/Giordano_Nature2020/model_Giordano_Nature2020.xml) | 2.60 s | **272 ms** | 35.5 s |
+| [Zheng 2012](https://raw.githubusercontent.com/Benchmarking-Initiative/Benchmark-Models-PEtab/4d2085084b289f6215a95475b1ee639fd7d42283/Benchmark-Models/Zheng_PNAS2012/model_Zheng_PNAS2012.xml) | 2.42 s | **307 ms** | 31.2 s |
+| [Bachmann 2011](https://raw.githubusercontent.com/Benchmarking-Initiative/Benchmark-Models-PEtab/4d2085084b289f6215a95475b1ee639fd7d42283/Benchmark-Models/Bachmann_MSB2011/model_Bachmann_MSB2011.xml) | **3.31 s** | 4.08 s | 35.3 s |
+| [Smith 2013](https://raw.githubusercontent.com/Benchmarking-Initiative/Benchmark-Models-PEtab/4d2085084b289f6215a95475b1ee639fd7d42283/Benchmark-Models/Smith_BMCSystBiol2013/model_Smith_BMCSystBiol2013.xml) | 28.1 s | **13.9 s** | 56.3 s |
+| [Lucarelli 2018](https://raw.githubusercontent.com/Benchmarking-Initiative/Benchmark-Models-PEtab/4d2085084b289f6215a95475b1ee639fd7d42283/Benchmark-Models/Lucarelli_CellSystems2018/model_Lucarelli_CellSystems2018.xml) | 3.30 s | **3.25 s** | 46.4 s |
+| **BNGsim speedup** |  | **0.31×** [0.086×, 1.2×]<br><sub>faster on 1 of 10; time estimated from plain runs</sub> | **14×** [2.0×, 42×]<br><sub>faster on 10 of 10</sub> |
 
 </details>
 
@@ -800,6 +802,10 @@ A sweep compares BNGsim with another simulator, or compares two settings of BNGs
 
 ![BNGsim compared with libRoadRunner](sweeps/figures/rr-parity.svg)
 
+**BNGsim compared with COPASI.** Sweep: copasi-sbml.
+
+![BNGsim compared with COPASI](sweeps/figures/copasi-parity.svg)
+
 **BNGsim compared with AMICI.** Sweeps: amici-ode-antimony, amici-ode-net, amici-ode-sbml, amici-sens-antimony, amici-sens-net and amici-sens-sbml.
 
 ![BNGsim compared with AMICI](sweeps/figures/amici-parity.svg)
@@ -816,7 +822,7 @@ A sweep compares BNGsim with another simulator, or compares two settings of BNGs
 
 ![Size and structure of the models in each corpus](sweeps/figures/structure.svg)
 
-<details><summary>The 24 sweeps behind the figures</summary>
+<details><summary>The 25 sweeps behind the figures</summary>
 
 Agree gives the number of models on which the answers agreed (the rows of the sweep's rows.csv with the outcome PASS), and timed gives the number with a time. In a settings sweep, a model is still timed when one alternative setting disagrees with the default, so timed can be larger than agree. The summary of each sweep says how it was run and gives every outcome.
 
@@ -824,15 +830,16 @@ Agree gives the number of models on which the answers agreed (the rows of the sw
 |---|---|--:|--:|---|---|
 | [amici-ode-antimony](sweeps/amici-ode-antimony/bngsim-0.21.0-9396728b2e36/summary.md) | ssys (117) | 116 of 117 | 116 of 117 | [rows.csv](sweeps/amici-ode-antimony/bngsim-0.21.0-9396728b2e36/rows.csv) | [view](sweeps/figures/amici-parity.svg) |
 | [amici-ode-net](sweeps/amici-ode-net/bngsim-0.21.0-9396728b2e36/summary.md) | bngl-ode (585) | 507 of 585 | 507 of 585 | [rows.csv](sweeps/amici-ode-net/bngsim-0.21.0-9396728b2e36/rows.csv) | [view](sweeps/figures/amici-parity.svg) |
-| [amici-ode-sbml](sweeps/amici-ode-sbml/bngsim-0.21.0-9396728b2e36/summary.md) | biomodels (992) | 861 of 992 | 861 of 992 | [rows.csv](sweeps/amici-ode-sbml/bngsim-0.21.0-9396728b2e36/rows.csv) | [view](sweeps/figures/amici-parity.svg) |
+| [amici-ode-sbml](sweeps/amici-ode-sbml/bngsim-0.21.0-9396728b2e36/summary.md) | biomodels (992) | 865 of 992 | 865 of 992 | [rows.csv](sweeps/amici-ode-sbml/bngsim-0.21.0-9396728b2e36/rows.csv) | [view](sweeps/figures/amici-parity.svg) |
 | [amici-sens-antimony](sweeps/amici-sens-antimony/bngsim-0.21.0-9396728b2e36/summary.md) | ssys (117) | 116 of 117 | 76 of 117 | [rows.csv](sweeps/amici-sens-antimony/bngsim-0.21.0-9396728b2e36/rows.csv) | [view](sweeps/figures/amici-parity.svg) |
 | [amici-sens-net](sweeps/amici-sens-net/bngsim-0.21.0-9396728b2e36/summary.md) | bngl-ode (585) | 470 of 585 | 466 of 585 | [rows.csv](sweeps/amici-sens-net/bngsim-0.21.0-9396728b2e36/rows.csv) | [view](sweeps/figures/amici-parity.svg) |
-| [amici-sens-sbml](sweeps/amici-sens-sbml/bngsim-0.21.0-9396728b2e36/summary.md) | biomodels (992) | 794 of 992 | 785 of 992 | [rows.csv](sweeps/amici-sens-sbml/bngsim-0.21.0-9396728b2e36/rows.csv) | [view](sweeps/figures/amici-parity.svg) |
+| [amici-sens-sbml](sweeps/amici-sens-sbml/bngsim-0.21.0-9396728b2e36/summary.md) | biomodels (992) | 799 of 992 | 790 of 992 | [rows.csv](sweeps/amici-sens-sbml/bngsim-0.21.0-9396728b2e36/rows.csv) | [view](sweeps/figures/amici-parity.svg) |
 | [bngsim-bng3-net](sweeps/bngsim-bng3-net/bngsim-0.21.0-9396728b2e36/summary.md) | bngl-ode (585) | 555 of 585 | 555 of 585 | [rows.csv](sweeps/bngsim-bng3-net/bngsim-0.21.0-9396728b2e36/rows.csv) | [view](sweeps/figures/bng3-parity.svg) |
 | [bngsim-bng3-sbml](sweeps/bngsim-bng3-sbml/bngsim-0.21.0-9396728b2e36/summary.md) | biomodels (992) | 780 of 992 | 780 of 992 | [rows.csv](sweeps/bngsim-bng3-sbml/bngsim-0.21.0-9396728b2e36/rows.csv) | [view](sweeps/figures/bng3-parity.svg) |
 | [bngsim-nfsim](sweeps/bngsim-nfsim/bngsim-0.21.0-9396728b2e36/summary.md) | bngl-nf (227) | 206 of 227 | 206 of 227 | [rows.csv](sweeps/bngsim-nfsim/bngsim-0.21.0-9396728b2e36/rows.csv) | [view](sweeps/figures/legacy-parity.svg) |
 | [bngsim-run_network](sweeps/bngsim-run_network/bngsim-0.21.0-9396728b2e36/summary.md) | bngl-ode (585) | 564 of 585 | 564 of 585 | [rows.csv](sweeps/bngsim-run_network/bngsim-0.21.0-9396728b2e36/rows.csv) | [view](sweeps/figures/legacy-parity.svg) |
 | [bngsim-run_network-ssa](sweeps/bngsim-run_network-ssa/bngsim-0.21.0-9396728b2e36/summary.md) | bngl-ssa (425) | 417 of 425 | 417 of 425 | [rows.csv](sweeps/bngsim-run_network-ssa/bngsim-0.21.0-9396728b2e36/rows.csv) | [view](sweeps/figures/legacy-parity.svg) |
+| [copasi-sbml](sweeps/copasi-sbml/bngsim-0.21.0-9396728b2e36/summary.md) | biomodels (992) | 939 of 992 | 939 of 992 | [rows.csv](sweeps/copasi-sbml/bngsim-0.21.0-9396728b2e36/rows.csv) | [view](sweeps/figures/copasi-parity.svg) |
 | [rm-nfsim](sweeps/rm-nfsim/bngsim-0.21.0-9396728b2e36/summary.md) | bngl-nf (227) | 208 of 227 | 206 of 227 | [rows.csv](sweeps/rm-nfsim/bngsim-0.21.0-9396728b2e36/rows.csv) | [view](sweeps/figures/network-free.svg) |
 | [rr-antimony](sweeps/rr-antimony/bngsim-0.21.0-9396728b2e36/summary.md) | ssys (117) | 117 of 117 | 117 of 117 | [rows.csv](sweeps/rr-antimony/bngsim-0.21.0-9396728b2e36/rows.csv) | [view](sweeps/figures/rr-parity.svg) |
 | [rr-net](sweeps/rr-net/bngsim-0.21.0-9396728b2e36/summary.md) | bngl-ode (585) | 564 of 585 | 564 of 585 | [rows.csv](sweeps/rr-net/bngsim-0.21.0-9396728b2e36/rows.csv) | [view](sweeps/figures/rr-parity.svg) |
@@ -840,7 +847,7 @@ Agree gives the number of models on which the answers agreed (the rows of the sw
 | [settings-ode-net](sweeps/settings-ode-net/bngsim-0.21.0-9396728b2e36/summary.md) | bngl-ode (585) | 568 of 585 | 571 of 585 | [rows.csv](sweeps/settings-ode-net/bngsim-0.21.0-9396728b2e36/rows.csv) | [view](sweeps/figures/settings.svg) |
 | [settings-ode-sbml](sweeps/settings-ode-sbml/bngsim-0.21.0-9396728b2e36/summary.md) | biomodels (992) | 954 of 992 | 959 of 992 | [rows.csv](sweeps/settings-ode-sbml/bngsim-0.21.0-9396728b2e36/rows.csv) | [view](sweeps/figures/settings.svg) |
 | [settings-sens-net](sweeps/settings-sens-net/bngsim-0.21.0-9396728b2e36/summary.md) | bngl-ode (585) | 543 of 585 | 547 of 585 | [rows.csv](sweeps/settings-sens-net/bngsim-0.21.0-9396728b2e36/rows.csv) | [view](sweeps/figures/settings.svg) |
-| [settings-sens-sbml](sweeps/settings-sens-sbml/bngsim-0.21.0-9396728b2e36/summary.md) | biomodels (992) | 880 of 992 | 888 of 992 | [rows.csv](sweeps/settings-sens-sbml/bngsim-0.21.0-9396728b2e36/rows.csv) | [view](sweeps/figures/settings.svg) |
+| [settings-sens-sbml](sweeps/settings-sens-sbml/bngsim-0.21.0-9396728b2e36/summary.md) | biomodels (992) | 883 of 992 | 887 of 992 | [rows.csv](sweeps/settings-sens-sbml/bngsim-0.21.0-9396728b2e36/rows.csv) | [view](sweeps/figures/settings.svg) |
 | [structure-biomodels](sweeps/structure-biomodels/bngsim-0.21.0-9396728b2e36/summary.md) | biomodels (992) | 964 of 992 | – | [rows.csv](sweeps/structure-biomodels/bngsim-0.21.0-9396728b2e36/rows.csv) | [view](sweeps/figures/structure.svg) |
 | [structure-bngl-nf](sweeps/structure-bngl-nf/bngsim-0.21.0-9396728b2e36/summary.md) | bngl-nf (227) | 226 of 227 | – | [rows.csv](sweeps/structure-bngl-nf/bngsim-0.21.0-9396728b2e36/rows.csv) | [view](sweeps/figures/structure.svg) |
 | [structure-bngl-ode](sweeps/structure-bngl-ode/bngsim-0.21.0-9396728b2e36/summary.md) | bngl-ode (585) | 567 of 585 | – | [rows.csv](sweeps/structure-bngl-ode/bngsim-0.21.0-9396728b2e36/rows.csv) | [view](sweeps/figures/structure.svg) |
@@ -857,6 +864,6 @@ BNGsim computes sensitivities, the derivatives of a model's solution with respec
 
 ![Wall-clock and CPU time of parameter sharding where it pays](sharding/figures/benefit.svg)
 
-**Speedup and parallel efficiency of parameter sharding.** This figure shows every model, including the small ones for which sharding costs more than it saves (a speedup below 1 in panel a). Points on the dotted line show perfect scaling. For multisite_egfr_phosphorylation_salazarcavazos2020 (fitted, 6 parameters), shp2_regulation_and_function_barua2007 (auto, 22 parameters), multisite_egfr_phosphorylation_salazarcavazos2020 (auto, 24 parameters) and combinatorial_egfr_signaling_blinov2006 (auto, 43 parameters), one group on one worker, which is not sharding, was already 1.04 to 1.69 times as fast as the undivided calculation, so part of the speedup in panel a is not parallel work. Panel b measures every configuration against that one-group run.
+**Speedup and parallel efficiency of parameter sharding.** This figure shows every model, including the small ones for which sharding costs more than it saves (a speedup below 1 in panel a). Points on the dotted line show perfect scaling. For multisite_egfr_phosphorylation_salazarcavazos2020 (fitted, 6 parameters), shp2_regulation_and_function_barua2007 (auto, 22 parameters), multisite_egfr_phosphorylation_salazarcavazos2020 (auto, 24 parameters) and combinatorial_egfr_signaling_blinov2006 (auto, 43 parameters), one group on one worker, which is not sharding, was already 1.05 to 1.69 times as fast as the undivided calculation, so part of the speedup in panel a is not parallel work. Panel b measures every configuration against that one-group run.
 
 ![Speedup and parallel efficiency of parameter sharding](sharding/figures/speedup.svg)

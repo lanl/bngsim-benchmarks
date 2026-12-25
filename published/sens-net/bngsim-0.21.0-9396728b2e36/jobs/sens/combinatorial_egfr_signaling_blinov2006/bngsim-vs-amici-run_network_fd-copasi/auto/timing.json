@@ -62,9 +62,9 @@
    }
   },
   "harness_source": {
-   "commit": "de8bcaa9fd09ebe2bdbdd99d6e9ddd8def9fbfd7",
+   "commit": "21612bb242549784aa8aaf66872357f0074a485e",
    "dirty": false,
-   "source_sha256": "e957e1a9dc18aa91f32999d56ed49372b09cbe61747bf6ced1d0c1b5db1a18de"
+   "source_sha256": "72b986df4926391bc9df99c1ed36c1fbc32a23d034c61978c1a6909358ea63e6"
   },
   "host": {
    "boost": null,
@@ -123,8 +123,8 @@
      "modules": 31
     },
     "scipy": {
-     "compiled": 988,
-     "modules": 988
+     "compiled": 905,
+     "modules": 905
     },
     "sympy": {
      "compiled": 1532,
@@ -137,10 +137,13 @@
   "roadrunner": {
    "version": "2.12.0"
   },
+  "scipy": {
+   "version": "2.0.0rc1"
+  },
   "text_encoding": "utf-8"
  },
  "job_id": "sens/combinatorial_egfr_signaling_blinov2006/bngsim-vs-amici-run_network_fd-copasi/auto/timing",
- "key": "4b3256cf6c93d4802b1d2c0667cd67bf3a654bbcc782f173a6d34d6a839825a9",
+ "key": "532caeda8a167fd398b676dd7a35871599cfb9c15457cfe3a6e56cae0fe66f8e",
  "key_parts": {
   "environment": {
    "bionetgen": {
@@ -172,7 +175,7 @@
   },
   "job": {
    "definition": {
-    "harness": "sens/bngsim-vs-amici-run_network_fd-copasi/3",
+    "harness": "sens/bngsim-vs-amici-run_network_fd-copasi/4",
     "protocol": {
      "atol": 1e-10,
      "fd_atol": 1e-12,
@@ -227,12 +230,13 @@
   },
   "bngsim": {
    "analytic_sensitivity_rhs": true,
+   "atol": "float (per-species ceiling)",
    "codegen_backend": "cc",
    "codegen_cache_hit": false,
-   "codegen_seconds": 37.75645160500426,
+   "codegen_seconds": 37.87238249601796,
    "jacobian": "analytical",
    "linear_solver": "KLU",
-   "load_seconds": 0.016856819042004645,
+   "load_seconds": 0.01666981598827988,
    "sensitivity_method": "staggered",
    "sensitivity_rhs_decline": null,
    "solver_stats": {
@@ -253,14 +257,15 @@
     "steady_state_reached": 0
    }
   },
-  "bngsim_cold_seconds": 43.89616055996157,
+  "bngsim_cold_seconds": 43.70819732797099,
   "configurations": {
    "bngsim_ode": {
+    "atol": "float (per-species ceiling)",
     "codegen_backend": "cc",
-    "codegen_seconds": 19.405425303964876,
+    "codegen_seconds": 19.431359436013736,
     "jacobian": "analytical",
     "linear_solver": "KLU",
-    "load_seconds": 0.017408134997822344,
+    "load_seconds": 0.017154396045953035,
     "solver_stats": {
      "linear_solver": 1,
      "n_dense_blas_factorizations": 0,
@@ -281,12 +286,13 @@
    },
    "bngsim_simultaneous": {
     "analytic_sensitivity_rhs": true,
+    "atol": "float (per-species ceiling)",
     "codegen_backend": "cc",
     "codegen_cache_hit": true,
-    "codegen_seconds": 0.029808786988724023,
+    "codegen_seconds": 0.03024162503425032,
     "jacobian": "analytical",
     "linear_solver": "KLU",
-    "load_seconds": 0.0180279350024648,
+    "load_seconds": 0.01812570303445682,
     "sensitivity_method": "simultaneous",
     "sensitivity_rhs_decline": null,
     "solver_stats": {
@@ -319,54 +325,54 @@
   },
   "fd_baselines": {
    "bngsim_ode": {
-    "central_seconds": 22.24978755856864,
-    "forward_seconds": 11.383612239267677,
+    "central_seconds": 21.912656296393834,
+    "forward_seconds": 11.211126477224752,
     "parameters": 43
    },
    "run_network": {
-    "central_seconds": 168.68319525907282,
-    "forward_seconds": 86.30303013254888,
+    "central_seconds": 169.61824324075133,
+    "forward_seconds": 86.78142677433789,
     "parameters": 43
    }
   },
   "first_solve": {
    "amici": {
-    "seconds": 19.786393098998815,
+    "seconds": 19.680862351029646,
     "source": "after build",
     "warmup_round": false
    },
    "amici_adjoint": {
-    "seconds": 6.16977203002898,
+    "seconds": 6.081940762000158,
     "source": "after build",
     "warmup_round": false
    },
    "bngsim": {
-    "seconds": 6.122604465985205,
+    "seconds": 5.818938373005949,
     "source": "after build",
     "warmup_round": false
    },
    "bngsim_gradient": {
-    "seconds": 6.131702970014885,
+    "seconds": 5.899532401992474,
     "source": "after build",
     "warmup_round": false
    },
    "bngsim_ode": {
-    "seconds": 0.2614585200208239,
+    "seconds": 0.26137361099245027,
     "source": "after build",
     "warmup_round": false
    },
    "bngsim_simultaneous": {
-    "seconds": 5.965614555985667,
+    "seconds": 5.784617175988387,
     "source": "after build",
     "warmup_round": false
    },
    "run_network": {
-    "seconds": 1.9587885839864612,
+    "seconds": 1.9681679410277866,
     "source": "fresh subprocess",
     "warmup_round": true
    }
   },
-  "netgen_seconds": 8.435393181047402,
+  "netgen_seconds": 8.614059496030677,
   "network": {
    "observables": 10,
    "reactions": 3749,
@@ -436,12 +442,12 @@
        "cpu_model": "Intel(R) Xeon(R) CPU E5-2695 v4 @ 2.10GHz"
       }
      },
-     "harness_seconds": 0.47517298097955063,
+     "harness_seconds": 2.2238186249742284,
      "key": "87b4d89737d8e4ff0edae601af24ded3",
-     "key_seconds": 0.47517298097955063
+     "key_seconds": 2.2238186249742284
     },
     "codegen_cache_hit": false,
-    "codegen_seconds": 289.32753148203483,
+    "codegen_seconds": 292.1663501660223,
     "codegen_seconds_source": "measured",
     "conservation_laws": true,
     "integrator": "CVODES BDF, forward sensitivities",
@@ -452,7 +458,7 @@
      "nonlinear_solver_iteration": "newton"
     },
     "internal_sensitivity_method": "AMICI default (simultaneous)",
-    "load_seconds": 0.005585741018876433,
+    "load_seconds": 0.0057551059871912,
     "not_differentiated": {},
     "parameter_scale": "linear",
     "phases": "single",
@@ -511,86 +517,86 @@
    "engines": {
     "amici": {
      "seconds": [
-      19.388952642970253,
-      19.52461736201076,
-      19.573470685980283,
-      19.415825972042512,
-      19.51367587095592
+      19.386784020985942,
+      19.25801265798509,
+      19.901404805947095,
+      19.387684902991168,
+      19.61523756501265
      ],
      "warmup_seconds": [
-      19.44036673399387
+      19.517486906959675
      ]
     },
     "amici_adjoint": {
      "seconds": [
-      6.037201648985501,
-      6.083900099038146,
-      6.051629271009006,
-      5.983179561037105,
-      5.995314561005216
+      5.988542709965259,
+      5.982309407030698,
+      6.043566692969762,
+      5.95475647598505,
+      5.95573833497474
      ],
      "warmup_seconds": [
-      6.039256046002265
+      5.999821453995537
      ]
     },
     "bngsim": {
      "seconds": [
-      5.971917440998368,
-      5.931679044035263,
-      6.084911664016545,
-      6.047561718034558,
-      6.112049108953215
+      5.702381182985846,
+      5.634340967051685,
+      5.668131002050359,
+      5.842976638989057,
+      5.656921687012073
      ],
      "warmup_seconds": [
-      6.004471320018638
+      5.682530399993993
      ]
     },
     "bngsim_gradient": {
      "seconds": [
-      5.950512957992032,
-      5.985490684979595,
-      5.994331802998204,
-      5.985642749990802,
-      5.9800731660216115
+      5.867381974007003,
+      5.656856160028838,
+      5.642246753035579,
+      5.790427664993331,
+      5.683278820011765
      ],
      "warmup_seconds": [
-      5.9520348029909655
+      5.829537642013747
      ]
     },
     "bngsim_ode": {
      "seconds": [
-      0.25934568198863417,
-      0.25866568903438747,
-      0.25870489404769614,
-      0.2588684649672359,
-      0.2587184599833563
+      0.2589800489949994,
+      0.2547433970030397,
+      0.2547983290278353,
+      0.25459727697307244,
+      0.2548595109838061
      ],
      "warmup_seconds": [
-      0.2590957639622502
+      0.25867763301357627
      ]
     },
     "bngsim_simultaneous": {
      "seconds": [
-      5.956476426974405,
-      5.915421383979265,
-      5.923954664031044,
-      5.87999825598672,
-      5.915840149973519
+      5.765972645953298,
+      5.615615557006095,
+      5.611319724994246,
+      5.6579748099902645,
+      5.669825435965322
      ],
      "warmup_seconds": [
-      5.927785466017667
+      5.767085497966036
      ]
     },
     "run_network": {
      "seconds": [
-      1.947085721010808,
-      1.9712823129957542,
-      1.9549284990062006,
-      1.9614325030124746,
-      2.05163249198813
+      2.0681950179859996,
+      1.9723051539622247,
+      2.041000940022059,
+      1.9695512240286916,
+      1.9698295110138133
      ],
      "warmup_seconds": [
-      1.9587885839864612
+      1.9681679410277866
      ]
     }
    },
@@ -694,69 +700,69 @@
   },
   "times": {
    "amici": {
-    "ci_high": 19.573470685980283,
-    "ci_low": 19.388952642970253,
+    "ci_high": 19.901404805947095,
+    "ci_low": 19.25801265798509,
     "confidence": 0.95,
-    "median_seconds": 19.51367587095592,
+    "median_seconds": 19.387684902991168,
     "rounds": 5
    },
    "amici_adjoint": {
-    "ci_high": 6.083900099038146,
-    "ci_low": 5.983179561037105,
+    "ci_high": 6.043566692969762,
+    "ci_low": 5.95475647598505,
     "confidence": 0.95,
-    "median_seconds": 6.037201648985501,
+    "median_seconds": 5.982309407030698,
     "rounds": 5
    },
    "bngsim": {
-    "ci_high": 6.112049108953215,
-    "ci_low": 5.931679044035263,
+    "ci_high": 5.842976638989057,
+    "ci_low": 5.634340967051685,
     "confidence": 0.95,
-    "median_seconds": 6.047561718034558,
+    "median_seconds": 5.668131002050359,
     "rounds": 5
    },
    "bngsim_gradient": {
-    "ci_high": 5.994331802998204,
-    "ci_low": 5.950512957992032,
+    "ci_high": 5.867381974007003,
+    "ci_low": 5.642246753035579,
     "confidence": 0.95,
-    "median_seconds": 5.985490684979595,
+    "median_seconds": 5.683278820011765,
     "rounds": 5
    },
    "bngsim_ode": {
-    "ci_high": 0.25934568198863417,
-    "ci_low": 0.25866568903438747,
+    "ci_high": 0.2589800489949994,
+    "ci_low": 0.25459727697307244,
     "confidence": 0.95,
-    "median_seconds": 0.2587184599833563,
+    "median_seconds": 0.2547983290278353,
     "rounds": 5
    },
    "bngsim_simultaneous": {
-    "ci_high": 5.956476426974405,
-    "ci_low": 5.87999825598672,
+    "ci_high": 5.765972645953298,
+    "ci_low": 5.611319724994246,
     "confidence": 0.95,
-    "median_seconds": 5.915840149973519,
+    "median_seconds": 5.6579748099902645,
     "rounds": 5
    },
    "run_network": {
-    "ci_high": 2.05163249198813,
-    "ci_low": 1.947085721010808,
+    "ci_high": 2.0681950179859996,
+    "ci_low": 1.9695512240286916,
     "confidence": 0.95,
-    "median_seconds": 1.9614325030124746,
+    "median_seconds": 1.9723051539622247,
     "rounds": 5
    }
   }
  },
  "memory": {
   "ran_alone": true,
-  "rss_children_bytes": 843575296,
-  "rss_self_bytes": 651513856,
-  "scratch_bytes": 30474240
+  "rss_children_bytes": 842977280,
+  "rss_self_bytes": 651505664,
+  "scratch_bytes": 30482432
  },
  "outcome": "PASS",
- "peak_rss_bytes": 843575296,
+ "peak_rss_bytes": 842977280,
  "pinned_cpu": 0,
  "problem": "combinatorial_egfr_signaling_blinov2006",
  "schema": 1,
  "setting": "auto",
- "started": "2026-12-22T14:33:02.926378+00:00",
- "wall_seconds": 712.0034373900271,
+ "started": "2026-12-24T23:25:32.629092+00:00",
+ "wall_seconds": 712.6037629150087,
  "whole_node": false
 }

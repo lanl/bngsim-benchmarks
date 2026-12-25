@@ -1,6 +1,6 @@
 {
  "capability": "sens",
- "copasi_error": "RuntimeError: COPASI time-course sensitivities run failed: >WARNING(filtered) 2026-12-21T19:54:45<\n  SBML (91): The default substance unit has not been set in the model. COPASI will use mole as the default substance unit.\n>WARNING(filtered) 2026-12-21T19:54:45<\n  SBML (91): The default time unit has not been set in the model. COPASI will use second as the d",
+ "copasi_error": "RuntimeError: COPASI time-course sensitivities run failed: >WARNING(filtered) 2026-12-24T15:03:27<\n  SBML (91): The default substance unit has not been set in the model. COPASI will use mole as the default substance unit.\n>WARNING(filtered) 2026-12-24T15:03:27<\n  SBML (91): The default time unit has not been set in the model. COPASI will use second as the d",
  "engines": "bngsim-vs-amici-run_network_fd-copasi",
  "environment": {
   "amici": {
@@ -62,9 +62,9 @@
    }
   },
   "harness_source": {
-   "commit": "de8bcaa9fd09ebe2bdbdd99d6e9ddd8def9fbfd7",
+   "commit": "21612bb242549784aa8aaf66872357f0074a485e",
    "dirty": false,
-   "source_sha256": "e957e1a9dc18aa91f32999d56ed49372b09cbe61747bf6ced1d0c1b5db1a18de"
+   "source_sha256": "72b986df4926391bc9df99c1ed36c1fbc32a23d034c61978c1a6909358ea63e6"
   },
   "host": {
    "boost": null,
@@ -123,8 +123,8 @@
      "modules": 31
     },
     "scipy": {
-     "compiled": 988,
-     "modules": 988
+     "compiled": 905,
+     "modules": 905
     },
     "sympy": {
      "compiled": 1532,
@@ -137,10 +137,13 @@
   "roadrunner": {
    "version": "2.12.0"
   },
+  "scipy": {
+   "version": "2.0.0rc1"
+  },
   "text_encoding": "utf-8"
  },
  "job_id": "sens/igf1r_ligand_binding_erickson2019/bngsim-vs-amici-run_network_fd-copasi/auto/correctness",
- "key": "92ce50bef6a448364ddbaa353e37698b60e85192a3b912c90c1892166bd1fac7",
+ "key": "2bdb1ff6d8ff37b88f640b97c9fb27be621e1c5a346d630a9c541a3582a7609c",
  "key_parts": {
   "environment": {
    "bionetgen": {
@@ -166,7 +169,7 @@
   },
   "job": {
    "definition": {
-    "harness": "sens/bngsim-vs-amici-run_network_fd-copasi/3",
+    "harness": "sens/bngsim-vs-amici-run_network_fd-copasi/4",
     "protocol": {
      "atol": 1e-08,
      "fd_atol": 1e-12,
@@ -223,13 +226,14 @@
  "measurements": {
   "bngsim": {
    "analytic_sensitivity_rhs": true,
+   "atol": "float (per-species ceiling)",
    "codegen_backend": "cc",
    "codegen_cache_hit": false,
-   "codegen_seconds": 3.079505308007356,
-   "cold_seconds": 3.1873816850129515,
+   "codegen_seconds": 4.084963585017249,
+   "cold_seconds": 4.19663899904117,
    "jacobian": "analytical",
    "linear_solver": "dense",
-   "load_seconds": 0.007019695010967553,
+   "load_seconds": 0.008979281003121287,
    "observables_check": {
     "max_error": 0.0,
     "n_failed": 0,
@@ -238,7 +242,7 @@
    },
    "sensitivity_method": "staggered",
    "sensitivity_rhs_decline": null,
-   "solve_seconds": 0.10000783699797466,
+   "solve_seconds": 0.1017527420190163,
    "solver_stats": {
     "linear_solver": 0,
     "n_dense_blas_factorizations": 0,
@@ -260,13 +264,14 @@
   "configuration_configs": {
    "bngsim_simultaneous": {
     "analytic_sensitivity_rhs": true,
+    "atol": "float (per-species ceiling)",
     "codegen_backend": "cc",
     "codegen_cache_hit": true,
-    "codegen_seconds": 0.005737747997045517,
-    "cold_seconds": 1.1379443539772183,
+    "codegen_seconds": 0.005713630991522223,
+    "cold_seconds": 1.1290353909716941,
     "jacobian": "analytical",
     "linear_solver": "dense",
-    "load_seconds": 0.00884261098690331,
+    "load_seconds": 0.008975909964647144,
     "observables_check": {
      "max_error": 0.0,
      "n_failed": 0,
@@ -275,7 +280,7 @@
     },
     "sensitivity_method": "simultaneous",
     "sensitivity_rhs_decline": null,
-    "solve_seconds": 1.1220000750035979,
+    "solve_seconds": 1.112944571999833,
     "solver_stats": {
      "linear_solver": 0,
      "n_dense_blas_factorizations": 0,
@@ -336,7 +341,7 @@
    "unjudged": []
   },
   "engine_budget_seconds": 1800.0,
-  "netgen_seconds": 0.8596848989836872,
+  "netgen_seconds": 1.4734681540285237,
   "network": {
    "observables": 3,
    "reactions": 96,
@@ -371,9 +376,9 @@
      "built": "2026-12-16T06:55:17+00:00",
      "compile_seconds": 34.236778451129794,
      "cpu_model": "Intel(R) Xeon(R) CPU E5-2695 v4 @ 2.10GHz",
-     "harness_seconds": 0.5180118349962868,
+     "harness_seconds": 1.613041443983093,
      "key": "3b84077a74a08344f02ba6e504ec7802",
-     "key_seconds": 0.5180118349962868,
+     "key_seconds": 1.613041443983093,
      "label": "model.xml",
      "parallelism": {
       "amici_import_nprocs": "1",
@@ -386,7 +391,7 @@
     "codegen_cache_hit": true,
     "codegen_seconds": 34.236778451129794,
     "codegen_seconds_source": "cache",
-    "cold_seconds": 0.9979402890312485,
+    "cold_seconds": 1.0172286030137911,
     "conservation_laws": true,
     "covered": [
      true,
@@ -409,11 +414,11 @@
      "nonlinear_solver_iteration": "newton"
     },
     "internal_sensitivity_method": "AMICI default (simultaneous)",
-    "load_seconds": 0.044372197007760406,
+    "load_seconds": 0.08033151197014377,
     "not_differentiated": {},
     "parameter_scale": "linear",
     "phases": "single",
-    "solve_seconds": 0.060291338013485074,
+    "solve_seconds": 0.081200344953686,
     "solver_stats": {
      "n_err_test_fails": 7,
      "n_nonlin_conv_fails": 0,
@@ -425,7 +430,7 @@
    },
    "run_network_fd": {
     "atol": 1e-12,
-    "cold_seconds": 1.1672127789934166,
+    "cold_seconds": 1.128725590009708,
     "command": [
      "-o",
      "<out>",
@@ -461,24 +466,24 @@
     "engine": "run_network (fresh process per solve)",
     "method": "central differences at steps h and h/2 (relative to each parameter's scale)",
     "rtol": 1e-10,
-    "solve_seconds": 1.1639775820076466,
+    "solve_seconds": 1.1253040420124307,
     "solves": 45,
     "step": 0.001
    }
   }
  },
  "memory": {
-  "rss_children_bytes": 222552064,
-  "rss_self_bytes": 186150912,
+  "rss_children_bytes": 222572544,
+  "rss_self_bytes": 185704448,
   "scratch_bytes": 901120
  },
  "outcome": "REFERENCE_FAILED",
- "peak_rss_bytes": 222552064,
- "pinned_cpu": 35,
+ "peak_rss_bytes": 222572544,
+ "pinned_cpu": 15,
  "problem": "igf1r_ligand_binding_erickson2019",
  "schema": 1,
  "setting": "auto",
- "started": "2026-12-22T02:54:36.824137+00:00",
+ "started": "2026-12-24T22:03:15.379353+00:00",
  "verdicts": {
   "amici": {
    "max_error": 4.431431546667307e-07,
@@ -545,6 +550,6 @@
    }
   }
  },
- "wall_seconds": 590.5446677060099,
+ "wall_seconds": 512.4219608220155,
  "whole_node": false
 }

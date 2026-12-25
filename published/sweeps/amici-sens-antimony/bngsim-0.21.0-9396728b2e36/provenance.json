@@ -4,6 +4,7 @@
  "pair": "amici",
  "arbiters": [
   "roadrunner",
+  "copasi",
   "fd_roadrunner"
  ],
  "cross_checks": [],
@@ -76,49 +77,49 @@
  },
  "node_type": "Intel(R) Xeon(R) CPU E5-2695 v4 @ 2.10GHz | x86_64 | Linux",
  "harness": {
-  "commit": "de8bcaa9fd09ebe2bdbdd99d6e9ddd8def9fbfd7",
+  "commit": "21612bb242549784aa8aaf66872357f0074a485e",
   "dirty": false
  },
- "created": "2026-12-23T23:49:58+00:00",
+ "created": "2026-12-25T20:34:47+00:00",
  "release_run_cost": {
-  "read": "2026-12-23T23:48:30Z",
+  "read": "2026-12-25T20:34:06Z",
   "how": "sacct, for every Slurm job the manifest records: node-hours and CPU-hours allocated (NNodes and AllocCPUS times ElapsedRaw) and CPU-hours used (TotalCPU of the job's steps), of allocations that have ended. A suite's or sweep's share of an array task is its jobs' share of the wall time the task's log gives its jobs; the chain and collect jobs are the driver's.",
   "this_sweep": {
-   "node_hours": 1.01,
-   "cpu_hours_allocated": 72.56,
-   "cpu_hours_used": 1.1
+   "node_hours": 1.05,
+   "cpu_hours_allocated": 75.95,
+   "cpu_hours_used": 1.13
   },
   "all_sweeps": {
    "total": {
-    "node_hours": 101.37,
-    "cpu_hours_allocated": 7298.72,
-    "cpu_hours_used": 178.34,
-    "allocations": 67
+    "node_hours": 39.35,
+    "cpu_hours_allocated": 2832.9,
+    "cpu_hours_used": 55.69,
+    "allocations": 34
    },
    "phases": {
     "chain": {
-     "node_hours": 0.44,
-     "cpu_hours_allocated": 31.98,
-     "cpu_hours_used": 0.16,
+     "node_hours": 0.25,
+     "cpu_hours_allocated": 17.98,
+     "cpu_hours_used": 0.09,
      "allocations": 2
     },
     "collect": {
-     "node_hours": 0.05,
-     "cpu_hours_allocated": 3.86,
-     "cpu_hours_used": 0.03,
+     "node_hours": 0.06,
+     "cpu_hours_allocated": 4.3,
+     "cpu_hours_used": 0.04,
      "allocations": 1
     },
     "correctness": {
-     "node_hours": 12.2,
-     "cpu_hours_allocated": 878.46,
-     "cpu_hours_used": 98.72,
+     "node_hours": 7.13,
+     "cpu_hours_allocated": 513.16,
+     "cpu_hours_used": 27.03,
      "allocations": 4
     },
     "timing": {
-     "node_hours": 88.67,
-     "cpu_hours_allocated": 6384.42,
-     "cpu_hours_used": 79.42,
-     "allocations": 60
+     "node_hours": 31.91,
+     "cpu_hours_allocated": 2297.46,
+     "cpu_hours_used": 28.53,
+     "allocations": 27
     }
    }
   },

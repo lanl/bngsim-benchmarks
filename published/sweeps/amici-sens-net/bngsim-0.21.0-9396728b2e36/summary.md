@@ -2,599 +2,598 @@
 
 585 of 585 models have a correctness result: BAD_TEST 14, DIFF 2, PASS 470, REFERENCE_FAILED 79, TIMEOUT 1, UNSUPPORTED 19.
 DIFF attributions by the sweep's checks: attributed: amici 1, attributed: bngsim 1.
-amici refuted by other engines (REFERENCE_FAILED): 1.
 Timed where both agreed: 466 models.
-- other/bngsim warm solve, geometric mean 2.2 (95% CI 2.09-2.31; 466 models)
-- other/bngsim pre-simulation, geometric mean 20.6 (95% CI 19.1-22.2; 461 models; 5 left out, whose compile came from a stored build, measured where it was built)
-- other_ode/bngsim_ode warm solve, geometric mean 1.89 (95% CI 1.82-1.98; 466 models)
+- other/bngsim warm solve, geometric mean 2.15 (95% CI 2.04-2.26; 466 models)
+- other/bngsim pre-simulation, geometric mean 20.5 (95% CI 19-22.1; 461 models; 5 left out, whose compile came from a stored build, measured where it was built)
+- other_ode/bngsim_ode warm solve, geometric mean 1.71 (95% CI 1.64-1.78; 466 models)
 
 | model | species | finding | bngsim pre-sim s | bngsim solve s | other pre-sim s | other solve s | bngsim_ode pre-sim s | bngsim_ode solve s | timing |
 |---|---:|---|---:|---:|---:|---:|---:|---:|---|
-| bngl_models.my_models.nf.bug_states_break_rb_plotting | 6 | PASS | 1.448 | 0.003576 | 28.09 | 0.008356 | 0.2625 | 0.0007704 | PASS |
+| bngl_models.my_models.nf.bug_states_break_rb_plotting | 6 | PASS | 1.487 | 0.005091 | 25.3 | 0.008152 | 0.3125 | 0.001035 | PASS |
 | bngl_models.my_models.ode.4var_model | 4 | REFERENCE_FAILED (amici: RuntimeError: AMICI simulation failed with status -12) |  |  |  |  |  |  | withheld: correctness REFERENCE_FAILED |
 | bngl_models.my_models.ode.4var_model_with_fdc | 6 | REFERENCE_FAILED (amici: RuntimeError: AMICI simulation failed with status -1 (too much work: it used up its step budget for the whole run, AMICI) |  |  |  |  |  |  | withheld: correctness REFERENCE_FAILED |
-| bngl_models.my_models.ode.a_plus_b_2 | 9 | PASS | 1.381 | 0.004974 | 26.01 | 0.01017 | 0.1904 | 0.0009825 | PASS |
+| bngl_models.my_models.ode.a_plus_b_2 | 9 | PASS | 1.44 | 0.005107 | 29.23 | 0.01001 | 0.2913 | 0.001153 | PASS |
 | bngl_models.my_models.ode.actcells_v11b | 11 | REFERENCE_FAILED (amici: RuntimeError: AMICI simulation failed with status -3) |  |  |  |  |  |  | withheld: correctness REFERENCE_FAILED |
-| bngl_models.my_models.ode.after_bunching | 97 | PASS | 14.06 | 0.1156 | 50.58 | 0.4518 | 7.556 | 0.01452 | PASS |
-| bngl_models.my_models.ode.after_decoupling | 6 | PASS | 1.545 | 0.003831 | 28.43 | 0.00843 | 0.3006 | 0.0007675 | PASS |
-| bngl_models.my_models.ode.after_scaling_test | 21 | PASS | 2.065 | 0.01901 | 28.37 | 0.05927 | 0.4862 | 0.001671 | PASS |
-| bngl_models.my_models.ode.air_travel_model | 6 | PASS | 0.356 | 0.007474 | 27.19 | 0.01338 | 0.2708 | 0.001138 | PASS |
-| bngl_models.my_models.ode.all_data_v3_scatter_search | 9 | PASS | 2 | 0.05696 | 42.91 | 0.132 | 0.4089 | 0.004052 | PASS |
-| bngl_models.my_models.ode.ampk_assembly_v1 | 47 | PASS | 3.309 | 0.027 | 29.28 | 0.06299 | 0.6573 | 0.002094 | PASS |
-| bngl_models.my_models.ode.asymp | 3 | PASS | 1.537 | 0.007669 | 217 | 0.004129 | 0.2354 | 0.00261 | PASS |
+| bngl_models.my_models.ode.after_bunching | 97 | PASS | 14.27 | 0.123 | 50.7 | 0.464 | 7.637 | 0.01528 | PASS |
+| bngl_models.my_models.ode.after_decoupling | 6 | PASS | 1.608 | 0.002424 | 28.37 | 0.004895 | 0.2741 | 0.0005202 | PASS |
+| bngl_models.my_models.ode.after_scaling_test | 21 | PASS | 2.112 | 0.01899 | 29.57 | 0.05937 | 0.5676 | 0.001837 | PASS |
+| bngl_models.my_models.ode.air_travel_model | 6 | PASS | 0.4194 | 0.007503 | 24.45 | 0.01381 | 0.2894 | 0.001208 | PASS |
+| bngl_models.my_models.ode.all_data_v3_scatter_search | 9 | PASS | 2.344 | 0.05719 | 44.06 | 0.1307 | 0.3665 | 0.004209 | PASS |
+| bngl_models.my_models.ode.ampk_assembly_v1 | 47 | PASS | 3.248 | 0.027 | 31.01 | 0.06258 | 0.6239 | 0.002222 | PASS |
+| bngl_models.my_models.ode.asymp | 3 | PASS | 1.613 | 0.01219 | 217.2 | 0.006123 | 0.233 | 0.004062 | PASS |
 | bngl_models.my_models.ode.atg_activation_v1 | 9 | BAD_TEST |  |  |  |  |  |  | withheld: correctness BAD_TEST |
 | bngl_models.my_models.ode.atg_activation_v2 | 14 | BAD_TEST |  |  |  |  |  |  | withheld: correctness BAD_TEST |
 | bngl_models.my_models.ode.atg_model_v12 | 9 | UNSUPPORTED (amici, bngsim: TIMEOUT: no result within the 1200 s per-engine budget (stopped in: SBML import + sensitivity code generation + C++ comp) |  |  |  |  |  |  | withheld: correctness UNSUPPORTED |
 | bngl_models.my_models.ode.atg_model_v14 | 9 | UNSUPPORTED (amici, bngsim: TIMEOUT: no result within the 1200 s per-engine budget (stopped in: SBML import + sensitivity code generation + C++ comp) |  |  |  |  |  |  | withheld: correctness UNSUPPORTED |
 | bngl_models.my_models.ode.atg_model_v16 | 4 | UNSUPPORTED (amici, bngsim: TIMEOUT: no result within the 1200 s per-engine budget (stopped in: SBML import + sensitivity code generation + C++ comp) |  |  |  |  |  |  | withheld: correctness UNSUPPORTED |
 | bngl_models.my_models.ode.atg_model_v2 | 185 | REFERENCE_FAILED (amici: TIMEOUT: no result within the 1200 s per-engine budget (stopped in: SBML import + sensitivity code generation + C++ comp) |  |  |  |  |  |  | withheld: correctness REFERENCE_FAILED |
-| bngl_models.my_models.ode.atg_model_v7 | 4 | PASS | 3.902 | 0.06017 | 431.5 | 0.03146 | 0.2735 | 0.003902 | PASS |
-| bngl_models.my_models.ode.atg_update_mtorc1_assembly_more_complete_scheme | 10 | PASS | 1.533 | 0.008593 | 27.53 | 0.01864 | 0.2962 | 0.0009662 | PASS |
-| bngl_models.my_models.ode.atg_update_mtorc1_assembly_v1 | 14 | PASS | 1.871 | 0.01237 | 28.83 | 0.04656 | 0.3945 | 0.001702 | PASS |
-| bngl_models.my_models.ode.avdyn | 4 | PASS | 1.417 | 0.006222 | 33.21 | 0.01216 | 0.2943 | 0.001037 | PASS |
-| bngl_models.my_models.ode.avdyn2_ok | 5 | PASS | 1.689 | 0.009895 | 33.39 | 0.01892 | 0.3179 | 0.0007902 | PASS |
-| bngl_models.my_models.ode.avdyn4 | 3 | PASS | 1.626 | 0.008141 | 29.86 | 0.01554 | 0.3454 | 0.0006233 | PASS |
-| bngl_models.my_models.ode.avdyn6 | 3 | PASS | 1.665 | 0.007184 | 30.18 | 0.01246 | 0.2576 | 0.001139 | PASS |
-| bngl_models.my_models.ode.basal_egfr_signaling_hela_s3 | 355 | PASS | 56.08 | 1.767 | 644.7 | 5.595 | 19.24 | 0.1837 | PASS |
+| bngl_models.my_models.ode.atg_model_v7 | 4 | PASS | 4.225 | 0.06034 | 423.3 | 0.02846 | 0.3113 | 0.003896 | PASS |
+| bngl_models.my_models.ode.atg_update_mtorc1_assembly_more_complete_scheme | 10 | PASS | 1.924 | 0.008771 | 29.19 | 0.01824 | 0.3165 | 0.001109 | PASS |
+| bngl_models.my_models.ode.atg_update_mtorc1_assembly_v1 | 14 | PASS | 1.987 | 0.01137 | 30.58 | 0.04924 | 0.4268 | 0.001976 | PASS |
+| bngl_models.my_models.ode.avdyn | 4 | PASS | 1.425 | 0.006287 | 34.65 | 0.01234 | 0.2743 | 0.0011 | PASS |
+| bngl_models.my_models.ode.avdyn2_ok | 5 | PASS | 1.665 | 0.009852 | 32.57 | 0.01864 | 0.2852 | 0.000824 | PASS |
+| bngl_models.my_models.ode.avdyn4 | 3 | PASS | 1.691 | 0.01242 | 29.76 | 0.02337 | 0.3209 | 0.001007 | PASS |
+| bngl_models.my_models.ode.avdyn6 | 3 | PASS | 1.562 | 0.007291 | 30.09 | 0.0123 | 0.2448 | 0.00119 | PASS |
+| bngl_models.my_models.ode.basal_egfr_signaling_hela_s3 | 355 | PASS | 55.99 | 1.751 | 644.7 | 5.599 | 19.13 | 0.183 | PASS |
 | bngl_models.my_models.ode.basal_receptor_signaling | 355 | REFERENCE_FAILED (amici: RuntimeError: AMICI simulation failed with status -1 (too much work: it used up its step budget for the whole run, AMICI) |  |  |  |  |  |  | withheld: correctness REFERENCE_FAILED |
 | bngl_models.my_models.ode.before_bunching | 593 | REFERENCE_FAILED (amici: TIMEOUT: no result within the 1200 s per-engine budget (stopped in: SBML import + sensitivity code generation + C++ comp) |  |  |  |  |  |  | withheld: correctness REFERENCE_FAILED |
-| bngl_models.my_models.ode.before_decoupling | 8 | PASS | 0.4782 | 0.003578 | 25.35 | 0.006535 | 0.232 | 0.0006289 | PASS |
-| bngl_models.my_models.ode.before_scaling | 31 | PASS | 2.496 | 0.03123 | 28.36 | 0.1114 | 0.4763 | 0.002336 | PASS |
-| bngl_models.my_models.ode.bergpurcell_v2 | 3 | PASS | 1.83 | 0.002495 | 27.65 | 0.005926 | 0.2982 | 0.0003839 | PASS |
-| bngl_models.my_models.ode.bergpurcell_v3 | 4 | PASS | 2.009 | 0.003229 | 26.24 | 0.006085 | 0.3026 | 0.0004595 | PASS |
-| bngl_models.my_models.ode.bergpurcell_v4 | 4 | PASS | 2.065 | 0.00362 | 27.72 | 0.007585 | 0.3292 | 0.0004835 | PASS |
-| bngl_models.my_models.ode.bertalanffy | 2 | PASS | 1.687 | 0.003887 | 26.93 | 0.008333 | 0.2159 | 0.0008569 | PASS |
-| bngl_models.my_models.ode.binding_dnp_bsa | 17 | PASS | 0.7704 | 0.005567 | 25.23 | 0.01631 | 0.4514 | 0.00154 | PASS |
-| bngl_models.my_models.ode.bngl_book_testing | 3 | PASS | 0.2801 | 0.003331 | 26.75 | 0.006786 | 0.2581 | 0.001467 | PASS |
-| bngl_models.my_models.ode.bogdan_1 | 1 | PASS | 0.7952 | 0.003904 | 29.4 | 0.007249 | 0.2567 | 0.000514 | PASS |
-| bngl_models.my_models.ode.boris_model2_check_v1 | 1 | PASS | 1.569 | 0.001604 | 24.92 | 0.00924 | 0.2332 | 0.0003866 | PASS |
-| bngl_models.my_models.ode.boris_model3_check_v1 | 2 | PASS |  |  |  |  | 0.368 | 0.0003142 | PASS |
-| bngl_models.my_models.ode.bp | 8 | PASS | 2.426 | 0.005622 | 27.07 | 0.01129 | 0.3685 | 0.0006305 | PASS |
-| bngl_models.my_models.ode.bp_dct | 6 | PASS | 1.748 | 0.003142 | 25.22 | 0.006292 | 0.2606 | 0.0004669 | PASS |
-| bngl_models.my_models.ode.bp_theory_dct | 10 | PASS | 2.428 | 0.007306 | 33.31 | 0.01793 | 0.3603 | 0.000715 | PASS |
-| bngl_models.my_models.ode.calcium2 | 3 | PASS | 1.834 | 0.01312 | 33.1 | 0.02675 | 0.278 | 0.001101 | PASS |
-| bngl_models.my_models.ode.cam_ca_interaction_v1_1 | 3 | PASS | 1.701 | 0.01322 | 30.19 | 0.02741 | 0.2219 | 0.001479 | PASS |
-| bngl_models.my_models.ode.cam_kras4b_pi3k_v1 | 10 | PASS | 1.555 | 0.00824 | 27.7 | 0.0158 | 0.4494 | 0.0007792 | PASS |
-| bngl_models.my_models.ode.cam_kras4b_pi3k_v5 | 45 | PASS | 7.087 | 0.5535 | 34.66 | 1.386 | 0.881 | 0.01435 | PASS |
-| bngl_models.my_models.ode.caoscillate_sat_2 | 4 | PASS | 1.707 | 0.02736 | 31.07 | 0.055 | 0.4009 | 0.002809 | PASS |
+| bngl_models.my_models.ode.before_decoupling | 8 | PASS | 0.509 | 0.00377 | 28.07 | 0.006565 | 0.3363 | 0.0007131 | PASS |
+| bngl_models.my_models.ode.before_scaling | 31 | PASS | 2.418 | 0.03047 | 28.9 | 0.1135 | 0.4081 | 0.002682 | PASS |
+| bngl_models.my_models.ode.bergpurcell_v2 | 3 | PASS | 1.884 | 0.00254 | 29.03 | 0.006207 | 0.2994 | 0.0004771 | PASS |
+| bngl_models.my_models.ode.bergpurcell_v3 | 4 | PASS | 2.117 | 0.003182 | 28.54 | 0.005665 | 0.358 | 0.0004935 | PASS |
+| bngl_models.my_models.ode.bergpurcell_v4 | 4 | PASS | 2.048 | 0.003589 | 29.11 | 0.007033 | 0.3567 | 0.0005396 | PASS |
+| bngl_models.my_models.ode.bertalanffy | 2 | PASS | 1.869 | 0.004082 | 28.93 | 0.006451 | 0.3362 | 0.001186 | PASS |
+| bngl_models.my_models.ode.binding_dnp_bsa | 17 | PASS | 1.013 | 0.008871 | 30.61 | 0.02515 | 0.5845 | 0.002515 | PASS |
+| bngl_models.my_models.ode.bngl_book_testing | 3 | PASS | 0.3681 | 0.005188 | 26.08 | 0.01062 | 0.2741 | 0.002508 | PASS |
+| bngl_models.my_models.ode.bogdan_1 | 1 | PASS | 0.8011 | 0.002161 | 28.7 | 0.003952 | 0.2876 | 0.0004094 | PASS |
+| bngl_models.my_models.ode.boris_model2_check_v1 | 1 | PASS | 2.378 | 0.001663 | 28.34 | 0.009172 | 0.3639 | 0.0004404 | PASS |
+| bngl_models.my_models.ode.boris_model3_check_v1 | 2 | PASS |  |  |  |  | 0.3587 | 0.0008087 | PASS |
+| bngl_models.my_models.ode.bp | 8 | PASS | 2.234 | 0.005623 | 25.07 | 0.01039 | 0.1741 | 0.0006956 | PASS |
+| bngl_models.my_models.ode.bp_dct | 6 | PASS | 1.918 | 0.004783 | 28.71 | 0.009658 | 0.2883 | 0.0007885 | PASS |
+| bngl_models.my_models.ode.bp_theory_dct | 10 | PASS | 2.361 | 0.007518 | 31.12 | 0.01834 | 0.3293 | 0.0008342 | PASS |
+| bngl_models.my_models.ode.calcium2 | 3 | PASS | 1.834 | 0.01285 | 33.4 | 0.02654 | 0.2819 | 0.001183 | PASS |
+| bngl_models.my_models.ode.cam_ca_interaction_v1_1 | 3 | PASS | 1.78 | 0.01341 | 32 | 0.02767 | 0.2466 | 0.001559 | PASS |
+| bngl_models.my_models.ode.cam_kras4b_pi3k_v1 | 10 | PASS | 1.616 | 0.008327 | 29.63 | 0.01517 | 0.3059 | 0.0008923 | PASS |
+| bngl_models.my_models.ode.cam_kras4b_pi3k_v5 | 45 | PASS | 7.242 | 0.551 | 34.58 | 1.38 | 0.8903 | 0.0149 | PASS |
+| bngl_models.my_models.ode.caoscillate_sat_2 | 4 | PASS | 1.623 | 0.02746 | 32.86 | 0.05802 | 0.2831 | 0.002815 | PASS |
 | bngl_models.my_models.ode.catalysis | 10 | UNSUPPORTED (amici, bngsim: RuntimeError: AMICI simulation failed with status -1 (too much work: it used up its step budget for the whole run, AMICI) |  |  |  |  |  |  | withheld: correctness UNSUPPORTED |
-| bngl_models.my_models.ode.check_scaling | 10 | PASS | 1.773 | 0.01391 | 29.12 | 0.04209 | 0.3538 | 0.001415 | PASS |
-| bngl_models.my_models.ode.compressed_model_hela | 577 | PASS | 61.34 | 0.5065 | 655.9 | 0.9591 | 12.27 | 0.04598 | PASS |
-| bngl_models.my_models.ode.compression_v1 | 8 | PASS | 0.4244 | 0.007721 | 25.09 | 0.01572 | 0.2238 | 0.001011 | PASS |
-| bngl_models.my_models.ode.continue | 5 | PASS | 0.4163 | 0.001349 | 32.25 | 0.00245 | 0.3093 | 0.000589 | PASS |
+| bngl_models.my_models.ode.check_scaling | 10 | PASS | 1.649 | 0.009025 | 28.51 | 0.02658 | 0.3594 | 0.001122 | PASS |
+| bngl_models.my_models.ode.compressed_model_hela | 577 | PASS | 61.35 | 0.5084 | 655.9 | 0.9732 | 12.15 | 0.04392 | PASS |
+| bngl_models.my_models.ode.compression_v1 | 8 | PASS | 0.4674 | 0.005055 | 27.23 | 0.009977 | 0.3222 | 0.0007582 | PASS |
+| bngl_models.my_models.ode.continue | 5 | PASS | 0.3941 | 0.001048 | 31.51 | 0.001639 | 0.2951 | 0.0005379 | PASS |
 | bngl_models.my_models.ode.corrected_mapk | 34 | REFERENCE_FAILED (amici: RuntimeError: AMICI simulation failed with status -1 (too much work: it used up its step budget for the whole run, AMICI) |  |  |  |  |  |  | withheld: correctness REFERENCE_FAILED |
-| bngl_models.my_models.ode.db_3rd_order_energybngl_v1 | 10 | PASS | 2.319 | 0.01719 | 28.93 | 0.03005 | 0.3573 | 0.0008169 | PASS |
-| bngl_models.my_models.ode.decay | 3 | PASS | 1.365 | 0.001837 | 28.48 | 0.003872 | 0.2791 | 0.0008061 | PASS |
+| bngl_models.my_models.ode.db_3rd_order_energybngl_v1 | 10 | PASS | 2.157 | 0.01754 | 26.32 | 0.02855 | 0.2499 | 0.0009228 | PASS |
+| bngl_models.my_models.ode.decay | 3 | PASS | 1.015 | 0.002024 | 25.3 | 0.00375 | 0.2483 | 0.000995 | PASS |
 | bngl_models.my_models.ode.degradation_test_2 | 11 | REFERENCE_FAILED (amici: RuntimeError: AMICI simulation failed with status -1 (too much work: it used up its step budget for the whole run, AMICI) |  |  |  |  |  |  | withheld: correctness REFERENCE_FAILED |
-| bngl_models.my_models.ode.detailed_balance | 5 | PASS | 1.959 | 0.01326 | 31.54 | 0.0387 | 0.3275 | 0.0008957 | PASS |
-| bngl_models.my_models.ode.df3_assembly_surface | 13 | PASS | 1.79 | 0.07712 | 28.79 | 0.1951 | 0.3262 | 0.004577 | PASS |
-| bngl_models.my_models.ode.df3_dissociation | 4 | PASS | 0.4315 | 0.01131 | 27.35 | 0.05651 | 0.3082 | 0.001124 | PASS |
-| bngl_models.my_models.ode.dimer_phos2 | 16 | PASS | 1.784 | 0.0111 | 36.21 | 0.01495 | 0.4247 | 0.0009741 | PASS |
-| bngl_models.my_models.ode.diversity | 8 | PASS | 1.535 | 0.03087 | 29.49 | 0.07068 | 0.2856 | 0.002813 | PASS |
-| bngl_models.my_models.ode.double_exp | 4 | PASS | 1.419 | 0.002032 | 28.59 | 0.00473 | 0.2709 | 0.0004875 | PASS |
-| bngl_models.my_models.ode.eff_val | 10 | PASS | 1.562 | 0.006518 | 28.33 | 0.01795 | 0.3027 | 0.0009265 | PASS |
-| bngl_models.my_models.ode.eff_val_v4 | 15 | PASS | 3.082 | 0.01837 | 28.27 | 0.03553 | 0.3291 | 0.001168 | PASS |
-| bngl_models.my_models.ode.egfr_net_6 | 356 | PASS | 37.84 | 3.801 | 284.8 | 7.514 | 19.46 | 0.1739 | PASS |
+| bngl_models.my_models.ode.detailed_balance | 5 | PASS | 2.228 | 0.01358 | 32.07 | 0.04054 | 0.2863 | 0.0009921 | PASS |
+| bngl_models.my_models.ode.df3_assembly_surface | 13 | PASS | 1.857 | 0.07592 | 29.03 | 0.1923 | 0.3621 | 0.004474 | PASS |
+| bngl_models.my_models.ode.df3_dissociation | 4 | PASS | 0.4049 | 0.01149 | 27.02 | 0.05567 | 0.2383 | 0.001193 | PASS |
+| bngl_models.my_models.ode.dimer_phos2 | 16 | PASS | 1.729 | 0.01163 | 34.85 | 0.01571 | 0.3627 | 0.001119 | PASS |
+| bngl_models.my_models.ode.diversity | 8 | PASS | 1.454 | 0.03084 | 30.23 | 0.07074 | 0.2646 | 0.002821 | PASS |
+| bngl_models.my_models.ode.double_exp | 4 | PASS | 1.329 | 0.005789 | 28.31 | 0.01298 | 0.2198 | 0.001526 | PASS |
+| bngl_models.my_models.ode.eff_val | 10 | PASS | 1.472 | 0.006442 | 29.26 | 0.01687 | 0.2971 | 0.001012 | PASS |
+| bngl_models.my_models.ode.eff_val_v4 | 15 | PASS | 2.827 | 0.01891 | 29.05 | 0.0356 | 0.2254 | 0.001356 | PASS |
+| bngl_models.my_models.ode.egfr_net_6 | 356 | PASS | 38.06 | 3.827 | 286.9 | 7.51 | 19.54 | 0.1738 | PASS |
 | bngl_models.my_models.ode.egfr_net_red_1 | 40 | REFERENCE_FAILED (amici: RuntimeError: AMICI simulation failed with status -1 (too much work: it used up its step budget for the whole run, AMICI) |  |  |  |  |  |  | withheld: correctness REFERENCE_FAILED |
-| bngl_models.my_models.ode.egfr_path | 18 | PASS | 0.6623 | 0.01642 | 26.02 | 0.01938 | 0.3345 | 0.0005471 | PASS |
-| bngl_models.my_models.ode.egfr_path_1 | 18 | PASS | 0.7047 | 0.01622 | 24.6 | 0.01908 | 0.3472 | 0.0005406 | PASS |
+| bngl_models.my_models.ode.egfr_path | 18 | PASS | 0.6641 | 0.01639 | 29.32 | 0.01898 | 0.3738 | 0.0006467 | PASS |
+| bngl_models.my_models.ode.egfr_path_1 | 18 | PASS | 0.7695 | 0.01639 | 28.12 | 0.01916 | 0.3617 | 0.000651 | PASS |
 | bngl_models.my_models.ode.eid_v2_current_code_params | 26 | REFERENCE_FAILED (amici: TIMEOUT: no result within the 1200 s per-engine budget (stopped in: SBML import + sensitivity code generation + C++ comp) |  |  |  |  |  |  | withheld: correctness REFERENCE_FAILED |
 | bngl_models.my_models.ode.eid_vs_rbm_18feb2022 | 53 | REFERENCE_FAILED (amici: TIMEOUT: no result within the 1200 s per-engine budget (stopped in: SBML import + sensitivity code generation + C++ comp) |  |  |  |  |  |  | withheld: correctness REFERENCE_FAILED |
-| bngl_models.my_models.ode.elephant_9 | 1 | PASS | 2.613 | 0.003509 | 28.39 | 0.01106 | 0.1966 | 0.0005363 | PASS |
-| bngl_models.my_models.ode.erlang | 13 | PASS | 0.4358 | 0.003637 | 24.55 | 0.007273 | 0.3012 | 0.001424 | PASS |
-| bngl_models.my_models.ode.errnofrees | 7 | PASS | 1.482 | 0.005153 | 28.47 | 0.02075 | 0.2813 | 0.0006912 | PASS |
-| bngl_models.my_models.ode.error_with_too-much-nesting_5 | 2 | PASS | 1.232 | 0.00106 | 26.97 | 0.006156 | 0.2418 | 0.0003151 | PASS |
-| bngl_models.my_models.ode.example | 19 | PASS | 1.935 | 0.01594 | 27.33 | 0.03716 | 0.4039 | 0.001666 | PASS |
-| bngl_models.my_models.ode.examplemodel3 | 156 | PASS | 11.19 | 0.3848 | 62.03 | 1.197 | 8.934 | 0.02954 | PASS |
+| bngl_models.my_models.ode.elephant_9 | 1 | PASS | 2.44 | 0.003411 | 24.47 | 0.01096 | 0.1809 | 0.0006044 | PASS |
+| bngl_models.my_models.ode.erlang | 13 | PASS | 0.3943 | 0.002378 | 25.31 | 0.004509 | 0.2206 | 0.001032 | PASS |
+| bngl_models.my_models.ode.errnofrees | 7 | PASS | 1.281 | 0.005348 | 24.99 | 0.02105 | 0.2154 | 0.0007809 | PASS |
+| bngl_models.my_models.ode.error_with_too-much-nesting_5 | 2 | PASS | 1.717 | 0.001782 | 28.3 | 0.009736 | 0.3265 | 0.000697 | PASS |
+| bngl_models.my_models.ode.example | 19 | PASS | 1.844 | 0.01609 | 25.37 | 0.03712 | 0.3316 | 0.001997 | PASS |
+| bngl_models.my_models.ode.examplemodel3 | 156 | PASS | 11.21 | 0.3896 | 62.41 | 1.205 | 8.963 | 0.02974 | PASS |
 | bngl_models.my_models.ode.examplemodel4_v6 | 2 | REFERENCE_FAILED (amici: RuntimeError: AMICI simulation failed with status -1 (too much work: it used up its step budget for the whole run, AMICI) |  |  |  |  |  |  | withheld: correctness REFERENCE_FAILED |
-| bngl_models.my_models.ode.exclude_test | 3 | PASS | 0.3393 | 0.001768 | 31.56 | 0.007259 | 0.272 | 0.0005809 | PASS |
-| bngl_models.my_models.ode.fceri_ji | 354 | PASS | 34.67 | 2.173 | 259.7 | 6.181 | 17.31 | 0.2956 | PASS |
-| bngl_models.my_models.ode.fceri_ji_4 | 354 | PASS | 34.78 | 2.154 | 263.4 | 6.151 | 17.26 | 0.2924 | PASS |
-| bngl_models.my_models.ode.fceri_ji_red_3 | 172 | PASS | 9.588 | 0.5248 | 75.33 | 1.359 | 11.21 | 0.05767 | PASS |
-| bngl_models.my_models.ode.fdc_acd21_v1 | 19 | PASS | 2.582 | 0.03366 | 34.72 | 0.08725 | 0.4 | 0.00347 | PASS |
+| bngl_models.my_models.ode.exclude_test | 3 | PASS | 0.2523 | 0.001894 | 31.33 | 0.007096 | 0.2247 | 0.0006771 | PASS |
+| bngl_models.my_models.ode.fceri_ji | 354 | PASS | 34.73 | 2.142 | 264.1 | 6.24 | 17.35 | 0.295 | PASS |
+| bngl_models.my_models.ode.fceri_ji_4 | 354 | PASS | 34.52 | 2.155 | 260.4 | 6.208 | 17.2 | 0.2938 | PASS |
+| bngl_models.my_models.ode.fceri_ji_red_3 | 172 | PASS | 9.713 | 0.515 | 77.36 | 1.385 | 11.2 | 0.05719 | PASS |
+| bngl_models.my_models.ode.fdc_acd21_v1 | 19 | PASS | 2.574 | 0.03371 | 34.95 | 0.08483 | 0.3971 | 0.003536 | PASS |
 | bngl_models.my_models.ode.filamentation_blue_v1 | 24 | REFERENCE_FAILED (amici: RuntimeError: AMICI simulation failed with status -99 (too much work: it used up its step budget for the whole run, AMIC) |  |  |  |  |  |  | withheld: correctness REFERENCE_FAILED |
-| bngl_models.my_models.ode.file | 8 | PASS | 0.4627 | 0.004878 | 24.79 | 0.01018 | 0.2309 | 0.0006842 | PASS |
-| bngl_models.my_models.ode.fixedabundance | 15 | PASS | 1.562 | 0.005978 | 34.4 | 0.01352 | 0.3112 | 0.0006118 | PASS |
-| bngl_models.my_models.ode.flu_dynamics_v1 | 14 | PASS | 1.448 | 0.01977 | 31.64 | 0.0684 | 0.3697 | 0.001415 | PASS |
-| bngl_models.my_models.ode.forward_sens_anal | 4 | PASS | 1.446 | 0.002536 | 26.49 | 0.006556 | 0.2565 | 0.0005681 | PASS |
-| bngl_models.my_models.ode.fqual_v1 | 1 | PASS | 0.8582 | 0.002248 | 26.69 | 0.003677 | 0.3014 | 0.0008696 | PASS |
+| bngl_models.my_models.ode.file | 8 | PASS | 0.4659 | 0.004973 | 27.3 | 0.01051 | 0.261 | 0.0007689 | PASS |
+| bngl_models.my_models.ode.fixedabundance | 15 | PASS | 1.426 | 0.006182 | 33.23 | 0.01365 | 0.2779 | 0.0007255 | PASS |
+| bngl_models.my_models.ode.flu_dynamics_v1 | 14 | PASS | 1.518 | 0.01959 | 31.14 | 0.06907 | 0.2718 | 0.001575 | PASS |
+| bngl_models.my_models.ode.forward_sens_anal | 4 | PASS | 1.485 | 0.00387 | 28.31 | 0.01221 | 0.2629 | 0.001185 | PASS |
+| bngl_models.my_models.ode.fqual_v1 | 1 | PASS | 0.8589 | 0.001408 | 27.52 | 0.002197 | 0.3658 | 0.0006275 | PASS |
 | bngl_models.my_models.ode.full_model_v1 | 19 | REFERENCE_FAILED (amici: RuntimeError: AMICI simulation failed with status -1 (too much work: it used up its step budget for the whole run, AMICI) |  |  |  |  |  |  | withheld: correctness REFERENCE_FAILED |
-| bngl_models.my_models.ode.harmonicoscillator | 26 | PASS | 2.218 | 0.0128 | 28.93 | 0.03216 | 0.5587 | 0.001916 | PASS |
-| bngl_models.my_models.ode.harmonicoscillator_redo_v1__patched | 27 | PASS | 2.452 | 0.01195 | 28.44 | 0.02708 | 0.3605 | 0.001392 | PASS |
-| bngl_models.my_models.ode.haugh2b | 12 | PASS | 1.583 | 0.008272 | 28.04 | 0.01205 | 0.3501 | 0.0008667 | PASS |
-| bngl_models.my_models.ode.haugh2b_1 | 12 | PASS | 1.707 | 0.008284 | 27.8 | 0.01202 | 0.3227 | 0.0008573 | PASS |
-| bngl_models.my_models.ode.heise | 5 | PASS | 0.3591 | 0.005196 | 24.81 | 0.008126 | 0.2854 | 0.001276 | PASS |
-| bngl_models.my_models.ode.hiv_v1 | 11 | PASS | 1.547 | 0.003414 | 26.22 | 0.006353 | 0.2646 | 0.0008725 | PASS |
-| bngl_models.my_models.ode.hiv_v1_1 | 130 | PASS | 15.95 | 0.1412 | 65.79 | 0.5123 | 5.952 | 0.03036 | PASS |
-| bngl_models.my_models.ode.hiv_v2 | 22 | PASS | 2.271 | 0.008623 | 29.07 | 0.02903 | 0.377 | 0.001689 | PASS |
-| bngl_models.my_models.ode.homodimerization | 3 | PASS | 2.067 | 0.004462 | 28.68 | 0.01013 | 0.3138 | 0.001115 | PASS |
+| bngl_models.my_models.ode.harmonicoscillator | 26 | PASS | 2.096 | 0.01289 | 27.61 | 0.03216 | 0.562 | 0.001711 | PASS |
+| bngl_models.my_models.ode.harmonicoscillator_redo_v1__patched | 27 | PASS | 2.63 | 0.01211 | 27.91 | 0.02733 | 0.3573 | 0.001656 | PASS |
+| bngl_models.my_models.ode.haugh2b | 12 | PASS | 1.558 | 0.008393 | 27.85 | 0.012 | 0.3469 | 0.0009891 | PASS |
+| bngl_models.my_models.ode.haugh2b_1 | 12 | PASS | 1.579 | 0.00847 | 27.34 | 0.01251 | 0.3379 | 0.001077 | PASS |
+| bngl_models.my_models.ode.heise | 5 | PASS | 0.377 | 0.005325 | 26.24 | 0.008353 | 0.2276 | 0.001417 | PASS |
+| bngl_models.my_models.ode.hiv_v1 | 11 | PASS | 1.581 | 0.003572 | 24.97 | 0.006218 | 0.2482 | 0.0009624 | PASS |
+| bngl_models.my_models.ode.hiv_v1_1 | 130 | PASS | 16 | 0.1429 | 66.57 | 0.5129 | 6.076 | 0.03113 | PASS |
+| bngl_models.my_models.ode.hiv_v2 | 22 | PASS | 2.219 | 0.008795 | 29.27 | 0.02866 | 0.3835 | 0.001802 | PASS |
+| bngl_models.my_models.ode.homodimerization | 3 | PASS | 1.784 | 0.001738 | 26.49 | 0.004289 | 0.2191 | 0.0005144 | PASS |
 | bngl_models.my_models.ode.ige | 9 | REFERENCE_FAILED (amici: RuntimeError: AMICI simulation failed with status -1 (too much work: it used up its step budget for the whole run, AMICI) |  |  |  |  |  |  | withheld: correctness REFERENCE_FAILED |
 | bngl_models.my_models.ode.ige_v3_it_works | 63 | REFERENCE_FAILED (amici: RuntimeError: AMICI simulation failed with status -1 (too much work: it used up its step budget for the whole run, AMICI) |  |  |  |  |  |  | withheld: correctness REFERENCE_FAILED |
 | bngl_models.my_models.ode.ige_v3_naturalonly | 36 | REFERENCE_FAILED (amici: RuntimeError: AMICI simulation failed with status -1 (too much work: it used up its step budget for the whole run, AMICI) |  |  |  |  |  |  | withheld: correctness REFERENCE_FAILED |
 | bngl_models.my_models.ode.ige_v3_restructonly | 27 | REFERENCE_FAILED (amici: RuntimeError: AMICI simulation failed with status -1 (too much work: it used up its step budget for the whole run, AMICI) |  |  |  |  |  |  | withheld: correctness REFERENCE_FAILED |
 | bngl_models.my_models.ode.igf1r_model_v1 | 589 | REFERENCE_FAILED (amici: TIMEOUT: no result within the 1200 s per-engine budget (stopped in: SBML import + sensitivity code generation + C++ comp) |  |  |  |  |  |  | withheld: correctness REFERENCE_FAILED |
-| bngl_models.my_models.ode.immob_compart_v1 | 58 | PASS | 3.645 | 0.1075 | 35.78 | 0.2841 | 0.4248 | 0.007374 | PASS |
+| bngl_models.my_models.ode.immob_compart_v1 | 58 | PASS | 3.947 | 0.1071 | 38.59 | 0.2775 | 0.4372 | 0.007449 | PASS |
 | bngl_models.my_models.ode.immob_unavailr_v2 | 32 | REFERENCE_FAILED (amici: RuntimeError: AMICI simulation failed with status -1 (too much work: it used up its step budget for the whole run, AMICI) |  |  |  |  |  |  | withheld: correctness REFERENCE_FAILED |
-| bngl_models.my_models.ode.immob_unavailr_v4 | 62 | PASS | 3.895 | 0.1149 | 43.99 | 0.3403 | 0.4692 | 0.008223 | PASS |
-| bngl_models.my_models.ode.immob_unavailr_v6 | 30 | PASS | 2.716 | 0.06673 | 35.48 | 0.1766 | 0.3033 | 0.005001 | PASS |
-| bngl_models.my_models.ode.inhibitors | 2 | PASS | 1.276 | 0.0007112 | 26.38 | 0.001208 | 0.2256 | 0.0002327 | PASS |
+| bngl_models.my_models.ode.immob_unavailr_v4 | 62 | PASS | 4.068 | 0.1166 | 44.68 | 0.3382 | 0.4656 | 0.008204 | PASS |
+| bngl_models.my_models.ode.immob_unavailr_v6 | 30 | PASS | 2.881 | 0.0646 | 37.19 | 0.1762 | 0.3115 | 0.005119 | PASS |
+| bngl_models.my_models.ode.inhibitors | 2 | PASS | 1.468 | 0.002055 | 26.26 | 0.003236 | 0.2862 | 0.0007844 | PASS |
 | bngl_models.my_models.ode.inhibitors_1 | 13 | REFERENCE_FAILED (amici: RuntimeError: AMICI simulation failed with status -1 (too much work: it used up its step budget for the whole run, AMICI) |  |  |  |  |  |  | withheld: correctness REFERENCE_FAILED |
 | bngl_models.my_models.ode.inhibitors_v2 | 8 | REFERENCE_FAILED (amici: RuntimeError: AMICI simulation failed with status -1 (too much work: it used up its step budget for the whole run, AMICI) |  |  |  |  |  |  | withheld: correctness REFERENCE_FAILED |
-| bngl_models.my_models.ode.issue_198_short | 4 | PASS |  |  |  |  | 0.2763 | 0.0005562 | PASS |
+| bngl_models.my_models.ode.issue_198_short | 4 | PASS |  |  |  |  | 0.2901 | 0.001411 | PASS |
 | bngl_models.my_models.ode.italymodel_v7 | 29 | UNSUPPORTED (amici, bngsim: TIMEOUT: no result within the 1200 s per-engine budget (stopped in: SBML import + sensitivity code generation + C++ comp) |  |  |  |  |  |  | withheld: correctness UNSUPPORTED |
-| bngl_models.my_models.ode.junk | 30 | PASS | 4.03 | 0.04229 | 34.27 | 0.3105 | 0.3847 | 0.002823 | PASS |
+| bngl_models.my_models.ode.junk | 30 | PASS | 4.387 | 0.04202 | 34.74 | 0.3089 | 0.3921 | 0.002953 | PASS |
 | bngl_models.my_models.ode.junk_2 | 4 | REFERENCE_FAILED (amici: RuntimeError: AMICI simulation failed with status -1 (too much work: it used up its step budget for the whole run, AMICI) |  |  |  |  |  |  | withheld: correctness REFERENCE_FAILED |
-| bngl_models.my_models.ode.kholodenko_2000 | 8 | PASS | 2.201 | 0.2145 | 28.73 | 0.2954 | 0.3821 | 0.00386 | PASS |
-| bngl_models.my_models.ode.kholodenko_2000_wsh | 8 | PASS | 2.035 | 0.04194 | 28.09 | 0.1126 | 0.3703 | 0.001246 | PASS |
+| bngl_models.my_models.ode.kholodenko_2000 | 8 | PASS | 1.992 | 0.2149 | 25.45 | 0.2975 | 0.2941 | 0.003953 | PASS |
+| bngl_models.my_models.ode.kholodenko_2000_wsh | 8 | PASS | 2.291 | 0.04218 | 29.18 | 0.1123 | 0.3821 | 0.001376 | PASS |
 | bngl_models.my_models.ode.kinetics_mb1n | 5 | REFERENCE_FAILED (amici: RuntimeError: AMICI simulation failed with status -12) |  |  |  |  |  |  | withheld: correctness REFERENCE_FAILED |
-| bngl_models.my_models.ode.kp | 38 | PASS | 2.93 | 0.0261 | 31.45 | 0.08388 | 0.5544 | 0.002148 | PASS |
-| bngl_models.my_models.ode.l_plus_r_v2 | 6 | PASS | 1.347 | 0.009447 | 26.32 | 0.04629 | 0.2251 | 0.0009414 | PASS |
-| bngl_models.my_models.ode.l_plus_r_v3b | 96 | PASS | 8.454 | 0.06741 | 35.72 | 0.2512 | 1.974 | 0.006194 | PASS |
-| bngl_models.my_models.ode.length | 8 | PASS | 1.251 | 0.001614 | 26.22 | 0.003237 | 0.2106 | 0.0007555 | PASS |
-| bngl_models.my_models.ode.lifetime | 5 | PASS | 1.361 | 0.007363 | 27.75 | 0.01737 | 0.2405 | 0.0014 | PASS |
-| bngl_models.my_models.ode.line_continuation | 3 | PASS | 1.588 | 0.001941 | 29 | 0.004375 | 0.3112 | 0.0004422 | PASS |
-| bngl_models.my_models.ode.linear | 1 | PASS | 0.2896 | 0.0004494 | 25.56 | 0.000345 | 0.2543 | 0.0002293 | PASS |
-| bngl_models.my_models.ode.localfunc_2 | 3 | PASS | 1.346 | 0.001643 | 26.5 | 0.002324 | 0.2761 | 0.0004241 | PASS |
-| bngl_models.my_models.ode.localfunc_3 | 6 | PASS | 1.394 | 0.00252 | 26.46 | 0.004616 | 0.322 | 0.0006471 | PASS |
-| bngl_models.my_models.ode.lr_binding | 10 | PASS | 2.089 | 0.01688 | 28.82 | 0.07187 | 0.3525 | 0.00116 | PASS |
+| bngl_models.my_models.ode.kp | 38 | PASS | 2.852 | 0.0262 | 29.97 | 0.08252 | 0.5514 | 0.002342 | PASS |
+| bngl_models.my_models.ode.l_plus_r_v2 | 6 | PASS | 1.517 | 0.006514 | 27.69 | 0.03236 | 0.2507 | 0.0008228 | PASS |
+| bngl_models.my_models.ode.l_plus_r_v3b | 96 | PASS | 8.54 | 0.06792 | 36.37 | 0.2474 | 2.001 | 0.005982 | PASS |
+| bngl_models.my_models.ode.length | 8 | PASS | 1.375 | 0.001138 | 27.6 | 0.001963 | 0.2348 | 0.0005901 | PASS |
+| bngl_models.my_models.ode.lifetime | 5 | PASS | 1.364 | 0.002804 | 29.29 | 0.006453 | 0.2468 | 0.0006125 | PASS |
+| bngl_models.my_models.ode.line_continuation | 3 | PASS | 1.415 | 0.003966 | 28.5 | 0.01002 | 0.2898 | 0.001111 | PASS |
+| bngl_models.my_models.ode.linear | 1 | PASS | 0.3322 | 0.0005069 | 26.38 | 0.0003452 | 0.2592 | 0.0002916 | PASS |
+| bngl_models.my_models.ode.localfunc_2 | 3 | PASS | 1.28 | 0.001095 | 27.99 | 0.001966 | 0.2802 | 0.0003914 | PASS |
+| bngl_models.my_models.ode.localfunc_3 | 6 | PASS | 1.421 | 0.003914 | 28.1 | 0.007292 | 0.2584 | 0.001021 | PASS |
+| bngl_models.my_models.ode.lr_binding | 10 | PASS | 2.079 | 0.01715 | 28.5 | 0.07184 | 0.3588 | 0.001375 | PASS |
 | bngl_models.my_models.ode.lv_1 | 2 | REFERENCE_FAILED (amici: RuntimeError: AMICI simulation failed with status -1 (too much work: it used up its step budget for the whole run, AMICI) |  |  |  |  |  |  | withheld: correctness REFERENCE_FAILED |
-| bngl_models.my_models.ode.m15 | 31 | PASS | 4.935 | 0.1784 | 35.05 | 0.1968 | 0.4035 | 0.005894 | PASS |
+| bngl_models.my_models.ode.m15 | 31 | PASS | 4.797 | 0.1792 | 33.57 | 0.1952 | 0.4029 | 0.005903 | PASS |
 | bngl_models.my_models.ode.m_vs_p_v1 | 18 | BAD_TEST (amici, bngsim: RuntimeError: AMICI simulation failed with status -1 (too much work: it used up its step budget for the whole run, AMICI) |  |  |  |  |  |  | withheld: correctness BAD_TEST |
-| bngl_models.my_models.ode.macdonaldpike_29sep2010 | 6 | PASS | 1.497 | 0.004279 | 26.91 | 0.01145 | 0.2997 | 0.0004313 | PASS |
+| bngl_models.my_models.ode.macdonaldpike_29sep2010 | 6 | PASS | 1.448 | 0.004228 | 29.98 | 0.01133 | 0.2925 | 0.0004947 | PASS |
 | bngl_models.my_models.ode.mapk_v1 | 298 | REFERENCE_FAILED (amici: RuntimeError: AMICI simulation failed with status -1 (too much work: it used up its step budget for the whole run, AMICI) |  |  |  |  |  |  | withheld: correctness REFERENCE_FAILED |
 | bngl_models.my_models.ode.mapk_v3 | 298 | REFERENCE_FAILED (amici: RuntimeError: AMICI simulation failed with status -1 (too much work: it used up its step budget for the whole run, AMICI) |  |  |  |  |  |  | withheld: correctness REFERENCE_FAILED |
-| bngl_models.my_models.ode.mcmillen_2002 | 4 | PASS | 1.467 | 0.06498 | 27.03 | 0.1283 | 0.2597 | 0.003374 | PASS |
-| bngl_models.my_models.ode.meyer | 39 | PASS | 2.731 | 0.06166 | 32.36 | 0.1407 | 0.4969 | 0.002533 | PASS |
-| bngl_models.my_models.ode.mi_2nd_demo_v1 | 19 | PASS | 1.971 | 0.02506 | 34.93 | 0.04339 | 0.561 | 0.001763 | PASS |
-| bngl_models.my_models.ode.mi_2nd_demo_v2b | 21 | PASS | 2.274 | 0.07148 | 47.69 | 0.2505 | 0.7607 | 0.002378 | PASS |
-| bngl_models.my_models.ode.mi_demo_v2 | 4 | PASS | 1.553 | 0.007283 | 32.23 | 0.01072 | 0.3043 | 0.0006678 | PASS |
-| bngl_models.my_models.ode.michment | 5 | PASS | 1.527 | 0.003783 | 34.53 | 0.007604 | 0.2599 | 0.0007495 | PASS |
+| bngl_models.my_models.ode.mcmillen_2002 | 4 | PASS | 1.539 | 0.06397 | 26.65 | 0.1269 | 0.2889 | 0.003462 | PASS |
+| bngl_models.my_models.ode.meyer | 39 | PASS | 2.702 | 0.0624 | 31.59 | 0.1417 | 0.4987 | 0.002587 | PASS |
+| bngl_models.my_models.ode.mi_2nd_demo_v1 | 19 | PASS | 1.852 | 0.02418 | 33.97 | 0.04408 | 0.534 | 0.001798 | PASS |
+| bngl_models.my_models.ode.mi_2nd_demo_v2b | 21 | PASS | 2.352 | 0.07146 | 47.52 | 0.2503 | 0.7035 | 0.002427 | PASS |
+| bngl_models.my_models.ode.mi_demo_v2 | 4 | PASS | 1.691 | 0.007306 | 32.44 | 0.01024 | 0.3684 | 0.0007458 | PASS |
+| bngl_models.my_models.ode.michment | 5 | PASS | 1.231 | 0.002836 | 32.47 | 0.007162 | 0.2379 | 0.0007055 | PASS |
 | bngl_models.my_models.ode.model | 23 | REFERENCE_FAILED (amici: RuntimeError: AMICI simulation failed with status -1 (too much work: it used up its step budget for the whole run, AMICI) |  |  |  |  |  |  | withheld: correctness REFERENCE_FAILED |
-| bngl_models.my_models.ode.model1 | 9 | PASS | 1.525 | 0.006368 | 27.8 | 0.01762 | 0.2692 | 0.0006477 | PASS |
+| bngl_models.my_models.ode.model1 | 9 | PASS | 1.663 | 0.01002 | 28.74 | 0.02734 | 0.2876 | 0.001112 | PASS |
 | bngl_models.my_models.ode.model_1 | 29 | REFERENCE_FAILED (amici: RuntimeError: AMICI simulation failed with status -1 (too much work: it used up its step budget for the whole run, AMICI) |  |  |  |  |  |  | withheld: correctness REFERENCE_FAILED |
-| bngl_models.my_models.ode.model_for_phase2_v12 | 32 | PASS | 2.843 | 0.1096 | 37.3 | 0.403 | 0.2885 | 0.005563 | PASS |
-| bngl_models.my_models.ode.model_for_phase2_v2 | 58 | PASS | 3.968 | 0.1044 | 38.82 | 0.3109 | 0.4352 | 0.007456 | PASS |
-| bngl_models.my_models.ode.model_nac_phase1_v6 | 8 | PASS | 4.18 | 0.05838 | 37.91 | 0.1613 | 0.2699 | 0.003807 | PASS |
-| bngl_models.my_models.ode.model_phase1_svd_v1 | 7 | PASS | 2.272 | 0.03433 | 41.71 | 0.1024 | 0.392 | 0.003521 | PASS |
-| bngl_models.my_models.ode.model_step1_v1 | 10 | PASS | 2.257 | 0.06829 | 36.13 | 0.208 | 0.2081 | 0.003596 | PASS |
+| bngl_models.my_models.ode.model_for_phase2_v12 | 32 | PASS | 2.851 | 0.1092 | 37.67 | 0.4068 | 0.2823 | 0.00567 | PASS |
+| bngl_models.my_models.ode.model_for_phase2_v2 | 58 | PASS | 4.311 | 0.104 | 38.82 | 0.3113 | 0.4473 | 0.007622 | PASS |
+| bngl_models.my_models.ode.model_nac_phase1_v6 | 8 | PASS | 4.138 | 0.06033 | 39.08 | 0.1589 | 0.2571 | 0.00386 | PASS |
+| bngl_models.my_models.ode.model_phase1_svd_v1 | 7 | PASS | 2.377 | 0.03413 | 39.7 | 0.1019 | 0.3364 | 0.00357 | PASS |
+| bngl_models.my_models.ode.model_step1_v1 | 10 | PASS | 2.119 | 0.06762 | 35.11 | 0.1999 | 0.2057 | 0.003638 | PASS |
 | bngl_models.my_models.ode.model_step2_v1 | 38 | REFERENCE_FAILED (amici: RuntimeError: AMICI simulation failed with status -1 (too much work: it used up its step budget for the whole run, AMICI) |  |  |  |  |  |  | withheld: correctness REFERENCE_FAILED |
 | bngl_models.my_models.ode.model_v600e_braf_v4 | 29 | BAD_TEST |  |  |  |  |  |  | withheld: correctness BAD_TEST |
 | bngl_models.my_models.ode.model_v600e_braf_v5 | 55 | BAD_TEST |  |  |  |  |  |  | withheld: correctness BAD_TEST |
 | bngl_models.my_models.ode.model_with_activatedcells_pybnf_v8 | 6 | REFERENCE_FAILED (amici: RuntimeError: AMICI simulation failed with status -1 (too much work: it used up its step budget for the whole run, AMICI) |  |  |  |  |  |  | withheld: correctness REFERENCE_FAILED |
-| bngl_models.my_models.ode.models_b | 94 | PASS | 8.063 | 0.03454 | 33.67 | 0.08576 | 2.043 | 0.003268 | PASS |
-| bngl_models.my_models.ode.models_c | 543 | PASS | 83.49 | 0.9058 | 1016 | 2.444 | 17.6 | 0.2063 | PASS |
-| bngl_models.my_models.ode.models_c_smallest | 16 | PASS | 1.93 | 0.006607 | 29.81 | 0.01802 | 0.4336 | 0.0009457 | PASS |
-| bngl_models.my_models.ode.models_f | 148 | PASS | 10.17 | 0.0702 | 49.52 | 0.1971 | 4.554 | 0.007044 | PASS |
+| bngl_models.my_models.ode.models_b | 94 | PASS | 8.111 | 0.03481 | 36.11 | 0.08532 | 2.034 | 0.003238 | PASS |
+| bngl_models.my_models.ode.models_c | 543 | PASS | 82.78 | 0.9019 | 1016 | 2.427 | 17.55 | 0.2085 | PASS |
+| bngl_models.my_models.ode.models_c_smallest | 16 | PASS | 2.104 | 0.006508 | 29.52 | 0.0174 | 0.4428 | 0.001066 | PASS |
+| bngl_models.my_models.ode.models_f | 148 | PASS | 9.986 | 0.06919 | 49.43 | 0.1958 | 4.559 | 0.006793 | PASS |
 | bngl_models.my_models.ode.models_n | 624 | REFERENCE_FAILED (amici: TIMEOUT: no result within the 1200 s per-engine budget (stopped in: SBML import + sensitivity code generation + C++ comp) |  |  |  |  |  |  | withheld: correctness REFERENCE_FAILED |
-| bngl_models.my_models.ode.models_n_smallest | 10 | PASS | 1.684 | 0.007233 | 28.36 | 0.01769 | 0.3698 | 0.001097 | PASS |
-| bngl_models.my_models.ode.modified_them_v1_1 | 25 | PASS | 3.006 | 0.0215 | 29.6 | 0.06781 | 0.296 | 0.001644 | PASS |
-| bngl_models.my_models.ode.monobe_plusinh | 8 | PASS | 1.428 | 0.004342 | 32.03 | 0.008664 | 0.2454 | 0.0005541 | PASS |
-| bngl_models.my_models.ode.motivating_example_2 | 78 | PASS | 5.984 | 0.4082 | 40.53 | 0.5457 | 1.943 | 0.009064 | PASS |
-| bngl_models.my_models.ode.motivating_example_cbngl_2 | 78 | PASS | 3.494 | 0.3371 | 40.02 | 0.4512 | 1.895 | 0.008484 | PASS |
-| bngl_models.my_models.ode.motor_1 | 4 | PASS | 1.691 | 0.003583 | 25.88 | 0.005813 | 0.2897 | 0.000541 | PASS |
+| bngl_models.my_models.ode.models_n_smallest | 10 | PASS | 1.733 | 0.007406 | 28.77 | 0.01725 | 0.3529 | 0.001214 | PASS |
+| bngl_models.my_models.ode.modified_them_v1_1 | 25 | PASS | 3.117 | 0.0216 | 29.06 | 0.06466 | 0.2923 | 0.001788 | PASS |
+| bngl_models.my_models.ode.monobe_plusinh | 8 | PASS | 1.481 | 0.004401 | 33.35 | 0.009339 | 0.2237 | 0.0006366 | PASS |
+| bngl_models.my_models.ode.motivating_example_2 | 78 | PASS | 5.748 | 0.4039 | 40.12 | 0.5377 | 1.879 | 0.009463 | PASS |
+| bngl_models.my_models.ode.motivating_example_cbngl_2 | 78 | PASS | 3.575 | 0.331 | 39.37 | 0.4543 | 1.898 | 0.008514 | PASS |
+| bngl_models.my_models.ode.motor_1 | 4 | PASS | 1.868 | 0.005904 | 29.34 | 0.009185 | 0.299 | 0.0008992 | PASS |
 | bngl_models.my_models.ode.mtorc1_assembly_v1 | 9 | BAD_TEST |  |  |  |  |  |  | withheld: correctness BAD_TEST |
-| bngl_models.my_models.ode.mtorc1_assembly_v2 | 9 | PASS | 1.951 | 0.01767 | 29.56 | 0.04457 | 0.35 | 0.001312 | PASS |
-| bngl_models.my_models.ode.mtorc1_assembly_v3 | 330 | PASS | 50.31 | 1.315 | 719.9 | 7.775 | 10.8 | 0.1303 | PASS |
-| bngl_models.my_models.ode.multi_bonds | 5 | PASS | 1.52 | 0.002594 | 28.65 | 0.006225 | 0.329 | 0.0005251 | PASS |
-| bngl_models.my_models.ode.multiple_bonds_per_site | 5 | PASS | 1.398 | 0.002008 | 26.11 | 0.004935 | 0.2335 | 0.0005441 | PASS |
+| bngl_models.my_models.ode.mtorc1_assembly_v2 | 9 | PASS | 1.747 | 0.01121 | 26.59 | 0.02972 | 0.2668 | 0.001134 | PASS |
+| bngl_models.my_models.ode.mtorc1_assembly_v3 | 330 | PASS | 50.46 | 1.305 | 719.9 | 7.673 | 10.8 | 0.1319 | PASS |
+| bngl_models.my_models.ode.multi_bonds | 5 | PASS | 1.49 | 0.004324 | 27.93 | 0.01062 | 0.2464 | 0.0009072 | PASS |
+| bngl_models.my_models.ode.multiple_bonds_per_site | 5 | PASS | 1.477 | 0.002012 | 28.18 | 0.004428 | 0.2714 | 0.0005846 | PASS |
 | bngl_models.my_models.ode.mwc | 22 | UNSUPPORTED (amici, bngsim: RuntimeError: AMICI simulation failed with status -1 (too much work: it used up its step budget for the whole run, AMICI) |  |  |  |  |  |  | withheld: correctness UNSUPPORTED |
-| bngl_models.my_models.ode.mwc_v1 | 11 | PASS | 2.813 | 0.01779 | 28.36 | 0.04445 | 0.216 | 0.001576 | PASS |
-| bngl_models.my_models.ode.normal | 2 | PASS | 1.529 | 0.001865 | 27.72 | 0.005245 | 0.2448 | 0.0004393 | PASS |
-| bngl_models.my_models.ode.nsrr_no | 21 | PASS | 2.097 | 0.008464 | 27.02 | 0.04397 | 0.4623 | 0.002459 | PASS |
-| bngl_models.my_models.ode.ode_model | 6 | PASS | 2.338 | 0.009134 | 29.25 | 0.01875 | 0.1729 | 0.0007563 | PASS |
-| bngl_models.my_models.ode.oscillator_1 | 2 | PASS | 1.405 | 0.01786 | 28.82 | 0.0404 | 0.2278 | 0.003416 | PASS |
-| bngl_models.my_models.ode.pattern_counting | 58 | PASS | 4.401 | 0.0111 | 30.68 | 0.05104 | 1.577 | 0.002362 | PASS |
-| bngl_models.my_models.ode.pattern_test | 7 | PASS | 1.389 | 0.001149 | 30.28 | 0.0006591 | 0.2938 | 0.0005944 | PASS |
-| bngl_models.my_models.ode.pbpk_v1 | 4 | PASS | 1.682 | 0.004349 | 29.88 | 0.007596 | 0.2346 | 0.0005652 | PASS |
-| bngl_models.my_models.ode.pbpk_v2 | 7 | PASS | 1.916 | 0.03479 | 30.18 | 0.08449 | 0.2867 | 0.001999 | PASS |
-| bngl_models.my_models.ode.person_v1 | 30 | PASS | 3.835 | 0.1903 | 32.35 | 0.2533 | 0.3981 | 0.006424 | PASS |
+| bngl_models.my_models.ode.mwc_v1 | 11 | PASS | 2.81 | 0.01777 | 29.95 | 0.04406 | 0.2181 | 0.001742 | PASS |
+| bngl_models.my_models.ode.normal | 2 | PASS | 1.503 | 0.001947 | 27.77 | 0.00542 | 0.2352 | 0.0005138 | PASS |
+| bngl_models.my_models.ode.nsrr_no | 21 | PASS | 2.185 | 0.007054 | 29.11 | 0.03028 | 0.4958 | 0.002083 | PASS |
+| bngl_models.my_models.ode.ode_model | 6 | PASS | 2.398 | 0.009419 | 30.51 | 0.0189 | 0.2959 | 0.0008148 | PASS |
+| bngl_models.my_models.ode.oscillator_1 | 2 | PASS | 1.426 | 0.01776 | 28.11 | 0.04028 | 0.242 | 0.00346 | PASS |
+| bngl_models.my_models.ode.pattern_counting | 58 | PASS | 4.815 | 0.01162 | 30.95 | 0.05014 | 1.564 | 0.00254 | PASS |
+| bngl_models.my_models.ode.pattern_test | 7 | PASS | 1.388 | 0.001299 | 29.68 | 0.0006614 | 0.2962 | 0.0007571 | PASS |
+| bngl_models.my_models.ode.pbpk_v1 | 4 | PASS | 1.424 | 0.003172 | 27.86 | 0.007181 | 0.2001 | 0.0004707 | PASS |
+| bngl_models.my_models.ode.pbpk_v2 | 7 | PASS | 1.859 | 0.03487 | 31.05 | 0.08467 | 0.2948 | 0.002077 | PASS |
+| bngl_models.my_models.ode.person_v1 | 30 | PASS | 4.286 | 0.1889 | 34.32 | 0.2507 | 0.4092 | 0.006451 | PASS |
 | bngl_models.my_models.ode.poly | 4 | REFERENCE_FAILED (amici: RuntimeError: AMICI simulation failed with status -9) |  |  |  |  |  |  | withheld: correctness REFERENCE_FAILED |
-| bngl_models.my_models.ode.poly_net_truncated | 10 | PASS | 1.716 | 0.005637 | 28.51 | 0.01654 | 0.3704 | 0.001002 | PASS |
-| bngl_models.my_models.ode.post | 8 | PASS | 1.353 | 0.007951 | 25.74 | 0.03315 | 0.2888 | 0.001035 | PASS |
+| bngl_models.my_models.ode.poly_net_truncated | 10 | PASS | 1.699 | 0.005871 | 28.11 | 0.01611 | 0.3526 | 0.001138 | PASS |
+| bngl_models.my_models.ode.post | 8 | PASS | 1.304 | 0.008107 | 26.91 | 0.03242 | 0.2478 | 0.001135 | PASS |
 | bngl_models.my_models.ode.primary_infection_v4 | 6 | REFERENCE_FAILED (amici: RuntimeError: AMICI simulation failed with status -1 (too much work: it used up its step budget for the whole run, AMICI) |  |  |  |  |  |  | withheld: correctness REFERENCE_FAILED |
-| bngl_models.my_models.ode.primary_infection_withfdcs | 6 | PASS | 1.148 | 0.01872 | 32.42 | 0.06686 | 0.3462 | 0.002638 | PASS |
+| bngl_models.my_models.ode.primary_infection_withfdcs | 6 | PASS | 1.131 | 0.01858 | 33.71 | 0.06528 | 0.3679 | 0.002674 | PASS |
 | bngl_models.my_models.ode.proliferation | 3 | REFERENCE_FAILED (amici: RuntimeError: AMICI simulation failed with status -1 (too much work: it used up its step budget for the whole run, AMICI) |  |  |  |  |  |  | withheld: correctness REFERENCE_FAILED |
 | bngl_models.my_models.ode.pt20485 | 46 | REFERENCE_FAILED (amici: RuntimeError: AMICI simulation failed with status -1 (too much work: it used up its step budget for the whole run, AMICI) |  |  |  |  |  |  | withheld: correctness REFERENCE_FAILED |
-| bngl_models.my_models.ode.pulses_demo_fixed | 2 | PASS | 1.474 | 0.002679 | 29.17 | 0.01267 | 0.2843 | 0.000404 | PASS |
+| bngl_models.my_models.ode.pulses_demo_fixed | 2 | PASS | 1.427 | 0.004396 | 28.63 | 0.01929 | 0.2092 | 0.0007118 | PASS |
 | bngl_models.my_models.ode.rab_endosome_dynamics | 15 | BAD_TEST |  |  |  |  |  |  | withheld: correctness BAD_TEST |
-| bngl_models.my_models.ode.rab_v3 | 11 | PASS | 2.887 | 0.07407 | 31.87 | 0.1455 | 0.2214 | 0.004166 | PASS |
+| bngl_models.my_models.ode.rab_v3 | 11 | PASS | 3.036 | 0.07352 | 32.05 | 0.1435 | 0.2173 | 0.003881 | PASS |
 | bngl_models.my_models.ode.rab_v5_4 | 36 | BAD_TEST |  |  |  |  |  |  | withheld: correctness BAD_TEST |
-| bngl_models.my_models.ode.race | 49 | PASS | 1.933 | 0.01243 | 28.67 | 0.03376 | 0.3898 | 0.001657 | PASS |
-| bngl_models.my_models.ode.raf_dimerization_only_v1 | 12 | PASS | 2.013 | 0.01122 | 33.99 | 0.01822 | 0.3978 | 0.001229 | PASS |
-| bngl_models.my_models.ode.raf_v1 | 7 | PASS | 1.474 | 0.002488 | 26.99 | 0.005196 | 0.3126 | 0.0004423 | PASS |
-| bngl_models.my_models.ode.raf_v2 | 16 | PASS | 1.637 | 0.007431 | 29.19 | 0.01634 | 0.3552 | 0.0006328 | PASS |
-| bngl_models.my_models.ode.rafi_ground_1 | 6 | PASS | 2.072 | 0.01161 | 32.14 | 0.1933 | 0.3085 | 0.0008611 | PASS |
-| bngl_models.my_models.ode.rag_ragulator_assembly_v2 | 15 | PASS | 1.57 | 0.01818 | 27.91 | 0.04494 | 0.3005 | 0.001135 | PASS |
-| bngl_models.my_models.ode.rag_ragulator_assembly_v4 | 15 | PASS | 1.739 | 0.02873 | 29.95 | 0.05637 | 0.3502 | 0.001519 | PASS |
-| bngl_models.my_models.ode.random_synthesis | 16 | PASS | 0.5008 | 0.004174 | 26.86 | 0.0163 | 0.3026 | 0.0008166 | PASS |
+| bngl_models.my_models.ode.race | 49 | PASS | 1.817 | 0.01257 | 25.6 | 0.03312 | 0.3678 | 0.0018 | PASS |
+| bngl_models.my_models.ode.raf_dimerization_only_v1 | 12 | PASS | 1.589 | 0.007425 | 32.57 | 0.01151 | 0.2775 | 0.0009271 | PASS |
+| bngl_models.my_models.ode.raf_v1 | 7 | PASS | 1.569 | 0.002517 | 29.99 | 0.005256 | 0.2849 | 0.0005124 | PASS |
+| bngl_models.my_models.ode.raf_v2 | 16 | PASS | 1.755 | 0.0113 | 29.05 | 0.02465 | 0.357 | 0.001051 | PASS |
+| bngl_models.my_models.ode.rafi_ground_1 | 6 | PASS | 2.257 | 0.01173 | 31.88 | 0.2365 | 0.295 | 0.0009443 | PASS |
+| bngl_models.my_models.ode.rag_ragulator_assembly_v2 | 15 | PASS | 1.634 | 0.01846 | 27.7 | 0.04419 | 0.3464 | 0.001286 | PASS |
+| bngl_models.my_models.ode.rag_ragulator_assembly_v4 | 15 | PASS | 1.45 | 0.02779 | 27 | 0.04777 | 0.2689 | 0.001669 | PASS |
+| bngl_models.my_models.ode.random_synthesis | 16 | PASS | 0.4396 | 0.004272 | 27.18 | 0.01641 | 0.313 | 0.0009244 | PASS |
 | bngl_models.my_models.ode.rapamycin_v1 | 4 | BAD_TEST |  |  |  |  |  |  | withheld: correctness BAD_TEST |
-| bngl_models.my_models.ode.ras_bistability_v2 | 31 | PASS | 2.84 | 0.04584 | 35.76 | 0.1016 | 0.5286 | 0.002395 | PASS |
-| bngl_models.my_models.ode.ras_effectors_v1b | 21 | PASS | 1.982 | 0.006815 | 29.35 | 0.01407 | 0.3458 | 0.0004965 | PASS |
-| bngl_models.my_models.ode.ras_effectors_v2 | 181 | PASS | 17.28 | 0.2893 | 48.09 | 0.8904 | 4.159 | 0.01286 | PASS |
-| bngl_models.my_models.ode.ras_module | 12 | PASS | 2.802 | 0.01893 | 34.07 | 0.03277 | 0.2235 | 0.001002 | PASS |
-| bngl_models.my_models.ode.ras_wt_in_vitro | 13 | PASS | 2.979 | 0.01523 | 33.09 | 0.02387 | 0.2859 | 0.001254 | PASS |
-| bngl_models.my_models.ode.rasraf_cbngl_ebngl_v3 | 12 | PASS | 3.878 | 0.02354 | 29.24 | 0.03015 | 0.1848 | 0.00114 | PASS |
-| bngl_models.my_models.ode.rasraf_stdbngl_v3 | 6 | PASS | 1.822 | 0.006049 | 27.45 | 0.01482 | 0.2657 | 0.0006043 | PASS |
-| bngl_models.my_models.ode.rassosgdp_v2 | 27 | PASS | 4.148 | 0.03357 | 28.49 | 0.2798 | 0.394 | 0.00291 | PASS |
+| bngl_models.my_models.ode.ras_bistability_v2 | 31 | PASS | 2.875 | 0.0468 | 35.69 | 0.1018 | 0.5131 | 0.002695 | PASS |
+| bngl_models.my_models.ode.ras_effectors_v1b | 21 | PASS | 1.94 | 0.006883 | 28.92 | 0.01352 | 0.3684 | 0.0006009 | PASS |
+| bngl_models.my_models.ode.ras_effectors_v2 | 181 | PASS | 17.28 | 0.2884 | 49.22 | 0.9098 | 4.147 | 0.01246 | PASS |
+| bngl_models.my_models.ode.ras_module | 12 | PASS | 2.781 | 0.01915 | 33.95 | 0.03258 | 0.2213 | 0.001108 | PASS |
+| bngl_models.my_models.ode.ras_wt_in_vitro | 13 | PASS | 1.646 | 0.009958 | 29.24 | 0.01535 | 0.2941 | 0.000937 | PASS |
+| bngl_models.my_models.ode.rasraf_cbngl_ebngl_v3 | 12 | PASS | 3.905 | 0.01559 | 29.79 | 0.01971 | 0.182 | 0.0009342 | PASS |
+| bngl_models.my_models.ode.rasraf_stdbngl_v3 | 6 | PASS | 2.008 | 0.006094 | 29.01 | 0.01519 | 0.2823 | 0.0006539 | PASS |
+| bngl_models.my_models.ode.rassosgdp_v2 | 27 | PASS | 3.948 | 0.03476 | 29.13 | 0.2808 | 0.3901 | 0.002646 | PASS |
 | bngl_models.my_models.ode.rassosgdp_v3_copy_fit11 | 27 | REFERENCE_FAILED (amici: RuntimeError: AMICI simulation failed with status -1 (too much work: it used up its step budget for the whole run, AMICI) |  |  |  |  |  |  | withheld: correctness REFERENCE_FAILED |
-| bngl_models.my_models.ode.rbm_covid_v2 | 114 | PASS | 4.226 | 0.1441 | 29.3 | 0.4087 | 1.866 | 0.0138 | PASS |
-| bngl_models.my_models.ode.rbm_covid_v3 | 182 | PASS | 7.791 | 0.2862 | 40.3 | 0.7733 | 4.63 | 0.01904 | PASS |
-| bngl_models.my_models.ode.reduced_igf1r_hela_cell_specific_model | 577 | PASS | 63.06 | 0.4592 | 767.9 | 0.9752 | 12.2 | 0.03699 | PASS |
-| bngl_models.my_models.ode.repressilator_3 | 15 | PASS | 1.741 | 0.1038 | 26.51 | 0.2068 | 0.2983 | 0.008787 | PASS |
-| bngl_models.my_models.ode.residence_time | 10 | PASS | 1.468 | 0.008763 | 27.91 | 0.01542 | 0.2664 | 0.001069 | PASS |
-| bngl_models.my_models.ode.save_human_ige_fceri_binding | 4 | PASS | 2.449 | 0.003174 | 28.07 | 0.007497 | 0.2631 | 0.0006712 | PASS |
-| bngl_models.my_models.ode.sayak | 2 | PASS | 1.313 | 0.001729 | 30.03 | 0.00707 | 0.2709 | 0.0004957 | PASS |
-| bngl_models.my_models.ode.scaff_22_ground_1 | 85 | PASS | 4.542 | 0.09991 | 33.42 | 0.2702 | 2.302 | 0.01593 | PASS |
-| bngl_models.my_models.ode.secant | 3 | PASS | 1.21 | 0.002237 | 24.94 | 0.005396 | 0.2119 | 0.0006119 | PASS |
-| bngl_models.my_models.ode.secant2 | 3 | PASS | 1.827 | 0.00539 | 26.48 | 0.01353 | 0.2408 | 0.0008854 | PASS |
-| bngl_models.my_models.ode.seiar_model_22jun2022 | 5 | PASS | 1.37 | 0.005114 | 28.98 | 0.01681 | 0.2434 | 0.001013 | PASS |
-| bngl_models.my_models.ode.seir_ex_v21jun2022 | 4 | PASS | 1.417 | 0.004671 | 27.57 | 0.01373 | 0.2343 | 0.001217 | PASS |
-| bngl_models.my_models.ode.sensitivity | 74 | PASS | 2.804 | 0.03803 | 30.01 | 0.1056 | 0.5426 | 0.002806 | PASS |
-| bngl_models.my_models.ode.sensitivity_1 | 19 | PASS | 2.165 | 0.01644 | 27.82 | 0.06117 | 0.3316 | 0.001468 | PASS |
-| bngl_models.my_models.ode.sensitivity_2ndtry_v0 | 9 | PASS | 1.344 | 0.007063 | 26.16 | 0.0178 | 0.2205 | 0.0008278 | PASS |
-| bngl_models.my_models.ode.shp2_base_model_2 | 149 | PASS | 11.61 | 0.2246 | 54.83 | 0.3708 | 5.72 | 0.01425 | PASS |
-| bngl_models.my_models.ode.simple1 | 14 | PASS | 3.732 | 0.0104 | 34.16 | 0.01382 | 0.1986 | 0.0008554 | PASS |
+| bngl_models.my_models.ode.rbm_covid_v2 | 114 | PASS | 4.437 | 0.14 | 29.76 | 0.3939 | 1.881 | 0.01281 | PASS |
+| bngl_models.my_models.ode.rbm_covid_v3 | 182 | PASS | 7.789 | 0.2874 | 41.41 | 0.7762 | 4.566 | 0.01886 | PASS |
+| bngl_models.my_models.ode.reduced_igf1r_hela_cell_specific_model | 577 | PASS | 62.44 | 0.4558 | 767.8 | 0.9903 | 12.07 | 0.03628 | PASS |
+| bngl_models.my_models.ode.repressilator_3 | 15 | PASS | 1.848 | 0.1039 | 26.58 | 0.1975 | 0.2636 | 0.008071 | PASS |
+| bngl_models.my_models.ode.residence_time | 10 | PASS | 1.353 | 0.008874 | 28.07 | 0.01567 | 0.2576 | 0.001227 | PASS |
+| bngl_models.my_models.ode.save_human_ige_fceri_binding | 4 | PASS | 2.488 | 0.001517 | 28.17 | 0.002805 | 0.2588 | 0.0003805 | PASS |
+| bngl_models.my_models.ode.sayak | 2 | PASS | 1.178 | 0.001809 | 31.65 | 0.0072 | 0.2248 | 0.0005792 | PASS |
+| bngl_models.my_models.ode.scaff_22_ground_1 | 85 | PASS | 4.545 | 0.09775 | 34.65 | 0.2635 | 2.33 | 0.01537 | PASS |
+| bngl_models.my_models.ode.secant | 3 | PASS | 1.29 | 0.00228 | 26.69 | 0.005178 | 0.2414 | 0.0006597 | PASS |
+| bngl_models.my_models.ode.secant2 | 3 | PASS | 1.987 | 0.005729 | 28.11 | 0.01531 | 0.2719 | 0.001063 | PASS |
+| bngl_models.my_models.ode.seiar_model_22jun2022 | 5 | PASS | 1.41 | 0.004895 | 28.18 | 0.01707 | 0.2524 | 0.001037 | PASS |
+| bngl_models.my_models.ode.seir_ex_v21jun2022 | 4 | PASS | 1.81 | 0.004409 | 30.02 | 0.01399 | 0.319 | 0.001221 | PASS |
+| bngl_models.my_models.ode.sensitivity | 74 | PASS | 3.026 | 0.03796 | 28.17 | 0.1059 | 0.5107 | 0.002853 | PASS |
+| bngl_models.my_models.ode.sensitivity_1 | 19 | PASS | 2.044 | 0.01662 | 28.67 | 0.06097 | 0.4352 | 0.001595 | PASS |
+| bngl_models.my_models.ode.sensitivity_2ndtry_v0 | 9 | PASS | 1.489 | 0.007332 | 29.26 | 0.01782 | 0.2603 | 0.0009522 | PASS |
+| bngl_models.my_models.ode.shp2_base_model_2 | 149 | PASS | 11.69 | 0.2266 | 53.03 | 0.3673 | 5.685 | 0.01449 | PASS |
+| bngl_models.my_models.ode.simple1 | 14 | PASS | 3.722 | 0.01046 | 31.32 | 0.01392 | 0.3639 | 0.001002 | PASS |
 | bngl_models.my_models.ode.simple_1 | 5 | REFERENCE_FAILED (amici: RuntimeError: AMICI simulation failed with status -1 (too much work: it used up its step budget for the whole run, AMICI) |  |  |  |  |  |  | withheld: correctness REFERENCE_FAILED |
 | bngl_models.my_models.ode.simple_cbngl | 25 | REFERENCE_FAILED (amici: RuntimeError: AMICI simulation failed with status -99 (too much work: it used up its step budget for the whole run, AMIC) |  |  |  |  |  |  | withheld: correctness REFERENCE_FAILED |
-| bngl_models.my_models.ode.simple_muliligand_model_ss_1 | 62 | PASS | 3.083 | 0.1451 | 37.09 | 0.427 | 1.984 | 0.007621 | PASS |
-| bngl_models.my_models.ode.simple_syk_tuning_phos | 228 | PASS | 16.56 | 0.6417 | 61.32 | 2.209 | 6.308 | 0.01538 | PASS |
-| bngl_models.my_models.ode.simplifications_v1 | 31 | PASS | 1.989 | 0.07971 | 27.85 | 0.1877 | 0.3658 | 0.003389 | PASS |
-| bngl_models.my_models.ode.sir_2 | 3 | PASS | 1.211 | 0.002944 | 26.84 | 0.009018 | 0.2254 | 0.0008832 | PASS |
+| bngl_models.my_models.ode.simple_muliligand_model_ss_1 | 62 | PASS | 3.083 | 0.1407 | 36.25 | 0.4222 | 1.944 | 0.00794 | PASS |
+| bngl_models.my_models.ode.simple_syk_tuning_phos | 228 | PASS | 16.69 | 0.6283 | 60.76 | 2.192 | 6.346 | 0.01569 | PASS |
+| bngl_models.my_models.ode.simplifications_v1 | 31 | PASS | 1.868 | 0.07761 | 29.03 | 0.188 | 0.3755 | 0.003507 | PASS |
+| bngl_models.my_models.ode.sir_2 | 3 | PASS | 1.464 | 0.002968 | 29.33 | 0.008896 | 0.2974 | 0.0008898 | PASS |
 | bngl_models.my_models.ode.sir_v4 | 7 | UNSUPPORTED (amici, bngsim: RuntimeError: AMICI simulation failed with status -99) |  |  |  |  |  |  | withheld: correctness UNSUPPORTED |
 | bngl_models.my_models.ode.sir_v5 | 4 | REFERENCE_FAILED (amici: RuntimeError: AMICI simulation failed with status -1 (too much work: it used up its step budget for the whole run, AMICI) |  |  |  |  |  |  | withheld: correctness REFERENCE_FAILED |
-| bngl_models.my_models.ode.sos_with_4_prs_sites | 90 | PASS | 8.772 | 0.1136 | 49.44 | 0.4224 | 4.546 | 0.01479 | PASS |
-| bngl_models.my_models.ode.specialconstants | 3 | PASS | 1.403 | 0.003531 | 33.26 | 0.01659 | 0.2879 | 0.00101 | PASS |
-| bngl_models.my_models.ode.state_change | 3 | PASS | 0.2946 | 0.001214 | 24.65 | 0.002791 | 0.2573 | 0.0004938 | PASS |
-| bngl_models.my_models.ode.steric_v1 | 7 | PASS | 1.553 | 0.004207 | 25.86 | 0.01206 | 0.2486 | 0.0005968 | PASS |
-| bngl_models.my_models.ode.study | 46 | PASS | 2.634 | 0.02707 | 28.3 | 0.07045 | 0.4182 | 0.001901 | PASS |
+| bngl_models.my_models.ode.sos_with_4_prs_sites | 90 | PASS | 8.501 | 0.1142 | 49.95 | 0.424 | 4.539 | 0.01465 | PASS |
+| bngl_models.my_models.ode.specialconstants | 3 | PASS | 1.378 | 0.001392 | 33.8 | 0.006409 | 0.2046 | 0.0004602 | PASS |
+| bngl_models.my_models.ode.state_change | 3 | PASS | 0.3242 | 0.001124 | 26.19 | 0.002617 | 0.2805 | 0.0004776 | PASS |
+| bngl_models.my_models.ode.steric_v1 | 7 | PASS | 1.75 | 0.004192 | 28.93 | 0.01123 | 0.298 | 0.0006545 | PASS |
+| bngl_models.my_models.ode.study | 46 | PASS | 2.51 | 0.02774 | 27.57 | 0.07099 | 0.4146 | 0.002144 | PASS |
 | bngl_models.my_models.ode.susan | 195 | REFERENCE_FAILED (amici: RuntimeError: AMICI simulation failed with status -1 (too much work: it used up its step budget for the whole run, AMICI) |  |  |  |  |  |  | withheld: correctness REFERENCE_FAILED |
-| bngl_models.my_models.ode.synthesis | 3 | PASS | 1.575 | 0.002253 | 28.44 | 0.001997 | 0.2635 | 0.0004207 | PASS |
+| bngl_models.my_models.ode.synthesis | 3 | PASS | 1.678 | 0.004668 | 28.66 | 0.00404 | 0.3133 | 0.0009192 | PASS |
 | bngl_models.my_models.ode.synthesis_v3 | 5 | REFERENCE_FAILED (amici: TIMEOUT: no result within the 1200 s per-engine budget (stopped in: SBML import + sensitivity code generation + C++ comp) |  |  |  |  |  |  | withheld: correctness REFERENCE_FAILED |
-| bngl_models.my_models.ode.tace_module | 14 | PASS | 1.673 | 0.006606 | 28.68 | 0.01711 | 0.3308 | 0.0007425 | PASS |
-| bngl_models.my_models.ode.tc | 1 | PASS | 1.229 | 0.001961 | 25.93 | 0.003519 | 0.2676 | 0.0007617 | PASS |
-| bngl_models.my_models.ode.temp | 4 | PASS | 1.662 | 0.004218 | 27.17 | 0.01095 | 0.2915 | 0.0006001 | PASS |
-| bngl_models.my_models.ode.test | 42 | PASS | 3.662 | 0.04169 | 30.44 | 0.129 | 0.7592 | 0.00389 | PASS |
+| bngl_models.my_models.ode.tace_module | 14 | PASS | 1.777 | 0.006701 | 30.19 | 0.01711 | 0.3558 | 0.0008461 | PASS |
+| bngl_models.my_models.ode.tc | 1 | PASS | 1.309 | 0.001102 | 27.94 | 0.001631 | 0.281 | 0.0004598 | PASS |
+| bngl_models.my_models.ode.temp | 4 | PASS | 1.582 | 0.004336 | 28.51 | 0.01136 | 0.2851 | 0.0006869 | PASS |
+| bngl_models.my_models.ode.test | 42 | PASS | 3.583 | 0.04197 | 30.55 | 0.1273 | 0.7516 | 0.003677 | PASS |
 | bngl_models.my_models.ode.test2 | 18 | REFERENCE_FAILED (amici: RuntimeError: AMICI simulation failed with status -1 (too much work: it used up its step budget for the whole run, AMICI) |  |  |  |  |  |  | withheld: correctness REFERENCE_FAILED |
-| bngl_models.my_models.ode.test_07feb2018 | 3 | PASS | 1.319 | 0.001109 | 27.34 | 0.003064 | 0.2111 | 0.0003411 | PASS |
-| bngl_models.my_models.ode.test_2 | 4 | PASS | 1.432 | 0.003015 | 27.76 | 0.005494 | 0.2849 | 0.0005243 | PASS |
-| bngl_models.my_models.ode.test_5 | 51 | PASS | 2.47 | 0.01237 | 27.76 | 0.02849 | 0.4265 | 0.001429 | PASS |
+| bngl_models.my_models.ode.test_07feb2018 | 3 | PASS | 1.464 | 0.003148 | 28.28 | 0.008041 | 0.2882 | 0.001053 | PASS |
+| bngl_models.my_models.ode.test_2 | 4 | PASS | 1.321 | 0.003203 | 26.23 | 0.005904 | 0.272 | 0.0006106 | PASS |
+| bngl_models.my_models.ode.test_5 | 51 | PASS | 2.346 | 0.01234 | 28 | 0.02843 | 0.4152 | 0.001574 | PASS |
 | bngl_models.my_models.ode.test_6 | 12 | REFERENCE_FAILED (amici: RuntimeError: AMICI simulation failed with status -1 (too much work: it used up its step budget for the whole run, AMICI) |  |  |  |  |  |  | withheld: correctness REFERENCE_FAILED |
-| bngl_models.my_models.ode.test_7 | 1 | PASS | 0.3035 | 0.001085 | 25.57 | 0.001713 | 0.2548 | 0.0004245 | PASS |
-| bngl_models.my_models.ode.test_ang_synthesis_simple | 5 | PASS | 0.3517 | 0.0004734 | 31.03 | 0.0009084 | 0.2732 | 0.0002331 | PASS |
-| bngl_models.my_models.ode.test_bw_reset | 3 | PASS | 1.314 | 0.001701 | 26.24 | 0.002995 | 0.2934 | 0.0004426 | PASS |
-| bngl_models.my_models.ode.test_fixed | 3 | PASS | 0.3163 | 0.0009924 | 25.51 | 0.001481 | 0.2576 | 0.0005209 | PASS |
-| bngl_models.my_models.ode.test_fixed_1 | 12 | PASS | 1.501 | 0.01104 | 31.94 | 0.02403 | 0.308 | 0.001146 | PASS |
-| bngl_models.my_models.ode.test_func | 3 | PASS | 1.613 | 0.05094 | 26.5 | 0.06895 | 0.3045 | 0.007365 | PASS |
-| bngl_models.my_models.ode.test_mm | 3 | PASS | 0.3437 | 0.001092 | 41.4 | 0.001731 | 0.2531 | 0.0003793 | PASS |
-| bngl_models.my_models.ode.test_network_gen | 354 | PASS | 34.61 | 2.154 | 259.9 | 6.147 | 17.18 | 0.2915 | PASS |
-| bngl_models.my_models.ode.test_paramname | 3 | PASS | 1.311 | 0.003436 | 22.92 | 0.004797 | 0.2677 | 0.0009089 | PASS |
-| bngl_models.my_models.ode.test_synthesis_complex | 5 | PASS | 0.2906 | 0.0004856 | 31.52 | 0.0009105 | 0.2591 | 0.0002471 | PASS |
-| bngl_models.my_models.ode.test_synthesis_complex_0_cbngl | 6 | PASS | 0.3496 | 0.000495 | 24.14 | 0.0009486 | 0.2739 | 0.000246 | PASS |
-| bngl_models.my_models.ode.test_whitespace | 3 | PASS | 1.43 | 0.001632 | 28.01 | 0.003585 | 0.2238 | 0.0003615 | PASS |
-| bngl_models.my_models.ode.them | 9 | PASS | 1.575 | 0.008527 | 29.64 | 0.01938 | 0.3123 | 0.001048 | PASS |
-| bngl_models.my_models.ode.them_v1 | 9 | PASS | 1.592 | 0.006749 | 28.15 | 0.01591 | 0.2823 | 0.000686 | PASS |
-| bngl_models.my_models.ode.tlmr | 5 | PASS | 0.433 | 0.003119 | 22.39 | 0.005085 | 0.3062 | 0.0005288 | PASS |
-| bngl_models.my_models.ode.toy-jim | 25 | PASS | 1.283 | 0.01331 | 32.14 | 0.01784 | 0.6807 | 0.0009916 | PASS |
-| bngl_models.my_models.ode.toy-jim_1 | 25 | PASS | 1.358 | 0.01328 | 31.6 | 0.01811 | 0.7262 | 0.001031 | PASS |
-| bngl_models.my_models.ode.toy-jim_2 | 25 | PASS | 1.354 | 0.01335 | 31.68 | 0.01849 | 0.7375 | 0.001049 | PASS |
-| bngl_models.my_models.ode.trafficking_v2 | 4 | PASS | 1.524 | 0.003526 | 26.72 | 0.009486 | 0.2444 | 0.000458 | PASS |
-| bngl_models.my_models.ode.transport_v2 | 2 | PASS | 1.228 | 0.001596 | 26.34 | 0.004331 | 0.2328 | 0.0003254 | PASS |
-| bngl_models.my_models.ode.transport_v3 | 3 | PASS | 1.597 | 0.00443 | 31.42 | 0.005172 | 0.2219 | 0.001113 | PASS |
-| bngl_models.my_models.ode.triad_with_drugs | 12 | PASS | 1.519 | 0.01103 | 29.91 | 0.01906 | 0.24 | 0.0007018 | PASS |
+| bngl_models.my_models.ode.test_7 | 1 | PASS | 0.373 | 0.001956 | 26.86 | 0.002925 | 0.3019 | 0.000882 | PASS |
+| bngl_models.my_models.ode.test_ang_synthesis_simple | 5 | PASS | 0.3696 | 0.001357 | 33.47 | 0.002341 | 0.2862 | 0.0007666 | PASS |
+| bngl_models.my_models.ode.test_bw_reset | 3 | PASS | 1.262 | 0.001655 | 26.58 | 0.002782 | 0.2438 | 0.0004803 | PASS |
+| bngl_models.my_models.ode.test_fixed | 3 | PASS | 0.3584 | 0.0009667 | 27 | 0.001281 | 0.2759 | 0.0004873 | PASS |
+| bngl_models.my_models.ode.test_fixed_1 | 12 | PASS | 1.362 | 0.01109 | 31.31 | 0.02329 | 0.2858 | 0.001229 | PASS |
+| bngl_models.my_models.ode.test_func | 3 | PASS | 1.464 | 0.05121 | 28.65 | 0.07139 | 0.2509 | 0.00738 | PASS |
+| bngl_models.my_models.ode.test_mm | 3 | PASS | 0.4389 | 0.001234 | 39.28 | 0.001842 | 0.2445 | 0.000512 | PASS |
+| bngl_models.my_models.ode.test_network_gen | 354 | PASS | 34.42 | 2.157 | 261.6 | 6.28 | 17.31 | 0.2895 | PASS |
+| bngl_models.my_models.ode.test_paramname | 3 | PASS | 1.379 | 0.003435 | 22.95 | 0.00484 | 0.3124 | 0.001065 | PASS |
+| bngl_models.my_models.ode.test_synthesis_complex | 5 | PASS | 0.2919 | 0.001427 | 33.23 | 0.002353 | 0.2789 | 0.0007848 | PASS |
+| bngl_models.my_models.ode.test_synthesis_complex_0_cbngl | 6 | PASS | 0.3517 | 0.001337 | 27.27 | 0.00222 | 0.2925 | 0.0007181 | PASS |
+| bngl_models.my_models.ode.test_whitespace | 3 | PASS | 1.453 | 0.001754 | 28.36 | 0.003881 | 0.2364 | 0.0004573 | PASS |
+| bngl_models.my_models.ode.them | 9 | PASS | 1.603 | 0.005718 | 28.6 | 0.01222 | 0.2543 | 0.0008075 | PASS |
+| bngl_models.my_models.ode.them_v1 | 9 | PASS | 2.305 | 0.00684 | 28.8 | 0.01563 | 0.3729 | 0.0008053 | PASS |
+| bngl_models.my_models.ode.tlmr | 5 | PASS | 0.3531 | 0.003251 | 19.71 | 0.005074 | 0.2857 | 0.0006145 | PASS |
+| bngl_models.my_models.ode.toy-jim | 25 | PASS | 1.37 | 0.0134 | 32.29 | 0.01919 | 0.7091 | 0.001252 | PASS |
+| bngl_models.my_models.ode.toy-jim_1 | 25 | PASS | 1.289 | 0.01327 | 31.7 | 0.01886 | 0.6938 | 0.001247 | PASS |
+| bngl_models.my_models.ode.toy-jim_2 | 25 | PASS | 1.34 | 0.01337 | 32.19 | 0.01841 | 0.7699 | 0.001103 | PASS |
+| bngl_models.my_models.ode.trafficking_v2 | 4 | PASS | 1.482 | 0.005782 | 26.31 | 0.0154 | 0.2725 | 0.0008151 | PASS |
+| bngl_models.my_models.ode.transport_v2 | 2 | PASS | 1.515 | 0.002881 | 28.75 | 0.006473 | 0.3094 | 0.0006206 | PASS |
+| bngl_models.my_models.ode.transport_v3 | 3 | PASS | 1.612 | 0.004502 | 30.95 | 0.005008 | 0.2255 | 0.00117 | PASS |
+| bngl_models.my_models.ode.triad_with_drugs | 12 | PASS | 1.526 | 0.01121 | 32.3 | 0.01877 | 0.2386 | 0.0008184 | PASS |
 | bngl_models.my_models.ode.v600e_braf_v1 | 11 | BAD_TEST |  |  |  |  |  |  | withheld: correctness BAD_TEST |
-| bngl_models.my_models.ode.vaccine_v01 | 30 | PASS | 2.46 | 0.07031 | 30.24 | 0.1245 | 0.4753 | 0.003687 | PASS |
-| bngl_models.my_models.ode.vdyn | 2 | PASS | 0.3084 | 0.00188 | 24.82 | 0.002908 | 0.2616 | 0.0005421 | PASS |
-| bngl_models.my_models.ode.waiting_time | 4 | PASS | 1.391 | 0.003439 | 26.59 | 0.01208 | 0.294 | 0.0006355 | PASS |
+| bngl_models.my_models.ode.vaccine_v01 | 30 | PASS | 2.476 | 0.06879 | 32.06 | 0.1244 | 0.3026 | 0.003736 | PASS |
+| bngl_models.my_models.ode.vdyn | 2 | PASS | 0.2994 | 0.003228 | 26.04 | 0.004402 | 0.2708 | 0.001025 | PASS |
+| bngl_models.my_models.ode.waiting_time | 4 | PASS | 1.203 | 0.00356 | 24.47 | 0.01213 | 0.1917 | 0.0007227 | PASS |
 | bngl_models.my_models.ode.wofsy_goldstein | 6 | UNSUPPORTED (bngsim: SensitivityUnsupportedError: Forward sensitivity is not supported for 'celldens', read once at load for 'vol_EC', which ) |  |  |  |  |  |  | withheld: correctness UNSUPPORTED |
-| bngl_models.my_models.ode.x3_2 | 31 | PASS | 2.257 | 0.002633 | 32.74 | 0.00566 | 0.3323 | 0.0003139 | PASS |
-| rulehub.examples.biology.aktsignaling.akt-signaling | 20 | PASS | 0.6301 | 0.04803 | 32.48 | 0.07744 | 0.3233 | 0.002586 | PASS |
-| rulehub.examples.biology.allostericactivation.allosteric-activation | 19 | PASS | 1.53 | 0.01723 | 26.09 | 0.04072 | 0.3841 | 0.001923 | PASS |
-| rulehub.examples.biology.ampksignaling.ampk-signaling | 11 | PASS | 1.511 | 0.02693 | 31.74 | 0.05354 | 0.3033 | 0.001634 | PASS |
-| rulehub.examples.biology.apoptosiscascade.apoptosis-cascade | 20 | PASS | 2.181 | 0.09033 | 31 | 0.1054 | 0.4046 | 0.002828 | PASS |
-| rulehub.examples.biology.autoactivationloop.auto-activation-loop | 6 | PASS | 1.509 | 0.006057 | 32.85 | 0.01382 | 0.2641 | 0.0006139 | PASS |
-| rulehub.examples.biology.autophagyregulation.autophagy-regulation | 11 | PASS | 1.488 | 0.03171 | 27.32 | 0.05312 | 0.2605 | 0.002174 | PASS |
-| rulehub.examples.biology.bcrsignaling.bcr-signaling | 14 | PASS | 1.708 | 0.06035 | 26.2 | 0.07236 | 0.2733 | 0.00244 | PASS |
-| rulehub.examples.biology.betaadrenergicresponse.beta-adrenergic-response | 19 | PASS | 2.018 | 0.003628 | 27.06 | 0.01081 | 0.3994 | 0.0003261 | PASS |
-| rulehub.examples.biology.bistabletoggleswitch.bistable-toggle-switch | 12 | PASS | 1.426 | 0.01295 | 25.71 | 0.02508 | 0.2736 | 0.001355 | PASS |
-| rulehub.examples.biology.bloodcoagulationthrombin.blood-coagulation-thrombin | 15 | PASS | 1.546 | 0.05833 | 32.66 | 0.08224 | 0.3338 | 0.002675 | PASS |
-| rulehub.examples.biology.bmpsignaling.bmp-signaling | 19 | PASS | 1.647 | 0.1085 | 28.8 | 0.146 | 0.3143 | 0.004405 | PASS |
-| rulehub.examples.biology.brusselatoroscillator.brusselator-oscillator | 4 | PASS | 1.294 | 0.009665 | 27.14 | 0.01798 | 0.229 | 0.0007894 | PASS |
-| rulehub.examples.biology.calcineurinnfatpathway.calcineurin-nfat-pathway | 11 | PASS | 1.417 | 0.03805 | 31.87 | 0.06272 | 0.2665 | 0.001625 | PASS |
-| rulehub.examples.biology.caspaseactivationloop.caspase-activation-loop | 11 | PASS | 1.881 | 0.06862 | 26.49 | 0.06512 | 0.2884 | 0.002413 | PASS |
-| rulehub.examples.biology.cd40signaling.cd40-signaling | 14 | PASS | 1.53 | 0.06264 | 29.5 | 0.09914 | 0.3004 | 0.003151 | PASS |
-| rulehub.examples.biology.cellcyclecheckpoint.cell-cycle-checkpoint | 20 | PASS | 2.905 | 0.2585 | 27.85 | 0.1643 | 0.3777 | 0.003556 | PASS |
-| rulehub.examples.biology.checkpointkinasesignaling.checkpoint-kinase-signaling | 15 | PASS | 2.174 | 0.05913 | 26.31 | 0.06733 | 0.3163 | 0.002092 | PASS |
-| rulehub.examples.biology.chemotaxissignaltransduction.chemotaxis-signal-transduction | 13 | PASS | 1.474 | 0.02252 | 29.29 | 0.0402 | 0.2927 | 0.001349 | PASS |
-| rulehub.examples.biology.circadianoscillator.circadian-oscillator | 9 | PASS | 0.4404 | 0.05824 | 25.21 | 0.1043 | 0.2241 | 0.003306 | PASS |
-| rulehub.examples.biology.clockbmal1genecircuit.clock-bmal1-gene-circuit | 9 | PASS | 1.568 | 0.02644 | 26.82 | 0.05387 | 0.3102 | 0.001428 | PASS |
-| rulehub.examples.biology.competitiveenzymeinhibition.competitive-enzyme-inhibition | 8 | PASS | 0.4581 | 0.006954 | 24.54 | 0.01768 | 0.316 | 0.0007128 | PASS |
-| rulehub.examples.biology.complementactivationcascade.complement-activation-cascade | 14 | PASS | 1.695 | 0.123 | 26.6 | 0.1382 | 0.259 | 0.005575 | PASS |
-| rulehub.examples.biology.contactinhibitionhippoyap.contact-inhibition-hippo-yap | 13 | PASS | 1.503 | 0.02995 | 26.52 | 0.06552 | 0.2581 | 0.002064 | PASS |
-| rulehub.examples.biology.cooperativebinding.cooperative-binding | 11 | PASS | 1.558 | 0.006945 | 27.18 | 0.01717 | 0.3401 | 0.0007694 | PASS |
-| rulehub.examples.biology.dnadamagerepair.dna-damage-repair | 18 | PASS | 0.5456 | 0.06606 | 25.49 | 0.1014 | 0.2764 | 0.003392 | PASS |
-| rulehub.examples.biology.dnamethylationdynamics.dna-methylation-dynamics | 7 | PASS | 1.576 | 0.02265 | 27.8 | 0.04765 | 0.2914 | 0.00173 | PASS |
-| rulehub.examples.biology.dr5apoptosissignaling.dr5-apoptosis-signaling | 25 | PASS | 2.455 | 0.05854 | 25.47 | 0.1594 | 0.3999 | 0.002541 | PASS |
-| rulehub.examples.biology.dualsitephosphorylation.dual-site-phosphorylation | 10 | PASS | 1.528 | 0.008104 | 32.75 | 0.01666 | 0.3201 | 0.0008733 | PASS |
-| rulehub.examples.biology.e2frbcellcycleswitch.e2f-rb-cell-cycle-switch | 9 | PASS | 1.817 | 0.07756 | 32.86 | 0.09783 | 0.2715 | 0.003936 | PASS |
-| rulehub.examples.biology.egfrsignalingpathway.egfr-signaling-pathway | 66 | PASS | 3.3 | 0.1391 | 31.76 | 0.2422 | 1.704 | 0.01128 | PASS |
-| rulehub.examples.biology.eif2astressresponse.eif2a-stress-response | 9 | PASS | 0.4559 | 0.03167 | 25.22 | 0.04997 | 0.312 | 0.001891 | PASS |
-| rulehub.examples.biology.endosomalsortingrab.endosomal-sorting-rab | 10 | PASS | 1.52 | 0.02958 | 28.52 | 0.05956 | 0.2976 | 0.002452 | PASS |
-| rulehub.examples.biology.erknucleartranslocation.erk-nuclear-translocation | 13 | PASS | 1.69 | 0.03585 | 32.22 | 0.05635 | 0.3011 | 0.001999 | PASS |
-| rulehub.examples.biology.erstressresponse.er-stress-response | 8 | PASS | 0.4532 | 0.009491 | 26 | 0.02018 | 0.3072 | 0.001416 | PASS |
-| rulehub.examples.biology.fgfsignalingpathway.fgf-signaling-pathway | 86 | PASS | 4.581 | 0.1226 | 33.8 | 0.3262 | 2.517 | 0.009071 | PASS |
-| rulehub.examples.biology.gas6axlsignaling.gas6-axl-signaling | 50 | PASS | 7.122 | 0.3968 | 32.18 | 0.8871 | 3.157 | 0.0154 | PASS |
-| rulehub.examples.biology.geneexpressiontoggle.gene-expression-toggle | 4 | PASS | 0.3893 | 0.002518 | 24.63 | 0.006628 | 0.284 | 0.0005344 | PASS |
-| rulehub.examples.biology.glioblastomaegfrviiisignaling.glioblastoma-egfrviii-signaling | 10 | PASS | 1.742 | 0.07481 | 29.23 | 0.09643 | 0.2991 | 0.003104 | PASS |
-| rulehub.examples.biology.glycolysisbranchpoint.glycolysis-branch-point | 3 | PASS | 0.3392 | 0.003408 | 24.37 | 0.006917 | 0.2813 | 0.0007954 | PASS |
-| rulehub.examples.biology.gpcrdesensitizationarrestin.gpcr-desensitization-arrestin | 14 | PASS | 1.57 | 0.04699 | 26.59 | 0.09295 | 0.3033 | 0.002518 | PASS |
-| rulehub.examples.biology.hedgehogsignalingpathway.hedgehog-signaling-pathway | 14 | PASS | 1.491 | 0.03911 | 26.18 | 0.08222 | 0.3013 | 0.002242 | PASS |
-| rulehub.examples.biology.hematopoieticgrowthfactor.hematopoietic-growth-factor | 9 | PASS | 0.3039 | 0.0009964 | 24.45 | 0.003483 | 0.208 | 0.0003227 | PASS |
-| rulehub.examples.biology.hif1adegradationloop.hif1a_degradation_loop | 7 | PASS | 1.48 | 0.0263 | 26.28 | 0.04257 | 0.2407 | 0.00165 | PASS |
-| rulehub.examples.biology.hypoxiaresponsesignaling.hypoxia-response-signaling | 5 | PASS | 0.3466 | 0.0041 | 26.02 | 0.01232 | 0.2036 | 0.0006186 | PASS |
-| rulehub.examples.biology.il1bsignaling.il1b-signaling | 12 | PASS | 1.564 | 0.02407 | 28.55 | 0.05018 | 0.3164 | 0.001466 | PASS |
-| rulehub.examples.biology.il6jakstatpathway.il6-jak-stat-pathway | 28 | PASS | 2.57 | 0.207 | 27.58 | 0.3079 | 0.5039 | 0.007704 | PASS |
-| rulehub.examples.biology.immunesynapseformation.immune-synapse-formation | 8 | PASS | 0.3194 | 0.007118 | 23.67 | 0.01272 | 0.2566 | 0.001236 | PASS |
-| rulehub.examples.biology.inflammasomeactivation.inflammasome-activation | 9 | PASS | 0.4408 | 0.006466 | 26.43 | 0.01284 | 0.2958 | 0.001033 | PASS |
-| rulehub.examples.biology.inositolphosphatemetabolism.inositol-phosphate-metabolism | 6 | PASS | 1.477 | 0.01773 | 27.02 | 0.03464 | 0.2324 | 0.00134 | PASS |
-| rulehub.examples.biology.insulinglucosehomeostasis.insulin-glucose-homeostasis | 9 | PASS | 0.4238 | 0.01522 | 26.03 | 0.03623 | 0.2322 | 0.0007681 | PASS |
-| rulehub.examples.biology.interferonsignaling.interferon-signaling | 9 | PASS | 0.4388 | 0.0009279 | 25.69 | 0.003118 | 0.295 | 0.0003152 | PASS |
-| rulehub.examples.biology.ire1axbp1erstress.ire1a-xbp1-er-stress | 10 | PASS | 1.775 | 0.05962 | 25.82 | 0.06573 | 0.3123 | 0.002643 | PASS |
-| rulehub.examples.biology.jakstatcytokinesignaling.jak-stat-cytokine-signaling | 7 | PASS | 0.4389 | 0.008293 | 24.63 | 0.02114 | 0.2988 | 0.0008861 | PASS |
-| rulehub.examples.biology.jnkmapksignaling.jnk-mapk-signaling | 21 | PASS | 2.994 | 0.06591 | 28.97 | 0.1023 | 0.6311 | 0.003323 | PASS |
-| rulehub.examples.biology.kirchannelregulation.kir-channel-regulation | 10 | PASS | 1.765 | 0.01706 | 30.27 | 0.02726 | 0.3066 | 0.001761 | PASS |
-| rulehub.examples.biology.lacoperonregulation.lac-operon-regulation | 9 | PASS | 1.415 | 0.003681 | 28.47 | 0.009048 | 0.2501 | 0.0005701 | PASS |
-| rulehub.examples.biology.lipidmediatedpip3signaling.lipid-mediated-pip3-signaling | 9 | PASS | 0.431 | 0.006279 | 30.19 | 0.01246 | 0.2954 | 0.001057 | PASS |
+| bngl_models.my_models.ode.x3_2 | 31 | PASS | 2.79 | 0.002882 | 38.55 | 0.005865 | 0.6766 | 0.0004363 | PASS |
+| rulehub.examples.biology.aktsignaling.akt-signaling | 20 | PASS | 0.6278 | 0.04727 | 32.5 | 0.07646 | 0.3302 | 0.002641 | PASS |
+| rulehub.examples.biology.allostericactivation.allosteric-activation | 19 | PASS | 1.581 | 0.01707 | 24.62 | 0.03814 | 0.3186 | 0.002099 | PASS |
+| rulehub.examples.biology.ampksignaling.ampk-signaling | 11 | PASS | 1.439 | 0.02679 | 32.08 | 0.05291 | 0.2865 | 0.001817 | PASS |
+| rulehub.examples.biology.apoptosiscascade.apoptosis-cascade | 20 | PASS | 1.932 | 0.09203 | 31.91 | 0.1057 | 0.3808 | 0.00286 | PASS |
+| rulehub.examples.biology.autoactivationloop.auto-activation-loop | 6 | PASS | 1.408 | 0.006039 | 32.37 | 0.01354 | 0.2488 | 0.0006851 | PASS |
+| rulehub.examples.biology.autophagyregulation.autophagy-regulation | 11 | PASS | 1.091 | 0.03131 | 25.04 | 0.05234 | 0.224 | 0.002316 | PASS |
+| rulehub.examples.biology.bcrsignaling.bcr-signaling | 14 | PASS | 1.765 | 0.0601 | 28.44 | 0.07131 | 0.2826 | 0.002612 | PASS |
+| rulehub.examples.biology.betaadrenergicresponse.beta-adrenergic-response | 19 | PASS | 2.1 | 0.005525 | 28.95 | 0.01562 | 0.5734 | 0.0005719 | PASS |
+| rulehub.examples.biology.bistabletoggleswitch.bistable-toggle-switch | 12 | PASS | 1.358 | 0.01306 | 25.57 | 0.02258 | 0.2816 | 0.001544 | PASS |
+| rulehub.examples.biology.bloodcoagulationthrombin.blood-coagulation-thrombin | 15 | PASS | 1.607 | 0.059 | 32.29 | 0.08127 | 0.32 | 0.003006 | PASS |
+| rulehub.examples.biology.bmpsignaling.bmp-signaling | 19 | PASS | 1.68 | 0.1056 | 28.27 | 0.1448 | 0.3187 | 0.004146 | PASS |
+| rulehub.examples.biology.brusselatoroscillator.brusselator-oscillator | 4 | PASS | 1.554 | 0.009798 | 28.5 | 0.0181 | 0.2294 | 0.0008544 | PASS |
+| rulehub.examples.biology.calcineurinnfatpathway.calcineurin-nfat-pathway | 11 | PASS | 1.463 | 0.03896 | 29.65 | 0.06251 | 0.2819 | 0.001808 | PASS |
+| rulehub.examples.biology.caspaseactivationloop.caspase-activation-loop | 11 | PASS | 1.94 | 0.06834 | 28.6 | 0.06269 | 0.3092 | 0.002526 | PASS |
+| rulehub.examples.biology.cd40signaling.cd40-signaling | 14 | PASS | 1.529 | 0.06282 | 28.13 | 0.09778 | 0.3043 | 0.003265 | PASS |
+| rulehub.examples.biology.cellcyclecheckpoint.cell-cycle-checkpoint | 20 | PASS | 2.994 | 0.2564 | 28.53 | 0.165 | 0.3604 | 0.003469 | PASS |
+| rulehub.examples.biology.checkpointkinasesignaling.checkpoint-kinase-signaling | 15 | PASS | 2.294 | 0.05906 | 29.2 | 0.06817 | 0.3716 | 0.002194 | PASS |
+| rulehub.examples.biology.chemotaxissignaltransduction.chemotaxis-signal-transduction | 13 | PASS | 1.381 | 0.0225 | 24.9 | 0.03951 | 0.2343 | 0.001488 | PASS |
+| rulehub.examples.biology.circadianoscillator.circadian-oscillator | 9 | PASS | 0.4289 | 0.05825 | 27.57 | 0.1073 | 0.3626 | 0.003384 | PASS |
+| rulehub.examples.biology.clockbmal1genecircuit.clock-bmal1-gene-circuit | 9 | PASS | 1.677 | 0.02636 | 29.05 | 0.05269 | 0.3339 | 0.001649 | PASS |
+| rulehub.examples.biology.competitiveenzymeinhibition.competitive-enzyme-inhibition | 8 | PASS | 0.4248 | 0.007052 | 25.04 | 0.01775 | 0.2308 | 0.0007756 | PASS |
+| rulehub.examples.biology.complementactivationcascade.complement-activation-cascade | 14 | PASS | 1.767 | 0.1238 | 28.98 | 0.1387 | 0.287 | 0.005336 | PASS |
+| rulehub.examples.biology.contactinhibitionhippoyap.contact-inhibition-hippo-yap | 13 | PASS | 1.425 | 0.02992 | 25.21 | 0.06529 | 0.2341 | 0.00219 | PASS |
+| rulehub.examples.biology.cooperativebinding.cooperative-binding | 11 | PASS | 1.57 | 0.007221 | 29.33 | 0.0167 | 0.3261 | 0.0009156 | PASS |
+| rulehub.examples.biology.dnadamagerepair.dna-damage-repair | 18 | PASS | 0.5661 | 0.06554 | 26.35 | 0.1019 | 0.3245 | 0.003393 | PASS |
+| rulehub.examples.biology.dnamethylationdynamics.dna-methylation-dynamics | 7 | PASS | 1.605 | 0.03542 | 33.01 | 0.07348 | 0.2926 | 0.002828 | PASS |
+| rulehub.examples.biology.dr5apoptosissignaling.dr5-apoptosis-signaling | 25 | PASS | 2.381 | 0.05919 | 25.89 | 0.1568 | 0.5275 | 0.002463 | PASS |
+| rulehub.examples.biology.dualsitephosphorylation.dual-site-phosphorylation | 10 | PASS | 1.374 | 0.008075 | 31.34 | 0.01628 | 0.3243 | 0.001017 | PASS |
+| rulehub.examples.biology.e2frbcellcycleswitch.e2f-rb-cell-cycle-switch | 9 | PASS | 1.824 | 0.07637 | 32.21 | 0.09876 | 0.2637 | 0.003866 | PASS |
+| rulehub.examples.biology.egfrsignalingpathway.egfr-signaling-pathway | 66 | PASS | 3.324 | 0.1416 | 34.12 | 0.2411 | 1.715 | 0.01118 | PASS |
+| rulehub.examples.biology.eif2astressresponse.eif2a-stress-response | 9 | PASS | 0.4547 | 0.03199 | 28.15 | 0.04948 | 0.2553 | 0.00209 | PASS |
+| rulehub.examples.biology.endosomalsortingrab.endosomal-sorting-rab | 10 | PASS | 1.362 | 0.01893 | 25.1 | 0.03747 | 0.2396 | 0.001692 | PASS |
+| rulehub.examples.biology.erknucleartranslocation.erk-nuclear-translocation | 13 | PASS | 1.693 | 0.03622 | 31.81 | 0.05463 | 0.2902 | 0.002274 | PASS |
+| rulehub.examples.biology.erstressresponse.er-stress-response | 8 | PASS | 0.4521 | 0.00612 | 26.19 | 0.01278 | 0.3126 | 0.0009874 | PASS |
+| rulehub.examples.biology.fgfsignalingpathway.fgf-signaling-pathway | 86 | PASS | 4.592 | 0.1222 | 36.72 | 0.3276 | 2.528 | 0.009311 | PASS |
+| rulehub.examples.biology.gas6axlsignaling.gas6-axl-signaling | 50 | PASS | 7.194 | 0.4029 | 35.04 | 0.8947 | 3.27 | 0.01621 | PASS |
+| rulehub.examples.biology.geneexpressiontoggle.gene-expression-toggle | 4 | PASS | 0.3967 | 0.002584 | 26.12 | 0.006284 | 0.287 | 0.0005609 | PASS |
+| rulehub.examples.biology.glioblastomaegfrviiisignaling.glioblastoma-egfrviii-signaling | 10 | PASS | 1.701 | 0.07406 | 25.06 | 0.09639 | 0.2611 | 0.003244 | PASS |
+| rulehub.examples.biology.glycolysisbranchpoint.glycolysis-branch-point | 3 | PASS | 0.3736 | 0.003592 | 26.47 | 0.007316 | 0.2857 | 0.000888 | PASS |
+| rulehub.examples.biology.gpcrdesensitizationarrestin.gpcr-desensitization-arrestin | 14 | PASS | 2.163 | 0.04738 | 31.91 | 0.09278 | 0.4397 | 0.002813 | PASS |
+| rulehub.examples.biology.hedgehogsignalingpathway.hedgehog-signaling-pathway | 14 | PASS | 1.8 | 0.03893 | 29.3 | 0.08149 | 0.3295 | 0.00238 | PASS |
+| rulehub.examples.biology.hematopoieticgrowthfactor.hematopoietic-growth-factor | 9 | PASS | 0.4129 | 0.002467 | 27.07 | 0.007823 | 0.2073 | 0.0008476 | PASS |
+| rulehub.examples.biology.hif1adegradationloop.hif1a_degradation_loop | 7 | PASS | 1.45 | 0.02687 | 26.23 | 0.04281 | 0.2353 | 0.001764 | PASS |
+| rulehub.examples.biology.hypoxiaresponsesignaling.hypoxia-response-signaling | 5 | PASS | 0.4634 | 0.004167 | 27.55 | 0.01209 | 0.3598 | 0.0006859 | PASS |
+| rulehub.examples.biology.il1bsignaling.il1b-signaling | 12 | PASS | 1.588 | 0.02424 | 27.76 | 0.04976 | 0.2977 | 0.001567 | PASS |
+| rulehub.examples.biology.il6jakstatpathway.il6-jak-stat-pathway | 28 | PASS | 2.387 | 0.2022 | 27.78 | 0.3063 | 0.5059 | 0.007726 | PASS |
+| rulehub.examples.biology.immunesynapseformation.immune-synapse-formation | 8 | PASS | 0.3868 | 0.006956 | 27.07 | 0.01296 | 0.2071 | 0.001263 | PASS |
+| rulehub.examples.biology.inflammasomeactivation.inflammasome-activation | 9 | PASS | 0.4231 | 0.006547 | 26.87 | 0.01277 | 0.3057 | 0.001168 | PASS |
+| rulehub.examples.biology.inositolphosphatemetabolism.inositol-phosphate-metabolism | 6 | PASS | 1.563 | 0.01754 | 29.18 | 0.03527 | 0.2399 | 0.001411 | PASS |
+| rulehub.examples.biology.insulinglucosehomeostasis.insulin-glucose-homeostasis | 9 | PASS | 0.4916 | 0.02368 | 28.61 | 0.05436 | 0.3254 | 0.001356 | PASS |
+| rulehub.examples.biology.interferonsignaling.interferon-signaling | 9 | PASS | 0.4442 | 0.002335 | 27.05 | 0.007284 | 0.3045 | 0.0008534 | PASS |
+| rulehub.examples.biology.ire1axbp1erstress.ire1a-xbp1-er-stress | 10 | PASS | 1.883 | 0.05996 | 28.81 | 0.06543 | 0.3597 | 0.002818 | PASS |
+| rulehub.examples.biology.jakstatcytokinesignaling.jak-stat-cytokine-signaling | 7 | PASS | 0.4115 | 0.008263 | 26.6 | 0.02067 | 0.2191 | 0.0009547 | PASS |
+| rulehub.examples.biology.jnkmapksignaling.jnk-mapk-signaling | 21 | PASS | 2.716 | 0.06544 | 27.83 | 0.1015 | 0.6307 | 0.003335 | PASS |
+| rulehub.examples.biology.kirchannelregulation.kir-channel-regulation | 10 | PASS | 1.746 | 0.01732 | 30.79 | 0.02789 | 0.366 | 0.001931 | PASS |
+| rulehub.examples.biology.lacoperonregulation.lac-operon-regulation | 9 | PASS | 1.455 | 0.003833 | 27.99 | 0.008121 | 0.3199 | 0.0006235 | PASS |
+| rulehub.examples.biology.lipidmediatedpip3signaling.lipid-mediated-pip3-signaling | 9 | PASS | 0.4225 | 0.009938 | 32.82 | 0.0194 | 0.2927 | 0.001762 | PASS |
 | rulehub.examples.biology.ltypecalciumchanneldynamics.l-type-calcium-channel-dynamics | 10 | UNSUPPORTED (amici, bngsim: RuntimeError: AMICI simulation failed with status -99) |  |  |  |  |  |  | withheld: correctness UNSUPPORTED |
-| rulehub.examples.biology.mapksignalingcascade.mapk-signaling-cascade | 10 | PASS | 0.4331 | 0.0009732 | 24.8 | 0.003665 | 0.2321 | 0.000256 | PASS |
-| rulehub.examples.biology.michaelismentenkinetics.michaelis-menten-kinetics | 4 | PASS | 0.3957 | 0.002775 | 26.46 | 0.004701 | 0.2806 | 0.0006037 | PASS |
-| rulehub.examples.biology.mtorc2signaling.mtorc2-signaling | 15 | PASS | 2.093 | 0.05357 | 28.32 | 0.08358 | 0.3603 | 0.002576 | PASS |
-| rulehub.examples.biology.mtorsignaling.mtor-signaling | 8 | PASS | 0.4144 | 0.008259 | 25.34 | 0.01676 | 0.2553 | 0.001321 | PASS |
-| rulehub.examples.biology.myogenicdifferentiation.myogenic-differentiation | 6 | PASS | 0.4222 | 0.004481 | 24.03 | 0.009086 | 0.2919 | 0.0007035 | PASS |
-| rulehub.examples.biology.negativefeedbackloop.negative-feedback-loop | 4 | PASS | 0.3822 | 0.004202 | 26.02 | 0.009665 | 0.2923 | 0.0007145 | PASS |
-| rulehub.examples.biology.neurotransmitterrelease.neurotransmitter-release | 8 | PASS | 0.4472 | 0.006418 | 25.77 | 0.01308 | 0.304 | 0.0009123 | PASS |
-| rulehub.examples.biology.nfkbfeedback.nfkb-feedback | 7 | PASS | 1.558 | 0.07376 | 27.57 | 0.1429 | 0.291 | 0.004707 | PASS |
-| rulehub.examples.biology.nocgmpsignaling.no-cgmp-signaling | 6 | PASS | 1.312 | 0.01001 | 26.34 | 0.02243 | 0.2327 | 0.0007459 | PASS |
-| rulehub.examples.biology.notchdeltalateralinhibition.notch-delta-lateral-inhibition | 4 | PASS | 0.3674 | 0.002688 | 24.72 | 0.007372 | 0.2155 | 0.000543 | PASS |
-| rulehub.examples.biology.oxidativestressresponse.oxidative-stress-response | 8 | PASS | 0.4038 | 0.006119 | 26.25 | 0.01184 | 0.2317 | 0.0009155 | PASS |
-| rulehub.examples.biology.p38mapksignaling.p38-mapk-signaling | 8 | PASS | 1.415 | 0.009694 | 26.38 | 0.02534 | 0.2415 | 0.0007096 | PASS |
-| rulehub.examples.biology.p53mdm2oscillator.p53-mdm2-oscillator | 2 | PASS | 0.3121 | 0.002861 | 25.87 | 0.007455 | 0.256 | 0.000572 | PASS |
-| rulehub.examples.biology.parp1mediateddnarepair.parp1-mediated-dna-repair | 7 | PASS | 1.502 | 0.02765 | 28.39 | 0.05739 | 0.3284 | 0.002338 | PASS |
-| rulehub.examples.biology.phosphorelaychain.phosphorelay-chain | 6 | PASS | 0.2654 | 0.004984 | 25.68 | 0.01054 | 0.2216 | 0.0009987 | PASS |
-| rulehub.examples.biology.plateletactivation.platelet-activation | 10 | PASS | 1.396 | 0.007031 | 27.13 | 0.0142 | 0.2523 | 0.0009881 | PASS |
+| rulehub.examples.biology.mapksignalingcascade.mapk-signaling-cascade | 10 | PASS | 0.4218 | 0.002314 | 25.76 | 0.007774 | 0.245 | 0.0007108 | PASS |
+| rulehub.examples.biology.michaelismentenkinetics.michaelis-menten-kinetics | 4 | PASS | 0.4294 | 0.002699 | 26.77 | 0.004315 | 0.3402 | 0.0006289 | PASS |
+| rulehub.examples.biology.mtorc2signaling.mtorc2-signaling | 15 | PASS | 1.98 | 0.05422 | 28.74 | 0.08251 | 0.421 | 0.002691 | PASS |
+| rulehub.examples.biology.mtorsignaling.mtor-signaling | 8 | PASS | 0.4138 | 0.005335 | 26.14 | 0.01027 | 0.2562 | 0.0009153 | PASS |
+| rulehub.examples.biology.myogenicdifferentiation.myogenic-differentiation | 6 | PASS | 0.3949 | 0.004689 | 26.01 | 0.00921 | 0.2361 | 0.0007461 | PASS |
+| rulehub.examples.biology.negativefeedbackloop.negative-feedback-loop | 4 | PASS | 0.41 | 0.00664 | 26.76 | 0.01446 | 0.3019 | 0.001128 | PASS |
+| rulehub.examples.biology.neurotransmitterrelease.neurotransmitter-release | 8 | PASS | 0.4256 | 0.00649 | 26.14 | 0.01242 | 0.2516 | 0.0009798 | PASS |
+| rulehub.examples.biology.nfkbfeedback.nfkb-feedback | 7 | PASS | 1.543 | 0.07436 | 28.61 | 0.1412 | 0.2463 | 0.004708 | PASS |
+| rulehub.examples.biology.nocgmpsignaling.no-cgmp-signaling | 6 | PASS | 1.537 | 0.009943 | 29.12 | 0.02239 | 0.2726 | 0.000823 | PASS |
+| rulehub.examples.biology.notchdeltalateralinhibition.notch-delta-lateral-inhibition | 4 | PASS | 0.417 | 0.002799 | 26.05 | 0.007727 | 0.2929 | 0.000648 | PASS |
+| rulehub.examples.biology.oxidativestressresponse.oxidative-stress-response | 8 | PASS | 0.4339 | 0.00613 | 25.3 | 0.01187 | 0.2288 | 0.0009529 | PASS |
+| rulehub.examples.biology.p38mapksignaling.p38-mapk-signaling | 8 | PASS | 1.582 | 0.009707 | 27.69 | 0.02618 | 0.2943 | 0.0007743 | PASS |
+| rulehub.examples.biology.p53mdm2oscillator.p53-mdm2-oscillator | 2 | PASS | 0.3836 | 0.002917 | 26.62 | 0.007382 | 0.2786 | 0.0006399 | PASS |
+| rulehub.examples.biology.parp1mediateddnarepair.parp1-mediated-dna-repair | 7 | PASS | 1.413 | 0.02777 | 24.91 | 0.05908 | 0.2221 | 0.002413 | PASS |
+| rulehub.examples.biology.phosphorelaychain.phosphorelay-chain | 6 | PASS | 0.4159 | 0.007864 | 26.15 | 0.01594 | 0.3019 | 0.001643 | PASS |
+| rulehub.examples.biology.plateletactivation.platelet-activation | 10 | PASS | 1.438 | 0.007321 | 27.31 | 0.01466 | 0.3337 | 0.00113 | PASS |
 | rulehub.examples.biology.predatorpreydynamics.predator-prey-dynamics | 2 | REFERENCE_FAILED (amici: RuntimeError: AMICI simulation failed with status -1 (too much work: it used up its step budget for the whole run, AMICI) |  |  |  |  |  |  | withheld: correctness REFERENCE_FAILED |
-| rulehub.examples.biology.quorumsensingcircuit.quorum-sensing-circuit | 5 | PASS | 0.3867 | 0.006346 | 25.32 | 0.0138 | 0.2981 | 0.0008886 | PASS |
-| rulehub.examples.biology.rabgtpasecycle.rab-gtpase-cycle | 8 | PASS | 0.4097 | 0.003842 | 25.98 | 0.008523 | 0.228 | 0.0007486 | PASS |
-| rulehub.examples.biology.ranklranksignaling.rankl-rank-signaling | 10 | PASS | 1.794 | 0.02185 | 29.68 | 0.03335 | 0.3257 | 0.001116 | PASS |
-| rulehub.examples.biology.rasgefgapcycle.ras-gef-gap-cycle | 7 | PASS | 1.462 | 0.008313 | 25.7 | 0.01341 | 0.2327 | 0.0008089 | PASS |
-| rulehub.examples.biology.repressilatoroscillator.repressilator-oscillator | 12 | PASS | 0.349 | 0.008305 | 26.03 | 0.01761 | 0.2624 | 0.001069 | PASS |
-| rulehub.examples.biology.retinoicacidsignaling.retinoic-acid-signaling | 8 | PASS | 0.3874 | 0.006284 | 24.82 | 0.01105 | 0.221 | 0.001122 | PASS |
-| rulehub.examples.biology.rhogtpaseactincytoskeleton.rho-gtpase-actin-cytoskeleton | 10 | PASS | 1.421 | 0.02604 | 27.56 | 0.04279 | 0.2643 | 0.001459 | PASS |
-| rulehub.examples.biology.shp2phosphataseregulation.shp2-phosphatase-regulation | 7 | PASS | 1.401 | 0.009965 | 27.3 | 0.01978 | 0.2447 | 0.001179 | PASS |
-| rulehub.examples.biology.signalamplificationcascade.signal-amplification-cascade | 6 | PASS | 0.4355 | 0.004292 | 32.41 | 0.009496 | 0.3085 | 0.0006783 | PASS |
-| rulehub.examples.biology.simpledimerization.simple-dimerization | 3 | PASS | 0.3655 | 0.00163 | 25.68 | 0.003754 | 0.27 | 0.000554 | PASS |
-| rulehub.examples.biology.sirepidemicmodel.sir-epidemic-model | 3 | PASS | 0.3553 | 0.004461 | 24.94 | 0.01454 | 0.2736 | 0.0007982 | PASS |
-| rulehub.examples.biology.smadtgfbetasignaling.smad-tgf-beta-signaling | 8 | PASS | 0.4053 | 0.006262 | 24.67 | 0.01454 | 0.2285 | 0.0009382 | PASS |
-| rulehub.examples.biology.sonichedgehoggradient.sonic-hedgehog-gradient | 4 | PASS | 1.402 | 0.003109 | 27.72 | 0.006721 | 0.2429 | 0.0005583 | PASS |
-| rulehub.examples.biology.stat3mediatedtranscription.stat3-mediated-transcription | 43 | PASS | 2.355 | 0.06622 | 28.5 | 0.1259 | 0.6479 | 0.003701 | PASS |
-| rulehub.examples.biology.stressresponseadaptation.stress-response-adaptation | 4 | PASS | 0.3826 | 0.002331 | 24.69 | 0.005768 | 0.2759 | 0.000574 | PASS |
-| rulehub.examples.biology.synapticplasticityltp.synaptic-plasticity-ltp | 10 | PASS | 0.4393 | 0.01866 | 31.94 | 0.03263 | 0.2364 | 0.001217 | PASS |
-| rulehub.examples.biology.tcellactivation.t-cell-activation | 4 | PASS | 0.3302 | 0.002378 | 30.46 | 0.005846 | 0.2772 | 0.0005471 | PASS |
-| rulehub.examples.biology.tlr3dsrnasensing.tlr3-dsrna-sensing | 33 | PASS | 3.302 | 0.1469 | 28.2 | 0.3442 | 0.8963 | 0.005166 | PASS |
-| rulehub.examples.biology.tnfinducedapoptosis.tnf-induced-apoptosis | 10 | PASS | 0.45 | 0.009427 | 25.15 | 0.01895 | 0.3055 | 0.001341 | PASS |
-| rulehub.examples.biology.twocomponentsystem.two-component-system | 5 | PASS | 0.3317 | 0.004228 | 24.16 | 0.0107 | 0.2755 | 0.0007693 | PASS |
-| rulehub.examples.biology.vegfangiogenesis.vegf-angiogenesis | 21 | PASS | 2.333 | 0.07503 | 26.04 | 0.1158 | 0.323 | 0.003582 | PASS |
-| rulehub.examples.biology.viralsensinginnateimmunity.viral-sensing-innate-immunity | 10 | PASS | 0.4484 | 0.006711 | 25.89 | 0.01456 | 0.3024 | 0.001066 | PASS |
-| rulehub.examples.biology.wntbetacateninsignaling.wnt-beta-catenin-signaling | 32 | PASS | 0.9381 | 0.1642 | 27.34 | 0.2091 | 0.4481 | 0.006119 | PASS |
-| rulehub.examples.biology.woundhealingpdgfsignaling.wound-healing-pdgf-signaling | 8 | PASS | 0.369 | 0.006161 | 26.56 | 0.01314 | 0.3009 | 0.0009975 | PASS |
-| rulehub.examples.compartments.compartmentendocytosis.compartment_endocytosis | 5 | PASS | 0.2758 | 0.004365 | 25.33 | 0.009866 | 0.1978 | 0.0006186 | PASS |
-| rulehub.examples.compartments.compartmentmembranebound.compartment_membrane_bound | 3 | PASS | 0.3449 | 0.001854 | 24.91 | 0.004162 | 0.2693 | 0.0004788 | PASS |
-| rulehub.examples.compartments.compartmentnestedtransport.compartment_nested_transport | 3 | PASS | 0.385 | 0.003048 | 27.02 | 0.007114 | 0.2838 | 0.0006258 | PASS |
-| rulehub.examples.compartments.compartmentnucleartransport.compartment_nuclear_transport | 2 | PASS | 0.3152 | 0.001445 | 25.87 | 0.003107 | 0.2644 | 0.000454 | PASS |
-| rulehub.examples.compartments.compartmentorganelleexchange.compartment_organelle_exchange | 3 | PASS | 0.3336 | 0.003577 | 24.14 | 0.009609 | 0.2676 | 0.0008057 | PASS |
-| rulehub.examples.cs.csdiffiehellman.cs_diffie_hellman | 6 | PASS | 1.413 | 0.00556 | 36.13 | 0.007197 | 0.3344 | 0.001124 | PASS |
+| rulehub.examples.biology.quorumsensingcircuit.quorum-sensing-circuit | 5 | PASS | 0.4322 | 0.006449 | 28.39 | 0.01356 | 0.4585 | 0.0009551 | PASS |
+| rulehub.examples.biology.rabgtpasecycle.rab-gtpase-cycle | 8 | PASS | 0.45 | 0.004138 | 26.86 | 0.009285 | 0.3117 | 0.0008777 | PASS |
+| rulehub.examples.biology.ranklranksignaling.rankl-rank-signaling | 10 | PASS | 1.817 | 0.02139 | 28.65 | 0.03297 | 0.3351 | 0.001214 | PASS |
+| rulehub.examples.biology.rasgefgapcycle.ras-gef-gap-cycle | 7 | PASS | 1.523 | 0.008396 | 26.9 | 0.01405 | 0.2727 | 0.0008841 | PASS |
+| rulehub.examples.biology.repressilatoroscillator.repressilator-oscillator | 12 | PASS | 0.4607 | 0.008336 | 27.19 | 0.01698 | 0.2623 | 0.001217 | PASS |
+| rulehub.examples.biology.retinoicacidsignaling.retinoic-acid-signaling | 8 | PASS | 0.4384 | 0.006408 | 26.22 | 0.01149 | 0.3055 | 0.001202 | PASS |
+| rulehub.examples.biology.rhogtpaseactincytoskeleton.rho-gtpase-actin-cytoskeleton | 10 | PASS | 1.399 | 0.02656 | 27.91 | 0.04254 | 0.2516 | 0.001638 | PASS |
+| rulehub.examples.biology.shp2phosphataseregulation.shp2-phosphatase-regulation | 7 | PASS | 1.731 | 0.01563 | 27.8 | 0.03024 | 0.3453 | 0.001957 | PASS |
+| rulehub.examples.biology.signalamplificationcascade.signal-amplification-cascade | 6 | PASS | 0.4599 | 0.004357 | 31.19 | 0.009945 | 0.2932 | 0.0007413 | PASS |
+| rulehub.examples.biology.simpledimerization.simple-dimerization | 3 | PASS | 0.3711 | 0.001758 | 24.67 | 0.003768 | 0.2739 | 0.0006514 | PASS |
+| rulehub.examples.biology.sirepidemicmodel.sir-epidemic-model | 3 | PASS | 0.3748 | 0.004557 | 25.74 | 0.01464 | 0.2766 | 0.0008587 | PASS |
+| rulehub.examples.biology.smadtgfbetasignaling.smad-tgf-beta-signaling | 8 | PASS | 0.4096 | 0.006237 | 26.43 | 0.01456 | 0.2371 | 0.001007 | PASS |
+| rulehub.examples.biology.sonichedgehoggradient.sonic-hedgehog-gradient | 4 | PASS | 1.452 | 0.004665 | 28.25 | 0.009672 | 0.2544 | 0.0008609 | PASS |
+| rulehub.examples.biology.stat3mediatedtranscription.stat3-mediated-transcription | 43 | PASS | 2.103 | 0.06627 | 27.36 | 0.1253 | 0.4074 | 0.003554 | PASS |
+| rulehub.examples.biology.stressresponseadaptation.stress-response-adaptation | 4 | PASS | 0.3658 | 0.002213 | 26.21 | 0.005188 | 0.2198 | 0.0005804 | PASS |
+| rulehub.examples.biology.synapticplasticityltp.synaptic-plasticity-ltp | 10 | PASS | 0.4521 | 0.01886 | 31.74 | 0.03237 | 0.2244 | 0.001381 | PASS |
+| rulehub.examples.biology.tcellactivation.t-cell-activation | 4 | PASS | 0.4183 | 0.005997 | 32.37 | 0.01353 | 0.3103 | 0.001402 | PASS |
+| rulehub.examples.biology.tlr3dsrnasensing.tlr3-dsrna-sensing | 33 | PASS | 3.315 | 0.1473 | 27.09 | 0.3456 | 0.8984 | 0.005303 | PASS |
+| rulehub.examples.biology.tnfinducedapoptosis.tnf-induced-apoptosis | 10 | PASS | 0.4713 | 0.009474 | 26.18 | 0.01876 | 0.3185 | 0.001532 | PASS |
+| rulehub.examples.biology.twocomponentsystem.two-component-system | 5 | PASS | 0.3854 | 0.004241 | 25.99 | 0.01032 | 0.2419 | 0.0008334 | PASS |
+| rulehub.examples.biology.vegfangiogenesis.vegf-angiogenesis | 21 | PASS | 2.335 | 0.07526 | 28.23 | 0.1177 | 0.3221 | 0.003624 | PASS |
+| rulehub.examples.biology.viralsensinginnateimmunity.viral-sensing-innate-immunity | 10 | PASS | 0.4696 | 0.006853 | 27.42 | 0.01423 | 0.324 | 0.001202 | PASS |
+| rulehub.examples.biology.wntbetacateninsignaling.wnt-beta-catenin-signaling | 32 | PASS | 0.9727 | 0.1627 | 27.51 | 0.2082 | 0.4442 | 0.005807 | PASS |
+| rulehub.examples.biology.woundhealingpdgfsignaling.wound-healing-pdgf-signaling | 8 | PASS | 0.4389 | 0.006395 | 26.36 | 0.01408 | 0.3032 | 0.001099 | PASS |
+| rulehub.examples.compartments.compartmentendocytosis.compartment_endocytosis | 5 | PASS | 0.4097 | 0.004526 | 27.11 | 0.009786 | 0.2964 | 0.0007077 | PASS |
+| rulehub.examples.compartments.compartmentmembranebound.compartment_membrane_bound | 3 | PASS | 0.3745 | 0.001853 | 26.57 | 0.003895 | 0.2844 | 0.0005114 | PASS |
+| rulehub.examples.compartments.compartmentnestedtransport.compartment_nested_transport | 3 | PASS | 0.3251 | 0.003081 | 26.06 | 0.007332 | 0.2754 | 0.000686 | PASS |
+| rulehub.examples.compartments.compartmentnucleartransport.compartment_nuclear_transport | 2 | PASS | 0.3106 | 0.003742 | 25.86 | 0.007067 | 0.2679 | 0.001234 | PASS |
+| rulehub.examples.compartments.compartmentorganelleexchange.compartment_organelle_exchange | 3 | PASS | 0.3661 | 0.002134 | 26.19 | 0.005288 | 0.2784 | 0.0005176 | PASS |
+| rulehub.examples.cs.csdiffiehellman.cs_diffie_hellman | 6 | PASS | 1.397 | 0.006466 | 36.05 | 0.008295 | 0.3127 | 0.001277 | PASS |
 | rulehub.examples.cs.cshashfunction.cs_hash_function | 9 | UNSUPPORTED (bngsim: SensitivityUnsupportedError: Forward sensitivity is not supported for this model: it has no analytic sensitivity right-h) |  |  |  |  |  |  | withheld: correctness UNSUPPORTED |
-| rulehub.examples.cs.cshuffman.cs_huffman | 7 | PASS | 0.3836 | 0.00484 | 25.47 | 0.01282 | 0.2875 | 0.0008274 | PASS |
-| rulehub.examples.cs.csmontecarlopi.cs_monte_carlo_pi | 2 | PASS | 1.378 | 0.001102 | 27.71 | 0.002981 | 0.2686 | 0.0004582 | PASS |
-| rulehub.examples.cs.cspagerank.cs_pagerank | 4 | PASS | 1.331 | 0.003516 | 26.21 | 0.008483 | 0.2027 | 0.000629 | PASS |
-| rulehub.examples.cs.cspidcontroller.cs_pid_controller | 5 | PASS | 1.809 | 9.439 | 37.21 | 0.02427 | 0.2197 | 0.001408 | PASS |
+| rulehub.examples.cs.cshuffman.cs_huffman | 7 | PASS | 0.4087 | 0.005002 | 26.51 | 0.01239 | 0.2938 | 0.0008895 | PASS |
+| rulehub.examples.cs.csmontecarlopi.cs_monte_carlo_pi | 2 | PASS | 1.407 | 0.0006677 | 28 | 0.001561 | 0.2853 | 0.0003247 | PASS |
+| rulehub.examples.cs.cspagerank.cs_pagerank | 4 | PASS | 1.435 | 0.002397 | 27.46 | 0.005397 | 0.231 | 0.0005038 | PASS |
+| rulehub.examples.cs.cspidcontroller.cs_pid_controller | 5 | PASS | 1.543 | 9.256 | 34.76 | 0.02435 | 0.2138 | 0.001458 | PASS |
 | rulehub.examples.ecology.ecocoevolutionhostparasite.eco_coevolution_host_parasite | 6 | DIFF: bngsim wrong (third engine run_network_fd (sensitivities), tight tolerance (trajectories), tight tolerance (sensitivities)) |  |  |  |  |  |  | withheld: correctness DIFF |
-| rulehub.examples.ecology.ecolotkavolterragrid.eco_lotka_volterra_grid | 4 | PASS | 0.3561 | 0.01203 | 24.1 | 0.024 | 0.2831 | 0.001887 | PASS |
-| rulehub.examples.ecology.ecorockpaperscissorsspatial.eco_rock_paper_scissors_spatial | 3 | PASS | 0.3103 | 0.0005296 | 26 | 0.001467 | 0.2675 | 0.0002428 | PASS |
-| rulehub.examples.energy.energyallosterymwc.energy_allostery_mwc | 7 | PASS | 1.872 | 0.01012 | 28.47 | 0.02335 | 0.2601 | 0.001106 | PASS |
-| rulehub.examples.energy.energycatalysismm.energy_catalysis_mm | 4 | PASS | 1.449 | 0.01073 | 27.06 | 0.0225 | 0.2154 | 0.001115 | PASS |
-| rulehub.examples.energy.energycooperativityadh.energy_cooperativity_adh | 4 | PASS | 1.658 | 0.004515 | 29.77 | 0.008512 | 0.2727 | 0.0007228 | PASS |
-| rulehub.examples.energy.energylinearchain.energy_linear_chain | 3 | PASS | 1.52 | 0.002832 | 27.23 | 0.006966 | 0.2213 | 0.0005888 | PASS |
-| rulehub.examples.energy.energytransportpump.energy_transport_pump | 6 | PASS | 1.647 | 0.005915 | 33.22 | 0.01443 | 0.2536 | 0.0005718 | PASS |
-| rulehub.examples.feature-demos.featurefunctionalratesvolume.feature_functional_rates_volume | 3 | PASS | 0.329 | 0.00305 | 24.91 | 0.007716 | 0.2665 | 0.0009899 | PASS |
-| rulehub.examples.feature-demos.featureglobalfunctionsscan.feature_global_functions_scan | 2 | PASS | 1.244 | 0.003472 | 26.35 | 0.009088 | 0.1994 | 0.000703 | PASS |
-| rulehub.examples.feature-demos.featuresymmetryfactorscyclic.feature_symmetry_factors_cyclic | 3 | PASS | 0.3412 | 0.001563 | 25.01 | 0.003326 | 0.2221 | 0.0004159 | PASS |
-| rulehub.examples.feature-demos.featuresynthesisdegradationss.feature_synthesis_degradation_ss | 1 | PASS | 0.3041 | 0.001019 | 24.19 | 0.002437 | 0.2559 | 0.0003646 | PASS |
+| rulehub.examples.ecology.ecolotkavolterragrid.eco_lotka_volterra_grid | 4 | PASS | 0.3565 | 0.01806 | 27.02 | 0.03828 | 0.2332 | 0.002977 | PASS |
+| rulehub.examples.ecology.ecorockpaperscissorsspatial.eco_rock_paper_scissors_spatial | 3 | PASS | 0.3801 | 0.001588 | 30.56 | 0.004131 | 0.2912 | 0.000809 | PASS |
+| rulehub.examples.energy.energyallosterymwc.energy_allostery_mwc | 7 | PASS | 2.236 | 0.01582 | 33.11 | 0.03564 | 0.3318 | 0.00184 | PASS |
+| rulehub.examples.energy.energycatalysismm.energy_catalysis_mm | 4 | PASS | 2.003 | 0.01669 | 30.92 | 0.03564 | 0.3507 | 0.001824 | PASS |
+| rulehub.examples.energy.energycooperativityadh.energy_cooperativity_adh | 4 | PASS | 1.572 | 0.004626 | 29.81 | 0.008741 | 0.2328 | 0.0007835 | PASS |
+| rulehub.examples.energy.energylinearchain.energy_linear_chain | 3 | PASS | 1.374 | 0.001819 | 25.78 | 0.004102 | 0.2334 | 0.0004548 | PASS |
+| rulehub.examples.energy.energytransportpump.energy_transport_pump | 6 | PASS | 1.626 | 0.005982 | 32.77 | 0.01333 | 0.237 | 0.0006163 | PASS |
+| rulehub.examples.feature-demos.featurefunctionalratesvolume.feature_functional_rates_volume | 3 | PASS | 0.3575 | 0.003688 | 25.43 | 0.008269 | 0.277 | 0.001329 | PASS |
+| rulehub.examples.feature-demos.featureglobalfunctionsscan.feature_global_functions_scan | 2 | PASS | 1.365 | 0.002578 | 26.78 | 0.007673 | 0.2442 | 0.0005651 | PASS |
+| rulehub.examples.feature-demos.featuresymmetryfactorscyclic.feature_symmetry_factors_cyclic | 3 | PASS | 0.402 | 0.004385 | 25.29 | 0.008769 | 0.2914 | 0.001276 | PASS |
+| rulehub.examples.feature-demos.featuresynthesisdegradationss.feature_synthesis_degradation_ss | 1 | PASS | 0.4007 | 0.00106 | 26.33 | 0.002303 | 0.2766 | 0.0004204 | PASS |
 | rulehub.examples.generative.gmraymarcher.gm_ray_marcher | 12 | BAD_TEST |  |  |  |  |  |  | withheld: correctness BAD_TEST |
-| rulehub.examples.genetics.geneticbistabilityenergy.genetic_bistability_energy | 12 | PASS | 2.414 | 0.01491 | 27.98 | 0.03668 | 0.3069 | 0.001494 | PASS |
-| rulehub.examples.genetics.geneticdnareplicationstochastic.genetic_dna_replication_stochastic | 3 | PASS | 0.3261 | 0.004452 | 25.04 | 0.01033 | 0.2638 | 0.001217 | PASS |
-| rulehub.examples.genetics.geneticgoodwinoscillator.genetic_goodwin_oscillator | 5 | PASS | 0.4096 | 0.009097 | 25.85 | 0.02103 | 0.2882 | 0.001097 | PASS |
-| rulehub.examples.genetics.genetictranslationkinetics.genetic_translation_kinetics | 6 | PASS | 0.412 | 0.006246 | 27.16 | 0.01165 | 0.2931 | 0.000806 | PASS |
-| rulehub.examples.genetics.geneticturingpattern1d.genetic_turing_pattern_1d | 8 | PASS | 1.52 | 0.02626 | 26.88 | 0.05596 | 0.2974 | 0.001613 | PASS |
-| rulehub.examples.meta.metaformalgametheory.meta_formal_game_theory | 2 | PASS | 1.382 | 0.001917 | 25.69 | 0.00389 | 0.2554 | 0.0004888 | PASS |
-| rulehub.examples.meta.metaformalmolecularclock.meta_formal_molecular_clock | 4 | PASS | 0.3774 | 0.00368 | 26.45 | 0.01228 | 0.2857 | 0.0008035 | PASS |
-| rulehub.examples.meta.metaformalpetrinet.meta_formal_petri_net | 4 | PASS | 0.313 | 0.002821 | 24.93 | 0.007352 | 0.2638 | 0.0009021 | PASS |
-| rulehub.examples.meta.mtarithmeticcompiler.mt_arithmetic_compiler | 5 | PASS | 1.534 | 0.006969 | 38.14 | 0.007504 | 0.4261 | 0.001634 | PASS |
-| rulehub.examples.meta.mtbnglinterpreter.mt_bngl_interpreter | 3 | PASS | 1.374 | 0.0013 | 31.38 | 0.002677 | 0.2869 | 0.0005216 | PASS |
+| rulehub.examples.genetics.geneticbistabilityenergy.genetic_bistability_energy | 12 | PASS | 2.347 | 0.01504 | 28.08 | 0.03665 | 0.189 | 0.001672 | PASS |
+| rulehub.examples.genetics.geneticdnareplicationstochastic.genetic_dna_replication_stochastic | 3 | PASS | 0.3654 | 0.004649 | 25.07 | 0.01004 | 0.2762 | 0.001342 | PASS |
+| rulehub.examples.genetics.geneticgoodwinoscillator.genetic_goodwin_oscillator | 5 | PASS | 0.433 | 0.009243 | 26.43 | 0.02074 | 0.3081 | 0.0012 | PASS |
+| rulehub.examples.genetics.genetictranslationkinetics.genetic_translation_kinetics | 6 | PASS | 0.4162 | 0.00994 | 27.25 | 0.01837 | 0.297 | 0.001352 | PASS |
+| rulehub.examples.genetics.geneticturingpattern1d.genetic_turing_pattern_1d | 8 | PASS | 1.296 | 0.02581 | 25.08 | 0.0553 | 0.245 | 0.001681 | PASS |
+| rulehub.examples.meta.metaformalgametheory.meta_formal_game_theory | 2 | PASS | 1.582 | 0.001107 | 29.2 | 0.002096 | 0.3062 | 0.0003431 | PASS |
+| rulehub.examples.meta.metaformalmolecularclock.meta_formal_molecular_clock | 4 | PASS | 0.3092 | 0.00372 | 24.17 | 0.01298 | 0.2345 | 0.0008552 | PASS |
+| rulehub.examples.meta.metaformalpetrinet.meta_formal_petri_net | 4 | PASS | 0.3359 | 0.002841 | 26.6 | 0.007014 | 0.2828 | 0.0009276 | PASS |
+| rulehub.examples.meta.mtarithmeticcompiler.mt_arithmetic_compiler | 5 | PASS | 1.534 | 0.003469 | 40.43 | 0.003938 | 0.3198 | 0.0008815 | PASS |
+| rulehub.examples.meta.mtbnglinterpreter.mt_bngl_interpreter | 3 | PASS | 1.262 | 0.001355 | 31.57 | 0.002672 | 0.289 | 0.0006028 | PASS |
 | rulehub.examples.meta.mtmusicsequencer.mt_music_sequencer | 9 | UNSUPPORTED (amici, bngsim: RuntimeError: AMICI simulation failed with status -1 (too much work: it used up its step budget for the whole run, AMICI) |  |  |  |  |  |  | withheld: correctness UNSUPPORTED |
-| rulehub.examples.meta.mtpascaltriangle.mt_pascal_triangle | 15 | PASS | 0.4845 | 0.002227 | 31.99 | 0.004973 | 0.2718 | 0.0009199 | PASS |
-| rulehub.examples.meta.mtquine.mt_quine | 4 | PASS | 1.297 | 0.001571 | 30.81 | 0.003335 | 0.276 | 0.000386 | PASS |
+| rulehub.examples.meta.mtpascaltriangle.mt_pascal_triangle | 15 | PASS | 0.403 | 0.003765 | 31.44 | 0.00794 | 0.2524 | 0.00205 | PASS |
+| rulehub.examples.meta.mtquine.mt_quine | 4 | PASS | 1.658 | 0.001601 | 32.98 | 0.003306 | 0.3039 | 0.0004494 | PASS |
 | rulehub.examples.ml.mlgradientdescent.ml_gradient_descent | 5 | TIMEOUT (bngsim: TIMEOUT: no result within the 1200 s per-engine budget (stopped in: first solve)) |  |  |  |  |  |  | withheld: correctness TIMEOUT |
-| rulehub.examples.ml.mlhopfield.ml_hopfield | 3 | PASS | 2.655 | 0.01082 | 35.12 | 0.00945 | 0.3018 | 0.001079 | PASS |
-| rulehub.examples.ml.mlkmeans.ml_kmeans | 4 | PASS | 15.96 | 0.01594 | 30.86 | 0.001739 | 8.594 | 0.0009145 | PASS |
+| rulehub.examples.ml.mlhopfield.ml_hopfield | 3 | PASS | 2.656 | 0.01661 | 32.84 | 0.01579 | 0.4599 | 0.001738 | PASS |
+| rulehub.examples.ml.mlkmeans.ml_kmeans | 4 | PASS | 16 | 0.01576 | 31.18 | 0.001564 | 8.696 | 0.0009686 | PASS |
 | rulehub.examples.ml.mlqlearning.ml_q_learning | 5 | UNSUPPORTED (amici, bngsim: RuntimeError: AMICI simulation failed with status -1 (too much work: it used up its step budget for the whole run, AMICI) |  |  |  |  |  |  | withheld: correctness UNSUPPORTED |
-| rulehub.examples.ml.mlsvm.ml_svm | 3 | PASS | 3.903 | 0.00638 | 36.34 | 0.001233 | 1.305 | 0.0007933 | PASS |
+| rulehub.examples.ml.mlsvm.ml_svm | 3 | PASS | 3.858 | 0.005386 | 34.91 | 0.0009176 | 1.297 | 0.0006506 | PASS |
 | rulehub.examples.ml.nnxor.nn_xor | 15 | UNSUPPORTED (amici, bngsim: RuntimeError: AMICI simulation failed with status -99) |  |  |  |  |  |  | withheld: correctness UNSUPPORTED |
 | rulehub.examples.physics.phlorenzattractor.ph_lorenz_attractor | 3 | REFERENCE_FAILED (amici: RuntimeError: AMICI simulation failed with status -1 (too much work: it used up its step budget for the whole run, AMICI) |  |  |  |  |  |  | withheld: correctness REFERENCE_FAILED |
-| rulehub.examples.physics.phnbodygravity.ph_nbody_gravity | 6 | PASS | 2.042 | 0.02183 | 38.33 | 0.02985 | 0.3997 | 0.002687 | PASS |
-| rulehub.examples.physics.phschrodinger.ph_schrodinger | 10 | PASS | 2.932 | 0.0364 | 35.43 | 0.0623 | 0.4544 | 0.00786 | PASS |
+| rulehub.examples.physics.phnbodygravity.ph_nbody_gravity | 6 | PASS | 1.925 | 0.02157 | 36.19 | 0.02808 | 0.3786 | 0.002743 | PASS |
+| rulehub.examples.physics.phschrodinger.ph_schrodinger | 10 | PASS | 2.869 | 0.03691 | 35.86 | 0.06382 | 0.4273 | 0.007571 | PASS |
 | rulehub.examples.physics.phwaveequation.ph_wave_equation__patched | 10 | DIFF: amici wrong (third engine run_network (trajectories), third engine run_network_fd (sensitivities)) |  |  |  |  |  |  | withheld: correctness DIFF |
-| rulehub.examples.processes.processautophagyflux.process_autophagy_flux | 5 | PASS | 1.284 | 0.003573 | 25.42 | 0.01155 | 0.2125 | 0.0006091 | PASS |
-| rulehub.examples.processes.processcelladhesionstrength.process_cell_adhesion_strength | 6 | PASS | 0.447 | 0.004805 | 27.11 | 0.008664 | 0.2587 | 0.0008745 | PASS |
-| rulehub.examples.processes.processkineticproofreadingtcr.process_kinetic_proofreading_tcr | 9 | PASS | 0.457 | 0.007262 | 26.77 | 0.01625 | 0.2376 | 0.001067 | PASS |
-| rulehub.examples.processes.processquorumsensingswitch.process_quorum_sensing_switch | 7 | PASS | 0.3076 | 0.009017 | 25.92 | 0.02035 | 0.2544 | 0.0009245 | PASS |
+| rulehub.examples.processes.processautophagyflux.process_autophagy_flux | 5 | PASS | 1.416 | 0.00362 | 29.4 | 0.01131 | 0.319 | 0.0006783 | PASS |
+| rulehub.examples.processes.processcelladhesionstrength.process_cell_adhesion_strength | 6 | PASS | 0.5145 | 0.004888 | 27.68 | 0.008149 | 0.3424 | 0.0009744 | PASS |
+| rulehub.examples.processes.processkineticproofreadingtcr.process_kinetic_proofreading_tcr | 9 | PASS | 0.4552 | 0.007262 | 23.4 | 0.01544 | 0.2148 | 0.001169 | PASS |
+| rulehub.examples.processes.processquorumsensingswitch.process_quorum_sensing_switch | 7 | PASS | 0.4385 | 0.009306 | 25.95 | 0.02004 | 0.2324 | 0.0009971 | PASS |
 | rulehub.examples.signal-processing.spfouriersynthesizer.sp_fourier_synthesizer | 7 | BAD_TEST |  |  |  |  |  |  | withheld: correctness BAD_TEST |
-| rulehub.examples.signal-processing.spimageconvolution.sp_image_convolution | 35 | PASS | 1.335 | 0.00433 | 31.7 | 0.003032 | 0.3667 | 0.001143 | PASS |
+| rulehub.examples.signal-processing.spimageconvolution.sp_image_convolution | 35 | PASS | 1.716 | 0.009084 | 33.32 | 0.006275 | 0.3766 | 0.002742 | PASS |
 | rulehub.examples.signal-processing.spkalmanfilter.sp_kalman_filter | 6 | UNSUPPORTED (bngsim: SensitivityUnsupportedError: Forward sensitivity is not supported for this model: it has no analytic sensitivity right-h) |  |  |  |  |  |  | withheld: correctness UNSUPPORTED |
-| rulehub.examples.synbio.synbiobandpassfilter.synbio_band_pass_filter | 4 | PASS | 0.3658 | 0.004695 | 33.82 | 0.0103 | 0.3052 | 0.0006028 | PASS |
-| rulehub.examples.synbio.synbiocountermolecular.synbio_counter_molecular | 5 | PASS | 0.3639 | 0.001516 | 25.23 | 0.00489 | 0.2858 | 0.0005902 | PASS |
-| rulehub.examples.synbio.synbioedgedetector.synbio_edge_detector | 3 | PASS | 0.3744 | 0.001029 | 31.18 | 0.002168 | 0.2789 | 0.0004245 | PASS |
-| rulehub.examples.synbio.synbiologicgatesenzymatic.synbio_logic_gates_enzymatic | 7 | PASS | 0.3961 | 0.002145 | 30.87 | 0.008269 | 0.2452 | 0.0005825 | PASS |
-| rulehub.examples.synbio.synbiooscillatorsynchronization.synbio_oscillator_synchronization | 5 | PASS | 0.4158 | 0.003809 | 26.07 | 0.01089 | 0.2986 | 0.0005761 | PASS |
-| rulehub.examples.wacky.wackyalchemystone.wacky_alchemy_stone | 3 | PASS | 0.3119 | 0.001971 | 26.9 | 0.004598 | 0.2196 | 0.0005379 | PASS |
-| rulehub.examples.wacky.wackyblackhole.wacky_black_hole | 2 | PASS | 1.462 | 0.00373 | 27.64 | 0.008833 | 0.3179 | 0.0008504 | PASS |
-| rulehub.examples.wacky.wackybouncingball.wacky_bouncing_ball | 4 | PASS | 0.3785 | 0.002912 | 26.04 | 0.00792 | 0.231 | 0.0005684 | PASS |
-| rulehub.examples.wacky.wackytrafficjamasep.wacky_traffic_jam_asep | 32 | PASS | 0.5826 | 0.009567 | 25.58 | 0.01773 | 0.3487 | 0.001892 | PASS |
-| rulehub.examples.wacky.wackyzombieinfection.wacky_zombie_infection | 3 | PASS | 0.3535 | 0.004695 | 24.89 | 0.01179 | 0.275 | 0.0007485 | PASS |
+| rulehub.examples.synbio.synbiobandpassfilter.synbio_band_pass_filter | 4 | PASS | 0.3712 | 0.004866 | 33.28 | 0.01026 | 0.1859 | 0.0006878 | PASS |
+| rulehub.examples.synbio.synbiocountermolecular.synbio_counter_molecular | 5 | PASS | 0.405 | 0.001699 | 24.89 | 0.004699 | 0.2918 | 0.0007654 | PASS |
+| rulehub.examples.synbio.synbioedgedetector.synbio_edge_detector | 3 | PASS | 0.3129 | 0.001034 | 31.52 | 0.001708 | 0.2713 | 0.0005026 | PASS |
+| rulehub.examples.synbio.synbiologicgatesenzymatic.synbio_logic_gates_enzymatic | 7 | PASS | 0.4132 | 0.001019 | 27.9 | 0.003572 | 0.2963 | 0.0003685 | PASS |
+| rulehub.examples.synbio.synbiooscillatorsynchronization.synbio_oscillator_synchronization | 5 | PASS | 0.3493 | 0.006033 | 26.43 | 0.01682 | 0.2903 | 0.0009553 | PASS |
+| rulehub.examples.wacky.wackyalchemystone.wacky_alchemy_stone | 3 | PASS | 0.2791 | 0.003352 | 27.04 | 0.009644 | 0.2601 | 0.001241 | PASS |
+| rulehub.examples.wacky.wackyblackhole.wacky_black_hole | 2 | PASS | 1.518 | 0.005936 | 28.89 | 0.01298 | 0.3469 | 0.001375 | PASS |
+| rulehub.examples.wacky.wackybouncingball.wacky_bouncing_ball | 4 | PASS | 0.4133 | 0.00298 | 27.63 | 0.008021 | 0.3063 | 0.0006373 | PASS |
+| rulehub.examples.wacky.wackytrafficjamasep.wacky_traffic_jam_asep | 32 | PASS | 0.6778 | 0.009328 | 27.67 | 0.01747 | 0.3872 | 0.001892 | PASS |
+| rulehub.examples.wacky.wackyzombieinfection.wacky_zombie_infection | 3 | PASS | 0.423 | 0.007558 | 31.22 | 0.01798 | 0.3675 | 0.00127 | PASS |
 | rulehub.published.an2009.an_2009 | 76 | REFERENCE_FAILED (amici: RuntimeError: AMICI simulation failed with status -1 (too much work: it used up its step budget for the whole run, AMICI) |  |  |  |  |  |  | withheld: correctness REFERENCE_FAILED |
-| rulehub.published.barua2007.barua_2007 | 149 | PASS | 12.26 | 0.2059 | 54.03 | 0.2975 | 5.601 | 0.01341 | PASS |
+| rulehub.published.barua2007.barua_2007 | 149 | PASS | 12.17 | 0.207 | 55.09 | 0.3014 | 5.615 | 0.01282 | PASS |
 | rulehub.published.barua2009.barua_2009__patched | 11 | REFERENCE_FAILED (amici: RuntimeError: AMICI simulation failed with status -99 (too much work: it used up its step budget for the whole run, AMIC) |  |  |  |  |  |  | withheld: correctness REFERENCE_FAILED |
 | rulehub.published.barua2013.barua_2013__patched | 409 | REFERENCE_FAILED (amici: RuntimeError: AMICI simulation failed with status -1 (too much work: it used up its step budget for the whole run, AMICI) |  |  |  |  |  |  | withheld: correctness REFERENCE_FAILED |
 | rulehub.published.baruabcr2012.baruabcr_2012 | 1122 | REFERENCE_FAILED (amici: TIMEOUT: no result within the 1200 s per-engine budget (stopped in: SBML import + sensitivity code generation + C++ comp) |  |  |  |  |  |  | withheld: correctness REFERENCE_FAILED |
 | rulehub.published.blinov2006.blinov_2006 | 356 | REFERENCE_FAILED (amici: RuntimeError: AMICI simulation failed with status -1 (too much work: it used up its step budget for the whole run, AMICI) |  |  |  |  |  |  | withheld: correctness REFERENCE_FAILED |
-| rulehub.published.cheemalavagujakstat.cheemalavagu_jak_stat | 53 | PASS | 1.573 | 0.1281 | 32.44 | 0.1769 | 0.5551 | 0.002633 | PASS |
-| rulehub.published.dreisigmeyer2008.lac_operon_dreisigmeyer2008 | 3 | PASS | 2.198 | 0.01213 | 28.85 | 0.02128 | 0.3127 | 0.0006734 | PASS |
+| rulehub.published.cheemalavagujakstat.cheemalavagu_jak_stat | 53 | PASS | 1.532 | 0.1267 | 32.32 | 0.1763 | 0.5452 | 0.002643 | PASS |
+| rulehub.published.dreisigmeyer2008.lac_operon_dreisigmeyer2008 | 3 | PASS | 2.291 | 0.0127 | 28.77 | 0.02147 | 0.3645 | 0.0007482 | PASS |
 | rulehub.published.fcerifyn.fceri_fyn | 1281 | REFERENCE_FAILED (amici: TIMEOUT: no result within the 1200 s per-engine budget (stopped in: SBML import + sensitivity code generation + C++ comp) |  |  |  |  |  |  | withheld: correctness REFERENCE_FAILED |
-| rulehub.published.gardner2000.genetic_switch_gardner2000 | 2 | PASS | 1.483 | 0.007699 | 27.48 | 0.01729 | 0.2388 | 0.001062 | PASS |
+| rulehub.published.gardner2000.genetic_switch_gardner2000 | 2 | PASS | 1.498 | 0.00503 | 26.78 | 0.01028 | 0.2533 | 0.0007627 | PASS |
 | rulehub.published.harmon2017.antigen_pulses_harmon2017 | 23 | REFERENCE_FAILED (amici: RuntimeError: AMICI simulation failed with status -1 (too much work: it used up its step budget for the whole run, AMICI) |  |  |  |  |  |  | withheld: correctness REFERENCE_FAILED |
-| rulehub.published.hat2016.hat_2016 | 53 | PASS | 4.119 | 0.1749 | 35.15 | 0.2941 | 0.5625 | 0.007799 | PASS |
-| rulehub.published.hlavacek1999.steric_effects_hlavacek1999 | 20 | PASS | 5.34 | 0.07968 | 31.88 | 0.141 | 1.066 | 0.001409 | PASS |
-| rulehub.published.hlavacek2001.kinetic_proofreading_hlavacek2001 | 9 | PASS | 1.348 | 0.005695 | 27.47 | 0.01726 | 0.248 | 0.0008258 | PASS |
-| rulehub.published.hlavacek2018egg.egg | 1 | PASS | 1.455 | 0.001658 | 26.68 | 0.004237 | 0.2556 | 0.0006326 | PASS |
-| rulehub.published.hlavacek2018elephant.elephant_efa | 1 | PASS | 3.002 | 0.00327 | 29.16 | 0.009237 | 0.2102 | 0.0005355 | PASS |
-| rulehub.published.hlavacek2018elephant.elephant_fit | 1 | PASS | 2.675 | 0.003487 | 28.76 | 0.01096 | 0.3541 | 0.0005476 | PASS |
-| rulehub.published.hlavacek2018restructuration.after_scaling | 21 | PASS | 1.953 | 0.01756 | 26.67 | 0.05881 | 0.4851 | 0.001656 | PASS |
-| rulehub.published.jaruszewiczblonska2023.jaruszewicz-blonska_2023 | 6 | PASS | 1.523 | 0.002992 | 26.52 | 0.008412 | 0.2793 | 0.0005467 | PASS |
-| rulehub.published.kocieniewski2012.kocieniewski_2012 | 85 | PASS | 4.467 | 0.09125 | 34.37 | 0.2193 | 2.377 | 0.01361 | PASS |
-| rulehub.published.korwek2023.korwek_2023 | 53 | PASS | 3.004 | 0.4802 | 34.96 | 1.304 | 0.4476 | 0.005478 | PASS |
+| rulehub.published.hat2016.hat_2016 | 53 | PASS | 4.223 | 0.1762 | 37.63 | 0.2946 | 0.5604 | 0.007039 | PASS |
+| rulehub.published.hlavacek1999.steric_effects_hlavacek1999 | 20 | PASS | 5.27 | 0.07946 | 26.43 | 0.1406 | 1.027 | 0.001552 | PASS |
+| rulehub.published.hlavacek2001.kinetic_proofreading_hlavacek2001 | 9 | PASS | 1.439 | 0.005868 | 27.15 | 0.01747 | 0.2753 | 0.0009474 | PASS |
+| rulehub.published.hlavacek2018egg.egg | 1 | PASS | 1.221 | 0.001302 | 24.94 | 0.002833 | 0.187 | 0.0004541 | PASS |
+| rulehub.published.hlavacek2018elephant.elephant_efa | 1 | PASS | 3 | 0.003428 | 28.58 | 0.009542 | 0.205 | 0.0006005 | PASS |
+| rulehub.published.hlavacek2018elephant.elephant_fit | 1 | PASS | 2.699 | 0.003399 | 28.76 | 0.01074 | 0.2757 | 0.0006136 | PASS |
+| rulehub.published.hlavacek2018restructuration.after_scaling | 21 | PASS | 1.75 | 0.0175 | 25.61 | 0.05763 | 0.4504 | 0.001787 | PASS |
+| rulehub.published.jaruszewiczblonska2023.jaruszewicz-blonska_2023 | 6 | PASS | 1.518 | 0.003033 | 27.49 | 0.009598 | 0.2828 | 0.0005807 | PASS |
+| rulehub.published.kocieniewski2012.kocieniewski_2012 | 85 | PASS | 4.456 | 0.09233 | 37.33 | 0.2199 | 2.451 | 0.01263 | PASS |
+| rulehub.published.korwek2023.korwek_2023 | 53 | PASS | 2.861 | 0.4839 | 38.02 | 1.317 | 0.437 | 0.005394 | PASS |
 | rulehub.published.lang2024.lang_2024 | 73 | REFERENCE_FAILED (amici: RuntimeError: AMICI simulation failed with status -1 (too much work: it used up its step budget for the whole run, AMICI) |  |  |  |  |  |  | withheld: correctness REFERENCE_FAILED |
 | rulehub.published.linerk2019.lin_erk_2019 | 34 | REFERENCE_FAILED (amici: RuntimeError: AMICI simulation failed with status -1 (too much work: it used up its step budget for the whole run, AMICI) |  |  |  |  |  |  | withheld: correctness REFERENCE_FAILED |
-| rulehub.published.lintcr2019.lin_tcr_2019 | 37 | PASS | 2.507 | 0.08638 | 27.31 | 0.2456 | 0.3855 | 0.004307 | PASS |
+| rulehub.published.lintcr2019.lin_tcr_2019 | 37 | PASS | 2.627 | 0.08968 | 28.62 | 0.2485 | 0.3866 | 0.004519 | PASS |
 | rulehub.published.mitra2019.02-egfr.egfr_ground | 356 | REFERENCE_FAILED (amici: RuntimeError: AMICI simulation failed with status -1 (too much work: it used up its step budget for the whole run, AMICI) |  |  |  |  |  |  | withheld: correctness REFERENCE_FAILED |
-| rulehub.published.mitra2019.05-threestep.fit_ade.m1_gen95ind15 | 4 | PASS | 1.266 | 0.001447 | 25.23 | 0.003145 | 0.2746 | 0.0004996 | PASS |
-| rulehub.published.mitra2019.05-threestep.fit_de.m1_gen97ind4 | 4 | PASS | 1.335 | 0.00131 | 26.19 | 0.002543 | 0.282 | 0.0004106 | PASS |
-| rulehub.published.mitra2019.05-threestep.fit_pso.m1_iter95p18 | 4 | PASS | 1.279 | 0.003548 | 25.85 | 0.006442 | 0.2702 | 0.00109 | PASS |
-| rulehub.published.mitra2019.05-threestep.fit_ss.m1_iter74p0h2 | 4 | PASS | 1.263 | 0.001406 | 26.83 | 0.002703 | 0.2771 | 0.0004482 | PASS |
-| rulehub.published.mitra2019.05-threestep.m1_ground | 4 | PASS | 0.3909 | 0.003184 | 25.05 | 0.005997 | 0.2899 | 0.00104 | PASS |
+| rulehub.published.mitra2019.05-threestep.fit_ade.m1_gen95ind15 | 4 | PASS | 1.358 | 0.001487 | 26.71 | 0.003012 | 0.2849 | 0.0005938 | PASS |
+| rulehub.published.mitra2019.05-threestep.fit_de.m1_gen97ind4 | 4 | PASS | 1.332 | 0.003662 | 27.62 | 0.006678 | 0.2828 | 0.001246 | PASS |
+| rulehub.published.mitra2019.05-threestep.fit_pso.m1_iter95p18 | 4 | PASS | 1.752 | 0.003843 | 28.69 | 0.006433 | 0.2911 | 0.001304 | PASS |
+| rulehub.published.mitra2019.05-threestep.fit_ss.m1_iter74p0h2 | 4 | PASS | 1.389 | 0.003727 | 28.13 | 0.006711 | 0.3 | 0.00125 | PASS |
+| rulehub.published.mitra2019.05-threestep.m1_ground | 4 | PASS | 0.3904 | 0.003798 | 29.46 | 0.006299 | 0.2878 | 0.001308 | PASS |
 | rulehub.published.mitra2019.06-degranulation.fit_ade.model_tofit_gen157ind72 | 23 | REFERENCE_FAILED (amici: RuntimeError: AMICI simulation failed with status -1 (too much work: it used up its step budget for the whole run, AMICI) |  |  |  |  |  |  | withheld: correctness REFERENCE_FAILED |
 | rulehub.published.mitra2019.06-degranulation.fit_de.model_tofit_gen212ind104 | 23 | REFERENCE_FAILED (amici: RuntimeError: AMICI simulation failed with status -1 (too much work: it used up its step budget for the whole run, AMICI) |  |  |  |  |  |  | withheld: correctness REFERENCE_FAILED |
 | rulehub.published.mitra2019.06-degranulation.fit_ss.model_tofit_iter137p1h5 | 23 | REFERENCE_FAILED (amici: RuntimeError: AMICI simulation failed with status -1 (too much work: it used up its step budget for the whole run, AMICI) |  |  |  |  |  |  | withheld: correctness REFERENCE_FAILED |
 | rulehub.published.mitra2019.06-degranulation.output_mcmc.model_tofit_iter120596run2 | 23 | REFERENCE_FAILED (amici: RuntimeError: AMICI simulation failed with status -1 (too much work: it used up its step budget for the whole run, AMICI) |  |  |  |  |  |  | withheld: correctness REFERENCE_FAILED |
 | rulehub.published.mitra2019.06-degranulation.output_pt.model_tofit_iter176262run23 | 23 | REFERENCE_FAILED (amici: RuntimeError: AMICI simulation failed with status -1 (too much work: it used up its step budget for the whole run, AMICI) |  |  |  |  |  |  | withheld: correctness REFERENCE_FAILED |
-| rulehub.published.mitra2019.07-egg.fit_ade.egg_gen99ind23 | 1 | PASS | 1.437 | 0.001708 | 26.22 | 0.004514 | 0.2265 | 0.0006403 | PASS |
-| rulehub.published.mitra2019.07-egg.fit_de.egg_gen99ind7 | 1 | PASS | 1.761 | 0.0006438 | 25.91 | 0.001621 | 0.2854 | 0.0002492 | PASS |
-| rulehub.published.mitra2019.07-egg.fit_pso.egg_iter94p25 | 1 | PASS | 1.387 | 0.001636 | 25.32 | 0.004339 | 0.1921 | 0.0006149 | PASS |
-| rulehub.published.mitra2019.07-egg.fit_ss.egg_iter99p7h0 | 1 | PASS | 1.286 | 0.001621 | 25.67 | 0.004277 | 0.1926 | 0.000617 | PASS |
-| rulehub.published.mitra2019.13-receptor.example5_starting_point | 15 | PASS | 2.131 | 0.008966 | 26.51 | 0.01583 | 0.4472 | 0.0009061 | PASS |
-| rulehub.published.mitra2019.15-igf1r.fit_ade.igf1r_fit_all_gen20ind12 | 27 | PASS | 3.82 | 0.01506 | 29.07 | 0.03564 | 0.4 | 0.001435 | PASS |
-| rulehub.published.mitra2019.15-igf1r.fit_de.igf1r_fit_all_gen19ind47 | 27 | PASS | 3.823 | 0.0146 | 28.81 | 0.03315 | 0.3601 | 0.001595 | PASS |
-| rulehub.published.mitra2019.15-igf1r.fit_pso.igf1r_fit_all_iter16p0 | 27 | PASS | 3.742 | 0.01643 | 26.75 | 0.04233 | 0.3668 | 0.001348 | PASS |
-| rulehub.published.mitra2019.15-igf1r.fit_ss.igf1r_fit_all_iter6p1h4 | 27 | PASS | 3.581 | 0.01541 | 27.75 | 0.03611 | 0.3642 | 0.001365 | PASS |
-| rulehub.published.mitra2019.18-mapk.fit_ade.scaff-22_tofit_gen25ind40 | 85 | PASS | 5.901 | 0.09719 | 34.04 | 0.247 | 2.317 | 0.01515 | PASS |
-| rulehub.published.mitra2019.18-mapk.fit_de.scaff-22_tofit_gen11ind20 | 85 | PASS | 5.937 | 0.1 | 36.03 | 0.2354 | 2.318 | 0.01544 | PASS |
-| rulehub.published.mitra2019.18-mapk.fit_pso.scaff-22_tofit_iter17p14 | 85 | PASS | 5.911 | 0.09522 | 35.67 | 0.2474 | 2.404 | 0.01539 | PASS |
-| rulehub.published.mitra2019.18-mapk.fit_ss.scaff-22_tofit_iter28p2h5 | 85 | PASS | 6.034 | 0.1017 | 36.27 | 0.2447 | 2.317 | 0.0149 | PASS |
-| rulehub.published.mitra2019.18-mapk.scaff-22_ground | 85 | PASS | 4.413 | 0.09696 | 33.4 | 0.2627 | 2.323 | 0.01533 | PASS |
+| rulehub.published.mitra2019.07-egg.fit_ade.egg_gen99ind23 | 1 | PASS | 1.769 | 0.0007088 | 27.59 | 0.001633 | 0.2869 | 0.000312 | PASS |
+| rulehub.published.mitra2019.07-egg.fit_de.egg_gen99ind7 | 1 | PASS | 1.808 | 0.0006991 | 30.79 | 0.001657 | 0.2905 | 0.000306 | PASS |
+| rulehub.published.mitra2019.07-egg.fit_pso.egg_iter94p25 | 1 | PASS | 1.405 | 0.0006896 | 26.78 | 0.001603 | 0.2146 | 0.0003026 | PASS |
+| rulehub.published.mitra2019.07-egg.fit_ss.egg_iter99p7h0 | 1 | PASS | 1.267 | 0.001888 | 26.89 | 0.004317 | 0.2311 | 0.0008128 | PASS |
+| rulehub.published.mitra2019.13-receptor.example5_starting_point | 15 | PASS | 2.145 | 0.009039 | 27.78 | 0.01541 | 0.4415 | 0.001039 | PASS |
+| rulehub.published.mitra2019.15-igf1r.fit_ade.igf1r_fit_all_gen20ind12 | 27 | PASS | 3.644 | 0.01546 | 27.86 | 0.0361 | 0.3601 | 0.00158 | PASS |
+| rulehub.published.mitra2019.15-igf1r.fit_de.igf1r_fit_all_gen19ind47 | 27 | PASS | 3.715 | 0.01486 | 28.47 | 0.03441 | 0.3636 | 0.001627 | PASS |
+| rulehub.published.mitra2019.15-igf1r.fit_pso.igf1r_fit_all_iter16p0 | 27 | PASS | 3.939 | 0.01648 | 28.7 | 0.04227 | 0.3725 | 0.001473 | PASS |
+| rulehub.published.mitra2019.15-igf1r.fit_ss.igf1r_fit_all_iter6p1h4 | 27 | PASS | 3.555 | 0.01609 | 27.76 | 0.03604 | 0.364 | 0.00173 | PASS |
+| rulehub.published.mitra2019.18-mapk.fit_ade.scaff-22_tofit_gen25ind40 | 85 | PASS | 6.023 | 0.09785 | 36.51 | 0.2434 | 2.334 | 0.0152 | PASS |
+| rulehub.published.mitra2019.18-mapk.fit_de.scaff-22_tofit_gen11ind20 | 85 | PASS | 6.001 | 0.09993 | 36.42 | 0.2375 | 2.324 | 0.01479 | PASS |
+| rulehub.published.mitra2019.18-mapk.fit_pso.scaff-22_tofit_iter17p14 | 85 | PASS | 5.902 | 0.09612 | 35.86 | 0.2472 | 2.404 | 0.01617 | PASS |
+| rulehub.published.mitra2019.18-mapk.fit_ss.scaff-22_tofit_iter28p2h5 | 85 | PASS | 5.74 | 0.1024 | 35.16 | 0.2439 | 2.405 | 0.01549 | PASS |
+| rulehub.published.mitra2019.18-mapk.scaff-22_ground | 85 | PASS | 4.52 | 0.09797 | 37.58 | 0.2645 | 2.315 | 0.01556 | PASS |
 | rulehub.published.mitra2019.19-raf-constraint.fit_ade.rafi_gen1ind9 | 6 | REFERENCE_FAILED (amici: RuntimeError: AMICI simulation failed with status -1 (too much work: it used up its step budget for the whole run, AMICI) |  |  |  |  |  |  | withheld: correctness REFERENCE_FAILED |
-| rulehub.published.mitra2019.19-raf-constraint.fit_de.rafi_gen3ind25 | 6 | PASS | 2.163 | 0.01187 | 33.09 | 0.1553 | 0.2593 | 0.0008956 | PASS |
+| rulehub.published.mitra2019.19-raf-constraint.fit_de.rafi_gen3ind25 | 6 | PASS | 2.064 | 0.01195 | 32.05 | 0.1538 | 0.2745 | 0.0009636 | PASS |
 | rulehub.published.mitra2019.19-raf-constraint.fit_pso.rafi_iter1p15 | 6 | REFERENCE_FAILED (amici: RuntimeError: AMICI simulation failed with status -1 (too much work: it used up its step budget for the whole run, AMICI) |  |  |  |  |  |  | withheld: correctness REFERENCE_FAILED |
-| rulehub.published.mitra2019.19-raf-constraint.fit_ss.rafi_iter2p5h1 | 6 | PASS | 1.955 | 0.01166 | 31.63 | 0.1619 | 0.2699 | 0.0009362 | PASS |
+| rulehub.published.mitra2019.19-raf-constraint.fit_ss.rafi_iter2p5h1 | 6 | PASS | 2.019 | 0.01184 | 31.56 | 0.1597 | 0.2826 | 0.0009796 | PASS |
 | rulehub.published.mitra2019.20-raf-constraint4.fit_ade.rafi_gen7ind22 | 6 | REFERENCE_FAILED (amici: RuntimeError: AMICI simulation failed with status -1 (too much work: it used up its step budget for the whole run, AMICI) |  |  |  |  |  |  | withheld: correctness REFERENCE_FAILED |
 | rulehub.published.mitra2019.20-raf-constraint4.fit_de.rafi_gen0ind36 | 6 | REFERENCE_FAILED (amici: RuntimeError: AMICI simulation failed with status -1 (too much work: it used up its step budget for the whole run, AMICI) |  |  |  |  |  |  | withheld: correctness REFERENCE_FAILED |
-| rulehub.published.mitra2019.20-raf-constraint4.fit_pso.rafi_iter4p27 | 6 | PASS | 2.026 | 0.01613 | 30.5 | 0.0783 | 0.2342 | 0.001412 | PASS |
-| rulehub.published.mitra2019.20-raf-constraint4.fit_ss.rafi_iter2p0h1 | 6 | PASS | 2.045 | 0.01601 | 31.76 | 0.1212 | 0.2777 | 0.001228 | PASS |
-| rulehub.published.mitra2019.24-jnk.fit_ade.jnkmodel_180724_bnf_gen22ind34 | 66 | PASS | 15.58 | 1.956 | 35.84 | 1.818 | 65.91 | 0.01388 | PASS |
-| rulehub.published.mitra2019.24-jnk.fit_de.jnkmodel_180724_bnf_gen43ind6 | 66 | PASS | 15.22 | 1.494 | 35.68 | 1.449 | 66.12 | 0.01208 | PASS |
-| rulehub.published.mitra2019.24-jnk.fit_pso.jnkmodel_180724_bnf_iter127p71 | 66 | PASS | 15.31 | 1.632 | 34.56 | 1.645 | 66.2 | 0.01436 | PASS |
-| rulehub.published.mitra2019.24-jnk.fit_ss.jnkmodel_180724_bnf_iter29p0h4 | 66 | PASS | 15.52 | 1.297 | 33.82 | 1.324 | 66.1 | 0.01165 | PASS |
-| rulehub.published.mitra2019.31-elephant.fit_ade.elephant_simplex_iter29_pt43-2 | 1 | PASS | 2.548 | 0.003369 | 27.92 | 0.01106 | 0.1958 | 0.0005379 | PASS |
-| rulehub.published.mitra2019.31-elephant.fit_de.elephant_simplex_iter2_pt53-2 | 1 | PASS | 2.772 | 0.00338 | 29.43 | 0.01105 | 0.2422 | 0.0005457 | PASS |
-| rulehub.published.mitra2019.31-elephant.fit_pso.elephant_simplex_init0 | 1 | PASS | 2.683 | 0.0033 | 28.19 | 0.0109 | 0.3515 | 0.0005326 | PASS |
-| rulehub.published.mitra2019.31-elephant.fit_ss.elephant_simplex_init0 | 1 | PASS | 2.594 | 0.003387 | 28.24 | 0.01136 | 0.2052 | 0.0005565 | PASS |
+| rulehub.published.mitra2019.20-raf-constraint4.fit_pso.rafi_iter4p27 | 6 | PASS | 2.054 | 0.0168 | 31.75 | 0.08015 | 0.2618 | 0.001596 | PASS |
+| rulehub.published.mitra2019.20-raf-constraint4.fit_ss.rafi_iter2p0h1 | 6 | PASS | 2.051 | 0.01596 | 30.8 | 0.1228 | 0.2541 | 0.001312 | PASS |
+| rulehub.published.mitra2019.24-jnk.fit_ade.jnkmodel_180724_bnf_gen22ind34 | 66 | PASS | 15.44 | 1.948 | 34.87 | 1.734 | 65.67 | 0.01431 | PASS |
+| rulehub.published.mitra2019.24-jnk.fit_de.jnkmodel_180724_bnf_gen43ind6 | 66 | PASS | 15.63 | 1.501 | 34.91 | 1.444 | 65.67 | 0.01256 | PASS |
+| rulehub.published.mitra2019.24-jnk.fit_pso.jnkmodel_180724_bnf_iter127p71 | 66 | PASS | 15.51 | 1.886 | 35.15 | 1.646 | 65.88 | 0.01456 | PASS |
+| rulehub.published.mitra2019.24-jnk.fit_ss.jnkmodel_180724_bnf_iter29p0h4 | 66 | PASS | 15.33 | 1.277 | 35.62 | 1.31 | 65.46 | 0.01162 | PASS |
+| rulehub.published.mitra2019.31-elephant.fit_ade.elephant_simplex_iter29_pt43-2 | 1 | PASS | 2.345 | 0.003401 | 24.58 | 0.01112 | 0.1778 | 0.0005918 | PASS |
+| rulehub.published.mitra2019.31-elephant.fit_de.elephant_simplex_iter2_pt53-2 | 1 | PASS | 2.548 | 0.005182 | 30.23 | 0.01714 | 0.2124 | 0.0009321 | PASS |
+| rulehub.published.mitra2019.31-elephant.fit_pso.elephant_simplex_init0 | 1 | PASS | 2.586 | 0.00536 | 27.31 | 0.01631 | 0.206 | 0.0009212 | PASS |
+| rulehub.published.mitra2019.31-elephant.fit_ss.elephant_simplex_init0 | 1 | PASS | 2.97 | 0.003413 | 28.02 | 0.011 | 0.375 | 0.0005978 | PASS |
 | rulehub.published.mitra2019likelihood.model_ground | 23 | REFERENCE_FAILED (amici: RuntimeError: AMICI simulation failed with status -1 (too much work: it used up its step budget for the whole run, AMICI) |  |  |  |  |  |  | withheld: correctness REFERENCE_FAILED |
 | rulehub.published.mitra2019rab.rab_mon1ccz1_ox | 38 | REFERENCE_FAILED (amici: RuntimeError: AMICI simulation failed with status -1 (too much work: it used up its step budget for the whole run, AMICI) |  |  |  |  |  |  | withheld: correctness REFERENCE_FAILED |
 | rulehub.published.mitra2019rab.rab_rab5_ox | 38 | REFERENCE_FAILED (amici: RuntimeError: AMICI simulation failed with status -1 (too much work: it used up its step budget for the whole run, AMICI) |  |  |  |  |  |  | withheld: correctness REFERENCE_FAILED |
 | rulehub.published.mitra2019rab.rab_rab7_ox | 38 | REFERENCE_FAILED (amici: RuntimeError: AMICI simulation failed with status -1 (too much work: it used up its step budget for the whole run, AMICI) |  |  |  |  |  |  | withheld: correctness REFERENCE_FAILED |
 | rulehub.published.mitra2019rab.rab_wt | 38 | REFERENCE_FAILED (amici: RuntimeError: AMICI simulation failed with status -1 (too much work: it used up its step budget for the whole run, AMICI) |  |  |  |  |  |  | withheld: correctness REFERENCE_FAILED |
-| rulehub.published.mukhopadhyay2013.mukhopadhyay_2013 | 53 | PASS | 1.531 | 0.01878 | 27.74 | 0.0463 | 0.5213 | 0.001205 | PASS |
+| rulehub.published.mukhopadhyay2013.mukhopadhyay_2013 | 53 | PASS | 1.429 | 0.01875 | 28.01 | 0.05478 | 0.5787 | 0.001355 | PASS |
 | rulehub.published.ordyan2020.mcamkiicaspike.mcamkii_ca_spike | 375 | BAD_TEST |  |  |  |  |  |  | withheld: correctness BAD_TEST |
-| rulehub.published.pekalski2013.pekalski_2013 | 30 | PASS | 1.898 | 0.2155 | 33.29 | 0.5019 | 0.3822 | 0.002572 | PASS |
+| rulehub.published.pekalski2013.pekalski_2013 | 30 | PASS | 1.845 | 0.2211 | 32.78 | 0.5062 | 0.3595 | 0.002828 | PASS |
 | rulehub.published.pybionetgen.core.model.model | 23 | REFERENCE_FAILED (amici: RuntimeError: AMICI simulation failed with status -1 (too much work: it used up its step budget for the whole run, AMICI) |  |  |  |  |  |  | withheld: correctness REFERENCE_FAILED |
-| rulehub.published.pybionetgen.core.parabolaground.parabola_ground | 1 | PASS | 1.233 | 0.00106 | 25.07 | 0.00616 | 0.2687 | 0.0003371 | PASS |
-| rulehub.published.pybionetgen.core.polynomialground.polynomial_ground | 1 | PASS | 1.291 | 0.0011 | 25.11 | 0.007531 | 0.1965 | 0.0003123 | PASS |
-| rulehub.published.pybionetgen.core.rafiground.rafi_ground | 6 | PASS | 2.019 | 0.01198 | 30.07 | 0.192 | 0.2437 | 0.0008577 | PASS |
-| rulehub.published.pybionetgen.tests.errnofrees.errnofrees | 7 | PASS | 1.672 | 0.005119 | 28.83 | 0.02135 | 0.2949 | 0.0006811 | PASS |
-| rulehub.published.pybionetgen.tests.nofrees.no_frees | 1 | PASS | 1.28 | 0.001086 | 27.04 | 0.001004 | 0.2642 | 0.0005405 | PASS |
-| rulehub.published.pybionetgen.tests.parabola_bngl_files_special_cases_model_check.parabola | 1 | PASS | 1.253 | 0.0004414 | 25.56 | 0.0004216 | 0.2647 | 0.0002272 | PASS |
-| rulehub.published.pybionetgen.tests.simpleaddactions.simple_addactions | 7 | PASS | 1.432 | 0.01144 | 26.22 | 0.03499 | 0.2437 | 0.001274 | PASS |
-| rulehub.published.pybionetgen.tests.simpleanswer.simple_answer | 7 | PASS | 1.554 | 0.007326 | 26.52 | 0.0286 | 0.2571 | 0.0007388 | PASS |
-| rulehub.published.pybionetgen.tests.simplegenonly.simple_genonly | 7 | PASS | 1.543 | 0.01279 | 26.85 | 0.0536 | 0.2769 | 0.001247 | PASS |
-| rulehub.published.rulebasedegfrtutorial.rule_based_egfr_tutorial | 106 | PASS | 7.015 | 0.1896 | 45.05 | 0.4017 | 4.008 | 0.02046 | PASS |
-| rulehub.published.salazar-cavazos2019.190127_cho_egfr_best-fit | 75 | PASS | 12.82 | 0.2382 | 46.86 | 1.61 | 5.206 | 0.009673 | PASS |
+| rulehub.published.pybionetgen.core.parabolaground.parabola_ground | 1 | PASS | 1.322 | 0.001092 | 27.35 | 0.006152 | 0.2854 | 0.0003628 | PASS |
+| rulehub.published.pybionetgen.core.polynomialground.polynomial_ground | 1 | PASS | 1.371 | 0.001171 | 27.52 | 0.007396 | 0.2847 | 0.0003748 | PASS |
+| rulehub.published.pybionetgen.core.rafiground.rafi_ground | 6 | PASS | 1.981 | 0.01182 | 31.33 | 0.1907 | 0.2421 | 0.0009636 | PASS |
+| rulehub.published.pybionetgen.tests.errnofrees.errnofrees | 7 | PASS | 1.308 | 0.00522 | 25.47 | 0.02051 | 0.2159 | 0.0007697 | PASS |
+| rulehub.published.pybionetgen.tests.nofrees.no_frees | 1 | PASS | 1.331 | 0.001207 | 27.27 | 0.0009452 | 0.2781 | 0.0006843 | PASS |
+| rulehub.published.pybionetgen.tests.parabola_bngl_files_special_cases_model_check.parabola | 1 | PASS | 1.378 | 0.0008024 | 28.82 | 0.0006355 | 0.3024 | 0.0004621 | PASS |
+| rulehub.published.pybionetgen.tests.simpleaddactions.simple_addactions | 7 | PASS | 1.128 | 0.01162 | 25.98 | 0.03547 | 0.2168 | 0.001359 | PASS |
+| rulehub.published.pybionetgen.tests.simpleanswer.simple_answer | 7 | PASS | 1.348 | 0.007353 | 25.05 | 0.02869 | 0.2238 | 0.0008018 | PASS |
+| rulehub.published.pybionetgen.tests.simplegenonly.simple_genonly | 7 | PASS | 1.533 | 0.01273 | 28.04 | 0.05412 | 0.2922 | 0.001321 | PASS |
+| rulehub.published.rulebasedegfrtutorial.rule_based_egfr_tutorial | 106 | PASS | 6.988 | 0.1873 | 43.37 | 0.4117 | 4.028 | 0.01933 | PASS |
+| rulehub.published.salazar-cavazos2019.190127_cho_egfr_best-fit | 75 | PASS | 12.8 | 0.2431 | 47 | 1.596 | 5.211 | 0.01011 | PASS |
 | rulehub.published.salazar-cavazos2019.190127_cho_egfr_epigen | 75 | REFERENCE_FAILED (amici: RuntimeError: AMICI simulation failed with status -1 (too much work: it used up its step budget for the whole run, AMICI) |  |  |  |  |  |  | withheld: correctness REFERENCE_FAILED |
-| rulehub.published.salazar-cavazos2019.190127_cho_egfr_sensitivity | 75 | PASS | 15.74 | 0.3813 | 47.05 | 2.102 | 5.217 | 0.009399 | PASS |
-| rulehub.published.salazar-cavazos2019.190127_cho_ha_egfr_l858r | 75 | PASS | 13.22 | 0.3082 | 47.62 | 2.344 | 5.29 | 0.01091 | PASS |
-| rulehub.published.salazar-cavazos2019.190127_hela | 75 | PASS | 12.95 | 0.2395 | 47 | 0.9423 | 5.279 | 0.00917 | PASS |
-| rulehub.published.salazar-cavazos2019.190127_hmec | 75 | PASS | 12.92 | 0.2554 | 47.27 | 0.9068 | 5.212 | 0.009582 | PASS |
-| rulehub.published.salazar-cavazos2019.190127_mcf10a | 75 | PASS | 12.86 | 0.251 | 48.16 | 0.899 | 5.238 | 0.009348 | PASS |
+| rulehub.published.salazar-cavazos2019.190127_cho_egfr_sensitivity | 75 | PASS | 15.82 | 0.3786 | 46.73 | 2.112 | 5.213 | 0.009841 | PASS |
+| rulehub.published.salazar-cavazos2019.190127_cho_ha_egfr_l858r | 75 | PASS | 12.83 | 0.3097 | 46.29 | 2.375 | 5.193 | 0.01168 | PASS |
+| rulehub.published.salazar-cavazos2019.190127_hela | 75 | PASS | 12.81 | 0.2338 | 45.7 | 0.9422 | 5.286 | 0.009432 | PASS |
+| rulehub.published.salazar-cavazos2019.190127_hmec | 75 | PASS | 13.06 | 0.2627 | 48.04 | 0.8874 | 5.29 | 0.01019 | PASS |
+| rulehub.published.salazar-cavazos2019.190127_mcf10a | 75 | PASS | 12.66 | 0.2455 | 44.15 | 0.8992 | 5.207 | 0.009734 | PASS |
 | rulehub.published.vilar2002b.vilar_2002b | 10 | REFERENCE_FAILED (amici: RuntimeError: AMICI simulation failed with status -1 (too much work: it used up its step budget for the whole run, AMICI) |  |  |  |  |  |  | withheld: correctness REFERENCE_FAILED |
 | rulehub.published.vilar2002c.vilar_2002c | 12 | REFERENCE_FAILED (amici: RuntimeError: AMICI simulation failed with status -1 (too much work: it used up its step budget for the whole run, AMICI) |  |  |  |  |  |  | withheld: correctness REFERENCE_FAILED |
-| rulehub.published.zhang2021.zhang_2021 | 150 | PASS | 6.993 | 0.82 | 46.88 | 1.222 | 3.136 | 0.006198 | PASS |
-| rulehub.tutorials.caoscillatefunc.caoscillate_func | 4 | PASS | 1.585 | 0.02728 | 31.19 | 0.05622 | 0.2633 | 0.002764 | PASS |
-| rulehub.tutorials.caoscillatesat.caoscillate_sat | 4 | PASS | 1.581 | 0.02776 | 32.67 | 0.05733 | 0.3151 | 0.002774 | PASS |
+| rulehub.published.zhang2021.zhang_2021 | 150 | PASS | 6.222 | 0.8269 | 47.68 | 1.228 | 3.145 | 0.006572 | PASS |
+| rulehub.tutorials.caoscillatefunc.caoscillate_func | 4 | PASS | 1.724 | 0.02718 | 31.77 | 0.05553 | 0.2867 | 0.002845 | PASS |
+| rulehub.tutorials.caoscillatesat.caoscillate_sat | 4 | PASS | 1.554 | 0.02736 | 30.43 | 0.05834 | 0.2885 | 0.002869 | PASS |
 | rulehub.tutorials.egfrnet.egfr_net | 356 | REFERENCE_FAILED (amici: RuntimeError: AMICI simulation failed with status -1 (too much work: it used up its step budget for the whole run, AMICI) |  |  |  |  |  |  | withheld: correctness REFERENCE_FAILED |
 | rulehub.tutorials.egfrnetred.egfr_net_red | 40 | REFERENCE_FAILED (amici: RuntimeError: AMICI simulation failed with status -1 (too much work: it used up its step budget for the whole run, AMICI) |  |  |  |  |  |  | withheld: correctness REFERENCE_FAILED |
 | rulehub.tutorials.energyexample1.energy_example1 | 11 | UNSUPPORTED (bngsim: SensitivityUnsupportedError: Forward sensitivity is not supported for 'PI', read once at load for 'vol_CP', which is rea) |  |  |  |  |  |  | withheld: correctness UNSUPPORTED |
-| rulehub.tutorials.example1.example1 | 14 | PASS | 0.5118 | 0.00896 | 25.09 | 0.01282 | 0.3214 | 0.0008955 | PASS |
-| rulehub.tutorials.general.quasiequilibrium.quasi_equilibrium | 3 | PASS | 0.3471 | 0.003327 | 25.51 | 0.0109 | 0.2729 | 0.0007941 | PASS |
-| rulehub.tutorials.localfunc.localfunc | 7 | PASS | 1.409 | 0.002703 | 31.89 | 0.006308 | 0.2636 | 0.001169 | PASS |
-| rulehub.tutorials.motivatingexample.motivating_example | 78 | PASS | 5.644 | 0.3978 | 40.11 | 0.5445 | 1.867 | 0.008341 | PASS |
-| rulehub.tutorials.motivatingexamplecbngl.motivating_example_cbngl | 78 | PASS | 3.514 | 0.3343 | 41.1 | 0.4542 | 1.896 | 0.008418 | PASS |
+| rulehub.tutorials.example1.example1 | 14 | PASS | 0.6669 | 0.009068 | 26.15 | 0.01272 | 0.3384 | 0.001026 | PASS |
+| rulehub.tutorials.general.quasiequilibrium.quasi_equilibrium | 3 | PASS | 0.3765 | 0.00347 | 27.31 | 0.01036 | 0.2848 | 0.0008798 | PASS |
+| rulehub.tutorials.localfunc.localfunc | 7 | PASS | 1.406 | 0.002628 | 30.99 | 0.004323 | 0.2601 | 0.0006859 | PASS |
+| rulehub.tutorials.motivatingexample.motivating_example | 78 | PASS | 5.774 | 0.4066 | 40.21 | 0.5354 | 1.939 | 0.008506 | PASS |
+| rulehub.tutorials.motivatingexamplecbngl.motivating_example_cbngl | 78 | PASS | 3.567 | 0.33 | 45.21 | 0.4544 | 2.071 | 0.008459 | PASS |
 | rulehub.tutorials.mwc.mwc | 22 | UNSUPPORTED (amici, bngsim: RuntimeError: AMICI simulation failed with status -1 (too much work: it used up its step budget for the whole run, AMICI) |  |  |  |  |  |  | withheld: correctness UNSUPPORTED |
-| rulehub.tutorials.nativetutorials.ab.ab | 3 | PASS | 0.3648 | 0.003365 | 26.09 | 0.008483 | 0.2825 | 0.000847 | PASS |
-| rulehub.tutorials.nativetutorials.abc.abc | 3 | PASS | 0.2624 | 0.003401 | 23.83 | 0.009132 | 0.1992 | 0.001128 | PASS |
-| rulehub.tutorials.nativetutorials.abcscan.abc_scan | 3 | PASS | 0.3228 | 0.001667 | 25.98 | 0.002419 | 0.2602 | 0.0004336 | PASS |
-| rulehub.tutorials.nativetutorials.abp.abp | 4 | PASS | 1.401 | 0.004808 | 28.18 | 0.01516 | 0.2429 | 0.000969 | PASS |
-| rulehub.tutorials.nativetutorials.abpapprox.abp_approx | 3 | PASS | 1.321 | 0.002703 | 30.92 | 0.01471 | 0.2261 | 0.0005385 | PASS |
-| rulehub.tutorials.nativetutorials.bab.bab | 4 | PASS | 0.3978 | 0.002389 | 24.73 | 0.005834 | 0.2917 | 0.0004984 | PASS |
-| rulehub.tutorials.nativetutorials.babcoop.bab_coop | 4 | PASS | 1.327 | 0.00286 | 27.06 | 0.007422 | 0.2848 | 0.0005321 | PASS |
-| rulehub.tutorials.nativetutorials.babscan.bab_scan | 4 | PASS | 0.4045 | 0.002419 | 25.45 | 0.003515 | 0.2961 | 0.0005251 | PASS |
-| rulehub.tutorials.nativetutorials.birthdeath.birth-death | 1 | PASS | 0.3042 | 0.001288 | 24.7 | 0.004283 | 0.2582 | 0.0004468 | PASS |
-| rulehub.tutorials.nativetutorials.complexdegradation.complexdegradation | 6 | PASS | 0.4214 | 0.002989 | 20.95 | 0.004789 | 0.2937 | 0.0006324 | PASS |
-| rulehub.tutorials.nativetutorials.egfrsimple.egfr_simple | 22 | PASS | 2.398 | 0.007743 | 28.9 | 0.0124 | 0.3496 | 0.00103 | PASS |
-| rulehub.tutorials.nativetutorials.fceriji.fceri_ji | 354 | PASS | 34.53 | 0.9966 | 246 | 3.141 | 16.78 | 0.1283 | PASS |
-| rulehub.tutorials.nativetutorials.fceriviz.fceri_viz | 257 | PASS | 27.07 | 0.9618 | 236.6 | 2.768 | 12.2 | 0.06922 | PASS |
-| rulehub.tutorials.nativetutorials.gk.gk | 2 | PASS | 1.318 | 0.002647 | 27.36 | 0.005499 | 0.214 | 0.0005449 | PASS |
-| rulehub.tutorials.nativetutorials.lisman.lisman | 4 | PASS | 1.03 | 0.002767 | 24.4 | 0.006702 | 0.2079 | 0.000557 | PASS |
-| rulehub.tutorials.nativetutorials.lismanbifurcate.lisman_bifurcate | 4 | PASS | 0.3818 | 0.002575 | 24.21 | 0.003701 | 0.2804 | 0.0005583 | PASS |
-| rulehub.tutorials.nativetutorials.lr.lr | 3 | PASS | 1.433 | 0.002196 | 28.27 | 0.00754 | 0.2929 | 0.0004296 | PASS |
+| rulehub.tutorials.nativetutorials.ab.ab | 3 | PASS | 0.3817 | 0.0018 | 27.36 | 0.004033 | 0.2864 | 0.0004984 | PASS |
+| rulehub.tutorials.nativetutorials.abc.abc | 3 | PASS | 0.3656 | 0.003532 | 24.62 | 0.008571 | 0.2749 | 0.001219 | PASS |
+| rulehub.tutorials.nativetutorials.abcscan.abc_scan | 3 | PASS | 0.3693 | 0.001772 | 26.93 | 0.002571 | 0.2883 | 0.000538 | PASS |
+| rulehub.tutorials.nativetutorials.abp.abp | 4 | PASS | 1.375 | 0.007552 | 30.44 | 0.02423 | 0.2967 | 0.001605 | PASS |
+| rulehub.tutorials.nativetutorials.abpapprox.abp_approx | 3 | PASS | 1.446 | 0.002775 | 32.2 | 0.01421 | 0.2054 | 0.0006178 | PASS |
+| rulehub.tutorials.nativetutorials.bab.bab | 4 | PASS | 0.4182 | 0.004039 | 27.67 | 0.00976 | 0.31 | 0.0009371 | PASS |
+| rulehub.tutorials.nativetutorials.babcoop.bab_coop | 4 | PASS | 1.365 | 0.002837 | 27.45 | 0.007465 | 0.2944 | 0.0006269 | PASS |
+| rulehub.tutorials.nativetutorials.babscan.bab_scan | 4 | PASS | 0.3408 | 0.006409 | 27.69 | 0.008753 | 0.23 | 0.001452 | PASS |
+| rulehub.tutorials.nativetutorials.birthdeath.birth-death | 1 | PASS | 0.3375 | 0.001389 | 25.51 | 0.004608 | 0.2606 | 0.0005343 | PASS |
+| rulehub.tutorials.nativetutorials.complexdegradation.complexdegradation | 6 | PASS | 0.3056 | 0.00815 | 20.04 | 0.01286 | 0.2627 | 0.001833 | PASS |
+| rulehub.tutorials.nativetutorials.egfrsimple.egfr_simple | 22 | PASS | 2.464 | 0.007864 | 27.73 | 0.01231 | 0.3488 | 0.001102 | PASS |
+| rulehub.tutorials.nativetutorials.fceriji.fceri_ji | 354 | PASS | 34.48 | 1.007 | 248.8 | 3.177 | 17.09 | 0.1288 | PASS |
+| rulehub.tutorials.nativetutorials.fceriviz.fceri_viz | 257 | PASS | 26.08 | 0.9823 | 245.5 | 2.771 | 12.12 | 0.07057 | PASS |
+| rulehub.tutorials.nativetutorials.gk.gk | 2 | PASS | 1.475 | 0.004309 | 28.91 | 0.01213 | 0.3064 | 0.001491 | PASS |
+| rulehub.tutorials.nativetutorials.lisman.lisman | 4 | PASS | 1.738 | 0.004578 | 27.35 | 0.01104 | 0.3214 | 0.001007 | PASS |
+| rulehub.tutorials.nativetutorials.lismanbifurcate.lisman_bifurcate | 4 | PASS | 0.4058 | 0.002565 | 26.14 | 0.00377 | 0.2936 | 0.0006207 | PASS |
+| rulehub.tutorials.nativetutorials.lr.lr | 3 | PASS | 1.379 | 0.002279 | 28.11 | 0.007326 | 0.2848 | 0.0004851 | PASS |
 | rulehub.tutorials.nativetutorials.lrcomp.lr_comp | 3 | UNSUPPORTED (bngsim: SensitivityUnsupportedError: Forward sensitivity is not supported for 'Vcell', read once at load for 'Vec', which is rea) |  |  |  |  |  |  | withheld: correctness UNSUPPORTED |
-| rulehub.tutorials.nativetutorials.lrr.lrr | 4 | PASS | 1.271 | 0.004626 | 27.07 | 0.01172 | 0.2574 | 0.0005945 | PASS |
+| rulehub.tutorials.nativetutorials.lrr.lrr | 4 | PASS | 1.473 | 0.0048 | 27.63 | 0.01216 | 0.2273 | 0.0006881 | PASS |
 | rulehub.tutorials.nativetutorials.lrrcomp.lrr_comp | 4 | UNSUPPORTED (bngsim: SensitivityUnsupportedError: Forward sensitivity is not supported for 'Vcell', read once at load for 'Vec', which is rea) |  |  |  |  |  |  | withheld: correctness UNSUPPORTED |
 | rulehub.tutorials.nativetutorials.lv.lv | 2 | REFERENCE_FAILED (amici: RuntimeError: AMICI simulation failed with status -1 (too much work: it used up its step budget for the whole run, AMICI) |  |  |  |  |  |  | withheld: correctness REFERENCE_FAILED |
 | rulehub.tutorials.nativetutorials.lvcomp.lv_comp | 2 | REFERENCE_FAILED (amici: RuntimeError: AMICI simulation failed with status -1 (too much work: it used up its step budget for the whole run, AMICI) |  |  |  |  |  |  | withheld: correctness REFERENCE_FAILED |
-| rulehub.tutorials.nativetutorials.organelletransport.organelle_transport | 11 | PASS | 1.421 | 0.009987 | 26.24 | 0.02201 | 0.248 | 0.00108 | PASS |
-| rulehub.tutorials.nativetutorials.organelletransportstruct.organelle_transport_struct | 11 | PASS | 1.416 | 0.009972 | 25.46 | 0.02242 | 0.2269 | 0.001063 | PASS |
-| rulehub.tutorials.nativetutorials.sir.sir | 3 | PASS | 1.359 | 0.002783 | 27.79 | 0.005337 | 0.2835 | 0.0006191 | PASS |
+| rulehub.tutorials.nativetutorials.organelletransport.organelle_transport | 11 | PASS | 1.469 | 0.01004 | 26.92 | 0.02219 | 0.2633 | 0.001197 | PASS |
+| rulehub.tutorials.nativetutorials.organelletransportstruct.organelle_transport_struct | 11 | PASS | 1.391 | 0.009961 | 27.27 | 0.02191 | 0.2507 | 0.001191 | PASS |
+| rulehub.tutorials.nativetutorials.sir.sir | 3 | PASS | 1.403 | 0.004395 | 32.24 | 0.008516 | 0.2925 | 0.00107 | PASS |
 | rulehub.tutorials.nativetutorials.toggle.toggle | 2 | REFERENCE_FAILED (amici: RuntimeError: AMICI simulation failed with status -1 (too much work: it used up its step budget for the whole run, AMICI) |  |  |  |  |  |  | withheld: correctness REFERENCE_FAILED |
-| rulehub.tutorials.nativetutorials.visualize.visualize | 15 | PASS | 0.6138 | 0.01376 | 21.43 | 0.01835 | 0.3357 | 0.001641 | PASS |
-| rulehub.tutorials.nfkb.nfkb | 22 | PASS |  |  |  |  | 0.4667 | 0.006797 | PASS |
-| rulehub.tutorials.nfkbillustratingprotocols.nfkb_illustrating_protocols | 22 | PASS |  |  |  |  | 0.4623 | 0.002493 | PASS |
-| rulehub.tutorials.simplesystem.simple_system | 4 | PASS | 0.37 | 0.005572 | 25.32 | 0.009526 | 0.2921 | 0.001259 | PASS |
-| rulehub.tutorials.testangsynthesissimple.test_ang_synthesis_simple | 5 | PASS | 0.35 | 0.001196 | 30.25 | 0.002237 | 0.2728 | 0.0005748 | PASS |
+| rulehub.tutorials.nativetutorials.visualize.visualize | 15 | PASS | 0.5715 | 0.01361 | 19.93 | 0.01836 | 0.2814 | 0.001682 | PASS |
+| rulehub.tutorials.nfkb.nfkb | 22 | PASS |  |  |  |  | 0.5618 | 0.004592 | PASS |
+| rulehub.tutorials.nfkbillustratingprotocols.nfkb_illustrating_protocols | 22 | PASS |  |  |  |  | 0.4933 | 0.002641 | PASS |
+| rulehub.tutorials.simplesystem.simple_system | 4 | PASS | 0.5172 | 0.005426 | 28.96 | 0.01032 | 0.3988 | 0.001317 | PASS |
+| rulehub.tutorials.testangsynthesissimple.test_ang_synthesis_simple | 5 | PASS | 0.3761 | 0.001209 | 32.18 | 0.001676 | 0.3018 | 0.0006668 | PASS |
 | rulehub.tutorials.testmratio.test_mratio | 3 | BAD_TEST |  |  |  |  |  |  | withheld: correctness BAD_TEST |
-| rulehub.tutorials.testsat.test_sat | 3 | PASS | 1.188 | 0.001806 | 30.56 | 0.003077 | 0.285 | 0.000552 | PASS |
-| rulehub.tutorials.testsynthesiscbnglsimple.test_synthesis_cbngl_simple | 6 | PASS | 0.3719 | 0.001244 | 30.07 | 0.002381 | 0.2774 | 0.0006064 | PASS |
-| rulehub.tutorials.testsynthesiscomplexsourcecbngl.test_synthesis_complex_source_cbngl | 8 | PASS | 0.3886 | 0.001347 | 30.32 | 0.002466 | 0.2859 | 0.0006318 | PASS |
+| rulehub.tutorials.testsat.test_sat | 3 | PASS | 1.396 | 0.005067 | 31.78 | 0.008106 | 0.2947 | 0.001586 | PASS |
+| rulehub.tutorials.testsynthesiscbnglsimple.test_synthesis_cbngl_simple | 6 | PASS | 0.3732 | 0.001421 | 31.85 | 0.002436 | 0.2799 | 0.0007737 | PASS |
+| rulehub.tutorials.testsynthesiscomplexsourcecbngl.test_synthesis_complex_source_cbngl | 8 | PASS | 0.3749 | 0.001516 | 31.58 | 0.002523 | 0.2924 | 0.0008144 | PASS |
 | rulehub.tutorials.univsynth.univ_synth | 9 | UNSUPPORTED (bngsim: SensitivityUnsupportedError: Forward sensitivity is not supported for 'volEC', read once at load for the volume factor B) |  |  |  |  |  |  | withheld: correctness UNSUPPORTED |
-| rulemonkey.tests.cpp.negative_rate_clamp_model | 2 | PASS | 1.281 | 0.001555 | 25.8 | 0.003047 | 0.2664 | 0.0005523 | PASS |
-| rulemonkey.tests.models.nfsim_basicmodels.v29 | 1 | PASS | 0.3086 | 0.001012 | 25.34 | 0.001787 | 0.261 | 0.0003866 | PASS |
-| rulemonkey.tests.models.nfsim_basicmodels.v30 | 2 | PASS | 0.2662 | 0.002981 | 29.67 | 0.005421 | 0.2457 | 0.001109 | PASS |
-| rulemonkey.tests.models.nfsim_basicmodels.v32 | 3 | PASS | 0.3515 | 0.00376 | 29.94 | 0.007959 | 0.2671 | 0.001507 | PASS |
+| rulemonkey.tests.cpp.negative_rate_clamp_model | 2 | PASS | 1.353 | 0.001676 | 27.32 | 0.003308 | 0.2985 | 0.0006643 | PASS |
+| rulemonkey.tests.models.nfsim_basicmodels.v29 | 1 | PASS | 0.329 | 0.001715 | 26.76 | 0.002913 | 0.2729 | 0.0006922 | PASS |
+| rulemonkey.tests.models.nfsim_basicmodels.v30 | 2 | PASS | 0.2309 | 0.001286 | 28.32 | 0.002198 | 0.2036 | 0.0005631 | PASS |
+| rulemonkey.tests.models.nfsim_basicmodels.v32 | 3 | PASS | 0.3532 | 0.001555 | 32.9 | 0.003213 | 0.2729 | 0.0006743 | PASS |
 
 Structure not shown on 18 of 585 rows (the model's structure record missing, not current or not a PASS: `structure_outcome`).
 

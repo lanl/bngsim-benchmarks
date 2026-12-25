@@ -61,9 +61,9 @@
    }
   },
   "harness_source": {
-   "commit": "de8bcaa9fd09ebe2bdbdd99d6e9ddd8def9fbfd7",
+   "commit": "21612bb242549784aa8aaf66872357f0074a485e",
    "dirty": false,
-   "source_sha256": "e957e1a9dc18aa91f32999d56ed49372b09cbe61747bf6ced1d0c1b5db1a18de"
+   "source_sha256": "72b986df4926391bc9df99c1ed36c1fbc32a23d034c61978c1a6909358ea63e6"
   },
   "host": {
    "boost": null,
@@ -122,8 +122,8 @@
      "modules": 31
     },
     "scipy": {
-     "compiled": 988,
-     "modules": 988
+     "compiled": 905,
+     "modules": 905
     },
     "sympy": {
      "compiled": 1532,
@@ -136,10 +136,13 @@
   "roadrunner": {
    "version": "2.12.0"
   },
+  "scipy": {
+   "version": "2.0.0rc1"
+  },
   "text_encoding": "utf-8"
  },
  "job_id": "sens/cstar_skmel133_melanoma_rukhlenko2022/bngsim-vs-amici-run_network_fd-copasi/auto/correctness",
- "key": "c5dce535543ee8e5d746c840c38c837f1a612ba0cd87472baa1a0f68ab6a6310",
+ "key": "1d8e2cba63d30fc22abfd2c921fc4ddcd39fcfd9664b0466078139cd6063950f",
  "key_parts": {
   "environment": {
    "bionetgen": {
@@ -165,7 +168,7 @@
   },
   "job": {
    "definition": {
-    "harness": "sens/bngsim-vs-amici-run_network_fd-copasi/3",
+    "harness": "sens/bngsim-vs-amici-run_network_fd-copasi/4",
     "protocol": {
      "atol": 1e-12,
      "fd_atol": 1e-14,
@@ -265,13 +268,14 @@
  "measurements": {
   "bngsim": {
    "analytic_sensitivity_rhs": true,
+   "atol": "float (per-species ceiling)",
    "codegen_backend": "cc",
    "codegen_cache_hit": false,
-   "codegen_seconds": 7.8814609409892,
-   "cold_seconds": 8.463114340964239,
+   "codegen_seconds": 8.571679189975839,
+   "cold_seconds": 9.13319085398689,
    "jacobian": "analytical",
    "linear_solver": "KLU",
-   "load_seconds": 0.012074396014213562,
+   "load_seconds": 0.012784786988049746,
    "observables_check": {
     "max_error": 0.0,
     "n_failed": 0,
@@ -286,7 +290,7 @@
    },
    "sensitivity_method": "staggered",
    "sensitivity_rhs_decline": null,
-   "solve_seconds": 0.5578600189764984,
+   "solve_seconds": 0.5373896529781632,
    "solver_stats": {
     "linear_solver": 1,
     "n_dense_blas_factorizations": 0,
@@ -308,13 +312,14 @@
   "configuration_configs": {
    "bngsim_simultaneous": {
     "analytic_sensitivity_rhs": true,
+    "atol": "float (per-species ceiling)",
     "codegen_backend": "cc",
     "codegen_cache_hit": true,
-    "codegen_seconds": 0.06414464995032176,
-    "cold_seconds": 1.6271203720243648,
+    "codegen_seconds": 0.06534142000600696,
+    "cold_seconds": 1.5687221509870142,
     "jacobian": "analytical",
     "linear_solver": "KLU",
-    "load_seconds": 0.010260945011395961,
+    "load_seconds": 0.02053227199940011,
     "observables_check": {
      "max_error": 0.0,
      "n_failed": 0,
@@ -329,7 +334,7 @@
     },
     "sensitivity_method": "simultaneous",
     "sensitivity_rhs_decline": null,
-    "solve_seconds": 1.5398898280109279,
+    "solve_seconds": 1.4703312859637663,
     "solver_stats": {
      "linear_solver": 1,
      "n_dense_blas_factorizations": 0,
@@ -419,7 +424,7 @@
    "unjudged": []
   },
   "engine_budget_seconds": 1800.0,
-  "netgen_seconds": 0.842161049018614,
+  "netgen_seconds": 1.383246371988207,
   "network": {
    "observables": 42,
    "reactions": 56,
@@ -499,9 +504,9 @@
      "built": "2026-12-16T08:53:05+00:00",
      "compile_seconds": 62.8508007931523,
      "cpu_model": "Intel(R) Xeon(R) CPU E5-2695 v4 @ 2.10GHz",
-     "harness_seconds": 0.5721965900156647,
+     "harness_seconds": 0.950878311006818,
      "key": "1b396594d878421254b626aeaf2b4280",
-     "key_seconds": 0.5721965900156647,
+     "key_seconds": 0.950878311006818,
      "label": "model.xml",
      "parallelism": {
       "amici_import_nprocs": "1",
@@ -514,7 +519,7 @@
     "codegen_cache_hit": true,
     "codegen_seconds": 62.8508007931523,
     "codegen_seconds_source": "cache",
-    "cold_seconds": 1.8245657769730315,
+    "cold_seconds": 1.9657593200099654,
     "conservation_laws": true,
     "covered": [
      true,
@@ -566,11 +571,11 @@
      "nonlinear_solver_iteration": "newton"
     },
     "internal_sensitivity_method": "AMICI default (simultaneous)",
-    "load_seconds": 0.0504478529910557,
+    "load_seconds": 0.05790167802479118,
     "not_differentiated": {},
     "parameter_scale": "linear",
     "phases": "presimulation",
-    "solve_seconds": 0.9393179320031777,
+    "solve_seconds": 0.9714722720091231,
     "solver_stats": {
      "n_err_test_fails": 13,
      "n_nonlin_conv_fails": 0,
@@ -582,7 +587,7 @@
    },
    "run_network_fd": {
     "atol": 1e-14,
-    "cold_seconds": 29.22964422800578,
+    "cold_seconds": 28.98569475498516,
     "command": [
      "-o",
      "<out>",
@@ -654,27 +659,27 @@
      "processes_per_solve": 2
     },
     "rtol": 1e-12,
-    "solve_seconds": 29.226763580052648,
+    "solve_seconds": 28.98162803601008,
     "solves": 322,
     "step": 0.001
    }
   }
  },
  "memory": {
-  "rss_children_bytes": 443334656,
-  "rss_self_bytes": 443334656,
+  "rss_children_bytes": 443346944,
+  "rss_self_bytes": 443346944,
   "scratch_bytes": 63340544
  },
  "not_applicable": {
   "copasi": "a multi-phase protocol: COPASI's time-course sensitivities task cannot carry one phase's sensitivities into the next"
  },
  "outcome": "PASS",
- "peak_rss_bytes": 443334656,
- "pinned_cpu": 22,
+ "peak_rss_bytes": 443346944,
+ "pinned_cpu": 7,
  "problem": "cstar_skmel133_melanoma_rukhlenko2022",
  "schema": 1,
  "setting": "auto",
- "started": "2026-12-22T03:22:54.067268+00:00",
+ "started": "2026-12-24T22:03:15.358095+00:00",
  "verdicts": {
   "amici": {
    "max_error": 8.851261925603781e-09,
@@ -799,6 +804,6 @@
    }
   }
  },
- "wall_seconds": 48.25251894100802,
+ "wall_seconds": 48.146425876999274,
  "whole_node": false
 }

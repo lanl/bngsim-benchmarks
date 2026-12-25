@@ -61,9 +61,9 @@
    }
   },
   "harness_source": {
-   "commit": "de8bcaa9fd09ebe2bdbdd99d6e9ddd8def9fbfd7",
+   "commit": "21612bb242549784aa8aaf66872357f0074a485e",
    "dirty": false,
-   "source_sha256": "e957e1a9dc18aa91f32999d56ed49372b09cbe61747bf6ced1d0c1b5db1a18de"
+   "source_sha256": "72b986df4926391bc9df99c1ed36c1fbc32a23d034c61978c1a6909358ea63e6"
   },
   "host": {
    "boost": null,
@@ -122,8 +122,8 @@
      "modules": 31
     },
     "scipy": {
-     "compiled": 988,
-     "modules": 988
+     "compiled": 905,
+     "modules": 905
     },
     "sympy": {
      "compiled": 1532,
@@ -136,10 +136,13 @@
   "roadrunner": {
    "version": "2.12.0"
   },
+  "scipy": {
+   "version": "2.0.0rc1"
+  },
   "text_encoding": "utf-8"
  },
  "job_id": "sens/nfkb_reduced_onoff_jaruszewiczblonska2023/bngsim-vs-amici-run_network_fd-copasi/auto/correctness",
- "key": "df489d6b7876f1e68f470e05a0ddc5f1d33689823c635153ea101b0ea95699ee",
+ "key": "eb9209bc4d9c6d24cbd52e884b0f8e3f20611baf41fc4add39239a600f30ebee",
  "key_parts": {
   "environment": {
    "bionetgen": {
@@ -165,7 +168,7 @@
   },
   "job": {
    "definition": {
-    "harness": "sens/bngsim-vs-amici-run_network_fd-copasi/3",
+    "harness": "sens/bngsim-vs-amici-run_network_fd-copasi/4",
     "protocol": {
      "atol": 1e-10,
      "fd_atol": 1e-12,
@@ -225,13 +228,14 @@
  "measurements": {
   "bngsim": {
    "analytic_sensitivity_rhs": true,
+   "atol": "float (per-species ceiling)",
    "codegen_backend": "cc",
    "codegen_cache_hit": false,
-   "codegen_seconds": 1.6630418809945695,
-   "cold_seconds": 1.7168971869978122,
+   "codegen_seconds": 2.9382894419832155,
+   "cold_seconds": 3.001767202047631,
    "jacobian": "analytical",
    "linear_solver": "dense",
-   "load_seconds": 0.006488115002866834,
+   "load_seconds": 0.006982370046898723,
    "observables_check": {
     "max_error": 0.0,
     "n_failed": 0,
@@ -240,7 +244,7 @@
    },
    "sensitivity_method": "staggered",
    "sensitivity_rhs_decline": null,
-   "solve_seconds": 0.04644143901532516,
+   "solve_seconds": 0.05553807900287211,
    "solver_stats": {
     "linear_solver": 0,
     "n_dense_blas_factorizations": 0,
@@ -262,13 +266,14 @@
   "configuration_configs": {
    "bngsim_simultaneous": {
     "analytic_sensitivity_rhs": true,
+    "atol": "float (per-species ceiling)",
     "codegen_backend": "cc",
     "codegen_cache_hit": true,
-    "codegen_seconds": 1.069044826028403,
-    "cold_seconds": 1.215902015042957,
+    "codegen_seconds": 1.122899612004403,
+    "cold_seconds": 1.2211238350137137,
     "jacobian": "analytical",
     "linear_solver": "dense",
-    "load_seconds": 0.004629738046787679,
+    "load_seconds": 0.0072096799849532545,
     "observables_check": {
      "max_error": 0.0,
      "n_failed": 0,
@@ -277,7 +282,7 @@
     },
     "sensitivity_method": "simultaneous",
     "sensitivity_rhs_decline": null,
-    "solve_seconds": 0.14124961802735925,
+    "solve_seconds": 0.09002130397129804,
     "solver_stats": {
      "linear_solver": 0,
      "n_dense_blas_factorizations": 0,
@@ -340,7 +345,7 @@
    "unjudged": []
   },
   "engine_budget_seconds": 1800.0,
-  "netgen_seconds": 0.6218976300442591,
+  "netgen_seconds": 1.1486850509536453,
   "network": {
    "observables": 7,
    "reactions": 15,
@@ -375,9 +380,9 @@
      "built": "2026-12-16T06:55:20+00:00",
      "compile_seconds": 38.04032578319311,
      "cpu_model": "Intel(R) Xeon(R) CPU E5-2695 v4 @ 2.10GHz",
-     "harness_seconds": 0.5680019530118443,
+     "harness_seconds": 3.0521900019957684,
      "key": "3efef601b267b7443beccdde32b59275",
-     "key_seconds": 0.5680019530118443,
+     "key_seconds": 3.0521900019957684,
      "label": "model.xml",
      "parallelism": {
       "amici_import_nprocs": "1",
@@ -390,7 +395,7 @@
     "codegen_cache_hit": true,
     "codegen_seconds": 38.04032578319311,
     "codegen_seconds_source": "cache",
-    "cold_seconds": 0.96146643999964,
+    "cold_seconds": 1.0387697159894742,
     "conservation_laws": true,
     "covered": [
      true,
@@ -415,11 +420,11 @@
      "nonlinear_solver_iteration": "newton"
     },
     "internal_sensitivity_method": "AMICI default (simultaneous)",
-    "load_seconds": 0.04510253597982228,
+    "load_seconds": 0.08225862198742107,
     "not_differentiated": {},
     "parameter_scale": "linear",
     "phases": "single",
-    "solve_seconds": 0.06992231600452214,
+    "solve_seconds": 0.09399398299865425,
     "solver_stats": {
      "n_err_test_fails": 42,
      "n_nonlin_conv_fails": 0,
@@ -430,7 +435,7 @@
     "version": "1.3.0"
    },
    "copasi": {
-    "cold_seconds": 1.506511350045912,
+    "cold_seconds": 1.4772593269590288,
     "covered": [
      true,
      true,
@@ -446,16 +451,16 @@
      true,
      true
     ],
-    "load_seconds": 0.08962736296234652,
+    "load_seconds": 0.09717465902213007,
     "method": "time-course sensitivities (LSODA Sensitivities)",
     "not_differentiated": {},
     "output": "amount",
-    "solve_seconds": 0.6103480500169098,
+    "solve_seconds": 0.6394528840319254,
     "version": "4.49.313"
    },
    "run_network_fd": {
     "atol": 1e-12,
-    "cold_seconds": 1.2238242690218613,
+    "cold_seconds": 1.2960817569983192,
     "command": [
      "-o",
      "<out>",
@@ -493,24 +498,24 @@
     "engine": "run_network (fresh process per solve)",
     "method": "central differences at steps h and h/2 (relative to each parameter's scale)",
     "rtol": 1e-10,
-    "solve_seconds": 1.2213444440276362,
+    "solve_seconds": 1.2933271490037441,
     "solves": 53,
     "step": 0.001
    }
   }
  },
  "memory": {
-  "rss_children_bytes": 206295040,
-  "rss_self_bytes": 182329344,
+  "rss_children_bytes": 206741504,
+  "rss_self_bytes": 181424128,
   "scratch_bytes": 806912
  },
  "outcome": "REFERENCE_FAILED",
- "peak_rss_bytes": 206295040,
- "pinned_cpu": 33,
+ "peak_rss_bytes": 206741504,
+ "pinned_cpu": 25,
  "problem": "nfkb_reduced_onoff_jaruszewiczblonska2023",
  "schema": 1,
  "setting": "auto",
- "started": "2026-12-22T03:03:06.561436+00:00",
+ "started": "2026-12-24T22:03:15.267060+00:00",
  "verdicts": {
   "amici": {
    "max_error": 3.1628920342793497e-07,
@@ -725,6 +730,6 @@
    }
   }
  },
- "wall_seconds": 11.226210362976417,
+ "wall_seconds": 19.684254079998937,
  "whole_node": false
 }
