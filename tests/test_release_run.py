@@ -3607,3 +3607,31 @@ def test_pybnfs_bngsim_is_the_environments():
     reqs = (REPO / "fitting" / "pybnf-requirements.txt").read_text()
     pin = re.search(r"^bngsim==(\S+)", reqs, re.M).group(1)
     assert pin == rr.pinned_bngsim((REPO / "pixi.toml").read_text())
+
+
+def test_publish_regenerates_and_commits_the_upstream_plan(tmp_path, monkeypatch):
+    pub = tmp_path / "pub"
+    (pub / "tools").mkdir(parents=True)
+    (pub / "upstream").mkdir()
+    (pub / "tools" / "upstream_kits.py").write_text("")
+    (pub / "upstream" / "PLAN.md").write_text("old\n")
+    for argv in (["init", "-q"], ["add", "-A"], ["commit", "-q", "-m", "x"]):
+        rr.git(pub, *argv)
+    shell = FakeShell()
+
+    def plan(argv, kw):
+        (pub / "upstream" / "PLAN.md").write_text("new\n")
+        return rr.Done(0, "", "")
+    shell.on(lambda a: a[-2:] == [str(pub / "tools" / "upstream_kits.py"), "plan"], plan)
+    monkeypatch.setattr(rr, "SHELL", shell)
+    base = argparse.Namespace(python=["py"], path=tmp_path)
+    rr.plan_upstream(base, pub)
+    assert rr.git(pub, "log", "-1", "--format=%s") == \
+        "Regenerate upstream/PLAN.md for the published results"
+    assert rr.git(pub, "status", "--porcelain") == ""
+    # Unchanged: nothing committed. A plan that fails is said, not fatal.
+    rr.plan_upstream(base, pub)
+    assert rr.git(pub, "rev-list", "--count", "HEAD") == "2"
+    shell.handlers.insert(0, (lambda a: a[-1] == "plan", lambda a, kw: rr.Done(1, "", "bad")))
+    rr.plan_upstream(base, pub)
+    assert rr.git(pub, "rev-list", "--count", "HEAD") == "2"
