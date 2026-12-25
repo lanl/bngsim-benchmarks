@@ -408,25 +408,14 @@ issues:
     problems: ["biomd0000000816", "biomd0000000817", "biomd0000000928",
                "biomd0000000994", "biomd0000000995", "biomd0000000996"]
   - summary: >-
-      BNGsim's sensitivity-enabled trajectory differs from its plain ODE answer
-      (0362, 0856), or its simultaneous corrector/KLU setting changes the state
+      BNGsim's simultaneous corrector/KLU setting changes the state
       trajectory and can select the other state of a bistable model
     about: bngsim
     status: "check: reproduce each with a standalone BNGsim script and file the sensitivity/state-trajectory defects"
-    suites: ["amici-sens-sbml", "settings-sens-net", "settings-ode-net"]
-    problems: ["biomd0000000362", "biomd0000000856",
-               "rulehub.tutorials.nativetutorials.toggle.toggle",
+    suites: ["settings-sens-net", "settings-ode-net"]
+    problems: ["rulehub.tutorials.nativetutorials.toggle.toggle",
                "bngl_models.my_models.ode.examplemodel4_v6",
                "rulehub.examples.ml.mlqlearning.ml_q_learning"]
-  - summary: >-
-      BNGsim's protocol staggered sensitivities are off the tight-tolerance consensus
-      while AMICI agrees with it; the independent finite-difference arbiter was broken
-      when these records were made and is being rerun after the fd_params fix
-    about: bngsim
-    status: "check: use the repaired independent finite differences to confirm and file the BNGsim sensitivity defects"
-    suites: ["amici-sens-sbml", "settings-sens-sbml"]
-    problems: ["biomd0000000336", "biomd0000000407", "biomd0000000810",
-               "biomd0000000923"]
 
 # A reference's failure our own harness caused: it ran the engine in a way the engine
 # does not support. Kept off the reference-failure ledger and its counts, and named as

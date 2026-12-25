@@ -1,6 +1,6 @@
 # BNGsim benchmark results
 
-Results for **bngsim 0.21.0** (build `9396728b2e36`), compared with the other simulators that can run the same models: BioNetGen (run_network, NFsim and BioNetGen 3), libRoadRunner, COPASI and AMICI. Every time was measured on the same type of computer: Intel(R) Xeon(R) CPU E5-2695 v4 @ 2.10GHz, x86_64, Linux. We have not yet run copasi-sbml with bngsim 0.21.0, so its results are not shown.
+Results for **bngsim 0.21.0** (build `9396728b2e36`), compared with the other simulators that can run the same models: BioNetGen (run_network, NFsim and BioNetGen 3), libRoadRunner, COPASI and AMICI. Every time was measured on the same type of computer: Intel(R) Xeon(R) CPU E5-2695 v4 @ 2.10GHz, x86_64, Linux.
 
 **Easier to read:** [the same results as one web page](https://lanl.github.io/bngsim-benchmarks/published/results.html), with tables you can sort and details when you point at a number. The page is the file [results.html](results.html): downloaded, it works without a network connection.
 
@@ -120,6 +120,7 @@ A sweep runs BNGsim and one other simulator on every model of a large collection
 | [rr-net](sweeps/rr-net/bngsim-0.21.0-9396728b2e36/summary.md) | libRoadRunner<br><sub>ODE</sub> | 564 of 585<br><sub>BNGL models (.net)</sub> | **1.0×** [0.78×, 1.8×] | 286 of 564 (51%) | 1 BNGsim declined, 2 disagreed, 5 other simulator failed, 13 could not be prepared |
 | [rr-sbml](sweeps/rr-sbml/bngsim-0.21.0-9396728b2e36/summary.md) | libRoadRunner<br><sub>ODE</sub> | 938 of 992<br><sub>BioModels (SBML)</sub> | **1.1×** [0.66×, 1.6×] | 548 of 938 (58%) | 7 BNGsim declined, 15 disagreed, 6 other simulator failed, 26 could not be prepared |
 | [rr-antimony](sweeps/rr-antimony/bngsim-0.21.0-9396728b2e36/summary.md) | libRoadRunner<br><sub>ODE</sub> | 117 of 117<br><sub>Antimony models</sub> | **1.1×** [1.0×, 1.2×] | 107 of 117 (91%) | none |
+| [copasi-sbml](sweeps/copasi-sbml/bngsim-0.21.0-9396728b2e36/summary.md) | COPASI<br><sub>ODE</sub> | 939 of 992<br><sub>BioModels (SBML)</sub> | **7.2×** [1.8×, 17×] | 924 of 939 (98%) | 7 BNGsim declined, 9 disagreed, 10 other simulator failed, 26 could not be prepared, 1 other simulator too slow |
 | [amici-ode-net](sweeps/amici-ode-net/bngsim-0.21.0-9396728b2e36/summary.md) | AMICI<br><sub>ODE</sub> | 507 of 585<br><sub>BNGL models (.net)</sub> | **1.9×** [1.1×, 3.6×] | 479 of 507 (94%) | 1 BNGsim declined, 26 disagreed, 23 other simulator failed, 13 could not be prepared, 15 other simulator too slow |
 | [amici-ode-sbml](sweeps/amici-ode-sbml/bngsim-0.21.0-9396728b2e36/summary.md) | AMICI<br><sub>ODE</sub> | 861 of 992<br><sub>BioModels (SBML)</sub> | **3.0×** [1.3×, 5.7×] | 828 of 861 (96%) | 7 BNGsim declined, 13 disagreed, 79 other simulator failed, 26 could not be prepared, 6 other simulator declined |
 | [amici-ode-antimony](sweeps/amici-ode-antimony/bngsim-0.21.0-9396728b2e36/summary.md) | AMICI<br><sub>ODE</sub> | 116 of 117<br><sub>Antimony models</sub> | **2.7×** [2.1×, 3.0×] | 116 of 116 (100%) | 1 other simulator failed |
