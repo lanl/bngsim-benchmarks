@@ -4157,6 +4157,14 @@ def _unchanged_on(pub: Path, ref: str, name: str) -> bool:
                      env=clean_env(), check=False).returncode == 0
 
 
+def _starts_with_mains(pub: Path, ref: str, name: str) -> bool:
+    """Whether the branch started with ``ref``'s copy of ``name``'s sweep directory, so
+    a section published over it replaces main's when merged (else the merge conflicts,
+    or keeps both builds' sections)."""
+    return SHELL.run(["git", "-C", str(pub), "diff", "--quiet", "HEAD", ref, "--",
+                      f"published/sweeps/{name}"], env=clean_env(), check=False).returncode == 0
+
+
 def _put_back(pub: Path, name: str) -> None:
     """``name``'s sweep directory as the branch had it before ``bench sweep publish``."""
     where = f"published/sweeps/{name}"
@@ -4172,13 +4180,16 @@ def _publish_sweeps(sweeps, sr, pub: Path, version: str, names: list[str], *,
     """``bench sweep publish`` of every complete sweep of ``names`` (``bench sweep plan``
     shows none of its jobs missing, stale or waiting) into the publication worktree's
     published/sweeps/, then ``index`` (``bench publish --index``) unless the branch starts
-    before the remote's main (whose publication the index would leave out), and one commit; its body (None when none is
-    published), and the sweeps not published, each with why.
+    before the remote's main (whose publication the index would leave out), and one
+    commit; its body (None when none is published), and the sweeps not published, each
+    with why.
 
     A sweep ``on_main`` (main has a section of ``version``) is published again and
     compared: written just as main has it, it is put back and named unchanged; a re-run
-    of the release that changed it publishes it over main's section. One whose results
-    here are not complete leaves main's section as it is."""
+    of the release that changed it publishes it over main's section, when the branch
+    started with main's copy of it (else it is put back and listed: rebase, publish
+    again). One whose results here are not complete is listed, as any other, with main
+    keeping its section."""
     m = sweeps.manifest
     whole = ("a dry run: nothing was submitted" if m.get("dry_run") else
              f"a pilot of {m['sample']} models a sweep (bench sweep publish --allow-partial "
@@ -4190,7 +4201,7 @@ def _publish_sweeps(sweeps, sr, pub: Path, version: str, names: list[str], *,
     plan = SHELL.run(sr.plan_argv(sweeps), cwd=sweeps.path, env=clean_env(), check=False,
                      log=sweeps.state / "logs" / "plan-publish.txt")
     states = sr.parse_plan(plan.out)
-    published, pending, unchanged, kept = [], [], [], []
+    published, pending, unchanged = [], [], []
     cost = read_cost(sweeps.path / sr.MANIFEST, sweep_groups, by="sweeps")
     for name in names:
         st = states.get(name)
@@ -4198,13 +4209,12 @@ def _publish_sweeps(sweeps, sr, pub: Path, version: str, names: list[str], *,
             tail = " ".join((plan.err or plan.out).strip().splitlines()[-2:])[:300]
             pending.append((name, "bench sweep plan lists no job of it"
                             + (f" (exit {plan.returncode}: {tail})" if plan.returncode else "")))
-        elif not st["complete"] and name in on_main:
-            kept.append(name)
-            continue
         elif not st["complete"]:
             pending.append((name, f"{st['open']} of {st['jobs']} jobs without a current result ("
                             + ", ".join(f"{k} {st['states'][k]}" for k in sr.OPEN_STATES
-                                        if st["states"].get(k)) + ")"))
+                                        if st["states"].get(k)) + ")"
+                            + (f"; {main} keeps its bngsim {version} section"
+                               if name in on_main else "")))
         else:
             tcfg = sweeps.config(TIMING_CONFIG)
             r = sweeps.sweep(["publish", "--out", str(pub / "published" / "sweeps"),
@@ -4215,6 +4225,12 @@ def _publish_sweeps(sweeps, sr, pub: Path, version: str, names: list[str], *,
                 if name in on_main and _unchanged_on(pub, main, name):
                     _put_back(pub, name)
                     unchanged.append(name)
+                    continue
+                if name in on_main and not _starts_with_mains(pub, main, name):
+                    _put_back(pub, name)
+                    pending.append((name, f"changed, but the branch starts before {main}'s copy "
+                                    f"of it: rebase the publication on {main}, publish it again"))
+                    say(f"NOT published sweep {name}: {pending[-1][1]}")
                     continue
                 what = _sweep_published(r.out)
                 if name in on_main:
@@ -4227,16 +4243,13 @@ def _publish_sweeps(sweeps, sr, pub: Path, version: str, names: list[str], *,
     if unchanged:
         say(f"already published at bngsim {version} on {main}, unchanged, so left out: "
             + ", ".join(unchanged))
-    if kept:
-        say(f"published at bngsim {version} on {main} and not complete here, so main's "
-            "section stays: " + ", ".join(kept))
     if not published:
         return None, pending
     stale_index = None
     if index is not None:
-        behind = SHELL.run(["git", "-C", str(pub), "rev-parse", "--verify", "--quiet",
-                            f"{main}^{{commit}}"], env=clean_env(),
-                           check=False).returncode == 0 and not _is_ancestor(pub, main, "HEAD")
+        has_main = SHELL.run(["git", "-C", str(pub), "rev-parse", "--verify", "--quiet",
+                              f"{main}^{{commit}}"], env=clean_env(), check=False)
+        behind = has_main.returncode == 0 and not _is_ancestor(pub, main, "HEAD")
         if not behind:
             index()
         else:
@@ -4253,9 +4266,6 @@ def _publish_sweeps(sweeps, sr, pub: Path, version: str, names: list[str], *,
     if unchanged:
         body += ["", f"Already published at bngsim {version} on {main}, and unchanged: "
                      + ", ".join(unchanged)]
-    if kept:
-        body += ["", f"Published at bngsim {version} on {main}, not complete here, so main's "
-                     "section stays: " + ", ".join(kept)]
     if stale_index:
         body += ["", stale_index]
     if pending:
@@ -4430,7 +4440,8 @@ def cmd_publish(args: argparse.Namespace) -> int:
     if not body:
         git(repo, "worktree", "remove", "--force", str(pub))
         git(repo, "branch", "-D", branch)
-        say("nothing is complete: nothing published (the publication branch is removed)")
+        say("nothing is complete and new: nothing published (the publication branch is "
+            "removed)")
         if pending:
             say(waiting)
         return 1

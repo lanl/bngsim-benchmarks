@@ -2661,6 +2661,9 @@ def test_publish_commits_the_complete_sweeps_after_the_suites(tmp_path, shell, c
     assert "- rm-nfsim: 3 of 3 jobs without a current result (missing 2, waiting 1)" in sweeps
     assert "- structure-biomodels: structure-biomodels: results from 2 builds" in sweeps
     assert "rm-nfsim" not in [c[-1] for c in shell.called(["fakebench", "sweep", "publish"])]
+    # The index is regenerated with the suites, and again with the sweeps.
+    assert sum("--index" in c for c in shell.called(["fakebench", "publish"])) == 2
+    assert "then bench publish --index." in sweeps
     out = capsys.readouterr().out
     assert "sweeps not published yet: structure-biomodels, rm-nfsim" in out
     assert "publish 0.19.0 --sweeps-only" in out
@@ -2790,55 +2793,76 @@ def test_a_rerun_publishes_again_only_the_sweeps_it_changed(tmp_path, shell, cap
     run, bench = launch_both(tmp_path, shell)
     bench.sweep_plan = PLAN
     rows: dict[str, str] = {}
-    fake_publishers(shell, rows=rows)
+    fake_publishers(shell, rows=rows, broken=())
     home, repo = tmp_path / "home", tmp_path / "repo"
-    argv = ["publish", "0.19.0", "--home", str(home), "--here", "--sweeps-only", "--no-fetch",
-            "--sweeps", "rr-sbml"]
-    assert rr.main(argv) == 0
     pub = home / "publish-sweeps-bngsim-0.19.0"
-    first = subprocess.run(["git", "-C", str(pub), "show", "--name-only", "--format=%B", "HEAD"],
-                           capture_output=True, text=True, check=True).stdout
+    argv = ["publish", "0.19.0", "--home", str(home), "--here", "--sweeps-only", "--no-fetch",
+            "--sweeps", "rr-sbml,structure-biomodels"]
+
+    def show(*a):
+        return subprocess.run(["git", "-C", str(pub), "show", *a], capture_output=True,
+                              text=True, check=True).stdout
+
+    def merge():  # main merges the publication; its worktree goes
+        subprocess.run(["git", "-C", str(repo), "update-ref", "refs/remotes/origin/main",
+                        "refs/heads/publish-sweeps-bngsim-0.19.0"], check=True)
+        subprocess.run(["git", "-C", str(repo), "worktree", "remove", "--force", str(pub)],
+                       check=True)
+        return subprocess.run(["git", "-C", str(repo), "rev-parse", "origin/main"],
+                              capture_output=True, text=True, check=True).stdout.strip()
+
+    assert rr.main(argv) == 0
     # No main to fall behind here: the index is regenerated, in the sweeps' own commit.
+    first = show("--name-only", "--format=%B", "HEAD")
     assert "then bench publish --index." in first and "published/README.md" in first
-    subprocess.run(["git", "-C", str(repo), "worktree", "remove", "--force", str(pub)], check=True)
-    subprocess.run(["git", "-C", str(repo), "update-ref", "refs/remotes/origin/main",
-                    "refs/heads/publish-sweeps-bngsim-0.19.0"], check=True)
+    main = merge()
     capsys.readouterr()
     # The same results again: written as main has them (but for the provenance), so
     # nothing is published.
     assert rr.main(argv) == 1
     out = capsys.readouterr().out
-    assert "already published at bngsim 0.19.0 on origin/main, unchanged, so left out: rr-sbml" in out
-    assert "nothing is complete" in out and not pub.exists()
-    # The re-run changed it: it is published over main's section, and says so.
+    assert ("already published at bngsim 0.19.0 on origin/main, unchanged, so left out: "
+            "rr-sbml, structure-biomodels") in out
+    assert "nothing is complete and new" in out and not pub.exists()
+    # The re-run changed rr-sbml: published over main's section, from a branch that
+    # holds main's copy; structure-biomodels, unchanged, is put back as main has it.
     rows["rr-sbml"] = "model\nm1\nm2\n"
-    assert rr.main(argv) == 0
+    assert rr.main([*argv, "--commit", main]) == 0
     log = log_of(pub, "HEAD")
-    assert "- rr-sbml: 2 models, 1 timed (replaces the bngsim 0.19.0 section origin/main has)" in log
-    assert (pub / "published" / "sweeps" / "rr-sbml" / "bngsim-0.19.0-abc" / "rows.csv"
-            ).read_text() == "model\nm1\nm2\n"
-    # The branch starts at the run's commit, before main: the index would leave main's
-    # publication out, so it is not regenerated, and the body says so.
-    assert "The index (bench publish --index) is not regenerated" in log
-    assert "published/README.md" not in subprocess.run(
-        ["git", "-C", str(pub), "show", "--name-only", "--format=", "HEAD"],
-        capture_output=True, text=True, check=True).stdout
+    assert ("- rr-sbml: 2 models, 1 timed (replaces the bngsim 0.19.0 section origin/main "
+            "has)") in log
+    assert ("Already published at bngsim 0.19.0 on origin/main, and unchanged: "
+            "structure-biomodels") in log
+    assert "then bench publish --index." in log
+    files = show("--name-only", "--format=", "HEAD")
+    assert "published/sweeps/rr-sbml/bngsim-0.19.0-abc/rows.csv" in files
+    assert "structure-biomodels" not in files
+    assert subprocess.run(["git", "-C", str(pub), "status", "--porcelain"], capture_output=True,
+                          text=True, check=True).stdout == ""
+    merge()
+    # Changed again, but the branch starts at the run's commit, before main's copy: a merge
+    # would conflict, so it is put back and listed for a person.
+    rows["rr-sbml"] = "model\nm3\n"
+    capsys.readouterr()
+    assert rr.main(argv) == 1
+    out = capsys.readouterr().out
+    assert ("NOT published sweep rr-sbml: changed, but the branch starts before origin/main's "
+            "copy of it: rebase the publication on origin/main, publish it again") in out
 
 
-def test_a_sweep_main_has_that_is_not_complete_here_keeps_mains_section(tmp_path, shell, capsys):
+def test_a_sweep_main_has_that_is_not_complete_here_is_listed(tmp_path, shell):
     run, bench = launch_both(tmp_path, shell)
     bench.sweep_plan = PLAN
     fake_publishers(shell)
-    home = tmp_path / "home"
-    sweeps = rr._sweeps_run().SweepRun(run).load()
+    sr = rr._sweeps_run()
     pub = tmp_path / "pub"
     subprocess.run(["git", "-C", str(tmp_path / "repo"), "worktree", "add", "-q", "-b", "p",
                     str(pub)], check=True)
-    body, pending = rr._publish_sweeps(sweeps, rr._sweeps_run(), pub, "0.19.0",
+    body, pending = rr._publish_sweeps(sr.SweepRun(run).load(), sr, pub, "0.19.0",
                                        ["rr-sbml", "rm-nfsim"], on_main={"rm-nfsim"})
-    assert [n for n, _ in pending] == []  # rm-nfsim is not complete, but main has it
-    assert "not complete here, so main's section stays: rm-nfsim" in "\n".join(body)
-    assert "not complete here, so main's section stays: rm-nfsim" in capsys.readouterr().out
+    assert [n for n, _ in pending] == ["rm-nfsim"]
+    assert pending[0][1].endswith("; origin/main keeps its bngsim 0.19.0 section")
+    assert rr.LEFT_OUT_HEAD in body
 
 
 def test_plans_read_the_runs_of_the_default_home_too(tmp_path, monkeypatch):
