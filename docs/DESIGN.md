@@ -1153,8 +1153,8 @@ exclusion silently depends on the model's dynamic range.
 **The floor ties the check to the protocol.** A species whose peak sits below the
 protocol's atol is judged only by the floor, and one inside `SPECIES_FLOOR_SIGNAL` floors is
 not judged at all when another species clears it — its whole range is at the magnitude
-the floor calls noise. The floor stays absolute: which species are excluded does not depend
-on how large the others are. A model whose every species sits at the floor is one whose
+the floor calls noise. The floor stays absolute: beyond whether any species clears it, which
+species are excluded does not depend on how large the others are. A model whose every species sits at the floor is one whose
 protocol does not resolve it, and there every species is judged, so the comparison cannot
 pass for want of anything to judge.
 

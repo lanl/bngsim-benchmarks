@@ -2808,9 +2808,10 @@ def species_check(a: np.ndarray, b: np.ndarray, atol: float, *,
     # does not resolve it, not one where the engines agree, so "nothing cleared the floor"
     # must never be the reason a disagreement passes. (Judging only its largest species
     # would let a full-amplitude error on a smaller one through.) Otherwise the floor is
-    # absolute: which species are skipped does not depend on how large the others are,
-    # which a relative floor does not give (one of 1e-3 of the model's largest species
-    # silently stops skipping anything once that species is under about 3000 floors).
+    # absolute: beyond whether any species clears it, which are skipped does not depend on
+    # how large the others are, which a relative floor does not give (one of 1e-3 of the
+    # model's largest species silently stops skipping anything once that species is under
+    # about 3000 floors).
     judged = (signal if signal.any() else np.ones_like(signal)) | ~np.isfinite(err)
     # Two engines that both returned no number at all have not agreed: nan against nan is a
     # zero difference and contributes no peak, so without this the comparison would pass on
