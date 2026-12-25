@@ -118,11 +118,17 @@ of it) and then looks once, as `check` does (step 1):
 | a reference engine behind its newest release | mails you once for each engine release, beside whatever it does about bngsim |
 | nothing waiting | nothing |
 
-Each look first fast-forwards the checkout it runs from (`--repo`, which the autopilots
-run from too) to `origin/main`, so a driver fix merged there takes effect with no one
-pulling: only when that checkout is on `main` with no local changes to tracked files and
-no release's autopilot is ticking (a release in flight keeps the driver it started with).
-A checkout it cannot move (another branch, local changes) is mailed once.
+Run the watch from a checkout of its own, which the autopilots it starts then run from
+too: `git worktree add --detach <home>/driver origin/main`, then
+`python3 <home>/driver/tools/release_run.py watch --repo <home>/driver --configs <your
+checkout>` (the slurm configs are local files). Each look first fast-forwards that
+checkout to `origin/main`, so a driver fix merged there takes effect with no one pulling:
+only when it is `main` or a detached HEAD that `origin/main` is ahead of, with no local
+changes to tracked files, and no release's autopilot is ticking (a release in flight
+keeps the driver it started with). Never run anything else from it: a checkout that test
+jobs or worktree environments run from must not move under them, and a `pixi.lock` that
+changes reinstalls its environment. A checkout it cannot move (another branch, local
+changes) is mailed once; `watch-tick --dry-run` only says what it would move.
 
 A release whose autopilot chain died (no tick queued, no `DONE`, no `STOP`) is started
 again at the next look. The watch sees only runs under its own `<home>`: a run made by

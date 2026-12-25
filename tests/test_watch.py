@@ -29,7 +29,7 @@ rr = sys.modules["release_run"]
 def _no_sync(monkeypatch, request):
     """The look's checkout sync is tested on a real repository below; elsewhere, off."""
     if "sync" not in request.node.name:
-        monkeypatch.setattr(w, "sync_checkout", lambda args: None)
+        monkeypatch.setattr(w, "sync_checkout", lambda args, dry_run=False: None)
 
 
 def look(code, version=None, autopilot=w.NONE, behind=(), lines=("a line",)):
@@ -415,12 +415,23 @@ def test_the_look_syncs_its_checkout_to_main_only_when_hands_off(tmp_path, monke
     rr.git(repo, "checkout", "-q", "-b", "work")
     assert "on work, not main" in w.sync_checkout(args)
     rr.git(repo, "checkout", "-q", "main")
+    # A dry run says what it would do and moves nothing.
+    assert w.sync_checkout(args, dry_run=True) is None and (repo / "f").read_text() == "1\n"
     assert w.sync_checkout(args) is None and (repo / "f").read_text() == "2\n"
     assert w.sync_checkout(args) is None  # current: nothing to do
 
 
+def test_a_detached_driver_checkout_is_synced_too(tmp_path, monkeypatch):
+    repo = _repo_with_remote(tmp_path, monkeypatch)
+    rr.git(repo, "checkout", "-q", "--detach", "HEAD")
+    args = _args(tmp_path)
+    args.repo = str(repo)
+    monkeypatch.setattr(w, "autopilots_ticking", lambda: [])
+    assert w.sync_checkout(args) is None and (repo / "f").read_text() == "2\n"
+
+
 def test_a_checkout_that_cannot_sync_is_mailed_once(tmp_path, monkeypatch):
-    monkeypatch.setattr(w, "sync_checkout", lambda args: "/r is on work, not main")
+    monkeypatch.setattr(w, "sync_checkout", lambda args, dry_run=False: "/r is on work, not main")
     monkeypatch.setattr(w, "look", lambda a: look(rr.NOTHING_TO_DO))
     mailed = []
     monkeypatch.setattr(w, "mail_once", lambda args, key, s, b: mailed.append(key))

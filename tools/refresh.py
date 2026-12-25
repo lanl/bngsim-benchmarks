@@ -230,7 +230,10 @@ def refresh(args: argparse.Namespace, version: str) -> int:
         rr.run_path(args, version) / "results"
     if not results.is_dir():
         raise rr.DriverError(f"no results at {results}: name the run's with --results")
-    common = ["--results", str(results)]
+    # The run's own downloads (its BioNetGen, its models): the fingerprint the records
+    # were keyed with reads them, and the driver checkout need not have fetched any.
+    cache = rr.run_path(args, version) / ".cache"
+    common = ["--results", str(results), *(["--cache", str(cache)] if cache.is_dir() else [])]
     # --verbose lists the records already current too: re-scored by hand, or by a
     # collect, they still need publishing.
     dry = _bench(repo, "rescore", *common, *suites, "--dry-run", "--verbose").out

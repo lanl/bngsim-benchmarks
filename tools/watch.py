@@ -314,12 +314,15 @@ def run_refresh(args: argparse.Namespace, version: str) -> None:
                   f"{p.returncode}: {why}\n")
 
 
-def sync_checkout(args: argparse.Namespace) -> str | None:
-    """Fast-forward the checkout the watch and the autopilots run from to origin/main, so
-    a driver fix merged there (and a refresh, which needs main's code) takes effect with
-    no one pulling: only when it is on main with no local changes to tracked files, and
-    no release's autopilot is ticking (a release in flight keeps the driver it started
-    with). None when it is current or was moved on; else why not, for a person."""
+def sync_checkout(args: argparse.Namespace, *, dry_run: bool = False) -> str | None:
+    """Fast-forward the checkout the watch and the autopilots run from (``--repo``: a
+    checkout of their own, ``<home>/driver``, never a person's or a coordinator's, which
+    test jobs and worktree environments also run from) to origin/main, so a driver fix
+    merged there (and a refresh, which needs main's code) takes effect with no one
+    pulling: only when it is main or a detached HEAD main is ahead of, with no local
+    changes to tracked files, and no release's autopilot is ticking (a release in flight
+    keeps the driver it started with). With ``dry_run``, only say what it would do. None
+    when it is current or was moved on; else why not, for a person."""
     repo = Path(args.repo).resolve()
     ticking = autopilots_ticking()
     if ticking is None or ticking:
@@ -331,10 +334,13 @@ def sync_checkout(args: argparse.Namespace) -> str | None:
     if rr.git(repo, "rev-parse", "HEAD") == main:
         return None
     branch = rr.git(repo, "rev-parse", "--abbrev-ref", "HEAD", check=False)
-    if branch != "main":
-        return f"{repo} is on {branch or 'a detached HEAD'}, not main"
+    if branch not in ("main", "HEAD"):  # HEAD: detached, as a driver worktree is
+        return f"{repo} is on {branch or 'no branch'}, not main"
     if rr.git(repo, "status", "--porcelain", "--untracked-files=no", check=False):
         return f"{repo} has local changes"
+    if dry_run:
+        rr.say(f"would fast-forward {repo} to {args.remote}/main ({main[:12]})")
+        return None
     done = rr.SHELL.run(["git", "-C", str(repo), "merge", "--ff-only", "--quiet",
                          f"{args.remote}/main"], env=rr.clean_env(), check=False)
     if done.returncode != 0:
@@ -344,7 +350,7 @@ def sync_checkout(args: argparse.Namespace) -> str | None:
 
 
 def watch_tick(args: argparse.Namespace) -> int:
-    stuck = sync_checkout(args)
+    stuck = sync_checkout(args, dry_run=getattr(args, "dry_run", False))
     if stuck:
         rr.say(f"not synced: {stuck}")
         if not getattr(args, "dry_run", False):
