@@ -36,6 +36,66 @@ def _group(lines):
                    ["amici"], lines, [P.REPEAT])
 
 
+# The committed pages hold whatever the shown release measured, so the tests that read
+# them check rules that hold for any release, not its numbers (a results pull request
+# must not need a test edit); the wording of a cell is pinned on made-up data above.
+_UNIT = {"µs": 1e-6, "ms": 1e-3, "s": 1.0, "min": 60.0, "h": 3600.0}
+
+
+def _seconds(cell: str) -> float | None:
+    """A time cell's seconds, bold or not; None for anything else (a word, a time
+    marked wrong or not judged)."""
+    m = re.fullmatch(r"(\*\*)?([0-9.]+) (µs|ms|s|min|h)(\*\*)?", cell.strip())
+    if not m or m.group(1) != m.group(4):
+        return None
+    return float(m.group(2)) * _UNIT[m.group(3)]
+
+
+def assert_fastest_in_bold(row: str) -> None:
+    """In a row of times, the fastest correct time is the bold one (ties may both be),
+    and there is one whenever two or more correct times stand side by side."""
+    cells = [c.strip() for c in row.strip().strip("|").split(" | ")][1:]
+    times = [(c.startswith("**"), _seconds(c)) for c in cells if _seconds(c) is not None]
+    bold = [t for b, t in times if b]
+    if len(times) > 1:
+        assert bold, row
+    for t in bold:
+        assert t <= min(x for _, x in times), row
+
+
+SPEED_CELL = re.compile(r"\*\*[0-9.]+×\*\*(?: \[[0-9.]+×, [0-9.]+×\])?<br><sub>faster on "
+                        r"(\d+) of (\d+)(?:; ([^<]+))?</sub>")
+# How a cell says why a model has no time: a count and one of these words (present's
+# missing_text order, and the verdict's results). A new word is a renderer change, and
+# this list changes with it; new data never needs it to.
+MISSING_WORDS = frozenset(["too slow", "crash", "did not converge", "wrong answer",
+                           "unsupported", "declined", "not judged", "withheld", "pending",
+                           "not measured", "ensembles of different sizes", "not timed",
+                           *summary.SIM_RESULTS, *summary.KIND_RESULT.values()])
+
+
+# What a cell may say besides the counts (bench.present.notes).
+CELL_NOTES = ("times not checked for correctness", "time estimated from plain runs")
+
+
+def reasons(text: str) -> list[str]:
+    """Every ``<count> <why>`` after ``faster on N of M`` in the speed cells of ``text``,
+    checking the counts' shape on the way: N <= M, and each piece a count and why or a
+    note (``CELL_NOTES``)."""
+    out = []
+    for m in SPEED_CELL.finditer(text):
+        n, of, why = int(m.group(1)), int(m.group(2)), m.group(3)
+        assert n <= of, m.group(0)
+        for part in (why.split("; ") if why else []):
+            if part in CELL_NOTES:
+                continue
+            # The reference's counts, or BNGsim's after its name: "BNGsim 1 too slow".
+            counts = re.fullmatch(r"(?:[^\d,;]+ )?(\d+ [^,]+(?:, \d+ [^,]+)*)", part)
+            assert counts, m.group(0)
+            out += counts.group(1).split(", ")
+    return out
+
+
 def test_the_median_of_ratios_is_taken_on_a_log_scale():
     assert P.log_median([1.0, 4.0, 2.0]) == 2.0
     # An even count: the geometric mean of the middle two, not their mean.
@@ -152,9 +212,10 @@ def test_the_front_page_is_short_and_every_speed_cell_is_paired(pages):
     assert cells
     for cell in cells:
         assert "faster on " in cell and " s<br>" not in cell, cell
-    # ode-net: AMICI finished 7 of 10 models in time. The 3 it did not are said beside
-    # the median of the 7, so its number cannot read as covering every model.
-    assert "**3.0×** [1.1×, 5.0×]<br><sub>faster on 7 of 7; 3 too slow</sub>" in text
+    # A median covering only some models says the rest beside it, with why (the
+    # wording is pinned on made-up data in test_a_missing_time_is_counted_not_paired).
+    assert SPEED_CELL.search(text)
+    reasons(text)
     assert "Above 1× means BNGsim was faster" in text
     # The figure, the HTML report and the detail pages are linked from the front page.
     for target in (f"{P.FIGURE_DIR}/{P.FOREST}", P.HTML_PAGE, P.TIMING_PAGE,
@@ -174,7 +235,8 @@ def test_the_timing_page_has_one_number_per_cell(pages):
             # A time, a time marked wrong, or a word saying why there is none: no
             # ratio, no second time.
             assert "×" not in cell and "<br>" not in cell, row
-    assert "| [Lang 2024](" in text and "| **3.17 ms** | 30.2 ms | 4.71 ms |" in text
+        assert_fastest_in_bold(row)
+    assert any(_seconds(c) for r in rows for c in r.split(" | "))
 
 
 def test_the_html_report_is_self_contained(pages):
@@ -225,14 +287,23 @@ def test_a_reference_that_failed_its_correctness_job_is_named_by_how_it_failed(p
     _, files = pages
     text = files[summary.README]
     # timing.csv says "crash" for every reference its correctness job failed; the
-    # verdict says what it was (ss-net: libRoadRunner's unstable or wrong steady states).
-    assert "faster on 0 of 5; 1 did not converge, 4 wrong answer" in text
+    # verdict says what it was (did not converge, wrong answer), so each reason in a
+    # speed cell is a count and a word from the verdict's vocabulary.
+    for piece in reasons(text):
+        assert piece.split(" ", 1)[1] in MISSING_WORDS, piece
 
 
 def test_a_sweep_says_which_models_it_left_out_and_why_bngsims_first(pages):
     _, files = pages
-    row = next(r for r in files[summary.README].splitlines() if r.startswith("| [rm-nfsim]"))
-    assert row.endswith("| 18 BNGsim too slow, 1 BNGsim declined, 2 not timed |")
+    rows = [r for r in files[summary.README].splitlines() if r.startswith("| [rm-")]
+    assert rows
+    for row in rows:
+        left = row.rstrip(" |").rsplit(" | ", 1)[-1].strip()
+        pieces = left.split(", ") if left else []
+        # Each is a count and why; BNGsim's own reasons come first.
+        assert all(re.fullmatch(r"\d+ .+", p) for p in pieces), row
+        own = [" BNGsim " in f" {p} " for p in pieces]
+        assert own == sorted(own, reverse=True), row
 
 
 def test_a_time_no_correctness_test_checked_says_so(pages):
@@ -240,7 +311,7 @@ def test_a_time_no_correctness_test_checked_says_so(pages):
     text = files[summary.README]
     once = text[text.index("### One run from scratch"):]
     # A whole fit runs once, from a fresh start, and has no answer of its own to check.
-    assert "one whole fit)</sub> | **4.5×**" in once
+    assert re.search(r"one whole fit\)</sub> \| \*\*[0-9.]+×\*\*", once)
     assert "1 too slow; times not checked for correctness</sub>" in once
     # Central finite differences are 2N plain runs, computed rather than measured.
     assert "time estimated from plain runs" in text
@@ -310,3 +381,23 @@ def test_every_simulator_has_one_name_and_its_key_says_how_it_is_timed(pages):
             want = roles.get(r.get("engine") or "")
             if want and r.get("role"):
                 assert r["role"].startswith(want), (path, r["engine"], r["role"])
+
+
+def test_the_rules_the_committed_pages_are_held_to_catch_what_they_should():
+    assert_fastest_in_bold("| [m](u) | **3.17 ms** | 30.2 ms | 1.93 min | too slow |")
+    assert_fastest_in_bold("| [m](u) | 997 ms | **652 ms** | 29.0 s |")
+    assert_fastest_in_bold("| [m](u) | 1.00 s | too slow |")  # one time: no bold needed
+    assert _seconds("3.17 ms") == pytest.approx(0.00317) and _seconds("**1.93 min**") > 115
+    assert _seconds("3.17 ms ✗") is None and _seconds("**3.17 ms") is None
+    for bad in ("| [m](u) | **30.2 ms** | 3.17 ms |",      # bold is not the fastest
+                "| [m](u) | 30.2 ms | 3.17 ms |"):         # two times and no bold
+        with pytest.raises(AssertionError):
+            assert_fastest_in_bold(bad)
+    cell = "**3.0×** [1.1×, 5.0×]<br><sub>faster on 7 of 7; 3 too slow; {}</sub>"
+    assert reasons(cell.format("time estimated from plain runs")) == ["3 too slow"]
+    assert reasons("**2.0×**<br><sub>faster on 1 of 1; BNGsim 1 too slow, 2 crash</sub>") \
+        == ["1 too slow", "2 crash"]
+    with pytest.raises(AssertionError):
+        reasons("**2.0×**<br><sub>faster on 3 of 1</sub>")
+    with pytest.raises(AssertionError):
+        reasons("**2.0×**<br><sub>faster on 1 of 1; too slow</sub>")
