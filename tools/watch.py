@@ -194,10 +194,12 @@ def look(args: argparse.Namespace, *, releases=None, fetch=None) -> Look:
         out.autopilot = autopilot_state(args, version)
         if out.autopilot != QUEUED:
             ticking = autopilots_ticking()
-            others = [v for v in (ticking if ticking is not None else ["(squeue unread)"])
-                      if v != version]
-            out.other_autopilot = others[0] if others else None
-            out.by_hand = made_by_hand(args, version)
+            if ticking is None:
+                out.autopilot = QUEUED  # not known: start nothing, look again later
+            else:
+                others = [v for v in ticking if v != version]
+                out.other_autopilot = others[0] if others else None
+                out.by_hand = made_by_hand(args, version)
     return out
 
 

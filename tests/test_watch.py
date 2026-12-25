@@ -130,9 +130,11 @@ def test_the_look_sees_another_releases_autopilot(tmp_path, main_at, monkeypatch
     monkeypatch.setattr(w, "autopilots_ticking", lambda: ["0.22.0"])
     got = w.look(_args(tmp_path), releases=["0.22.0", "0.23.0"])
     assert (got.version, got.other_autopilot) == ("0.23.0", "0.22.0")
+    assert w.decide(got).kind == w.NOTE
+    # A queue that cannot be read starts nothing and mails nothing: the next look sees.
     monkeypatch.setattr(w, "autopilots_ticking", lambda: None)
     got = w.look(_args(tmp_path), releases=["0.22.0", "0.23.0"])
-    assert got.other_autopilot and w.decide(got).kind == w.NOTE
+    assert got.other_autopilot is None and w.decide(got).kind == w.QUIET
 
 
 def test_the_look_finds_the_release_check_would_bump(tmp_path, main_at, monkeypatch):
