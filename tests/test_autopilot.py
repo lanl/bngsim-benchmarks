@@ -281,7 +281,7 @@ def test_a_reference_engine_behind_holds_the_release_before_its_launch():
 
 
 def test_an_engine_lookup_that_fails_holds_nothing(monkeypatch, tmp_path):
-    rr = sys.modules["release_run"]
+    rr = ap.rr  # the module the autopilot calls (another test may have loaded its own)
     monkeypatch.setattr(rr, "git_show", lambda *a: "")
 
     def boom(pins, fetch=None):
