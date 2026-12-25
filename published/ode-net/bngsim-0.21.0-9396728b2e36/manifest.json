@@ -641,5 +641,50 @@
   "timing": "timing.csv",
   "solver_stats": "solver_stats.csv",
   "columns": "docs/published_format.md"
+ },
+ "release_run_cost": {
+  "read": "2026-12-25T09:14:44Z",
+  "how": "sacct, for every Slurm job the manifest records: node-hours and CPU-hours allocated (NNodes and AllocCPUS times ElapsedRaw) and CPU-hours used (TotalCPU of the job's steps), of allocations that have ended. A suite's or sweep's share of an array task is its jobs' share of the wall time the task's log gives its jobs; the chain and collect jobs are the driver's.",
+  "this_suite": {
+   "node_hours": 0.0,
+   "cpu_hours_allocated": 0.0,
+   "cpu_hours_used": 0.0
+  },
+  "all_suites": {
+   "total": {
+    "node_hours": 3.23,
+    "cpu_hours_allocated": 232.54,
+    "cpu_hours_used": 4.9,
+    "allocations": 7
+   },
+   "phases": {
+    "chain": {
+     "node_hours": 0.1,
+     "cpu_hours_allocated": 6.88,
+     "cpu_hours_used": 0.06,
+     "allocations": 1
+    },
+    "collect": {
+     "node_hours": 0.01,
+     "cpu_hours_allocated": 0.44,
+     "cpu_hours_used": 0.02,
+     "allocations": 1
+    },
+    "correctness": {
+     "node_hours": 1.84,
+     "cpu_hours_allocated": 132.68,
+     "cpu_hours_used": 3.43,
+     "allocations": 2
+    },
+    "timing": {
+     "node_hours": 1.29,
+     "cpu_hours_allocated": 92.54,
+     "cpu_hours_used": 1.4,
+     "allocations": 3
+    }
+   }
+  },
+  "allocations_not_ended": 0,
+  "jobs_not_in_sacct": 0
  }
 }
