@@ -25,6 +25,13 @@ import watch as w  # noqa: E402
 rr = sys.modules["release_run"]
 
 
+@pytest.fixture(autouse=True)
+def _no_sync(monkeypatch, request):
+    """The look's checkout sync is tested on a real repository below; elsewhere, off."""
+    if "sync" not in request.node.name:
+        monkeypatch.setattr(w, "sync_checkout", lambda args: None)
+
+
 def look(code, version=None, autopilot=w.NONE, behind=(), lines=("a line",)):
     return w.Look(code, version, list(lines), list(behind), autopilot)
 
@@ -374,3 +381,44 @@ def test_a_refresh_that_cannot_go_on_is_mailed_once_for_what_it_says(tmp_path, m
                         argparse.Namespace(returncode=w.refresh.WAITING, stdout="", stderr=""))
     w.watch_tick(_args(tmp_path))
     assert mailed == []
+
+
+def _repo_with_remote(tmp_path):
+    origin, repo = tmp_path / "origin.git", tmp_path / "repo"
+    rr.git(tmp_path, "init", "-q", "--bare", "-b", "main", str(origin))
+    rr.git(tmp_path, "clone", "-q", str(origin), str(repo))
+    (repo / "f").write_text("1\n")
+    for argv in (["add", "f"], ["commit", "-q", "-m", "one"], ["push", "-q", "origin", "main"]):
+        rr.git(repo, *argv)
+    other = tmp_path / "other"
+    rr.git(tmp_path, "clone", "-q", str(origin), str(other))
+    (other / "f").write_text("2\n")
+    for argv in (["commit", "-q", "-am", "two"], ["push", "-q", "origin", "main"]):
+        rr.git(other, *argv)
+    return repo
+
+
+def test_the_look_syncs_its_checkout_to_main_only_when_hands_off(tmp_path, monkeypatch):
+    repo = _repo_with_remote(tmp_path)
+    args = _args(tmp_path)
+    args.repo = str(repo)
+    monkeypatch.setattr(w, "autopilots_ticking", lambda: ["0.22.0"])
+    assert w.sync_checkout(args) is None and (repo / "f").read_text() == "1\n"  # mid-release
+    monkeypatch.setattr(w, "autopilots_ticking", lambda: [])
+    (repo / "f").write_text("local\n")
+    assert "local changes" in w.sync_checkout(args)
+    rr.git(repo, "checkout", "-q", "--", "f")
+    rr.git(repo, "checkout", "-q", "-b", "work")
+    assert "on work, not main" in w.sync_checkout(args)
+    rr.git(repo, "checkout", "-q", "main")
+    assert w.sync_checkout(args) is None and (repo / "f").read_text() == "2\n"
+    assert w.sync_checkout(args) is None  # current: nothing to do
+
+
+def test_a_checkout_that_cannot_sync_is_mailed_once(tmp_path, monkeypatch):
+    monkeypatch.setattr(w, "sync_checkout", lambda args: "/r is on work, not main")
+    monkeypatch.setattr(w, "look", lambda a: look(rr.NOTHING_TO_DO))
+    mailed = []
+    monkeypatch.setattr(w, "mail_once", lambda args, key, s, b: mailed.append(key))
+    w.watch_tick(_args(tmp_path))
+    assert mailed == ["checkout /r is on work, not main"]

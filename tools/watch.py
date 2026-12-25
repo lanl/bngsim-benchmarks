@@ -314,7 +314,43 @@ def run_refresh(args: argparse.Namespace, version: str) -> None:
                   f"{p.returncode}: {why}\n")
 
 
+def sync_checkout(args: argparse.Namespace) -> str | None:
+    """Fast-forward the checkout the watch and the autopilots run from to origin/main, so
+    a driver fix merged there (and a refresh, which needs main's code) takes effect with
+    no one pulling: only when it is on main with no local changes to tracked files, and
+    no release's autopilot is ticking (a release in flight keeps the driver it started
+    with). None when it is current or was moved on; else why not, for a person."""
+    repo = Path(args.repo).resolve()
+    ticking = autopilots_ticking()
+    if ticking is None or ticking:
+        return None  # hands off mid-release; the next look tries again
+    if getattr(args, "no_fetch", False):
+        return None
+    rr.git(repo, "fetch", "--quiet", args.remote)
+    main = rr.git(repo, "rev-parse", f"{args.remote}/main")
+    if rr.git(repo, "rev-parse", "HEAD") == main:
+        return None
+    branch = rr.git(repo, "rev-parse", "--abbrev-ref", "HEAD", check=False)
+    if branch != "main":
+        return f"{repo} is on {branch or 'a detached HEAD'}, not main"
+    if rr.git(repo, "status", "--porcelain", "--untracked-files=no", check=False):
+        return f"{repo} has local changes"
+    done = rr.SHELL.run(["git", "-C", str(repo), "merge", "--ff-only", "--quiet",
+                         f"{args.remote}/main"], env=rr.clean_env(), check=False)
+    if done.returncode != 0:
+        return f"{repo} cannot fast-forward to {args.remote}/main ({main[:12]})"
+    log(args, kind="synced", to=main)
+    return None
+
+
 def watch_tick(args: argparse.Namespace) -> int:
+    stuck = sync_checkout(args)
+    if stuck:
+        rr.say(f"not synced: {stuck}")
+        if not getattr(args, "dry_run", False):
+            mail_once(args, f"checkout {stuck}", "its checkout is not main's",
+                      f"{stuck}: driver fixes merged on main (and refresh) do not reach the "
+                      "watch and the autopilots until it is on main, clean.\n")
     seen = look(args)
     action, engines = decide(seen), engines_note(seen)
     rr.say(action.line())

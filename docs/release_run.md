@@ -118,6 +118,12 @@ of it) and then looks once, as `check` does (step 1):
 | a reference engine behind its newest release | mails you once for each engine release, beside whatever it does about bngsim |
 | nothing waiting | nothing |
 
+Each look first fast-forwards the checkout it runs from (`--repo`, which the autopilots
+run from too) to `origin/main`, so a driver fix merged there takes effect with no one
+pulling: only when that checkout is on `main` with no local changes to tracked files and
+no release's autopilot is ticking (a release in flight keeps the driver it started with).
+A checkout it cannot move (another branch, local changes) is mailed once.
+
 A release whose autopilot chain died (no tick queued, no `DONE`, no `STOP`) is started
 again at the next look. The watch sees only runs under its own `<home>`: a run made by
 hand elsewhere (another `--home`, a `--run` outside it) looks like none, so stop the
@@ -146,7 +152,7 @@ trajectories only need scoring again. `refresh` does it, one step per call:
    closed by hand, is an error for a person.
 2. A refresh committed but not pushed: it pushes it and opens the pull request.
 3. Otherwise, on a compute node, `bench staleness --offline --json` in the driver
-   checkout (which must be `origin/main`, clean) says which suites are out of date and
+   checkout (which must be `origin/main`, clean: the watch keeps it there) says which suites are out of date and
    why. If every reason is `verdict changed` or `vendored verdict code is now ...`, and
    every snapshot is of VERSION, it runs `bench rescore` on those suites in the run's
    results (`<home>/run-bngsim-VERSION/results`, or `--results`), publishes them into a

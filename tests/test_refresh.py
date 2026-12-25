@@ -147,3 +147,36 @@ def test_the_driver_offers_refresh(capsys):
     with pytest.raises(SystemExit):
         rr.main(["--help"])
     assert "refresh" in capsys.readouterr().out
+
+
+def test_an_earlier_refresh_merged_does_not_swallow_the_next_one(tmp_path, monkeypatch):
+    shell = FakeShell()
+    monkeypatch.setattr(rr, "SHELL", shell)
+    wt = tmp_path / "home" / rf.branch_name(V)
+    wt.mkdir(parents=True)
+    (wt / ".refresh-pr.md").write_text("body")
+    # GitHub keeps listing the last refresh, merged, under the same branch name.
+    monkeypatch.setattr(rr, "find_pr", lambda b, local=None: {
+        "state": "MERGED", "number": 3, "url": "u", "headRefOid": "old"})
+    pushed = []
+
+    def git(repo, *argv, check=True):
+        if argv[:2] == ("rev-parse", "HEAD"):
+            return "new"
+        if argv[0] == "rev-list":
+            return "1"
+        if argv[0] in ("push", "branch", "worktree"):
+            pushed.append(argv)
+        return ""
+    monkeypatch.setattr(rr, "git", git)
+    assert rf.refresh(_args(tmp_path), V) == 0
+    assert any(a[0] == "push" for a in pushed)
+    assert not any(a[:2] == ("branch", "-D") for a in pushed)
+    assert any(c[:3] == ["gh", "pr", "create"] for c in shell.calls)
+
+
+def test_removing_a_refresh_prunes_a_worktree_deleted_by_hand(tmp_path, monkeypatch):
+    calls = []
+    monkeypatch.setattr(rr, "git", lambda repo, *argv, check=True: calls.append(argv) or "")
+    rf._remove(_args(tmp_path), tmp_path / "gone", "refresh-bngsim-0.21.0")
+    assert calls == [("worktree", "prune"), ("branch", "-D", "refresh-bngsim-0.21.0")]

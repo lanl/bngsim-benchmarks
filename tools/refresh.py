@@ -140,7 +140,12 @@ def _refresh_pr(args: argparse.Namespace, version: str, wt: Path) -> int | None:
     """Steps 1 and 2: the refresh's pull request, if it has one; None when there is
     none and nothing is waiting to be pushed."""
     branch = branch_name(version)
-    pr = rr.find_pr(branch, ap._head(wt))
+    local = ap._head(wt)
+    pr = rr.find_pr(branch, local)
+    if pr is not None and pr.get("state") == "MERGED" and pr.get("headRefOid") != local:
+        # An earlier refresh of this release, merged: not this one's. (find_pr keeps
+        # every merged pull request under the branch name.)
+        pr = None
     if pr is not None and pr.get("state") == "OPEN":
         ci, _, head = rr.wait_for_checks(pr["number"], timeout=CI_MINUTES * 60.0,
                                          poll=ap.CI_LOOK_POLL)
@@ -179,9 +184,12 @@ def _refresh_pr(args: argparse.Namespace, version: str, wt: Path) -> int | None:
 
 
 def _remove(args: argparse.Namespace, wt: Path, branch: str) -> None:
+    """The worktree and its local branch, gone; also when a person deleted the directory
+    by hand (git still holds the worktree until it is pruned, and keeps the branch)."""
     repo = Path(args.repo).resolve()
     if wt.exists():
         rr.git(repo, "worktree", "remove", "--force", str(wt), check=False)
+    rr.git(repo, "worktree", "prune", check=False)
     rr.git(repo, "branch", "-D", branch, check=False)
 
 
@@ -233,6 +241,7 @@ def refresh(args: argparse.Namespace, version: str) -> int:
         raise rr.DriverError(f"bench rescore --dry-run of {', '.join(suites)}: "
                              f"{bad or 'no records'} ({results})")
     _bench(repo, "rescore", *common, *suites)
+    _remove(args, wt, branch_name(version))  # a branch left by hand would stop -b
     rr.git(repo, "worktree", "add", "--quiet", "-b", branch_name(version), str(wt),
            f"{args.remote}/main")
     for suite in suites:
