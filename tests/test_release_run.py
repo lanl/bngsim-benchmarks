@@ -1062,6 +1062,67 @@ def test_the_report_tallies_bngsim_and_lists_what_needs_a_human(report_run):
     assert "| ode-net | " in md and "release_run.py publish 0.19.0" in md
 
 
+def test_the_report_judges_findings_by_the_publications_attributions(report_run, shell):
+    """#302: the run worktree stays at the run's commit, so an attribution merged on main
+    after the launch reaches the report the way it reaches the publication: through the
+    commit the publication renders with. Where that commit's attributions cannot be read,
+    publish would fail on them too, or apply none: the report says so, and that stops the
+    release."""
+    run, ode = report_run
+    corr = [j for j in ode if j.kind == jobs.CORRECTNESS]
+    attributed = {d.problem for d in attribution.load(REPO / "published").diffs}
+    diff = next(j for j in corr if j.problem not in attributed)
+    put(run.results, diff, {"outcome": "DIFF",
+                            "environment": {"roadrunner": {"version": "9.9.9"}},
+                            "verdicts": {"roadrunner": {"passed": False, "max_err_over_peak": 0.25},
+                                         "run_network": {"passed": True}}})
+    later = yaml.safe_load((REPO / "published" / attribution.FILE).read_text())
+    later["diffs"].append({"suite": "ode-net", "problem": diff.problem, "setting": diff.setting,
+                           "engine": "roadrunner", "version": "9.9.9", "wrong": "reference",
+                           "reason": "established after the launch",
+                           "evidence": "https://example.org/evidence"})
+    pin, broken, absent = "a" * 40, "b" * 40, "c" * 40
+    tree = {(pin, f"published/{attribution.FILE}"): yaml.safe_dump(later),
+            (broken, f"published/{attribution.FILE}"): "schema: 99\n"}
+
+    def show(a, kw):
+        ref, _, path = a[4].partition(":")
+        text = tree.get((ref, path))
+        return rr.Done(0, text) if text is not None else rr.Done(128, "", f"fatal: {a[4]}")
+
+    shell.on(lambda a: a[:2] == ["git", "-C"] and a[3:4] == ["show"], show)
+
+    rep = rr.build_report(run)
+    assert [x["job"] for x in rep["needs_human"]] == [diff.id]
+    assert rep["attributions"] == "the run's own commit ffffffffffff"
+    assert rep["attributions_problem"] is None
+    # The DIFF blocks its timing.
+    timed = sum(j.kind == jobs.TIMING and j.requires == diff.id for j in ode)
+    assert timed and rep["suites"]["ode-net"]["states"].get("blocked") == timed
+    assert "withheld" not in rep["suites"]["ode-net"]["states"]
+    assert not shell.called(["git", "-C", str(run.path), "show"])
+
+    run.manifest["publish_commit"] = pin
+    rep = rr.build_report(run)
+    assert rep["needs_human"] == [] and rep["attributions_problem"] is None
+    assert rep["attributions"] == "the commit the publication renders with, aaaaaaaaaaaa"
+    assert ("Findings judged by the attributions of the commit the publication renders "
+            "with, aaaaaaaaaaaa.") in rr.report_markdown(rep)
+    # Attributed after the launch, the DIFF's timing never ran: publish withholds it.
+    assert rep["suites"]["ode-net"]["states"].get("withheld") == timed
+    assert "blocked" not in rep["suites"]["ode-net"]["states"]
+
+    for ref, why in ((absent, "is not readable at cccccccccccc"),
+                     (broken, "the attributions of bbbbbbbbbbbb do not parse with this run's "
+                              "harness: AttributionError")):
+        run.manifest["publish_commit"] = ref
+        rep = rr.build_report(run)
+        assert [x["job"] for x in rep["needs_human"]] == [diff.id], ref
+        assert rep["attributions"] == "the run's own commit ffffffffffff, not the publication's"
+        assert why in rep["attributions_problem"], rep["attributions_problem"]
+        assert "publish would fail on them, or apply none" in rr.report_markdown(rep)
+
+
 def test_estimate_and_the_assumed_pass_records_the_chain_dry_run_reads(tmp_path, monkeypatch,
                                                                        capsys):
     monkeypatch.setattr(results, "fingerprints_now", lambda: FPS)

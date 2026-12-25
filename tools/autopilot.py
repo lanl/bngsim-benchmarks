@@ -131,6 +131,8 @@ def resumable(report: dict[str, Any], round_: int) -> list[tuple[str, dict[str, 
 def findings(report: dict[str, Any]) -> list[str]:
     """What in the core suites a person must decide before the results are published."""
     out = []
+    if report.get("attributions_problem"):
+        out.append(f"the publication's attributions: {report['attributions_problem']}")
     for x in report.get("needs_human") or []:
         out.append(f"disagreement that stands: {x['where']}")
     for x in report.get("bngsim_wrong") or []:
@@ -225,10 +227,11 @@ def decide(e: Evidence, *, report_md: Path, sweeps_report: Path | None,
         return Action(PERSON, f"{len(found)} finding(s) in the core suites need a person "
                               f"before publishing: {'; '.join(found[:3])}"
                               + (" ..." if len(found) > 3 else "") + f" (see {report_md}). "
-                              "Settle each (attribute it in published/attributions.yaml, in "
-                              "the run worktree too, or file it), then `tools/release_run.py "
-                              f"report --run {report_md.parent.parent}`: the autopilot goes on "
-                              "once the report has none")
+                              "Settle each (attribute it in published/attributions.yaml on "
+                              "main and pin that commit, `tools/release_run.py publish-commit "
+                              f"{v} <sha>`, or file it), then `tools/release_run.py report "
+                              f"--run {report_md.parent.parent}`: the autopilot goes on once "
+                              "the report has none")
     if e.sweeps_open is None:
         return Action(WAIT, "the sweeps' jobs are judged on a compute node: the tick does "
                             f"that (or `tools/release_run.py status {v}`)")

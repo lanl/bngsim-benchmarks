@@ -96,6 +96,12 @@ def test_bngsim_wrong_in_a_core_suite_stops_before_publishing():
     assert decide(**{**LAUNCHED, "report": rep}).kind == ap.PERSON
 
 
+def test_unreadable_publication_attributions_stop_before_publishing():
+    rep = report(attributions_problem="published/attributions.yaml is not readable at abc")
+    a = decide(**{**LAUNCHED, "report": rep})
+    assert a.kind == ap.PERSON and "the publication's attributions: published/" in a.text
+
+
 def test_new_reference_failures_and_sweep_findings_do_not_stop_publishing():
     rep = report(new_reference_failures=[{"where": "w", "engine": "copasi"}])
     a = decide(**{**LAUNCHED, "report": rep})
