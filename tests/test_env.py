@@ -322,6 +322,17 @@ def test_nfsim_identity_is_the_binary_bioNetGen_bundles(tmp_path, monkeypatch, b
         env.nfsim_identity.cache_clear()
 
 
+@pytest.mark.parametrize("version, flag", [
+    ("2.9.7", ["--on-the-fly"]), ("2.10.0", ["--on-the-fly"]), ("3.0", ["--on-the-fly"]),
+    ("2.9.6", []), ("2.9.3", []), (None, []), ("unknown", [])])
+def test_run_network_is_given_on_the_fly_only_where_it_takes_the_flag(monkeypatch, version,
+                                                                        flag):
+    # BioNetGen 2.9.7's run_network asks about edge species only with --on-the-fly, which
+    # BNG2.pl passes (bionetgen#394); an older one refuses it as an unknown long option.
+    monkeypatch.setattr(env, "bionetgen_identity", lambda: {"version": version})
+    assert env.run_network_on_the_fly() == flag
+
+
 # --- compiled bytecode (python_bytecode) --------------------------------------
 
 

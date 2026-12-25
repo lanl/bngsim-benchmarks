@@ -199,6 +199,19 @@ def test_run_network_is_answered_as_bng2pl_answers_an_edgepop(monkeypatch, tmp_p
     assert (tmp_path / "out" / "replies.txt").read_text().strip() == "3"
 
 
+@pytest.mark.parametrize("version, on_the_fly", [("2.9.7", ["--on-the-fly"]), ("2.9.6", [])])
+def test_run_network_is_called_as_bng2pl_calls_it(monkeypatch, tmp_path, version, on_the_fly):
+    monkeypatch.setattr(nf.env, "run_network_bin", lambda: Path("/bng/bin/run_network"))
+    monkeypatch.setattr(nf.env, "run_network_launch", lambda: [])
+    monkeypatch.setattr(nf.env, "bionetgen_identity", lambda: {"version": version})
+    eng = nf.RunNetworkSSA(_edge_prep(tmp_path), tmp_path / "out" / "rn", timeout=10)
+    out = str(tmp_path / "out" / "rn")
+    assert eng.command(7)[:7 + len(on_the_fly)] == [
+        "/bng/bin/run_network", "-o", out, "-p", "ssa", *on_the_fly, "-h", "7"]
+    assert eng.config()["command"][:6 + len(on_the_fly)] == [
+        "-o", "<out>", "-p", "ssa", *on_the_fly, "-h", "<seed>"]
+
+
 @pytest.mark.integration
 def test_the_real_run_network_completes_once_its_edgepop_is_answered(tmp_path):
     # Through BioNetGen 2.9.5, no reply makes run_network read end of file and die

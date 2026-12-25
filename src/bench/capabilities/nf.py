@@ -691,7 +691,8 @@ class RunNetworkSSA:
     def command(self, seed: int) -> list[str]:
         p = self.nf.phases[0]
         return [*env.run_network_launch(), str(env.run_network_bin()), "-o", str(self.out_prefix),
-                "-p", "ssa", "-h", str(int(seed)), "--cdat", "0", "--fdat", "0",
+                "-p", "ssa", *env.run_network_on_the_fly(), "-h", str(int(seed)),
+                "--cdat", "0", "--fdat", "0",
                 "-g", str(self.net), str(self.net), repr(p.duration / p.n_steps), str(p.n_steps)]
 
     def trajectory(self, seed: int) -> np.ndarray:

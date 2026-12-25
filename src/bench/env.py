@@ -524,6 +524,28 @@ def run_network_bin() -> Path:
     return root / "bin" / "run_network"
 
 
+# From BioNetGen 2.9.7, run_network's ssa and psa ask about a species no reaction
+# consumes (``edgepop``, on stdout) and wait for the reply on stdin only when given
+# ``--on-the-fly`` (bionetgen#394). BNG2.pl's simulate passes it for ssa and psa when
+# the model has seed species and reaction rules (BNGAction.pm), as every BNGL the
+# harness generates a network from has. Earlier run_networks always asked, and
+# refuse the flag as an unknown long option.
+RUN_NETWORK_ON_THE_FLY_SINCE = (2, 9, 7)
+
+
+def _version_tuple(version: Any) -> tuple[int, ...] | None:
+    m = re.match(r"\s*(\d+)\.(\d+)(?:\.(\d+))?", str(version or ""))
+    return tuple(int(p or 0) for p in m.groups()) if m else None
+
+
+def run_network_on_the_fly() -> list[str]:
+    """``["--on-the-fly"]`` where BNGPATH's run_network takes the flag BNG2.pl passes
+    a stochastic simulation of a rule-based model, else ``[]`` (an older or unknown
+    distribution: run without it, as before)."""
+    version = _version_tuple(bionetgen_identity().get("version"))
+    return ["--on-the-fly"] if version and version >= RUN_NETWORK_ON_THE_FLY_SINCE else []
+
+
 def glibc_root() -> Path | None:
     """The fetched newer-glibc tree, if one is configured and present.
 

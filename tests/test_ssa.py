@@ -147,22 +147,27 @@ def test_every_engine_draws_from_its_own_seed_block():
     assert ssa.seed_for("copasi", 2**30) + 10**6 < 2**31
 
 
-def test_run_network_command_is_what_bng2pl_runs_for_ssa(monkeypatch):
+@pytest.mark.parametrize("version, on_the_fly", [("2.9.7", ["--on-the-fly"]), ("2.9.6", [])])
+def test_run_network_command_is_what_bng2pl_runs_for_ssa(monkeypatch, version, on_the_fly):
+    # From 2.9.7, BNG2.pl passes --on-the-fly after the method (BNGAction.pm, simulate):
+    # every network here is generated from BNGL with rules.
     monkeypatch.setattr(ssa.env, "run_network_bin", lambda: Path("/bng/bin/run_network"))
     monkeypatch.setattr(ssa.env, "run_network_launch", lambda: [])
+    monkeypatch.setattr(ssa.env, "bionetgen_identity", lambda: {"version": version})
     cmd = ssa.run_network_command(Path("m.net"), {"t_end": 600, "n_steps": 300}, Path("o/rn"), 7)
-    assert cmd == ["/bng/bin/run_network", "-o", "o/rn", "-p", "ssa", "-h", "7",
+    assert cmd == ["/bng/bin/run_network", "-o", "o/rn", "-p", "ssa", *on_the_fly, "-h", "7",
                    "--cdat", "1", "--fdat", "0", "-g", "m.net", "m.net", "2.0", "300"]
 
 
 def test_run_network_config_records_no_scratch_paths(monkeypatch, tmp_path):
     monkeypatch.setattr(ssa.env, "run_network_bin", lambda: Path("/bng/bin/run_network"))
     monkeypatch.setattr(ssa.env, "run_network_launch", lambda: ["/glibc/ld.so"])
+    monkeypatch.setattr(ssa.env, "bionetgen_identity", lambda: {"version": "2.9.7"})
     eng = ssa.RunNetworkSSA(tmp_path / "netgen" / "model.net", {"t_end": 10, "n_steps": 5},
                             tmp_path / "rn" / "rn", timeout=10)
     cmd = eng.config()["command"]
     assert str(tmp_path) not in " ".join(cmd)
-    assert cmd[:6] == ["-o", "<out>", "-p", "ssa", "-h", "<seed>"]
+    assert cmd[:7] == ["-o", "<out>", "-p", "ssa", "--on-the-fly", "-h", "<seed>"]
 
 
 @pytest.mark.parametrize("body, how", [
@@ -245,6 +250,29 @@ def test_the_real_run_network_completes_once_its_edgepop_is_answered(tmp_path):
     eng = ssa.RunNetworkSSA(net, proto, tmp_path / "rn" / "rn", timeout=60)
     values = eng.trajectory(1)
     assert values.shape == (6, 2) and values[-1].sum() == 10
+
+
+@pytest.mark.integration
+def test_the_real_run_network_asks_with_on_the_fly_and_runs_the_same_trajectory(tmp_path):
+    # From 2.9.7 run_network asks about B only when given --on-the-fly (bionetgen#394),
+    # as BNG2.pl and the harness give it; BNG2.pl's reply changes nothing, so the
+    # trajectory is the one run_network draws without the flag.
+    if ssa.env.run_network_on_the_fly() != ["--on-the-fly"]:
+        pytest.skip("this run_network predates --on-the-fly (BioNetGen < 2.9.7)")
+    net = tmp_path / "ab.net"
+    net.write_text(EDGE_NET, encoding="utf-8")
+    proto = {"t_end": 10, "n_steps": 5}
+    runs = {}
+    for name in ("with", "without"):
+        cmd = ssa.run_network_command(net, proto, tmp_path / name, 3)
+        if name == "without":
+            cmd.remove("--on-the-fly")
+        runs[name] = subprocess.run(cmd, input=ssa.edgepop_replies(net), capture_output=True,
+                                    text=True, cwd=tmp_path, check=True)
+    assert "edgepop: B()" in runs["with"].stdout
+    assert "edgepop" not in runs["without"].stdout
+    for ext in ("cdat", "gdat"):
+        assert (tmp_path / f"with.{ext}").read_bytes() == (tmp_path / f"without.{ext}").read_bytes()
 
 
 # --------------------------------------------------------------------------- #

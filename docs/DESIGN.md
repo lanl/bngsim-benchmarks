@@ -469,8 +469,14 @@ reply; simulating from a finished network, BNG2.pl replies `continue`. Every
 trajectory is given that reply once per species, and once more. Through BioNetGen
 2.9.5, no reply made run_network read end of file and crash (signal 11; Rohrs 2018's
 fully phosphorylated CD3z, or a bare `A -> B`); 2.9.6 completes without one
-(bionetgen#361). The harness still supplies BNG2.pl's replies, so its runs and older
-pins are unchanged. CVODE never asks.
+(bionetgen#361). From 2.9.7 run_network asks only when given `--on-the-fly`
+(bionetgen#394), which BNG2.pl passes for ssa and psa when the model has seed species
+and reaction rules, as every BNGL the harness generates a network from has; so the
+harness passes it too, after the method's flags as BNG2.pl does, and only to a
+run_network that takes it (`env.run_network_on_the_fly`; an older one refuses it). The
+reply changes nothing in the simulation: with the same seed a trajectory is
+byte-identical with and without the flag, and on 2.9.6
+([evidence/bionetgen_2.9.7.md](evidence/bionetgen_2.9.7.md)). CVODE never asks.
 
 **SBML models** (the `ssa-sbml` suite; `bench.capabilities.ssa_sbml`) have no
 `netgen`: BNGsim, libRoadRunner and COPASI read the pinned SBML, its amounts as
@@ -616,7 +622,9 @@ trajectory under this protocol, is a planning estimate (else `size.ssa_events`);
 and `run_network`, each at exact SSA (N_c = infinity) and at each of the K values of
 N_c. `run_network`'s PSA is BioNetGen's own implementation of the method (`-p psa
 --poplevel N_c`, what BNG2.pl runs for `simulate({method=>"psa", poplevel=>N_c})`),
-a fresh process per trajectory. Each ensemble has a seed block of its own: level k
+a fresh process per trajectory. `--poplevel` is always given, so run_network 2.9.7's
+default without it (100, as BNG2.pl's) and its fallback to SSA at `--poplevel` <= 1 in
+any flag order never apply: every member's N_c are 10 to 1000. Each ensemble has a seed block of its own: level k
 (0 for exact SSA, i + 1 for the i-th N_c) of engine e (BNGsim 0, run_network 1) draws
 from block `2k + e`, so the exact-SSA ensembles are the ones an SSA job on the same
 protocol draws (§5.3). They must be disjoint: BNGsim's PSA at an N_c where nothing

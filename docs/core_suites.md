@@ -958,7 +958,8 @@ Every correctness job draws BNGsim's and run_network's ensembles at exact SSA an
   under 2.9.3 (kinetic proofreading, TNF 2021) were not made. Rohrs 2018's run_network
   failures were the harness's: run_network asks BNG2.pl (`edgepop`) when a species no
   reaction consumes first appears, and was given no reply (DESIGN §5.3). Through 2.9.5
-  that was fatal; 2.9.6 completes without a reply (bionetgen#361).
+  that was fatal; 2.9.6 completes without a reply (bionetgen#361); 2.9.7 asks only when
+  given `--on-the-fly` (bionetgen#394), which the harness passes, as BNG2.pl does.
 
 ### What the suite spans (DESIGN §3.2, PSA)
 
