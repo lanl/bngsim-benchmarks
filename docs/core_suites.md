@@ -97,9 +97,10 @@ stay, with their references' failures recorded:
 BNGsim agrees with every reference that ran on all three (libRoadRunner and run_network;
 AMICI on Zhang 2023).
 
-- **BioNetGen 2.9.6**, which the harness pins, generates Fröhlich 2023's network with
-  the same 1612 species, 17516 reactions and parameter/reaction content as 2.9.5 (2.9.6
-  adds unit annotations to the `.net` comments). 2.9.4 refused it: its new check that an
+- **BioNetGen 2.9.7**, which the harness pins, generates Fröhlich 2023's network with
+  the same 1612 species and 17516 reactions as 2.9.6 (the two `.net` files differ only in
+  their version line) and the same parameter/reaction content as 2.9.5 (2.9.6 added unit
+  annotations to the `.net` comments). 2.9.4 refused it: its new check that an
   Arrhenius rate law's activation energy not depend on the energy pattern's parameter
   rejected the file's 14 `Ea0_*` (each `-ln(kf) - phi*dG`, the authors' own
   parametrization, `labsyspharm/marm2-supplement` @ `7e97789`), although BioNetGen's rate

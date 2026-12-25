@@ -734,13 +734,13 @@ trajectory under either (measured on `tlbr_yang2008` and `blbr_rings_posner1995`
 and no-ops in NFsim 2, which blocks it by default (`-no-bscb` turns that off) -- so
 either sets BNGsim's `block_same_complex_binding`, as `complex=>1`, BNG2.pl's
 default, does; and `-utl N`, the traversal limit. Every core member runs `complex=>1`:
-under NFsim 2 a `complex=>0` run would still block (BNG2.pl 2.9.4 through 2.9.6 do not
+under NFsim 2 a `complex=>0` run would still block (BNG2.pl 2.9.4 through 2.9.7 do not
 pass `-no-bscb` for it). BNG2.pl execs `$BNGPATH/bin/NFsim` itself,
 so on a host whose glibc is too old the job points BNG2.pl at a mirror of the fetched
 distribution whose `NFsim` launches the unchanged binary under the loader swap.
 
 **Seed counts.** NFsim through 2.0.1 truncated a fractional seed count where BNGsim
-and run_network round it half up; NFsim 2.0.2 rounds half up, and libRoadRunner reads
+and run_network round it half up; NFsim 2.0.2 and 2.0.3 round half up, and libRoadRunner reads
 the fraction as written. A file that seeds a fraction (a concentration times a volume)
 would therefore start the engines from different states. Every one is rounded half up
 first, for every engine (§5.3): after BNG2.pl writes the XML, each seed species whose
@@ -752,7 +752,7 @@ for exact SSA is generated after it. The record lists each species rounded.
 
 **References.**
 
-- `nfsim`: BNG2.pl and NFsim 2.0.2 (BioNetGen 2.9.6, the latest release of each;
+- `nfsim`: BNG2.pl and NFsim 2.0.3 (BioNetGen 2.9.7, the latest release of each;
   2.9.3's NFsim 1.14.3 only for comparison runs), one BNG2.pl process per
   trajectory, each step's seed replaced. Its NaN stop on a rate law that divides by a
   single-copy count (RuleWorld/nfsim#115) is recorded as such. The protocol's last step

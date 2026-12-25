@@ -154,10 +154,10 @@ def export_sbml(net: Path, out: Path) -> tuple[Path, list[str], dict[str, str]]:
 
 # A stochastic engine samples whole molecules, and the engines read a count that is
 # not whole in different ways: BNGsim and run_network round it half up; NFsim through
-# 2.0.1 truncated it (RuleWorld/nfsim#160, lanl/bngsim#1954), while 2.0.2 rounds it
-# half up too (probed on 1806.64 -> 1807); libRoadRunner starts from it as written. So
-# every non-integer initial count is rounded half up, as BNGsim and run_network do,
-# before any engine reads the model (``round_counts``): float
+# 2.0.1 truncated it (RuleWorld/nfsim#160, lanl/bngsim#1954), while 2.0.2 and 2.0.3
+# round it half up too (probed on 1806.64 -> 1807); libRoadRunner starts from it as
+# written. So every non-integer initial count is rounded half up, as BNGsim and
+# run_network do, before any engine reads the model (``round_counts``): float
 # noise from evaluating the file's expression (Munsky 2012's m_avg_reg,
 # 24.999999999999996 -> 25) and a fraction the file itself makes (Rohrs 2018's LCK,
 # 19.703 -> 20) alike. Every engine then starts from the same integer state, and each

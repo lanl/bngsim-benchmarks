@@ -13,7 +13,7 @@ BNGL, and both are compared with every reference in ``REFERENCE_ENGINES`` on the
 same protocol. RuleMonkey is not among them: ``nf_exact`` is the RuleMonkey BNGsim
 embeds, and the harness runs no other copy of it.
 
-- **nfsim** -- standalone NFsim 2.0.2 (bundled with BioNetGen 2.9.6) as BNG2.pl
+- **nfsim** -- standalone NFsim 2.0.3 (bundled with BioNetGen 2.9.7) as BNG2.pl
   drives it: BNG2.pl runs the protocol's own actions (``bench.nfactions``), writing
   the XML and starting NFsim for each network-free step, with any ``setParameter``
   between steps applied by BNG2.pl, as NFsim's command line cannot change a
@@ -32,8 +32,8 @@ embeds, and the harness runs no other copy of it.
 
 **Seed counts.** A seed count that is not a whole number is read differently by
 the engines: BNGsim and run_network round it half up, NFsim through 2.0.1 truncated
-it (RuleWorld/nfsim#160), and libRoadRunner reads it as written. NFsim 2.0.2 rounds
-half up too. Every one is rounded half up first, for every engine, as recorded model
+it (RuleWorld/nfsim#160), and libRoadRunner reads it as written. NFsim 2.0.2 and
+2.0.3 round half up too. Every one is rounded half up first, for every engine, as recorded model
 preparation (``whole_seed_counts``, by BNG2.pl's own ``setConcentration``;
 ``model_preparation`` in the measurements).
 
@@ -376,8 +376,8 @@ def whole_seed_counts(text: str, nf: nfactions.Protocol, xml: Path, workdir: Pat
     """Every engine's model with each non-integer seed count rounded half up
     (``_common.COUNT_ROUNDING``): NFsim through 2.0.1 truncated a fraction where
     BNGsim and run_network round it, and libRoadRunner reads it as written, so a
-    fraction would start them from different states. NFsim 2.0.2 rounds half up too,
-    but the preparation stays explicit for every engine and version. The rounding is
+    fraction would start them from different states. NFsim 2.0.2 and 2.0.3 round half
+    up too, but the preparation stays explicit for every engine and version. The rounding is
     BNG2.pl's own ``setConcentration`` before the protocol, so the XML BNGsim reads,
     the XML BNG2.pl writes for its NFsim and the generated network all carry the same
     whole counts. Returns the XML, those actions ("" when every count is whole), the
