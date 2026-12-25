@@ -1095,7 +1095,7 @@ only when two checks both pass.
    3 floors is not judged at all.** Its whole range sits at the magnitude the floor
    declares untrustworthy, so one engine holding zero where the other holds noise would
    read as a full-amplitude error — the floor bounds the *difference*, but nothing bounds
-   it against a peak that is itself at the floor. Calibrated over the 5,217 comparisons of
+   it against a peak that is itself at the floor. Calibrated over the 5,283 comparisons of
    the bngsim 0.21.0 run: 96 of the 98 failures are on a species above ten floors and 94
    above a hundred, the nearest real failure is at 49.6 floors, and the only two inside
    three floors are the artifact this clause removes (bench #293). A non-finite value is
@@ -1108,14 +1108,14 @@ Each reference's verdict records both checks:
 - the per-species check's worst species, with its error, its peak, what it was
   allowed, and the time of its worst cell;
 - how many species failed, how many sat at the floor, and how many were judged at all
-  (`n_judged`, with the `floor_signal` it used). Where `n_judged` is 0 the check decided
-  nothing, and the `worst` beside it is the worst cell of a species it did not judge.
+  (`n_judged`, with the `floor_signal` it used). The `worst` beside it is always a judged
+  species.
 
 `passed` is true only when both checks pass.
 
 **Calibration.** The first two constants were set on the trajectories of the ode-net and
-ode-sbml correctness jobs; the two that decide whether a species is judged at all were added
-later and calibrated on the bngsim 0.21.0 run (bench #293).
+ode-sbml correctness jobs; the third, which decides whether a species is judged at all, was
+added later and calibrated on the bngsim 0.21.0 run (bench #293).
 
 - **1e-2 of the peak** is the vendored movement gate's own ceiling, now applied to
   every species. Every comparison that should pass is inside it:
@@ -1141,9 +1141,10 @@ later and calibrated on the bngsim 0.21.0 run (bench #293).
   ten floors: 107 pass already, and the 2 that fail are the artifacts this rule exists to
   stop — biomd0000000480's `s6` at 0.98 floors and biomd0000000608's `x_52` at 2.02.
 
-Two guards sit beside them rather than a third threshold. **The largest species is always
-judged**, whatever its magnitude, so "nothing was judged" is never the reason a comparison
-passes; and **a comparison in which neither engine returned a number for any species does not
+Two guards sit beside them rather than another threshold. **When no species clears the
+floor, every species is judged**, as before the floor had a signal threshold, so "nothing
+cleared the floor" is never the reason a disagreement passes (judging only the largest
+species instead would let a full-amplitude error on a smaller one through); and **a comparison in which neither engine returned a number for any species does not
 pass**, since nan against nan is a zero difference and contributes no peak. A *relative*
 floor was tried instead and does not work: 1e-3 of the model's largest species stops
 excluding anything once that species is under about 3000 floors, which is common, so the
@@ -1151,11 +1152,11 @@ exclusion silently depends on the model's dynamic range.
 
 **The floor ties the check to the protocol.** A species whose peak sits below the
 protocol's atol is judged only by the floor, and one inside `SPECIES_FLOOR_SIGNAL` floors is
-not judged at all — its whole range is at the magnitude the floor calls noise. The floor
-stays absolute: a species is excluded at the same magnitude whatever its neighbours are. A
-model whose every species sits at the floor is one whose protocol does not resolve it, and
-there the largest species is judged regardless, so the comparison cannot pass for want of
-anything to judge.
+not judged at all when another species clears it — its whole range is at the magnitude
+the floor calls noise. The floor stays absolute: which species are excluded does not depend
+on how large the others are. A model whose every species sits at the floor is one whose
+protocol does not resolve it, and there every species is judged, so the comparison cannot
+pass for want of anything to judge.
 
 The protocol must still resolve the model's species, or a disagreement among the species
 that *are* judged measures the tolerance rather than the engines. Nishio 2008 is the one

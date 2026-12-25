@@ -300,8 +300,9 @@ curation reproduced and how it covers the pinned file.
   per-species check pass (DESIGN §6.4). The per-species check holds each species to
   1e-2 of its own peak, or 10 atol where that is larger, and passes no verdict at all on
   a species whose peak does not clear 3 of those floors — its whole range is at the
-  magnitude the floor calls noise — while always judging the largest species, so a model
-  the protocol does not resolve cannot pass for want of anything to judge. On this suite
+  magnitude the floor calls noise — unless no species clears them, when it judges every
+  species, so a model the protocol does not resolve cannot pass for want of anything to
+  judge. On this suite
   the vendored verdict alone judges few species: 1 of Nishio 2008's 59, for example, and
   16 of Smith 2013's 105.
 - libRoadRunner, COPASI and AMICI read the pinned SBML. **run_network** reads a network

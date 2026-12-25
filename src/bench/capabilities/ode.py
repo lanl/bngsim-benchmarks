@@ -37,9 +37,9 @@ passes only when BNGsim agrees with every one -- a genuine cross-engine check. A
 reference agrees only when bngsim's own deterministic verdict (``parity_core.differ``,
 vendored unmodified) passes AND a per-species check does, which judges every compared
 species with signal against its own peak, with a floor tied to the protocol's atol and
-no verdict on a species whose whole range sits at that floor -- though the largest species
-and any non-finite value are always judged (see ``species_check`` and the constants beside
-``VERDICT_VERSION``). The job stores the
+no verdict on a species whose whole range sits at that floor -- unless no species clears
+it, when every species is judged, and a non-finite value is always judged (see
+``species_check`` and the constants beside ``VERDICT_VERSION``). The job stores the
 trajectories it compared, so a verdict change is re-scored (``rescore``) rather than
 re-simulated. The timing job
 interleaves all the engines round-robin in one drift-cancelling run (``bench.timing``)
@@ -435,8 +435,9 @@ def _copasi_check_steps(dm, proto: dict[str, Any]) -> None:
 # with signal on its own scale: its worst disagreement over the run against the larger
 # of SPECIES_TOL of its own peak (over both engines) and SPECIES_ATOL_FACTOR times the
 # protocol's atol. A species whose peak does not clear SPECIES_FLOOR_SIGNAL floors has
-# no signal to judge and is left out (``n_judged``); a non-finite value is judged
-# whatever its peak, since it has no magnitude to be at the floor with.
+# no signal to judge and is left out (``n_judged``) when another species clears it;
+# when none does, every species is judged. A non-finite value is judged whatever its
+# peak, since it has no magnitude to be at the floor with.
 #
 # Calibrated on the ode-net and ode-sbml suites (docs/DESIGN.md §6.4):
 # - SPECIES_TOL = 1e-2, the vendored movement gate's own ceiling, now on every
@@ -485,12 +486,13 @@ SPECIES_ATOL_FACTOR = 10.0
 #   passes; and biomd0000000608's x_52 at 2.02), so the rule costs no detection we make
 #   today. The nearest real failure is biomd0000000951's VIIIa at 49.6 floors, a 16x margin
 #   (bench #293).
-# The largest species is judged whatever its magnitude, and a comparison in which neither
-# engine returned a number does not pass: review of #293 found that the floor alone let a
-# model whose every species sits at it pass vacuously. Both guards live in species_check
-# rather than in a second threshold -- a relative one (1e-3 of the model's largest species,
-# say) stops skipping anything at all once that largest species is under about 3000 floors,
-# which is common.
+# When no species clears the floor every species is judged, and a comparison in which
+# neither engine returned a number does not pass: review of #293 found that the floor
+# alone let a model whose every species sits at it pass vacuously (and that judging only
+# its largest species let a full-amplitude error on a smaller one through). Both guards
+# live in species_check rather than in a second threshold -- a relative one (1e-3 of the
+# model's largest species, say) stops skipping anything at all once that largest species
+# is under about 3000 floors, which is common.
 SPECIES_FLOOR_SIGNAL = 3.0
 
 
@@ -2760,13 +2762,14 @@ def species_check(a: np.ndarray, b: np.ndarray, atol: float, *,
     against what it moved it to) and ``floor = atol_factor * atol``. A
     non-finite value against a finite one always fails.
 
-    A species whose ``peak`` is within ``SPECIES_FLOOR_SIGNAL`` floors is **not judged**:
-    its whole range sits at the magnitude the floor declares untrustworthy, so one engine
-    holding zero where the other holds noise would otherwise read as a full-amplitude
-    error. Two things are judged regardless: a non-finite value, which has no magnitude to
-    be at the floor with, and the largest species, so that a model the protocol does not
-    resolve cannot pass for want of anything to judge. A comparison in which neither engine
-    returned a number anywhere does not pass at all (``reason``).
+    A species whose ``peak`` is within ``SPECIES_FLOOR_SIGNAL`` floors is **not judged**
+    when another species clears that: its whole range sits at the magnitude the floor
+    declares untrustworthy, so one engine holding zero where the other holds noise would
+    otherwise read as a full-amplitude error. When no species clears it, every species is
+    judged, so that a model the protocol does not resolve cannot pass for want of anything
+    to judge. A non-finite value is judged regardless: it has no magnitude to be at the
+    floor with. A comparison in which neither engine returned a number anywhere does not
+    pass at all (``reason``).
 
     Reports the worst judged species by ``err / allowed`` (its name, error, peak, the
     floor, and the time of its worst cell), how many species fail and which, how many sit
@@ -2799,17 +2802,16 @@ def species_check(a: np.ndarray, b: np.ndarray, atol: float, *,
     # reference reports as nan contributes nothing to its own peak and would otherwise look
     # negligible; it has no magnitude to be at the floor with, and the rule above is that it
     # always fails.
-    judged = (peak > SPECIES_FLOOR_SIGNAL * floor) | ~np.isfinite(err)
-    # The largest species is judged whatever its magnitude. A model whose every species sits
-    # at the floor is one whose protocol does not resolve it, not one where the engines
-    # agree, so "nothing was judged" must never be the reason a comparison passes. Doing it
-    # here rather than with a second threshold keeps the floor absolute: a species is skipped
-    # at the same magnitude whatever its neighbours are, which a relative floor does not give
-    # (one of 1e-3 of the model's largest species silently stops skipping anything once that
-    # largest species is under about 3000 floors).
-    top = peak.max(initial=0.0)
-    if top > 0:
-        judged = judged | (peak >= top)
+    signal = peak > SPECIES_FLOOR_SIGNAL * floor
+    # When no species clears the floor, every species is judged, as before the floor had a
+    # signal threshold. A model whose every species sits at the floor is one whose protocol
+    # does not resolve it, not one where the engines agree, so "nothing cleared the floor"
+    # must never be the reason a disagreement passes. (Judging only its largest species
+    # would let a full-amplitude error on a smaller one through.) Otherwise the floor is
+    # absolute: which species are skipped does not depend on how large the others are,
+    # which a relative floor does not give (one of 1e-3 of the model's largest species
+    # silently stops skipping anything once that species is under about 3000 floors).
+    judged = (signal if signal.any() else np.ones_like(signal)) | ~np.isfinite(err)
     # Two engines that both returned no number at all have not agreed: nan against nan is a
     # zero difference and contributes no peak, so without this the comparison would pass on
     # an empty judgment (as ``sens.Comparison.passed`` guards with ``judged.any()``).
