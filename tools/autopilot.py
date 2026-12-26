@@ -18,8 +18,10 @@ own steps use: origin/main's pin, the pull requests on GitHub, RUN.json and SWEE
 Slurm's accounting, and the run's report (release-run/report.json). The autopilot keeps
 no state of its own but its log and what it has mailed (``<home>/autopilot-bngsim-V/``).
 
-Where it stops for a person, by design: a bump that is not clean, CI that fails, a pull
-request closed by hand, a disagreement that stands in a core suite (the report's
+Where it stops for a person, by design: a reference engine behind its newest release
+before the launch (the release is measured against the newest engines: bump it on main
+first, or write ``ENGINES_OK`` in the autopilot's directory to run on the pins as they
+are), a bump that is not clean, CI that fails, a pull request closed by hand, a disagreement that stands in a core suite (the report's
 ``needs_human``), BNGsim wrong in a core suite otherwise (``bngsim_wrong``), jobs still
 without a result after ``MAX_ROUNDS`` rounds, a results pull request that leaves out a
 suite, set or sweep (it would drop off the pages, which show only the shown release),
@@ -64,6 +66,9 @@ CI_LOOK_SECONDS, CI_LOOK_POLL = 180.0, 60.0
 FINAL_STATES = ("fresh", "blocked", "withheld")
 TICK_MINUTES, PERSON_TICK_MINUTES = 30, 120
 TICK_TIME, TICK_CPUS = "10:00:00", 2
+# In the autopilot's directory: a person's word that this release runs on the engine pins
+# as they are, though one is behind its newest release.
+ENGINES_OK = "ENGINES-OK"
 
 
 @dataclass
@@ -107,6 +112,10 @@ class Evidence:
     publish_head: str | None = None
     # What the results pull request leaves out (PUBLISH-PR.md's "Not published" lines).
     publish_left_out: list[str] = field(default_factory=list)
+    # Before the launch: the reference engines behind their newest release on main's pins
+    # ("<engine> <newest>"), and whether a person said to run on the pins as they are.
+    engines_behind: list[str] | None = field(default_factory=list)  # None: not known
+    engines_ok: bool = False
 
 
 # --------------------------------------------------------------------------- #
@@ -205,6 +214,20 @@ def decide(e: Evidence, *, report_md: Path, sweeps_report: Path | None,
         if e.run_exists and e.run_round >= MAX_ROUNDS:
             return Action(PERSON, f"the launch of bngsim {v} has submitted nothing in "
                                   f"{e.run_round} rounds (RUN.json's events say why)")
+        if e.engines_behind is None and not e.engines_ok:
+            # Not known is not current: a lookup that failed must not let a release
+            # past a hold. The next tick looks again.
+            return Action(WAIT, "the reference engines could not be compared with their "
+                                "newest releases: looking again next tick")
+        if e.engines_behind and not e.engines_ok:
+            # A release is measured against the newest engines: bump them on main first.
+            where = (f"; then remove <home>/run-bngsim-{v} (made at the old pins, never "
+                     "launched) so go makes it again at main" if e.run_exists else "")
+            return Action(PERSON, f"reference engines behind their newest release: "
+                                  f"{', '.join(e.engines_behind)}. Bump them on main first "
+                                  f"(bngsim {v} then runs on them){where}; or write "
+                                  f"<home>/autopilot-bngsim-{v}/{ENGINES_OK} to run on the "
+                                  "pins as they are")
         what = ("launch the run and the sweeps" if e.pinned else
                 "bump, open the pull request, merge it when CI passes, launch")
         return Action(RUN, f"go {v} ({what})", [cmds["go"]])
@@ -299,6 +322,26 @@ def _pr_body(number: int, local: Path) -> str:
     return local.read_text(encoding="utf-8") if local.is_file() else ""
 
 
+def engines_behind(repo: Path, ref: str, fetch=None) -> list[str] | None:
+    """The reference engines ``ref`` pins that are behind their newest release, as
+    ``check`` reports them (AMICI by its backports); None when any lookup failed, since
+    an engine not looked up is not known to be current."""
+    try:
+        pins = rr.engine_pins(rr.git_show(repo, ref, "pixi.toml") or "",
+                              rr.git_show(repo, ref, "pixi.lock") or "",
+                              rr.git_show(repo, ref, "src/bench/fetch.py") or "",
+                              rr.git_show(repo, ref, "src/bench/env.py") or "")
+        rows = rr.engine_report(pins, fetch)
+    except Exception as exc:  # noqa: BLE001 - said, and treated as not known
+        rr.say(f"the reference engines could not be compared: {exc}")
+        return None
+    if any(r.get("error") for r in rows):
+        rr.say("the reference engines could not all be compared: "
+               + "; ".join(f"{r.get('engine')}: {r['error']}" for r in rows if r.get("error")))
+        return None
+    return [f"{r['engine']} {r.get('latest')}" for r in rows if r.get("behind")]
+
+
 def observe(args: argparse.Namespace, version: str, *, heavy: bool = True) -> Evidence:
     """The evidence. Without ``heavy`` (``next`` on a login node), the sweeps' plan is not
     read and CI gets one look."""
@@ -324,6 +367,11 @@ def observe(args: argparse.Namespace, version: str, *, heavy: bool = True) -> Ev
             _newest_submission(m)
     if not e.launched:
         e.bump_pr = rr.find_pr(f"bump-bngsim-{version}", _head(home / f"bump-bngsim-{version}"))
+        # The pins the launch would run on: a run worktree made but never launched is
+        # resumed at its own commit, so it is its pins that count; else main's.
+        ref = (_head(run_dir) if e.run_exists else None) or f"{args.remote}/main"
+        e.engines_behind = engines_behind(repo, ref)
+        e.engines_ok = (home / f"autopilot-bngsim-{version}" / ENGINES_OK).exists()
     spath = rr.sweeps_path(args, version)
     if spath is not None:
         sm = rr.read_json(spath / rr.SWEEPS_MANIFEST) or {}

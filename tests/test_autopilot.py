@@ -266,3 +266,42 @@ def test_a_tick_that_errs_reports_and_keeps_the_chain(tmp_path, monkeypatch):
     monkeypatch.setattr(ap, "next_action", boom)
     assert ap.cmd_tick(args) == ap.EXIT["PERSON"]
     assert "gh: not logged in" in (ap.state_dir(args, V) / "log.jsonl").read_text()
+
+
+def test_a_reference_engine_behind_holds_the_release_before_its_launch():
+    a = decide(engines_behind=["BioNetGen (with NFsim) 2.9.7"])
+    assert a.kind == ap.PERSON and "BioNetGen (with NFsim) 2.9.7" in a.text
+    assert ap.ENGINES_OK in a.text
+    # Also once main pins it, until the launch; a person may say to run on the pins.
+    assert decide(pinned=True, engines_behind=["x 2"]).kind == ap.PERSON
+    a = decide(engines_behind=["x 2"], engines_ok=True)
+    assert (a.kind, argvs(a)) == (ap.RUN, [["go"]])
+    # A launched run is not held: the engines it measured are in its results.
+    assert decide(**LAUNCHED, engines_behind=["x 2"]).kind != ap.PERSON
+
+
+def test_an_engine_lookup_that_fails_is_not_known(monkeypatch, tmp_path):
+    rr = ap.rr  # the module the autopilot calls (another test may have loaded its own)
+    monkeypatch.setattr(rr, "git_show", lambda *a: "")
+
+    def boom(pins, fetch=None):
+        raise RuntimeError("rate limited")
+    monkeypatch.setattr(rr, "engine_pins", lambda *a: {})
+    monkeypatch.setattr(rr, "engine_report", boom)
+    assert ap.engines_behind(tmp_path, "origin/main") is None
+    rows = [{"engine": "BioNetGen (with NFsim)", "latest": "2.9.7", "behind": True},
+            {"engine": "libRoadRunner", "latest": "2.11.0", "behind": False}]
+    monkeypatch.setattr(rr, "engine_report", lambda pins, fetch=None: rows)
+    assert ap.engines_behind(tmp_path, "origin/main") == ["BioNetGen (with NFsim) 2.9.7"]
+    # One engine not looked up: not known, so not current.
+    rows[1] = {**rows[1], "behind": False, "error": "PyPI timed out"}
+    assert ap.engines_behind(tmp_path, "origin/main") is None
+
+
+def test_engines_not_known_wait_rather_than_launch():
+    a = decide(engines_behind=None)
+    assert a.kind == ap.WAIT and "could not be compared" in a.text
+    assert decide(engines_behind=None, engines_ok=True).kind == ap.RUN
+    # A run made at the old pins and never launched: the hold says to remove it.
+    a = decide(engines_behind=["x 2"], run_exists=True)
+    assert a.kind == ap.PERSON and "remove <home>/run-bngsim-" in a.text
