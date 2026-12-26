@@ -10,7 +10,14 @@ looks once, the way ``check`` does:
   release no published suite has measured: it starts that release's autopilot, unless
   its ticks are already queued (then there is nothing to do), it was stopped by hand
   (a STOP file: mailed once, left alone), or it is DONE (mailed once);
-- a reference engine behind its newest release: mailed once for each set of engines;
+- no release waiting, but the staleness workflow's issue is open (a change merged after
+  the shown release was published left its suites out of date): it runs
+  ``tools/release_run.py refresh`` for the pinned release (tools/refresh.py), which
+  re-scores and publishes them when a re-score settles it, merges that on green, and
+  otherwise says why a re-run is needed (mailed once); not while that release's
+  autopilot is ticking (it publishes them);
+- a reference engine behind its newest release: mailed once for each set of engines,
+  beside whatever it does about bngsim;
 - nothing waiting: nothing.
 
 So the chain is one small job every few hours, forever, until ``watch --stop``. An
@@ -32,15 +39,17 @@ from dataclasses import dataclass, field
 from pathlib import Path
 
 import autopilot as ap
+import refresh
 import release_run as rr
 
 # How often the watch looks, and the look job's size: it fetches, asks PyPI and GitHub,
-# and at most submits an autopilot tick, so it is small and short.
+# submits an autopilot tick or runs a refresh (whose heavy part takes a node of its own),
+# so it is small.
 WATCH_MINUTES = 360
-WATCH_TIME, WATCH_CPUS = "1:00:00", 2
+WATCH_TIME, WATCH_CPUS = "2:00:00", 2  # a refresh waits up to 45 min for CI
 JOB_NAME = "bngsim-release-watch"
 
-START, QUIET, NOTE = "START", "QUIET", "NOTE"
+START, REFRESH, QUIET, NOTE = "START", "REFRESH", "QUIET", "NOTE"
 # watch-tick's exit once it has logged and mailed its own failure; any other non-zero
 # exit (an uncaught error, a bad option, no python) is mailed by the look job.
 REPORTED = 3
@@ -61,11 +70,15 @@ class Look:
     # release made by hand (what was found), both of which the watch leaves alone.
     other_autopilot: str | None = None
     by_hand: str | None = None
+    pin: str | None = None        # the release main pins (the shown one when none waits)
+    stale: bool = False           # the staleness workflow's issue is open
+    pin_autopilot: str = NONE     # the pinned release's autopilot
 
 
 @dataclass
 class Action:
-    kind: str                 # START: the version's autopilot; NOTE: mail once; QUIET
+    kind: str                 # START: the version's autopilot; REFRESH: refresh it;
+    #                           NOTE: mail once; QUIET: nothing
     text: str
     version: str | None = None
     key: str | None = None    # what a NOTE is mailed once for
@@ -110,12 +123,25 @@ def decide(look: Look) -> Action:
                                 f"the autopilot with `tools/release_run.py autopilot {v}`",
                           v, key=f"by hand {v}")
         return Action(START, f"bngsim {v} {what}: start its autopilot", v)
-    if look.behind:
-        names = ", ".join(sorted(look.behind))
-        return Action(NOTE, f"reference engines behind their newest release: {names} "
-                            "(`tools/release_run.py check` says more; bump them in pixi.toml "
-                            "/ src/bench/fetch.py)", key=f"engines {names}")
+    if look.stale and look.pin and look.code != rr.ERROR:
+        v = look.pin
+        if look.pin_autopilot == QUEUED:
+            return Action(QUIET, f"published results are out of date, but bngsim {v}'s "
+                                 "autopilot is running: it publishes them", v)
+        return Action(REFRESH, f"published results of bngsim {v} are out of date: refresh "
+                               "them (`tools/release_run.py refresh`)", v)
     return Action(QUIET, look.lines[0] if look.lines else "nothing to do")
+
+
+def engines_note(look: Look) -> Action | None:
+    """The reference engines behind their newest release, mailed once for each engine release,
+    beside whatever the watch does about bngsim."""
+    if not look.behind:
+        return None
+    names = ", ".join(sorted(look.behind))
+    return Action(NOTE, f"reference engines behind their newest release: {names} "
+                        "(`tools/release_run.py check` says more; bump them in pixi.toml "
+                        "/ src/bench/fetch.py)", key=f"engines {names}")
 
 
 # --------------------------------------------------------------------------- #
@@ -189,7 +215,7 @@ def look(args: argparse.Namespace, *, releases=None, fetch=None) -> Look:
                   if r["behind"]]
     except Exception as exc:  # noqa: BLE001 - an engine lookup must not stop the watch
         lines.append(f"the reference engines could not be compared: {exc}")
-    out = Look(code, version, lines, behind)
+    out = Look(code, version, lines, behind, pin=pin)
     if version:
         out.autopilot = autopilot_state(args, version)
         if out.autopilot != QUEUED:
@@ -200,6 +226,18 @@ def look(args: argparse.Namespace, *, releases=None, fetch=None) -> Look:
                 others = [v for v in ticking if v != version]
                 out.other_autopilot = others[0] if others else None
                 out.by_hand = made_by_hand(args, version)
+    elif pin:
+        try:
+            out.stale = refresh.stale_issue() is not None
+        except rr.DriverError as exc:
+            lines.append(f"the staleness issue could not be read: {exc}")
+        if out.stale:
+            # Not while any release's autopilot ticks: its publication is on its way, and
+            # a refresh beside it would edit published/ under it.
+            out.pin_autopilot = autopilot_state(args, pin)
+            ticking = autopilots_ticking()
+            if ticking is None or ticking:
+                out.pin_autopilot = QUEUED
     return out
 
 
@@ -257,15 +295,91 @@ def forget_errors(args: argparse.Namespace) -> None:
         path.write_text(json.dumps(kept, indent=1) + "\n", encoding="utf-8")
 
 
+def run_refresh(args: argparse.Namespace, version: str) -> None:
+    """``tools/release_run.py refresh VERSION``, as a person would run it (without the
+    look job's Slurm variables, so its heavy part takes a compute node of its own); a
+    refresh that cannot go on is mailed once for what it says."""
+    me = Path(__file__).resolve().parent / "release_run.py"
+    argv = [sys.executable, str(me), "refresh", version, "--repo", str(Path(args.repo).resolve()),
+            "--home", str(rr.runs_home(args)),
+            *(["--configs", str(Path(args.configs).resolve())]
+              if getattr(args, "configs", None) else [])]
+    p = subprocess.run(argv, env=rr.clean_env(), text=True, capture_output=True, check=False)
+    out = (p.stdout + p.stderr).strip()
+    log(args, kind="refresh", version=version, rc=p.returncode, tail=out[-2000:])
+    rr.say(out[-4000:])
+    if p.returncode not in (0, refresh.WAITING):
+        why = " ".join(out.splitlines()[-3:])[:600]
+        mail_once(args, f"refresh {version}: {why[:200]}", f"bngsim {version}: the refresh "
+                  "needs a person", f"`tools/release_run.py refresh {version}` exited "
+                  f"{p.returncode}: {why}\n")
+
+
+def sync_checkout(args: argparse.Namespace, *, dry_run: bool = False) -> str | None:
+    """Fast-forward the checkout the watch and the autopilots run from (``--repo``: a
+    checkout of their own, ``<home>/driver``, never a person's or a coordinator's, which
+    test jobs and worktree environments also run from) to origin/main, so a driver fix
+    merged there (and a refresh, which needs main's code) takes effect with no one
+    pulling: only when it is main or a detached HEAD main is ahead of, with no local
+    changes to tracked files, and no release's autopilot is ticking (a release in flight
+    keeps the driver it started with). With ``dry_run``, only say what it would do. None
+    when it is current or was moved on; else why not, for a person."""
+    repo = Path(args.repo).resolve()
+    # Only a linked worktree (git's own dir is not the common one): a main checkout is
+    # someone's own, and the jobs and environments run from it must not move.
+    git_dir = rr.git(repo, "rev-parse", "--absolute-git-dir", check=False)
+    common = rr.git(repo, "rev-parse", "--path-format=absolute", "--git-common-dir", check=False)
+    if not git_dir or git_dir == common:
+        return (None if dry_run else
+                f"{repo} is a main checkout, which the watch never moves: run the watch "
+                "from a driver worktree of its own (docs/release_run.md)")
+    ticking = autopilots_ticking()
+    if ticking is None or ticking:
+        return None  # hands off mid-release; the next look tries again
+    if getattr(args, "no_fetch", False):
+        return None
+    rr.git(repo, "fetch", "--quiet", args.remote)
+    main = rr.git(repo, "rev-parse", f"{args.remote}/main")
+    if rr.git(repo, "rev-parse", "HEAD") == main:
+        return None
+    branch = rr.git(repo, "rev-parse", "--abbrev-ref", "HEAD", check=False)
+    if branch not in ("main", "HEAD"):  # HEAD: detached, as a driver worktree is
+        return f"{repo} is on {branch or 'no branch'}, not main"
+    if rr.git(repo, "status", "--porcelain", "--untracked-files=no", check=False):
+        return f"{repo} has local changes"
+    if dry_run:
+        rr.say(f"would fast-forward {repo} to {args.remote}/main ({main[:12]})")
+        return None
+    done = rr.SHELL.run(["git", "-C", str(repo), "merge", "--ff-only", "--quiet",
+                         f"{args.remote}/main"], env=rr.clean_env(), check=False)
+    if done.returncode != 0:
+        return f"{repo} cannot fast-forward to {args.remote}/main ({main[:12]})"
+    log(args, kind="synced", to=main)
+    return None
+
+
 def watch_tick(args: argparse.Namespace) -> int:
+    stuck = sync_checkout(args, dry_run=getattr(args, "dry_run", False))
+    if stuck:
+        rr.say(f"not synced: {stuck}")
+        if not getattr(args, "dry_run", False):
+            mail_once(args, f"checkout {stuck}", "its checkout is not main's",
+                      f"{stuck}: driver fixes merged on main (and refresh) do not reach the "
+                      "watch and the autopilots until it is on main, clean.\n")
     seen = look(args)
-    action = decide(seen)
+    action, engines = decide(seen), engines_note(seen)
     rr.say(action.line())
+    if engines:
+        rr.say(engines.line())
     if getattr(args, "dry_run", False):
         return 0
     log(args, kind=action.kind, text=action.text)
+    if engines and engines.key:
+        mail_once(args, engines.key, engines.text[:80], engines.text + "\n")
     if action.kind == NOTE and action.key:
         mail_once(args, action.key, action.text[:80], action.text + "\n")
+    elif action.kind == REFRESH and action.version:
+        run_refresh(args, action.version)
     elif action.kind == START and action.version:
         start_autopilot(args, action.version)
         log(args, kind="started", version=action.version)
@@ -314,7 +428,8 @@ def watch_script(args: argparse.Namespace, cfg: dict) -> str:
     setup = [str(s) for s in cfg.get("setup") or []]
     argv = [py, str(me), "watch-tick", "--repo", str(Path(args.repo).resolve()),
             "--remote", args.remote, "--home", str(rr.runs_home(args)),
-            *(["--configs", args.configs] if getattr(args, "configs", None) else []),
+            *(["--configs", str(Path(args.configs).resolve())]
+              if getattr(args, "configs", None) else []),
             *(["--mail-user", args.mail_user] if getattr(args, "mail_user", None) else []),
             *(["--no-mail"] if getattr(args, "no_mail", False) else [])]
     to = "" if getattr(args, "no_mail", False) else ap.mail_to(args)

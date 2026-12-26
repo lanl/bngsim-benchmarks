@@ -455,7 +455,9 @@ def commands(args: argparse.Namespace, version: str) -> dict[str, Step]:
     tools = Path(rr.__file__).resolve().parent
     rel, sw = [py, str(tools / "release_run.py")], [py, str(tools / "sweeps_run.py")]
     where = ["--repo", str(Path(args.repo).resolve()), "--home", str(rr.runs_home(args))]
-    cfg = ["--configs", args.configs] if getattr(args, "configs", None) else []
+    # Resolved: the tick runs its steps after cd-ing into the checkout.
+    cfg = (["--configs", str(Path(args.configs).resolve())]
+           if getattr(args, "configs", None) else [])
     run_dir = rr.run_path(args, version)
     spath = rr.sweeps_path(args, version) or run_dir
     at = ["--run", str(run_dir)] if getattr(args, "run", None) else []
@@ -626,7 +628,8 @@ def tick_script(args: argparse.Namespace, version: str, cfg: dict[str, Any]) -> 
     setup = [str(s) for s in cfg.get("setup") or []]
     argv = [py, str(me), "tick", version, "--repo", str(Path(args.repo).resolve()),
             "--home", str(rr.runs_home(args)),
-            *(["--configs", args.configs] if getattr(args, "configs", None) else []),
+            *(["--configs", str(Path(args.configs).resolve())]
+              if getattr(args, "configs", None) else []),
             *(["--run", str(Path(args.run).resolve())] if getattr(args, "run", None) else []),
             *(["--mail-user", args.mail_user] if getattr(args, "mail_user", None) else []),
             *(["--no-mail"] if getattr(args, "no_mail", False) else [])]

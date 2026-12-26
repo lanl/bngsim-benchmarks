@@ -114,8 +114,29 @@ of it) and then looks once, as `check` does (step 1):
 | another release's autopilot ticking | mails you once and waits: one release at a time (a second `go` would bump the same pin and launch a second run) |
 | that release's autopilot stopped by hand (its `STOP` file) or DONE | mails you once and leaves it |
 | a bump or run of that release under `<home>` that no autopilot made (a person's) | mails you once and leaves it; `autopilot VERSION` hands it over |
-| a reference engine behind its newest release | mails you once for each engine release |
+| no release waiting, but the staleness workflow's issue is open (a change merged since left published suites out of date) | runs `refresh` for the pinned release (below), unless any release's autopilot is ticking |
+| a reference engine behind its newest release | mails you once for each engine release, beside whatever it does about bngsim |
 | nothing waiting | nothing |
+
+Run the watch from a checkout of its own, which the autopilots it starts then run from
+too: a linked worktree, with your checkout's `.cache` (its BioNetGen: the fingerprint
+reads BioNetGen from the checkout's `.cache`, and bump and run worktrees link theirs to
+it):
+
+```
+git -C <your checkout> worktree add --detach <home>/driver origin/main
+ln -s <your checkout>/.cache <home>/driver/.cache
+python3 <home>/driver/tools/release_run.py watch --repo <home>/driver \
+  --configs <your checkout> --home <home>      # the slurm configs are local files
+```
+ Each look first fast-forwards that
+checkout to `origin/main` (never a main checkout: only a linked worktree), so a driver fix merged there takes effect with no one pulling:
+only when it is `main` or a detached HEAD that `origin/main` is ahead of, with no local
+changes to tracked files, and no release's autopilot is ticking (a release in flight
+keeps the driver it started with). Never run anything else from it: a checkout that test
+jobs or worktree environments run from must not move under them, and a `pixi.lock` that
+changes reinstalls its environment. A checkout it cannot move (another branch, local
+changes) is mailed once; `watch-tick --dry-run` only says what it would move.
 
 A release whose autopilot chain died (no tick queued, no `DONE`, no `STOP`) is started
 again at the next look. The watch sees only runs under its own `<home>`: a run made by
@@ -127,6 +148,35 @@ never requeued, one at a time by a lock) and runs on the correctness config's pa
 account and QOS. Its files are in `<home>/watch/`: `log.jsonl` (every look), `mailed.json`,
 `tick-<job>.log`, `watch.sbatch` and `STOP`. It needs what the autopilot needs on the
 compute nodes: `gh` logged in, PyPI, and `mail`.
+
+### Refresh: a published release after a change that only re-scores it
+
+```
+tools/release_run.py refresh 0.21.0             # one step per call; the watch calls it
+tools/release_run.py refresh 0.21.0 --no-push   # commit it, look before it is pushed
+```
+
+A release's autopilot ends when its results merge. A change merged after that can leave
+the published suites out of date without anything having been measured differently: a
+new verdict version (`ode.VERDICT_VERSION`) or new vendored verdict code. Their stored
+trajectories only need scoring again. `refresh` does it, one step per call:
+
+1. A refresh pull request (branch `refresh-bngsim-VERSION`) already open: it waits up to
+   45 minutes for CI and merges it on green (at the head CI passed). A failure, or one
+   closed by hand, is an error for a person.
+2. A refresh committed but not pushed: it pushes it and opens the pull request.
+3. Otherwise, on a compute node, `bench staleness --offline --json` in the driver
+   checkout (which must be `origin/main`, clean: the watch keeps it there) says which suites are out of date and
+   why. If every reason is `verdict changed` or `vendored verdict code is now ...`, and
+   every snapshot is of VERSION, it runs `bench rescore` on those suites in the run's
+   results (`<home>/run-bngsim-VERSION/results`, or `--results`), publishes them into a
+   new worktree `<home>/refresh-bngsim-VERSION` at main, keeps each manifest's
+   `release_run_cost` (re-scoring costs the run nothing), regenerates `upstream/PLAN.md`,
+   commits, and pushes. Any other reason (a model, a protocol, an engine, a member) needs
+   the suite measured again: `refresh` stops and names it, and the watch mails it once.
+
+The sweeps are not refreshed: they cannot be re-scored (docs/DESIGN.md 6.2), and the
+staleness check does not look at them, so they keep their verdicts until the next run.
 
 The sections below are the steps it takes, for a person who wants to take one by hand.
 

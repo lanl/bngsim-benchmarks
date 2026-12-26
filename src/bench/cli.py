@@ -503,6 +503,10 @@ def cmd_staleness(args) -> int:
     if not shown:
         print("published/README.md does not show this: run `bench publish --index` "
               "and commit it")
+    if args.json:
+        args.json.write_text(json.dumps(
+            [{k: e.get(k) for k in ("suite", "status", "snapshot", "reasons")}
+             for e in idx["suites"]], indent=1) + "\n", encoding="utf-8")
     if args.markdown:
         args.markdown.write_text(summary.staleness_markdown(idx, shown=shown,
                                                             link_base=args.link_base),
@@ -1368,6 +1372,8 @@ def main(argv: list[str] | None = None) -> int:
                    help="URL that published/ paths in --markdown are relative to")
     p.add_argument("--write", action="store_true",
                    help="also regenerate the summaries with this status (as publish --index)")
+    p.add_argument("--json", type=Path,
+                   help="also write each suite's status, snapshot and reasons as JSON")
     p.set_defaults(fn=cmd_staleness, patterns=None)
 
     p = sub.add_parser("fetch-bionetgen", help="download and check BioNetGen")
