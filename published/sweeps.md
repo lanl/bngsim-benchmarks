@@ -53,11 +53,11 @@ In each timing figure, a point is one model on which the two answers agreed, and
 
 ![BNGsim (RuleMonkey) compared with BNGsim (NFsim) and BioNetGen 2 (NFsim)](sweeps/figures/network-free.svg)
 
-**BNGsim's default settings compared with the alternatives.** Sweeps: settings-ode-net, settings-ode-sbml, settings-sens-net and settings-sens-sbml.
+**BNGsim's default settings compared with the alternatives.** Sweeps: settings-ode-sbml, settings-ode-net, settings-sens-sbml and settings-sens-net.
 
 ![BNGsim's default settings compared with the alternatives](sweeps/figures/settings.svg)
 
-**Size and structure of the models in each corpus.** Sweeps: structure-biomodels, structure-bngl-nf, structure-bngl-ode, structure-bngl-ssa and structure-ssys.
+**Size and structure of the models in each corpus.** Sweeps: structure-bngl-ode, structure-bngl-ssa, structure-bngl-nf, structure-biomodels and structure-ssys.
 
 ![Size and structure of the models in each corpus](sweeps/figures/structure.svg)
 
