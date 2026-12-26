@@ -1,0 +1,1284 @@
+{
+ "schema": 1,
+ "kind": "showcase",
+ "problem": {
+  "id": "pan_cancer_drug_response_froehlich2018",
+  "title": "Prediction of drug response with a mechanistic pan-cancer pathway model",
+  "label": null,
+  "source": {
+   "repo": "Benchmarking-Initiative/Benchmark-Models-PEtab",
+   "commit": "4d2085084b289f6215a95475b1ee639fd7d42283",
+   "path": "Benchmark-Models/Froehlich_CellSystems2018/model_Froehlich_CellSystems2018.xml",
+   "sha256": "986d6bb603525a80c37ea2c4fa6b1e753b9f94e861906c1cc556b9118f44a2e7",
+   "format": "sbml"
+  },
+  "publications": [
+   {
+    "citation": "Fr\u00f6hlich F, Kessler T, Weindl D, Shadrin A, Schmiester L, Hache H et al. (2018). Efficient parameter estimation enables the prediction of drug response using a mechanistic pan-cancer pathway model. Cell Syst 7:567-579.e6.",
+    "doi": "10.1016/j.cels.2018.10.013"
+   }
+  ],
+  "verification": {
+   "kind": "author_file",
+   "evidence": "PEtab benchmark problem Froehlich_CellSystems2018 at Benchmark-Models-PEtab 4d20850 (the authors' model, data and fitted nominal parameters, curated by the collection); AMICI v1.1.0's own benchmark test (tests/benchmark_models/test_petab_benchmark.py at 7081843) checks neither its gradient (\"excluded due to excessive runtime\") nor its likelihood (\"covered by performance test\")",
+   "check": "the collection holds the authors' problem; AMICI's benchmark_models.yaml at 7081843 stores no log-likelihood for it, so there is no stored reference to check against",
+   "result": "benchmark problem at its pinned commit; no stored reference log-likelihood"
+  },
+  "size": {
+   "species": 1396,
+   "reactions": 2686,
+   "conditions": 9169,
+   "steady_state_conditions": 9169,
+   "measurements": 9169,
+   "sens_parameters": 4088,
+   "steady_state_sensitivities_refused": 12
+  }
+ },
+ "study": {
+  "name": "gradient-time-course",
+  "title": "Cost of a gradient over a time course"
+ },
+ "published": "2026-12-21T15:21:47Z",
+ "bngsim": {
+  "version": "0.20.0",
+  "build_commit": "ffa0ddc5ec43",
+  "features": {
+   "antimony": true,
+   "antimony_import": true,
+   "bngl": true,
+   "codegen": true,
+   "cross_compartment_sensitivities": true,
+   "effective_ic_sensitivity": true,
+   "event_sensitivities": true,
+   "klu": true,
+   "lapack_dense": false,
+   "libsbml": true,
+   "mir": true,
+   "nfsim": true,
+   "output_sensitivities": true,
+   "per_species_atol": true,
+   "rulemonkey": true,
+   "sbml_import": true,
+   "sbml_psa": true,
+   "sbml_ssa": true,
+   "tracking_atol": true,
+   "vivarium": false
+  },
+  "codegen_compiler": {
+   "command": "x86_64-conda-linux-gnu-gcc",
+   "version": "x86_64-conda-linux-gnu-gcc (conda-forge gcc 15.3.0-7) 15.3.0"
+  }
+ },
+ "engines": {
+  "bionetgen": [
+   "2.9.5"
+  ],
+  "roadrunner": [
+   "2.12.0"
+  ],
+  "copasi": [
+   "4.49.313"
+  ],
+  "amici": [
+   "1.2.0 + backported fixes (wshlavacek/AMICI v1.2.0-bench.2, f9f0dfe3)"
+  ],
+  "petab": [
+   "0.11.0"
+  ]
+ },
+ "host": {
+  "boost": null,
+  "cpu_model": "Intel(R) Xeon(R) Gold 6132 CPU @ 2.60GHz",
+  "governor": "performance",
+  "logical_cpus": 28,
+  "machine": "x86_64",
+  "microcode": "0x2007006",
+  "no_turbo": "0",
+  "release": "6.12.0-211.47.1.el10_2.x86_64",
+  "system": "Linux",
+  "usable_cpus": 1
+ },
+ "hosts": [
+  {
+   "boost": null,
+   "cpu_model": "Intel(R) Xeon(R) Gold 6132 CPU @ 2.60GHz",
+   "governor": "performance",
+   "logical_cpus": 28,
+   "machine": "x86_64",
+   "microcode": "0x2007006",
+   "no_turbo": "0",
+   "release": "6.12.0-211.47.1.el10_2.x86_64",
+   "system": "Linux",
+   "usable_cpus": 1
+  }
+ ],
+ "node_type": "Intel(R) Xeon(R) Gold 6132 CPU @ 2.60GHz | x86_64 | Linux",
+ "harness": {
+  "bench": [
+   "0.1.0"
+  ],
+  "parity_core": [
+   {
+    "commit": "ffa0ddc5ec437847fc1930d5a5e821580dc19a83",
+    "ref": "v0.20.0",
+    "upstream": "lanl/bngsim"
+   }
+  ],
+  "source_commits": [
+   "c4cdd27df9e3df08af52c020ba5f2d3a280ae839",
+   "579a627af0dcd0dd26d6a1a088ed79afe0ab56aa"
+  ],
+  "sources": [
+   {
+    "commit": "c4cdd27df9e3df08af52c020ba5f2d3a280ae839",
+    "jobs": 1,
+    "kinds": {
+     "correctness": 1
+    }
+   },
+   {
+    "commit": "579a627af0dcd0dd26d6a1a088ed79afe0ab56aa",
+    "jobs": 87,
+    "kinds": {
+     "timing": 87
+    }
+   }
+  ]
+ },
+ "protocol": {
+  "capability": "sens",
+  "arm": "time_course",
+  "rows": [
+   "bngsim_gradient",
+   "bngsim_simultaneous_gradient",
+   "amici_gradient",
+   "amici_adjoint"
+  ],
+  "sharded_rows": [
+   "bngsim_sharded_gradient",
+   "amici_adjoint"
+  ],
+  "sensitivity_set": 4088,
+  "seed": 67,
+  "points": [
+   10,
+   30,
+   100,
+   300,
+   1000,
+   4088
+  ],
+  "course": {
+   "conditions": 10,
+   "times": {
+    "first": 0.01,
+    "last": 100000000.0,
+    "per_decade": 2
+   }
+  },
+  "output_times": 21,
+  "shard": {
+   "points": [
+    4088
+   ],
+   "cores": [
+    2,
+    4,
+    8,
+    16,
+    32,
+    64,
+    128,
+    256,
+    512,
+    1024
+   ],
+   "node_cpus": 27
+  },
+  "tolerances": {
+   "rtol": 1e-08,
+   "atol": 1e-10
+  },
+  "objective": {
+   "data_factor": 0.9,
+   "sigma_fraction_of_peak": 0.1,
+   "sigma_floor_atols": 100.0
+  },
+  "timing": {
+   "warmup_rounds": 1,
+   "min_rounds": 5,
+   "max_rounds": 20,
+   "budget_seconds": 120.0
+  },
+  "rounds_max_n_p": 1000,
+  "timed_once": {
+   "evaluations": 1,
+   "order": "condition by condition, every row"
+  }
+ },
+ "jobs": [
+  {
+   "job_id": "sens/pan_cancer_drug_response_froehlich2018/bngsim-vs-amici-fd_roadrunner/auto/correctness",
+   "kind": "correctness",
+   "setting": "auto",
+   "outcome": "PASS",
+   "requires": null,
+   "file": "jobs/sens/pan_cancer_drug_response_froehlich2018/bngsim-vs-amici-fd_roadrunner/auto/correctness.json"
+  },
+  {
+   "job_id": "sens/pan_cancer_drug_response_froehlich2018/bngsim-vs-amici/course-np=10/timing",
+   "kind": "timing",
+   "setting": "course-np=10",
+   "outcome": "PASS",
+   "requires": "sens/pan_cancer_drug_response_froehlich2018/bngsim-vs-amici-fd_roadrunner/auto/correctness",
+   "file": "jobs/sens/pan_cancer_drug_response_froehlich2018/bngsim-vs-amici/course-np=10/timing.json"
+  },
+  {
+   "job_id": "sens/pan_cancer_drug_response_froehlich2018/bngsim-vs-amici/course-np=100/timing",
+   "kind": "timing",
+   "setting": "course-np=100",
+   "outcome": "PASS",
+   "requires": "sens/pan_cancer_drug_response_froehlich2018/bngsim-vs-amici-fd_roadrunner/auto/correctness",
+   "file": "jobs/sens/pan_cancer_drug_response_froehlich2018/bngsim-vs-amici/course-np=100/timing.json"
+  },
+  {
+   "job_id": "sens/pan_cancer_drug_response_froehlich2018/bngsim-vs-amici/course-np=1000/timing",
+   "kind": "timing",
+   "setting": "course-np=1000",
+   "outcome": "PASS",
+   "requires": "sens/pan_cancer_drug_response_froehlich2018/bngsim-vs-amici-fd_roadrunner/auto/correctness",
+   "file": "jobs/sens/pan_cancer_drug_response_froehlich2018/bngsim-vs-amici/course-np=1000/timing.json"
+  },
+  {
+   "job_id": "sens/pan_cancer_drug_response_froehlich2018/bngsim-vs-amici/course-np=30/timing",
+   "kind": "timing",
+   "setting": "course-np=30",
+   "outcome": "PASS",
+   "requires": "sens/pan_cancer_drug_response_froehlich2018/bngsim-vs-amici-fd_roadrunner/auto/correctness",
+   "file": "jobs/sens/pan_cancer_drug_response_froehlich2018/bngsim-vs-amici/course-np=30/timing.json"
+  },
+  {
+   "job_id": "sens/pan_cancer_drug_response_froehlich2018/bngsim-vs-amici/course-np=300/timing",
+   "kind": "timing",
+   "setting": "course-np=300",
+   "outcome": "PASS",
+   "requires": "sens/pan_cancer_drug_response_froehlich2018/bngsim-vs-amici-fd_roadrunner/auto/correctness",
+   "file": "jobs/sens/pan_cancer_drug_response_froehlich2018/bngsim-vs-amici/course-np=300/timing.json"
+  },
+  {
+   "job_id": "sens/pan_cancer_drug_response_froehlich2018/bngsim-vs-amici/course-np=4088/timing",
+   "kind": "timing",
+   "setting": "course-np=4088",
+   "outcome": "PASS",
+   "requires": "sens/pan_cancer_drug_response_froehlich2018/bngsim-vs-amici-fd_roadrunner/auto/correctness",
+   "file": "jobs/sens/pan_cancer_drug_response_froehlich2018/bngsim-vs-amici/course-np=4088/timing.json"
+  },
+  {
+   "job_id": "sens/pan_cancer_drug_response_froehlich2018/bngsim-vs-amici/course-shard-np=4088-cores=1024-group=10of38/timing",
+   "kind": "timing",
+   "setting": "course-shard-np=4088-cores=1024-group=10of38",
+   "outcome": "PASS",
+   "requires": "sens/pan_cancer_drug_response_froehlich2018/bngsim-vs-amici-fd_roadrunner/auto/correctness",
+   "file": "jobs/sens/pan_cancer_drug_response_froehlich2018/bngsim-vs-amici/course-shard-np=4088-cores=1024-group=10of38/timing.json"
+  },
+  {
+   "job_id": "sens/pan_cancer_drug_response_froehlich2018/bngsim-vs-amici/course-shard-np=4088-cores=1024-group=11of38/timing",
+   "kind": "timing",
+   "setting": "course-shard-np=4088-cores=1024-group=11of38",
+   "outcome": "PASS",
+   "requires": "sens/pan_cancer_drug_response_froehlich2018/bngsim-vs-amici-fd_roadrunner/auto/correctness",
+   "file": "jobs/sens/pan_cancer_drug_response_froehlich2018/bngsim-vs-amici/course-shard-np=4088-cores=1024-group=11of38/timing.json"
+  },
+  {
+   "job_id": "sens/pan_cancer_drug_response_froehlich2018/bngsim-vs-amici/course-shard-np=4088-cores=1024-group=12of38/timing",
+   "kind": "timing",
+   "setting": "course-shard-np=4088-cores=1024-group=12of38",
+   "outcome": "PASS",
+   "requires": "sens/pan_cancer_drug_response_froehlich2018/bngsim-vs-amici-fd_roadrunner/auto/correctness",
+   "file": "jobs/sens/pan_cancer_drug_response_froehlich2018/bngsim-vs-amici/course-shard-np=4088-cores=1024-group=12of38/timing.json"
+  },
+  {
+   "job_id": "sens/pan_cancer_drug_response_froehlich2018/bngsim-vs-amici/course-shard-np=4088-cores=1024-group=13of38/timing",
+   "kind": "timing",
+   "setting": "course-shard-np=4088-cores=1024-group=13of38",
+   "outcome": "PASS",
+   "requires": "sens/pan_cancer_drug_response_froehlich2018/bngsim-vs-amici-fd_roadrunner/auto/correctness",
+   "file": "jobs/sens/pan_cancer_drug_response_froehlich2018/bngsim-vs-amici/course-shard-np=4088-cores=1024-group=13of38/timing.json"
+  },
+  {
+   "job_id": "sens/pan_cancer_drug_response_froehlich2018/bngsim-vs-amici/course-shard-np=4088-cores=1024-group=14of38/timing",
+   "kind": "timing",
+   "setting": "course-shard-np=4088-cores=1024-group=14of38",
+   "outcome": "PASS",
+   "requires": "sens/pan_cancer_drug_response_froehlich2018/bngsim-vs-amici-fd_roadrunner/auto/correctness",
+   "file": "jobs/sens/pan_cancer_drug_response_froehlich2018/bngsim-vs-amici/course-shard-np=4088-cores=1024-group=14of38/timing.json"
+  },
+  {
+   "job_id": "sens/pan_cancer_drug_response_froehlich2018/bngsim-vs-amici/course-shard-np=4088-cores=1024-group=15of38/timing",
+   "kind": "timing",
+   "setting": "course-shard-np=4088-cores=1024-group=15of38",
+   "outcome": "PASS",
+   "requires": "sens/pan_cancer_drug_response_froehlich2018/bngsim-vs-amici-fd_roadrunner/auto/correctness",
+   "file": "jobs/sens/pan_cancer_drug_response_froehlich2018/bngsim-vs-amici/course-shard-np=4088-cores=1024-group=15of38/timing.json"
+  },
+  {
+   "job_id": "sens/pan_cancer_drug_response_froehlich2018/bngsim-vs-amici/course-shard-np=4088-cores=1024-group=16of38/timing",
+   "kind": "timing",
+   "setting": "course-shard-np=4088-cores=1024-group=16of38",
+   "outcome": "PASS",
+   "requires": "sens/pan_cancer_drug_response_froehlich2018/bngsim-vs-amici-fd_roadrunner/auto/correctness",
+   "file": "jobs/sens/pan_cancer_drug_response_froehlich2018/bngsim-vs-amici/course-shard-np=4088-cores=1024-group=16of38/timing.json"
+  },
+  {
+   "job_id": "sens/pan_cancer_drug_response_froehlich2018/bngsim-vs-amici/course-shard-np=4088-cores=1024-group=17of38/timing",
+   "kind": "timing",
+   "setting": "course-shard-np=4088-cores=1024-group=17of38",
+   "outcome": "PASS",
+   "requires": "sens/pan_cancer_drug_response_froehlich2018/bngsim-vs-amici-fd_roadrunner/auto/correctness",
+   "file": "jobs/sens/pan_cancer_drug_response_froehlich2018/bngsim-vs-amici/course-shard-np=4088-cores=1024-group=17of38/timing.json"
+  },
+  {
+   "job_id": "sens/pan_cancer_drug_response_froehlich2018/bngsim-vs-amici/course-shard-np=4088-cores=1024-group=18of38/timing",
+   "kind": "timing",
+   "setting": "course-shard-np=4088-cores=1024-group=18of38",
+   "outcome": "PASS",
+   "requires": "sens/pan_cancer_drug_response_froehlich2018/bngsim-vs-amici-fd_roadrunner/auto/correctness",
+   "file": "jobs/sens/pan_cancer_drug_response_froehlich2018/bngsim-vs-amici/course-shard-np=4088-cores=1024-group=18of38/timing.json"
+  },
+  {
+   "job_id": "sens/pan_cancer_drug_response_froehlich2018/bngsim-vs-amici/course-shard-np=4088-cores=1024-group=19of38/timing",
+   "kind": "timing",
+   "setting": "course-shard-np=4088-cores=1024-group=19of38",
+   "outcome": "PASS",
+   "requires": "sens/pan_cancer_drug_response_froehlich2018/bngsim-vs-amici-fd_roadrunner/auto/correctness",
+   "file": "jobs/sens/pan_cancer_drug_response_froehlich2018/bngsim-vs-amici/course-shard-np=4088-cores=1024-group=19of38/timing.json"
+  },
+  {
+   "job_id": "sens/pan_cancer_drug_response_froehlich2018/bngsim-vs-amici/course-shard-np=4088-cores=1024-group=1of38/timing",
+   "kind": "timing",
+   "setting": "course-shard-np=4088-cores=1024-group=1of38",
+   "outcome": "PASS",
+   "requires": "sens/pan_cancer_drug_response_froehlich2018/bngsim-vs-amici-fd_roadrunner/auto/correctness",
+   "file": "jobs/sens/pan_cancer_drug_response_froehlich2018/bngsim-vs-amici/course-shard-np=4088-cores=1024-group=1of38/timing.json"
+  },
+  {
+   "job_id": "sens/pan_cancer_drug_response_froehlich2018/bngsim-vs-amici/course-shard-np=4088-cores=1024-group=20of38/timing",
+   "kind": "timing",
+   "setting": "course-shard-np=4088-cores=1024-group=20of38",
+   "outcome": "PASS",
+   "requires": "sens/pan_cancer_drug_response_froehlich2018/bngsim-vs-amici-fd_roadrunner/auto/correctness",
+   "file": "jobs/sens/pan_cancer_drug_response_froehlich2018/bngsim-vs-amici/course-shard-np=4088-cores=1024-group=20of38/timing.json"
+  },
+  {
+   "job_id": "sens/pan_cancer_drug_response_froehlich2018/bngsim-vs-amici/course-shard-np=4088-cores=1024-group=21of38/timing",
+   "kind": "timing",
+   "setting": "course-shard-np=4088-cores=1024-group=21of38",
+   "outcome": "PASS",
+   "requires": "sens/pan_cancer_drug_response_froehlich2018/bngsim-vs-amici-fd_roadrunner/auto/correctness",
+   "file": "jobs/sens/pan_cancer_drug_response_froehlich2018/bngsim-vs-amici/course-shard-np=4088-cores=1024-group=21of38/timing.json"
+  },
+  {
+   "job_id": "sens/pan_cancer_drug_response_froehlich2018/bngsim-vs-amici/course-shard-np=4088-cores=1024-group=22of38/timing",
+   "kind": "timing",
+   "setting": "course-shard-np=4088-cores=1024-group=22of38",
+   "outcome": "PASS",
+   "requires": "sens/pan_cancer_drug_response_froehlich2018/bngsim-vs-amici-fd_roadrunner/auto/correctness",
+   "file": "jobs/sens/pan_cancer_drug_response_froehlich2018/bngsim-vs-amici/course-shard-np=4088-cores=1024-group=22of38/timing.json"
+  },
+  {
+   "job_id": "sens/pan_cancer_drug_response_froehlich2018/bngsim-vs-amici/course-shard-np=4088-cores=1024-group=23of38/timing",
+   "kind": "timing",
+   "setting": "course-shard-np=4088-cores=1024-group=23of38",
+   "outcome": "PASS",
+   "requires": "sens/pan_cancer_drug_response_froehlich2018/bngsim-vs-amici-fd_roadrunner/auto/correctness",
+   "file": "jobs/sens/pan_cancer_drug_response_froehlich2018/bngsim-vs-amici/course-shard-np=4088-cores=1024-group=23of38/timing.json"
+  },
+  {
+   "job_id": "sens/pan_cancer_drug_response_froehlich2018/bngsim-vs-amici/course-shard-np=4088-cores=1024-group=24of38/timing",
+   "kind": "timing",
+   "setting": "course-shard-np=4088-cores=1024-group=24of38",
+   "outcome": "PASS",
+   "requires": "sens/pan_cancer_drug_response_froehlich2018/bngsim-vs-amici-fd_roadrunner/auto/correctness",
+   "file": "jobs/sens/pan_cancer_drug_response_froehlich2018/bngsim-vs-amici/course-shard-np=4088-cores=1024-group=24of38/timing.json"
+  },
+  {
+   "job_id": "sens/pan_cancer_drug_response_froehlich2018/bngsim-vs-amici/course-shard-np=4088-cores=1024-group=25of38/timing",
+   "kind": "timing",
+   "setting": "course-shard-np=4088-cores=1024-group=25of38",
+   "outcome": "PASS",
+   "requires": "sens/pan_cancer_drug_response_froehlich2018/bngsim-vs-amici-fd_roadrunner/auto/correctness",
+   "file": "jobs/sens/pan_cancer_drug_response_froehlich2018/bngsim-vs-amici/course-shard-np=4088-cores=1024-group=25of38/timing.json"
+  },
+  {
+   "job_id": "sens/pan_cancer_drug_response_froehlich2018/bngsim-vs-amici/course-shard-np=4088-cores=1024-group=26of38/timing",
+   "kind": "timing",
+   "setting": "course-shard-np=4088-cores=1024-group=26of38",
+   "outcome": "PASS",
+   "requires": "sens/pan_cancer_drug_response_froehlich2018/bngsim-vs-amici-fd_roadrunner/auto/correctness",
+   "file": "jobs/sens/pan_cancer_drug_response_froehlich2018/bngsim-vs-amici/course-shard-np=4088-cores=1024-group=26of38/timing.json"
+  },
+  {
+   "job_id": "sens/pan_cancer_drug_response_froehlich2018/bngsim-vs-amici/course-shard-np=4088-cores=1024-group=27of38/timing",
+   "kind": "timing",
+   "setting": "course-shard-np=4088-cores=1024-group=27of38",
+   "outcome": "PASS",
+   "requires": "sens/pan_cancer_drug_response_froehlich2018/bngsim-vs-amici-fd_roadrunner/auto/correctness",
+   "file": "jobs/sens/pan_cancer_drug_response_froehlich2018/bngsim-vs-amici/course-shard-np=4088-cores=1024-group=27of38/timing.json"
+  },
+  {
+   "job_id": "sens/pan_cancer_drug_response_froehlich2018/bngsim-vs-amici/course-shard-np=4088-cores=1024-group=28of38/timing",
+   "kind": "timing",
+   "setting": "course-shard-np=4088-cores=1024-group=28of38",
+   "outcome": "PASS",
+   "requires": "sens/pan_cancer_drug_response_froehlich2018/bngsim-vs-amici-fd_roadrunner/auto/correctness",
+   "file": "jobs/sens/pan_cancer_drug_response_froehlich2018/bngsim-vs-amici/course-shard-np=4088-cores=1024-group=28of38/timing.json"
+  },
+  {
+   "job_id": "sens/pan_cancer_drug_response_froehlich2018/bngsim-vs-amici/course-shard-np=4088-cores=1024-group=29of38/timing",
+   "kind": "timing",
+   "setting": "course-shard-np=4088-cores=1024-group=29of38",
+   "outcome": "PASS",
+   "requires": "sens/pan_cancer_drug_response_froehlich2018/bngsim-vs-amici-fd_roadrunner/auto/correctness",
+   "file": "jobs/sens/pan_cancer_drug_response_froehlich2018/bngsim-vs-amici/course-shard-np=4088-cores=1024-group=29of38/timing.json"
+  },
+  {
+   "job_id": "sens/pan_cancer_drug_response_froehlich2018/bngsim-vs-amici/course-shard-np=4088-cores=1024-group=2of38/timing",
+   "kind": "timing",
+   "setting": "course-shard-np=4088-cores=1024-group=2of38",
+   "outcome": "PASS",
+   "requires": "sens/pan_cancer_drug_response_froehlich2018/bngsim-vs-amici-fd_roadrunner/auto/correctness",
+   "file": "jobs/sens/pan_cancer_drug_response_froehlich2018/bngsim-vs-amici/course-shard-np=4088-cores=1024-group=2of38/timing.json"
+  },
+  {
+   "job_id": "sens/pan_cancer_drug_response_froehlich2018/bngsim-vs-amici/course-shard-np=4088-cores=1024-group=30of38/timing",
+   "kind": "timing",
+   "setting": "course-shard-np=4088-cores=1024-group=30of38",
+   "outcome": "PASS",
+   "requires": "sens/pan_cancer_drug_response_froehlich2018/bngsim-vs-amici-fd_roadrunner/auto/correctness",
+   "file": "jobs/sens/pan_cancer_drug_response_froehlich2018/bngsim-vs-amici/course-shard-np=4088-cores=1024-group=30of38/timing.json"
+  },
+  {
+   "job_id": "sens/pan_cancer_drug_response_froehlich2018/bngsim-vs-amici/course-shard-np=4088-cores=1024-group=31of38/timing",
+   "kind": "timing",
+   "setting": "course-shard-np=4088-cores=1024-group=31of38",
+   "outcome": "PASS",
+   "requires": "sens/pan_cancer_drug_response_froehlich2018/bngsim-vs-amici-fd_roadrunner/auto/correctness",
+   "file": "jobs/sens/pan_cancer_drug_response_froehlich2018/bngsim-vs-amici/course-shard-np=4088-cores=1024-group=31of38/timing.json"
+  },
+  {
+   "job_id": "sens/pan_cancer_drug_response_froehlich2018/bngsim-vs-amici/course-shard-np=4088-cores=1024-group=32of38/timing",
+   "kind": "timing",
+   "setting": "course-shard-np=4088-cores=1024-group=32of38",
+   "outcome": "PASS",
+   "requires": "sens/pan_cancer_drug_response_froehlich2018/bngsim-vs-amici-fd_roadrunner/auto/correctness",
+   "file": "jobs/sens/pan_cancer_drug_response_froehlich2018/bngsim-vs-amici/course-shard-np=4088-cores=1024-group=32of38/timing.json"
+  },
+  {
+   "job_id": "sens/pan_cancer_drug_response_froehlich2018/bngsim-vs-amici/course-shard-np=4088-cores=1024-group=33of38/timing",
+   "kind": "timing",
+   "setting": "course-shard-np=4088-cores=1024-group=33of38",
+   "outcome": "PASS",
+   "requires": "sens/pan_cancer_drug_response_froehlich2018/bngsim-vs-amici-fd_roadrunner/auto/correctness",
+   "file": "jobs/sens/pan_cancer_drug_response_froehlich2018/bngsim-vs-amici/course-shard-np=4088-cores=1024-group=33of38/timing.json"
+  },
+  {
+   "job_id": "sens/pan_cancer_drug_response_froehlich2018/bngsim-vs-amici/course-shard-np=4088-cores=1024-group=34of38/timing",
+   "kind": "timing",
+   "setting": "course-shard-np=4088-cores=1024-group=34of38",
+   "outcome": "PASS",
+   "requires": "sens/pan_cancer_drug_response_froehlich2018/bngsim-vs-amici-fd_roadrunner/auto/correctness",
+   "file": "jobs/sens/pan_cancer_drug_response_froehlich2018/bngsim-vs-amici/course-shard-np=4088-cores=1024-group=34of38/timing.json"
+  },
+  {
+   "job_id": "sens/pan_cancer_drug_response_froehlich2018/bngsim-vs-amici/course-shard-np=4088-cores=1024-group=35of38/timing",
+   "kind": "timing",
+   "setting": "course-shard-np=4088-cores=1024-group=35of38",
+   "outcome": "PASS",
+   "requires": "sens/pan_cancer_drug_response_froehlich2018/bngsim-vs-amici-fd_roadrunner/auto/correctness",
+   "file": "jobs/sens/pan_cancer_drug_response_froehlich2018/bngsim-vs-amici/course-shard-np=4088-cores=1024-group=35of38/timing.json"
+  },
+  {
+   "job_id": "sens/pan_cancer_drug_response_froehlich2018/bngsim-vs-amici/course-shard-np=4088-cores=1024-group=36of38/timing",
+   "kind": "timing",
+   "setting": "course-shard-np=4088-cores=1024-group=36of38",
+   "outcome": "PASS",
+   "requires": "sens/pan_cancer_drug_response_froehlich2018/bngsim-vs-amici-fd_roadrunner/auto/correctness",
+   "file": "jobs/sens/pan_cancer_drug_response_froehlich2018/bngsim-vs-amici/course-shard-np=4088-cores=1024-group=36of38/timing.json"
+  },
+  {
+   "job_id": "sens/pan_cancer_drug_response_froehlich2018/bngsim-vs-amici/course-shard-np=4088-cores=1024-group=37of38/timing",
+   "kind": "timing",
+   "setting": "course-shard-np=4088-cores=1024-group=37of38",
+   "outcome": "PASS",
+   "requires": "sens/pan_cancer_drug_response_froehlich2018/bngsim-vs-amici-fd_roadrunner/auto/correctness",
+   "file": "jobs/sens/pan_cancer_drug_response_froehlich2018/bngsim-vs-amici/course-shard-np=4088-cores=1024-group=37of38/timing.json"
+  },
+  {
+   "job_id": "sens/pan_cancer_drug_response_froehlich2018/bngsim-vs-amici/course-shard-np=4088-cores=1024-group=38of38/timing",
+   "kind": "timing",
+   "setting": "course-shard-np=4088-cores=1024-group=38of38",
+   "outcome": "PASS",
+   "requires": "sens/pan_cancer_drug_response_froehlich2018/bngsim-vs-amici-fd_roadrunner/auto/correctness",
+   "file": "jobs/sens/pan_cancer_drug_response_froehlich2018/bngsim-vs-amici/course-shard-np=4088-cores=1024-group=38of38/timing.json"
+  },
+  {
+   "job_id": "sens/pan_cancer_drug_response_froehlich2018/bngsim-vs-amici/course-shard-np=4088-cores=1024-group=3of38/timing",
+   "kind": "timing",
+   "setting": "course-shard-np=4088-cores=1024-group=3of38",
+   "outcome": "PASS",
+   "requires": "sens/pan_cancer_drug_response_froehlich2018/bngsim-vs-amici-fd_roadrunner/auto/correctness",
+   "file": "jobs/sens/pan_cancer_drug_response_froehlich2018/bngsim-vs-amici/course-shard-np=4088-cores=1024-group=3of38/timing.json"
+  },
+  {
+   "job_id": "sens/pan_cancer_drug_response_froehlich2018/bngsim-vs-amici/course-shard-np=4088-cores=1024-group=4of38/timing",
+   "kind": "timing",
+   "setting": "course-shard-np=4088-cores=1024-group=4of38",
+   "outcome": "PASS",
+   "requires": "sens/pan_cancer_drug_response_froehlich2018/bngsim-vs-amici-fd_roadrunner/auto/correctness",
+   "file": "jobs/sens/pan_cancer_drug_response_froehlich2018/bngsim-vs-amici/course-shard-np=4088-cores=1024-group=4of38/timing.json"
+  },
+  {
+   "job_id": "sens/pan_cancer_drug_response_froehlich2018/bngsim-vs-amici/course-shard-np=4088-cores=1024-group=5of38/timing",
+   "kind": "timing",
+   "setting": "course-shard-np=4088-cores=1024-group=5of38",
+   "outcome": "PASS",
+   "requires": "sens/pan_cancer_drug_response_froehlich2018/bngsim-vs-amici-fd_roadrunner/auto/correctness",
+   "file": "jobs/sens/pan_cancer_drug_response_froehlich2018/bngsim-vs-amici/course-shard-np=4088-cores=1024-group=5of38/timing.json"
+  },
+  {
+   "job_id": "sens/pan_cancer_drug_response_froehlich2018/bngsim-vs-amici/course-shard-np=4088-cores=1024-group=6of38/timing",
+   "kind": "timing",
+   "setting": "course-shard-np=4088-cores=1024-group=6of38",
+   "outcome": "PASS",
+   "requires": "sens/pan_cancer_drug_response_froehlich2018/bngsim-vs-amici-fd_roadrunner/auto/correctness",
+   "file": "jobs/sens/pan_cancer_drug_response_froehlich2018/bngsim-vs-amici/course-shard-np=4088-cores=1024-group=6of38/timing.json"
+  },
+  {
+   "job_id": "sens/pan_cancer_drug_response_froehlich2018/bngsim-vs-amici/course-shard-np=4088-cores=1024-group=7of38/timing",
+   "kind": "timing",
+   "setting": "course-shard-np=4088-cores=1024-group=7of38",
+   "outcome": "PASS",
+   "requires": "sens/pan_cancer_drug_response_froehlich2018/bngsim-vs-amici-fd_roadrunner/auto/correctness",
+   "file": "jobs/sens/pan_cancer_drug_response_froehlich2018/bngsim-vs-amici/course-shard-np=4088-cores=1024-group=7of38/timing.json"
+  },
+  {
+   "job_id": "sens/pan_cancer_drug_response_froehlich2018/bngsim-vs-amici/course-shard-np=4088-cores=1024-group=8of38/timing",
+   "kind": "timing",
+   "setting": "course-shard-np=4088-cores=1024-group=8of38",
+   "outcome": "PASS",
+   "requires": "sens/pan_cancer_drug_response_froehlich2018/bngsim-vs-amici-fd_roadrunner/auto/correctness",
+   "file": "jobs/sens/pan_cancer_drug_response_froehlich2018/bngsim-vs-amici/course-shard-np=4088-cores=1024-group=8of38/timing.json"
+  },
+  {
+   "job_id": "sens/pan_cancer_drug_response_froehlich2018/bngsim-vs-amici/course-shard-np=4088-cores=1024-group=9of38/timing",
+   "kind": "timing",
+   "setting": "course-shard-np=4088-cores=1024-group=9of38",
+   "outcome": "PASS",
+   "requires": "sens/pan_cancer_drug_response_froehlich2018/bngsim-vs-amici-fd_roadrunner/auto/correctness",
+   "file": "jobs/sens/pan_cancer_drug_response_froehlich2018/bngsim-vs-amici/course-shard-np=4088-cores=1024-group=9of38/timing.json"
+  },
+  {
+   "job_id": "sens/pan_cancer_drug_response_froehlich2018/bngsim-vs-amici/course-shard-np=4088-cores=128-group=1of5/timing",
+   "kind": "timing",
+   "setting": "course-shard-np=4088-cores=128-group=1of5",
+   "outcome": "PASS",
+   "requires": "sens/pan_cancer_drug_response_froehlich2018/bngsim-vs-amici-fd_roadrunner/auto/correctness",
+   "file": "jobs/sens/pan_cancer_drug_response_froehlich2018/bngsim-vs-amici/course-shard-np=4088-cores=128-group=1of5/timing.json"
+  },
+  {
+   "job_id": "sens/pan_cancer_drug_response_froehlich2018/bngsim-vs-amici/course-shard-np=4088-cores=128-group=2of5/timing",
+   "kind": "timing",
+   "setting": "course-shard-np=4088-cores=128-group=2of5",
+   "outcome": "PASS",
+   "requires": "sens/pan_cancer_drug_response_froehlich2018/bngsim-vs-amici-fd_roadrunner/auto/correctness",
+   "file": "jobs/sens/pan_cancer_drug_response_froehlich2018/bngsim-vs-amici/course-shard-np=4088-cores=128-group=2of5/timing.json"
+  },
+  {
+   "job_id": "sens/pan_cancer_drug_response_froehlich2018/bngsim-vs-amici/course-shard-np=4088-cores=128-group=3of5/timing",
+   "kind": "timing",
+   "setting": "course-shard-np=4088-cores=128-group=3of5",
+   "outcome": "PASS",
+   "requires": "sens/pan_cancer_drug_response_froehlich2018/bngsim-vs-amici-fd_roadrunner/auto/correctness",
+   "file": "jobs/sens/pan_cancer_drug_response_froehlich2018/bngsim-vs-amici/course-shard-np=4088-cores=128-group=3of5/timing.json"
+  },
+  {
+   "job_id": "sens/pan_cancer_drug_response_froehlich2018/bngsim-vs-amici/course-shard-np=4088-cores=128-group=4of5/timing",
+   "kind": "timing",
+   "setting": "course-shard-np=4088-cores=128-group=4of5",
+   "outcome": "PASS",
+   "requires": "sens/pan_cancer_drug_response_froehlich2018/bngsim-vs-amici-fd_roadrunner/auto/correctness",
+   "file": "jobs/sens/pan_cancer_drug_response_froehlich2018/bngsim-vs-amici/course-shard-np=4088-cores=128-group=4of5/timing.json"
+  },
+  {
+   "job_id": "sens/pan_cancer_drug_response_froehlich2018/bngsim-vs-amici/course-shard-np=4088-cores=128-group=5of5/timing",
+   "kind": "timing",
+   "setting": "course-shard-np=4088-cores=128-group=5of5",
+   "outcome": "PASS",
+   "requires": "sens/pan_cancer_drug_response_froehlich2018/bngsim-vs-amici-fd_roadrunner/auto/correctness",
+   "file": "jobs/sens/pan_cancer_drug_response_froehlich2018/bngsim-vs-amici/course-shard-np=4088-cores=128-group=5of5/timing.json"
+  },
+  {
+   "job_id": "sens/pan_cancer_drug_response_froehlich2018/bngsim-vs-amici/course-shard-np=4088-cores=16-group=1of1/timing",
+   "kind": "timing",
+   "setting": "course-shard-np=4088-cores=16-group=1of1",
+   "outcome": "PASS",
+   "requires": "sens/pan_cancer_drug_response_froehlich2018/bngsim-vs-amici-fd_roadrunner/auto/correctness",
+   "file": "jobs/sens/pan_cancer_drug_response_froehlich2018/bngsim-vs-amici/course-shard-np=4088-cores=16-group=1of1/timing.json"
+  },
+  {
+   "job_id": "sens/pan_cancer_drug_response_froehlich2018/bngsim-vs-amici/course-shard-np=4088-cores=2-group=1of1/timing",
+   "kind": "timing",
+   "setting": "course-shard-np=4088-cores=2-group=1of1",
+   "outcome": "PASS",
+   "requires": "sens/pan_cancer_drug_response_froehlich2018/bngsim-vs-amici-fd_roadrunner/auto/correctness",
+   "file": "jobs/sens/pan_cancer_drug_response_froehlich2018/bngsim-vs-amici/course-shard-np=4088-cores=2-group=1of1/timing.json"
+  },
+  {
+   "job_id": "sens/pan_cancer_drug_response_froehlich2018/bngsim-vs-amici/course-shard-np=4088-cores=256-group=10of10/timing",
+   "kind": "timing",
+   "setting": "course-shard-np=4088-cores=256-group=10of10",
+   "outcome": "PASS",
+   "requires": "sens/pan_cancer_drug_response_froehlich2018/bngsim-vs-amici-fd_roadrunner/auto/correctness",
+   "file": "jobs/sens/pan_cancer_drug_response_froehlich2018/bngsim-vs-amici/course-shard-np=4088-cores=256-group=10of10/timing.json"
+  },
+  {
+   "job_id": "sens/pan_cancer_drug_response_froehlich2018/bngsim-vs-amici/course-shard-np=4088-cores=256-group=1of10/timing",
+   "kind": "timing",
+   "setting": "course-shard-np=4088-cores=256-group=1of10",
+   "outcome": "PASS",
+   "requires": "sens/pan_cancer_drug_response_froehlich2018/bngsim-vs-amici-fd_roadrunner/auto/correctness",
+   "file": "jobs/sens/pan_cancer_drug_response_froehlich2018/bngsim-vs-amici/course-shard-np=4088-cores=256-group=1of10/timing.json"
+  },
+  {
+   "job_id": "sens/pan_cancer_drug_response_froehlich2018/bngsim-vs-amici/course-shard-np=4088-cores=256-group=2of10/timing",
+   "kind": "timing",
+   "setting": "course-shard-np=4088-cores=256-group=2of10",
+   "outcome": "PASS",
+   "requires": "sens/pan_cancer_drug_response_froehlich2018/bngsim-vs-amici-fd_roadrunner/auto/correctness",
+   "file": "jobs/sens/pan_cancer_drug_response_froehlich2018/bngsim-vs-amici/course-shard-np=4088-cores=256-group=2of10/timing.json"
+  },
+  {
+   "job_id": "sens/pan_cancer_drug_response_froehlich2018/bngsim-vs-amici/course-shard-np=4088-cores=256-group=3of10/timing",
+   "kind": "timing",
+   "setting": "course-shard-np=4088-cores=256-group=3of10",
+   "outcome": "PASS",
+   "requires": "sens/pan_cancer_drug_response_froehlich2018/bngsim-vs-amici-fd_roadrunner/auto/correctness",
+   "file": "jobs/sens/pan_cancer_drug_response_froehlich2018/bngsim-vs-amici/course-shard-np=4088-cores=256-group=3of10/timing.json"
+  },
+  {
+   "job_id": "sens/pan_cancer_drug_response_froehlich2018/bngsim-vs-amici/course-shard-np=4088-cores=256-group=4of10/timing",
+   "kind": "timing",
+   "setting": "course-shard-np=4088-cores=256-group=4of10",
+   "outcome": "PASS",
+   "requires": "sens/pan_cancer_drug_response_froehlich2018/bngsim-vs-amici-fd_roadrunner/auto/correctness",
+   "file": "jobs/sens/pan_cancer_drug_response_froehlich2018/bngsim-vs-amici/course-shard-np=4088-cores=256-group=4of10/timing.json"
+  },
+  {
+   "job_id": "sens/pan_cancer_drug_response_froehlich2018/bngsim-vs-amici/course-shard-np=4088-cores=256-group=5of10/timing",
+   "kind": "timing",
+   "setting": "course-shard-np=4088-cores=256-group=5of10",
+   "outcome": "PASS",
+   "requires": "sens/pan_cancer_drug_response_froehlich2018/bngsim-vs-amici-fd_roadrunner/auto/correctness",
+   "file": "jobs/sens/pan_cancer_drug_response_froehlich2018/bngsim-vs-amici/course-shard-np=4088-cores=256-group=5of10/timing.json"
+  },
+  {
+   "job_id": "sens/pan_cancer_drug_response_froehlich2018/bngsim-vs-amici/course-shard-np=4088-cores=256-group=6of10/timing",
+   "kind": "timing",
+   "setting": "course-shard-np=4088-cores=256-group=6of10",
+   "outcome": "PASS",
+   "requires": "sens/pan_cancer_drug_response_froehlich2018/bngsim-vs-amici-fd_roadrunner/auto/correctness",
+   "file": "jobs/sens/pan_cancer_drug_response_froehlich2018/bngsim-vs-amici/course-shard-np=4088-cores=256-group=6of10/timing.json"
+  },
+  {
+   "job_id": "sens/pan_cancer_drug_response_froehlich2018/bngsim-vs-amici/course-shard-np=4088-cores=256-group=7of10/timing",
+   "kind": "timing",
+   "setting": "course-shard-np=4088-cores=256-group=7of10",
+   "outcome": "PASS",
+   "requires": "sens/pan_cancer_drug_response_froehlich2018/bngsim-vs-amici-fd_roadrunner/auto/correctness",
+   "file": "jobs/sens/pan_cancer_drug_response_froehlich2018/bngsim-vs-amici/course-shard-np=4088-cores=256-group=7of10/timing.json"
+  },
+  {
+   "job_id": "sens/pan_cancer_drug_response_froehlich2018/bngsim-vs-amici/course-shard-np=4088-cores=256-group=8of10/timing",
+   "kind": "timing",
+   "setting": "course-shard-np=4088-cores=256-group=8of10",
+   "outcome": "PASS",
+   "requires": "sens/pan_cancer_drug_response_froehlich2018/bngsim-vs-amici-fd_roadrunner/auto/correctness",
+   "file": "jobs/sens/pan_cancer_drug_response_froehlich2018/bngsim-vs-amici/course-shard-np=4088-cores=256-group=8of10/timing.json"
+  },
+  {
+   "job_id": "sens/pan_cancer_drug_response_froehlich2018/bngsim-vs-amici/course-shard-np=4088-cores=256-group=9of10/timing",
+   "kind": "timing",
+   "setting": "course-shard-np=4088-cores=256-group=9of10",
+   "outcome": "PASS",
+   "requires": "sens/pan_cancer_drug_response_froehlich2018/bngsim-vs-amici-fd_roadrunner/auto/correctness",
+   "file": "jobs/sens/pan_cancer_drug_response_froehlich2018/bngsim-vs-amici/course-shard-np=4088-cores=256-group=9of10/timing.json"
+  },
+  {
+   "job_id": "sens/pan_cancer_drug_response_froehlich2018/bngsim-vs-amici/course-shard-np=4088-cores=32-group=1of2/timing",
+   "kind": "timing",
+   "setting": "course-shard-np=4088-cores=32-group=1of2",
+   "outcome": "PASS",
+   "requires": "sens/pan_cancer_drug_response_froehlich2018/bngsim-vs-amici-fd_roadrunner/auto/correctness",
+   "file": "jobs/sens/pan_cancer_drug_response_froehlich2018/bngsim-vs-amici/course-shard-np=4088-cores=32-group=1of2/timing.json"
+  },
+  {
+   "job_id": "sens/pan_cancer_drug_response_froehlich2018/bngsim-vs-amici/course-shard-np=4088-cores=32-group=2of2/timing",
+   "kind": "timing",
+   "setting": "course-shard-np=4088-cores=32-group=2of2",
+   "outcome": "PASS",
+   "requires": "sens/pan_cancer_drug_response_froehlich2018/bngsim-vs-amici-fd_roadrunner/auto/correctness",
+   "file": "jobs/sens/pan_cancer_drug_response_froehlich2018/bngsim-vs-amici/course-shard-np=4088-cores=32-group=2of2/timing.json"
+  },
+  {
+   "job_id": "sens/pan_cancer_drug_response_froehlich2018/bngsim-vs-amici/course-shard-np=4088-cores=4-group=1of1/timing",
+   "kind": "timing",
+   "setting": "course-shard-np=4088-cores=4-group=1of1",
+   "outcome": "PASS",
+   "requires": "sens/pan_cancer_drug_response_froehlich2018/bngsim-vs-amici-fd_roadrunner/auto/correctness",
+   "file": "jobs/sens/pan_cancer_drug_response_froehlich2018/bngsim-vs-amici/course-shard-np=4088-cores=4-group=1of1/timing.json"
+  },
+  {
+   "job_id": "sens/pan_cancer_drug_response_froehlich2018/bngsim-vs-amici/course-shard-np=4088-cores=512-group=10of19/timing",
+   "kind": "timing",
+   "setting": "course-shard-np=4088-cores=512-group=10of19",
+   "outcome": "PASS",
+   "requires": "sens/pan_cancer_drug_response_froehlich2018/bngsim-vs-amici-fd_roadrunner/auto/correctness",
+   "file": "jobs/sens/pan_cancer_drug_response_froehlich2018/bngsim-vs-amici/course-shard-np=4088-cores=512-group=10of19/timing.json"
+  },
+  {
+   "job_id": "sens/pan_cancer_drug_response_froehlich2018/bngsim-vs-amici/course-shard-np=4088-cores=512-group=11of19/timing",
+   "kind": "timing",
+   "setting": "course-shard-np=4088-cores=512-group=11of19",
+   "outcome": "PASS",
+   "requires": "sens/pan_cancer_drug_response_froehlich2018/bngsim-vs-amici-fd_roadrunner/auto/correctness",
+   "file": "jobs/sens/pan_cancer_drug_response_froehlich2018/bngsim-vs-amici/course-shard-np=4088-cores=512-group=11of19/timing.json"
+  },
+  {
+   "job_id": "sens/pan_cancer_drug_response_froehlich2018/bngsim-vs-amici/course-shard-np=4088-cores=512-group=12of19/timing",
+   "kind": "timing",
+   "setting": "course-shard-np=4088-cores=512-group=12of19",
+   "outcome": "PASS",
+   "requires": "sens/pan_cancer_drug_response_froehlich2018/bngsim-vs-amici-fd_roadrunner/auto/correctness",
+   "file": "jobs/sens/pan_cancer_drug_response_froehlich2018/bngsim-vs-amici/course-shard-np=4088-cores=512-group=12of19/timing.json"
+  },
+  {
+   "job_id": "sens/pan_cancer_drug_response_froehlich2018/bngsim-vs-amici/course-shard-np=4088-cores=512-group=13of19/timing",
+   "kind": "timing",
+   "setting": "course-shard-np=4088-cores=512-group=13of19",
+   "outcome": "PASS",
+   "requires": "sens/pan_cancer_drug_response_froehlich2018/bngsim-vs-amici-fd_roadrunner/auto/correctness",
+   "file": "jobs/sens/pan_cancer_drug_response_froehlich2018/bngsim-vs-amici/course-shard-np=4088-cores=512-group=13of19/timing.json"
+  },
+  {
+   "job_id": "sens/pan_cancer_drug_response_froehlich2018/bngsim-vs-amici/course-shard-np=4088-cores=512-group=14of19/timing",
+   "kind": "timing",
+   "setting": "course-shard-np=4088-cores=512-group=14of19",
+   "outcome": "PASS",
+   "requires": "sens/pan_cancer_drug_response_froehlich2018/bngsim-vs-amici-fd_roadrunner/auto/correctness",
+   "file": "jobs/sens/pan_cancer_drug_response_froehlich2018/bngsim-vs-amici/course-shard-np=4088-cores=512-group=14of19/timing.json"
+  },
+  {
+   "job_id": "sens/pan_cancer_drug_response_froehlich2018/bngsim-vs-amici/course-shard-np=4088-cores=512-group=15of19/timing",
+   "kind": "timing",
+   "setting": "course-shard-np=4088-cores=512-group=15of19",
+   "outcome": "PASS",
+   "requires": "sens/pan_cancer_drug_response_froehlich2018/bngsim-vs-amici-fd_roadrunner/auto/correctness",
+   "file": "jobs/sens/pan_cancer_drug_response_froehlich2018/bngsim-vs-amici/course-shard-np=4088-cores=512-group=15of19/timing.json"
+  },
+  {
+   "job_id": "sens/pan_cancer_drug_response_froehlich2018/bngsim-vs-amici/course-shard-np=4088-cores=512-group=16of19/timing",
+   "kind": "timing",
+   "setting": "course-shard-np=4088-cores=512-group=16of19",
+   "outcome": "PASS",
+   "requires": "sens/pan_cancer_drug_response_froehlich2018/bngsim-vs-amici-fd_roadrunner/auto/correctness",
+   "file": "jobs/sens/pan_cancer_drug_response_froehlich2018/bngsim-vs-amici/course-shard-np=4088-cores=512-group=16of19/timing.json"
+  },
+  {
+   "job_id": "sens/pan_cancer_drug_response_froehlich2018/bngsim-vs-amici/course-shard-np=4088-cores=512-group=17of19/timing",
+   "kind": "timing",
+   "setting": "course-shard-np=4088-cores=512-group=17of19",
+   "outcome": "PASS",
+   "requires": "sens/pan_cancer_drug_response_froehlich2018/bngsim-vs-amici-fd_roadrunner/auto/correctness",
+   "file": "jobs/sens/pan_cancer_drug_response_froehlich2018/bngsim-vs-amici/course-shard-np=4088-cores=512-group=17of19/timing.json"
+  },
+  {
+   "job_id": "sens/pan_cancer_drug_response_froehlich2018/bngsim-vs-amici/course-shard-np=4088-cores=512-group=18of19/timing",
+   "kind": "timing",
+   "setting": "course-shard-np=4088-cores=512-group=18of19",
+   "outcome": "PASS",
+   "requires": "sens/pan_cancer_drug_response_froehlich2018/bngsim-vs-amici-fd_roadrunner/auto/correctness",
+   "file": "jobs/sens/pan_cancer_drug_response_froehlich2018/bngsim-vs-amici/course-shard-np=4088-cores=512-group=18of19/timing.json"
+  },
+  {
+   "job_id": "sens/pan_cancer_drug_response_froehlich2018/bngsim-vs-amici/course-shard-np=4088-cores=512-group=19of19/timing",
+   "kind": "timing",
+   "setting": "course-shard-np=4088-cores=512-group=19of19",
+   "outcome": "PASS",
+   "requires": "sens/pan_cancer_drug_response_froehlich2018/bngsim-vs-amici-fd_roadrunner/auto/correctness",
+   "file": "jobs/sens/pan_cancer_drug_response_froehlich2018/bngsim-vs-amici/course-shard-np=4088-cores=512-group=19of19/timing.json"
+  },
+  {
+   "job_id": "sens/pan_cancer_drug_response_froehlich2018/bngsim-vs-amici/course-shard-np=4088-cores=512-group=1of19/timing",
+   "kind": "timing",
+   "setting": "course-shard-np=4088-cores=512-group=1of19",
+   "outcome": "PASS",
+   "requires": "sens/pan_cancer_drug_response_froehlich2018/bngsim-vs-amici-fd_roadrunner/auto/correctness",
+   "file": "jobs/sens/pan_cancer_drug_response_froehlich2018/bngsim-vs-amici/course-shard-np=4088-cores=512-group=1of19/timing.json"
+  },
+  {
+   "job_id": "sens/pan_cancer_drug_response_froehlich2018/bngsim-vs-amici/course-shard-np=4088-cores=512-group=2of19/timing",
+   "kind": "timing",
+   "setting": "course-shard-np=4088-cores=512-group=2of19",
+   "outcome": "PASS",
+   "requires": "sens/pan_cancer_drug_response_froehlich2018/bngsim-vs-amici-fd_roadrunner/auto/correctness",
+   "file": "jobs/sens/pan_cancer_drug_response_froehlich2018/bngsim-vs-amici/course-shard-np=4088-cores=512-group=2of19/timing.json"
+  },
+  {
+   "job_id": "sens/pan_cancer_drug_response_froehlich2018/bngsim-vs-amici/course-shard-np=4088-cores=512-group=3of19/timing",
+   "kind": "timing",
+   "setting": "course-shard-np=4088-cores=512-group=3of19",
+   "outcome": "PASS",
+   "requires": "sens/pan_cancer_drug_response_froehlich2018/bngsim-vs-amici-fd_roadrunner/auto/correctness",
+   "file": "jobs/sens/pan_cancer_drug_response_froehlich2018/bngsim-vs-amici/course-shard-np=4088-cores=512-group=3of19/timing.json"
+  },
+  {
+   "job_id": "sens/pan_cancer_drug_response_froehlich2018/bngsim-vs-amici/course-shard-np=4088-cores=512-group=4of19/timing",
+   "kind": "timing",
+   "setting": "course-shard-np=4088-cores=512-group=4of19",
+   "outcome": "PASS",
+   "requires": "sens/pan_cancer_drug_response_froehlich2018/bngsim-vs-amici-fd_roadrunner/auto/correctness",
+   "file": "jobs/sens/pan_cancer_drug_response_froehlich2018/bngsim-vs-amici/course-shard-np=4088-cores=512-group=4of19/timing.json"
+  },
+  {
+   "job_id": "sens/pan_cancer_drug_response_froehlich2018/bngsim-vs-amici/course-shard-np=4088-cores=512-group=5of19/timing",
+   "kind": "timing",
+   "setting": "course-shard-np=4088-cores=512-group=5of19",
+   "outcome": "PASS",
+   "requires": "sens/pan_cancer_drug_response_froehlich2018/bngsim-vs-amici-fd_roadrunner/auto/correctness",
+   "file": "jobs/sens/pan_cancer_drug_response_froehlich2018/bngsim-vs-amici/course-shard-np=4088-cores=512-group=5of19/timing.json"
+  },
+  {
+   "job_id": "sens/pan_cancer_drug_response_froehlich2018/bngsim-vs-amici/course-shard-np=4088-cores=512-group=6of19/timing",
+   "kind": "timing",
+   "setting": "course-shard-np=4088-cores=512-group=6of19",
+   "outcome": "PASS",
+   "requires": "sens/pan_cancer_drug_response_froehlich2018/bngsim-vs-amici-fd_roadrunner/auto/correctness",
+   "file": "jobs/sens/pan_cancer_drug_response_froehlich2018/bngsim-vs-amici/course-shard-np=4088-cores=512-group=6of19/timing.json"
+  },
+  {
+   "job_id": "sens/pan_cancer_drug_response_froehlich2018/bngsim-vs-amici/course-shard-np=4088-cores=512-group=7of19/timing",
+   "kind": "timing",
+   "setting": "course-shard-np=4088-cores=512-group=7of19",
+   "outcome": "PASS",
+   "requires": "sens/pan_cancer_drug_response_froehlich2018/bngsim-vs-amici-fd_roadrunner/auto/correctness",
+   "file": "jobs/sens/pan_cancer_drug_response_froehlich2018/bngsim-vs-amici/course-shard-np=4088-cores=512-group=7of19/timing.json"
+  },
+  {
+   "job_id": "sens/pan_cancer_drug_response_froehlich2018/bngsim-vs-amici/course-shard-np=4088-cores=512-group=8of19/timing",
+   "kind": "timing",
+   "setting": "course-shard-np=4088-cores=512-group=8of19",
+   "outcome": "PASS",
+   "requires": "sens/pan_cancer_drug_response_froehlich2018/bngsim-vs-amici-fd_roadrunner/auto/correctness",
+   "file": "jobs/sens/pan_cancer_drug_response_froehlich2018/bngsim-vs-amici/course-shard-np=4088-cores=512-group=8of19/timing.json"
+  },
+  {
+   "job_id": "sens/pan_cancer_drug_response_froehlich2018/bngsim-vs-amici/course-shard-np=4088-cores=512-group=9of19/timing",
+   "kind": "timing",
+   "setting": "course-shard-np=4088-cores=512-group=9of19",
+   "outcome": "PASS",
+   "requires": "sens/pan_cancer_drug_response_froehlich2018/bngsim-vs-amici-fd_roadrunner/auto/correctness",
+   "file": "jobs/sens/pan_cancer_drug_response_froehlich2018/bngsim-vs-amici/course-shard-np=4088-cores=512-group=9of19/timing.json"
+  },
+  {
+   "job_id": "sens/pan_cancer_drug_response_froehlich2018/bngsim-vs-amici/course-shard-np=4088-cores=64-group=1of3/timing",
+   "kind": "timing",
+   "setting": "course-shard-np=4088-cores=64-group=1of3",
+   "outcome": "PASS",
+   "requires": "sens/pan_cancer_drug_response_froehlich2018/bngsim-vs-amici-fd_roadrunner/auto/correctness",
+   "file": "jobs/sens/pan_cancer_drug_response_froehlich2018/bngsim-vs-amici/course-shard-np=4088-cores=64-group=1of3/timing.json"
+  },
+  {
+   "job_id": "sens/pan_cancer_drug_response_froehlich2018/bngsim-vs-amici/course-shard-np=4088-cores=64-group=2of3/timing",
+   "kind": "timing",
+   "setting": "course-shard-np=4088-cores=64-group=2of3",
+   "outcome": "PASS",
+   "requires": "sens/pan_cancer_drug_response_froehlich2018/bngsim-vs-amici-fd_roadrunner/auto/correctness",
+   "file": "jobs/sens/pan_cancer_drug_response_froehlich2018/bngsim-vs-amici/course-shard-np=4088-cores=64-group=2of3/timing.json"
+  },
+  {
+   "job_id": "sens/pan_cancer_drug_response_froehlich2018/bngsim-vs-amici/course-shard-np=4088-cores=64-group=3of3/timing",
+   "kind": "timing",
+   "setting": "course-shard-np=4088-cores=64-group=3of3",
+   "outcome": "PASS",
+   "requires": "sens/pan_cancer_drug_response_froehlich2018/bngsim-vs-amici-fd_roadrunner/auto/correctness",
+   "file": "jobs/sens/pan_cancer_drug_response_froehlich2018/bngsim-vs-amici/course-shard-np=4088-cores=64-group=3of3/timing.json"
+  },
+  {
+   "job_id": "sens/pan_cancer_drug_response_froehlich2018/bngsim-vs-amici/course-shard-np=4088-cores=8-group=1of1/timing",
+   "kind": "timing",
+   "setting": "course-shard-np=4088-cores=8-group=1of1",
+   "outcome": "PASS",
+   "requires": "sens/pan_cancer_drug_response_froehlich2018/bngsim-vs-amici-fd_roadrunner/auto/correctness",
+   "file": "jobs/sens/pan_cancer_drug_response_froehlich2018/bngsim-vs-amici/course-shard-np=4088-cores=8-group=1of1/timing.json"
+  }
+ ],
+ "left_out": [],
+ "tables": [
+  "cores.csv",
+  "gradient_cost.csv"
+ ],
+ "records": {
+  "jobs/sens/pan_cancer_drug_response_froehlich2018/bngsim-vs-amici-fd_roadrunner/auto/correctness.json": {
+   "sha256": "3e7f307413ac9c778ddad2ebea5369e7ca7413b8196365136c51c5b9a751969e",
+   "bytes": 622406
+  },
+  "jobs/sens/pan_cancer_drug_response_froehlich2018/bngsim-vs-amici/course-np=10/timing.json": {
+   "sha256": "8f8484555388817070aa8a9aecb424c963de26278696782ee859a2ecfb88eb61",
+   "bytes": 33295
+  },
+  "jobs/sens/pan_cancer_drug_response_froehlich2018/bngsim-vs-amici/course-np=100/timing.json": {
+   "sha256": "4a21b7853bee256f382ceaa5c6301161b3408881f62f9a8b3508542b6c5766b5",
+   "bytes": 40838
+  },
+  "jobs/sens/pan_cancer_drug_response_froehlich2018/bngsim-vs-amici/course-np=1000/timing.json": {
+   "sha256": "23b9eaece3fd896effa287b7e6db759e3879297b01a868b3dd14fcca8791dced",
+   "bytes": 115380
+  },
+  "jobs/sens/pan_cancer_drug_response_froehlich2018/bngsim-vs-amici/course-np=30/timing.json": {
+   "sha256": "a64b4942b134f216077767a5c5c5a56320a0b45c7c18376296b05edda56d7e50",
+   "bytes": 34787
+  },
+  "jobs/sens/pan_cancer_drug_response_froehlich2018/bngsim-vs-amici/course-np=300/timing.json": {
+   "sha256": "d105aae2794f76fd6bcb38a03957e6868378e355db945746b675abaff46f36a2",
+   "bytes": 57383
+  },
+  "jobs/sens/pan_cancer_drug_response_froehlich2018/bngsim-vs-amici/course-np=4088/timing.json": {
+   "sha256": "226f5ae6a340e60c07bd30c28bbcb1c3c2ef20599333925ac5c36c0cda7bcf3b",
+   "bytes": 367918
+  },
+  "jobs/sens/pan_cancer_drug_response_froehlich2018/bngsim-vs-amici/course-shard-np=4088-cores=1024-group=10of38/timing.json": {
+   "sha256": "916a827a8f42a96dbaee1f3944cc5a09cbaeaae5608b04e75d0db63841d71f29",
+   "bytes": 228917
+  },
+  "jobs/sens/pan_cancer_drug_response_froehlich2018/bngsim-vs-amici/course-shard-np=4088-cores=1024-group=11of38/timing.json": {
+   "sha256": "d67937ace22ec0e4eeacc3c6f754de6f1d243065b33e1251c8f48cf944c25601",
+   "bytes": 229101
+  },
+  "jobs/sens/pan_cancer_drug_response_froehlich2018/bngsim-vs-amici/course-shard-np=4088-cores=1024-group=12of38/timing.json": {
+   "sha256": "bdf0137c47befd96c453faf50e894fd90f03e0723c2296917be44d8b8e57618c",
+   "bytes": 228827
+  },
+  "jobs/sens/pan_cancer_drug_response_froehlich2018/bngsim-vs-amici/course-shard-np=4088-cores=1024-group=13of38/timing.json": {
+   "sha256": "c06850ef3ff79d8c8693e7c5bb1bcd0881155d9d600782e354804d058666b46f",
+   "bytes": 227991
+  },
+  "jobs/sens/pan_cancer_drug_response_froehlich2018/bngsim-vs-amici/course-shard-np=4088-cores=1024-group=14of38/timing.json": {
+   "sha256": "fdd65077b0a9269342f86573372d9850181a168ff9388073f0558dd72b8bf4e6",
+   "bytes": 227810
+  },
+  "jobs/sens/pan_cancer_drug_response_froehlich2018/bngsim-vs-amici/course-shard-np=4088-cores=1024-group=15of38/timing.json": {
+   "sha256": "86cdea77eb5b70225785acbef0f3d2ed8dcd0ca81f766ac6181b6bc7cbe43102",
+   "bytes": 228313
+  },
+  "jobs/sens/pan_cancer_drug_response_froehlich2018/bngsim-vs-amici/course-shard-np=4088-cores=1024-group=16of38/timing.json": {
+   "sha256": "8557f0d574a060392f42e45443cb65581d32a5d6f14d15e6f8e66bfd7bfc1809",
+   "bytes": 229195
+  },
+  "jobs/sens/pan_cancer_drug_response_froehlich2018/bngsim-vs-amici/course-shard-np=4088-cores=1024-group=17of38/timing.json": {
+   "sha256": "514dde0ffc8fd5788d5c0aa9cc522c7ff64d25c5cbbf1a67c2fe6f79a6c485f8",
+   "bytes": 229290
+  },
+  "jobs/sens/pan_cancer_drug_response_froehlich2018/bngsim-vs-amici/course-shard-np=4088-cores=1024-group=18of38/timing.json": {
+   "sha256": "4732c1f4a813b752e22a9f01d305ddfe35d493f7f145fba2d5fe4fe7dc872c7c",
+   "bytes": 229272
+  },
+  "jobs/sens/pan_cancer_drug_response_froehlich2018/bngsim-vs-amici/course-shard-np=4088-cores=1024-group=19of38/timing.json": {
+   "sha256": "e12d192935dfc5369037cdb25862936c1caa0694cf5e7059e4e00830f0932480",
+   "bytes": 229424
+  },
+  "jobs/sens/pan_cancer_drug_response_froehlich2018/bngsim-vs-amici/course-shard-np=4088-cores=1024-group=1of38/timing.json": {
+   "sha256": "892b042f7ba953ffd2b19d079498093cc9b90c6692e2df68072e942c19e62740",
+   "bytes": 229506
+  },
+  "jobs/sens/pan_cancer_drug_response_froehlich2018/bngsim-vs-amici/course-shard-np=4088-cores=1024-group=20of38/timing.json": {
+   "sha256": "9a046f8bf9ca44c077af31484e5ce2689df9b4233b1cb7fe7a051785d61a46d2",
+   "bytes": 229413
+  },
+  "jobs/sens/pan_cancer_drug_response_froehlich2018/bngsim-vs-amici/course-shard-np=4088-cores=1024-group=21of38/timing.json": {
+   "sha256": "a2e52eba4c50a088e7ae6feeb853184259098ee98889c248774bfffd3383f12e",
+   "bytes": 229265
+  },
+  "jobs/sens/pan_cancer_drug_response_froehlich2018/bngsim-vs-amici/course-shard-np=4088-cores=1024-group=22of38/timing.json": {
+   "sha256": "aa7f9eef978d0680ef88268e78f92f682900f48821fc17631feac736bf91ae52",
+   "bytes": 229366
+  },
+  "jobs/sens/pan_cancer_drug_response_froehlich2018/bngsim-vs-amici/course-shard-np=4088-cores=1024-group=23of38/timing.json": {
+   "sha256": "d18cdbcac16623b2148c7561edfe60e8f84b7ae467ec25a69b7107084e98872b",
+   "bytes": 229429
+  },
+  "jobs/sens/pan_cancer_drug_response_froehlich2018/bngsim-vs-amici/course-shard-np=4088-cores=1024-group=24of38/timing.json": {
+   "sha256": "fa4d387f9bc69d1df70d956a25a9cbb4f6b624f44229c2876d52fcf7d602885f",
+   "bytes": 229417
+  },
+  "jobs/sens/pan_cancer_drug_response_froehlich2018/bngsim-vs-amici/course-shard-np=4088-cores=1024-group=25of38/timing.json": {
+   "sha256": "927584a32bc7365d28cba6b5634d92aa36fd9ca35e6a8d54ebd40200f442eb8b",
+   "bytes": 228935
+  },
+  "jobs/sens/pan_cancer_drug_response_froehlich2018/bngsim-vs-amici/course-shard-np=4088-cores=1024-group=26of38/timing.json": {
+   "sha256": "660144d8e3eb2b41fd3d57c71818de000fcc461c42dbf3d5b925edc6f8e4a845",
+   "bytes": 228352
+  },
+  "jobs/sens/pan_cancer_drug_response_froehlich2018/bngsim-vs-amici/course-shard-np=4088-cores=1024-group=27of38/timing.json": {
+   "sha256": "a53e1f7a4b45ae7f448dae11fb9b8a12cae421ea6479f4d99bb8afc617cb6eef",
+   "bytes": 228308
+  },
+  "jobs/sens/pan_cancer_drug_response_froehlich2018/bngsim-vs-amici/course-shard-np=4088-cores=1024-group=28of38/timing.json": {
+   "sha256": "78ce9c6430c26b74e369f09b11651f3b54f74488ace2e3e486163dcbd21bd820",
+   "bytes": 228848
+  },
+  "jobs/sens/pan_cancer_drug_response_froehlich2018/bngsim-vs-amici/course-shard-np=4088-cores=1024-group=29of38/timing.json": {
+   "sha256": "4a41bc86c2d0ec3ad1e7c7fdd9153a7c1112c9b7b6a9df40d4b20b82590a4e8a",
+   "bytes": 229139
+  },
+  "jobs/sens/pan_cancer_drug_response_froehlich2018/bngsim-vs-amici/course-shard-np=4088-cores=1024-group=2of38/timing.json": {
+   "sha256": "e274638824a104ac050783933510df0949ee953efd639c65fba2bdd6fbcd82ab",
+   "bytes": 229284
+  },
+  "jobs/sens/pan_cancer_drug_response_froehlich2018/bngsim-vs-amici/course-shard-np=4088-cores=1024-group=30of38/timing.json": {
+   "sha256": "38d10247b493d88bcd67ae19e8082016badc6ea9d50c6101180fec15fa2ab114",
+   "bytes": 229209
+  },
+  "jobs/sens/pan_cancer_drug_response_froehlich2018/bngsim-vs-amici/course-shard-np=4088-cores=1024-group=31of38/timing.json": {
+   "sha256": "552a5c10408bae20b627e3e1899b194945b76b4c273c5e067a619a79fceec08e",
+   "bytes": 229134
+  },
+  "jobs/sens/pan_cancer_drug_response_froehlich2018/bngsim-vs-amici/course-shard-np=4088-cores=1024-group=32of38/timing.json": {
+   "sha256": "41e9e00ab1af1813dc70dde5a3c270baf02f9575ab37080be4c06b16c3d08f1c",
+   "bytes": 228672
+  },
+  "jobs/sens/pan_cancer_drug_response_froehlich2018/bngsim-vs-amici/course-shard-np=4088-cores=1024-group=33of38/timing.json": {
+   "sha256": "4de7c3c35f03bddba4323eed4732a9652527a7fdb036c6060c3abd9dfc83fa77",
+   "bytes": 229224
+  },
+  "jobs/sens/pan_cancer_drug_response_froehlich2018/bngsim-vs-amici/course-shard-np=4088-cores=1024-group=34of38/timing.json": {
+   "sha256": "2a67e64cb490245b7bc95331a49b8b1ed18ad1d439662b2c30171379c82eaede",
+   "bytes": 228915
+  },
+  "jobs/sens/pan_cancer_drug_response_froehlich2018/bngsim-vs-amici/course-shard-np=4088-cores=1024-group=35of38/timing.json": {
+   "sha256": "d292f6a9e694a1cb4af02e3f8075c9e15d8d9a81fc6272b69343e8103126cbbb",
+   "bytes": 228346
+  },
+  "jobs/sens/pan_cancer_drug_response_froehlich2018/bngsim-vs-amici/course-shard-np=4088-cores=1024-group=36of38/timing.json": {
+   "sha256": "ad374f6000a72f0dfaebca70f8a01963bbecca3d2dcc1ba651fab6bd4eb0b91b",
+   "bytes": 227709
+  },
+  "jobs/sens/pan_cancer_drug_response_froehlich2018/bngsim-vs-amici/course-shard-np=4088-cores=1024-group=37of38/timing.json": {
+   "sha256": "a544b8323f632304b3fe89153b26da05b2f65425c54285c512204c6fa8489d07",
+   "bytes": 225709
+  },
+  "jobs/sens/pan_cancer_drug_response_froehlich2018/bngsim-vs-amici/course-shard-np=4088-cores=1024-group=38of38/timing.json": {
+   "sha256": "b0bced119c89a880419d9de48349d08a3d5d5b56b0f759353cfcbfc4429af298",
+   "bytes": 225175
+  },
+  "jobs/sens/pan_cancer_drug_response_froehlich2018/bngsim-vs-amici/course-shard-np=4088-cores=1024-group=3of38/timing.json": {
+   "sha256": "af9451355a9404f525f8033b9099147d371c1c6011dd291059a6be5e373b7f58",
+   "bytes": 229296
+  },
+  "jobs/sens/pan_cancer_drug_response_froehlich2018/bngsim-vs-amici/course-shard-np=4088-cores=1024-group=4of38/timing.json": {
+   "sha256": "dab3f5e5f54a17c5756ec601ea03ce9d8545f2d247b3bd6dda47797dd68053ac",
+   "bytes": 228318
+  },
+  "jobs/sens/pan_cancer_drug_response_froehlich2018/bngsim-vs-amici/course-shard-np=4088-cores=1024-group=5of38/timing.json": {
+   "sha256": "2708f2cc4408d5c8e8a7a5458eada213226cfd4966a6cb1027795d1abce08eca",
+   "bytes": 228975
+  },
+  "jobs/sens/pan_cancer_drug_response_froehlich2018/bngsim-vs-amici/course-shard-np=4088-cores=1024-group=6of38/timing.json": {
+   "sha256": "4973d011d5811694be3d465c79263ed97ee55f9ae738c37f5073b8eea71571f8",
+   "bytes": 229183
+  },
+  "jobs/sens/pan_cancer_drug_response_froehlich2018/bngsim-vs-amici/course-shard-np=4088-cores=1024-group=7of38/timing.json": {
+   "sha256": "2c3d63617bbbc198a59125b954da5b2b06c3bd88a8ee68561d344cb60c648c8b",
+   "bytes": 229277
+  },
+  "jobs/sens/pan_cancer_drug_response_froehlich2018/bngsim-vs-amici/course-shard-np=4088-cores=1024-group=8of38/timing.json": {
+   "sha256": "70b295ea40f6e5b2a859c9c2b275bd0ba465a12e396f04de44810617fc91fb75",
+   "bytes": 229307
+  },
+  "jobs/sens/pan_cancer_drug_response_froehlich2018/bngsim-vs-amici/course-shard-np=4088-cores=1024-group=9of38/timing.json": {
+   "sha256": "e876994b6a16225ea583b6af94125b88c2c221950fb09b7853925f9d7b1a63bb",
+   "bytes": 229524
+  },
+  "jobs/sens/pan_cancer_drug_response_froehlich2018/bngsim-vs-amici/course-shard-np=4088-cores=128-group=1of5/timing.json": {
+   "sha256": "93784442b44610ea1ff324ed2d07dfa4124b2ae8cc5b58ceb0a009c55b8cb497",
+   "bytes": 246373
+  },
+  "jobs/sens/pan_cancer_drug_response_froehlich2018/bngsim-vs-amici/course-shard-np=4088-cores=128-group=2of5/timing.json": {
+   "sha256": "000464009997c895ff72880cb72ff13583677cfb83fce1d2dbde72a544f13683",
+   "bytes": 243220
+  },
+  "jobs/sens/pan_cancer_drug_response_froehlich2018/bngsim-vs-amici/course-shard-np=4088-cores=128-group=3of5/timing.json": {
+   "sha256": "e49a748b636f087bfe8292c5d8d500ec0e4ab24e895151cc1c434bf204078250",
+   "bytes": 248019
+  },
+  "jobs/sens/pan_cancer_drug_response_froehlich2018/bngsim-vs-amici/course-shard-np=4088-cores=128-group=4of5/timing.json": {
+   "sha256": "27d1beb423583dc88f4893e1902dbad84430329c931a466eed2c99c43dc13ed9",
+   "bytes": 241270
+  },
+  "jobs/sens/pan_cancer_drug_response_froehlich2018/bngsim-vs-amici/course-shard-np=4088-cores=128-group=5of5/timing.json": {
+   "sha256": "e0b21c085bf2aee8248b829624315493e65b30c6c311f300a66a8c86c96b19b3",
+   "bytes": 237403
+  },
+  "jobs/sens/pan_cancer_drug_response_froehlich2018/bngsim-vs-amici/course-shard-np=4088-cores=16-group=1of1/timing.json": {
+   "sha256": "e0f8c9420e54227363d9cc33e7af4a6255af06d679b58450cb032324472235f3",
+   "bytes": 320303
+  },
+  "jobs/sens/pan_cancer_drug_response_froehlich2018/bngsim-vs-amici/course-shard-np=4088-cores=2-group=1of1/timing.json": {
+   "sha256": "cc49407995372ed2a731ad0df8177a70d3c519031affd9f7f80585578486d3ac",
+   "bytes": 286200
+  },
+  "jobs/sens/pan_cancer_drug_response_froehlich2018/bngsim-vs-amici/course-shard-np=4088-cores=256-group=10of10/timing.json": {
+   "sha256": "82dd6199bd33eefc723c1ea018b27efcb5136060ecc76f6e7361b557104640ff",
+   "bytes": 226553
+  },
+  "jobs/sens/pan_cancer_drug_response_froehlich2018/bngsim-vs-amici/course-shard-np=4088-cores=256-group=1of10/timing.json": {
+   "sha256": "56f34cec81b1a3a146666e5a4375c6eb3db718dd05c4fa93b31d122d4af2b4a2",
+   "bytes": 234069
+  },
+  "jobs/sens/pan_cancer_drug_response_froehlich2018/bngsim-vs-amici/course-shard-np=4088-cores=256-group=2of10/timing.json": {
+   "sha256": "8cb970cbc5f598796d6526bd282ab17274c1c7537749f0f183acd40f9f5b4200",
+   "bytes": 234318
+  },
+  "jobs/sens/pan_cancer_drug_response_froehlich2018/bngsim-vs-amici/course-shard-np=4088-cores=256-group=3of10/timing.json": {
+   "sha256": "e58dc166a990f1956b8f6ea5aca1713d8802cfaf8a2c313c8203090c497b04ae",
+   "bytes": 234156
+  },
+  "jobs/sens/pan_cancer_drug_response_froehlich2018/bngsim-vs-amici/course-shard-np=4088-cores=256-group=4of10/timing.json": {
+   "sha256": "470037d013bdc160221bc4004e2e6b0db20b51bc1797a371256b745f28d05ef0",
+   "bytes": 230845
+  },
+  "jobs/sens/pan_cancer_drug_response_froehlich2018/bngsim-vs-amici/course-shard-np=4088-cores=256-group=5of10/timing.json": {
+   "sha256": "01bcb6afecd356d1572078aa3270756840fb4fe527e59e62a4512413470a9d51",
+   "bytes": 234978
+  },
+  "jobs/sens/pan_cancer_drug_response_froehlich2018/bngsim-vs-amici/course-shard-np=4088-cores=256-group=6of10/timing.json": {
+   "sha256": "17f876550dadb38c131307dffa70449424201dee8bfecbc263d3bf29f2a141f5",
+   "bytes": 234854
+  },
+  "jobs/sens/pan_cancer_drug_response_froehlich2018/bngsim-vs-amici/course-shard-np=4088-cores=256-group=7of10/timing.json": {
+   "sha256": "6e8ddc2f4ed7f267709f3fc00139acdbe9f477d3844deae12a2e89747bc04e62",
+   "bytes": 229643
+  },
+  "jobs/sens/pan_cancer_drug_response_froehlich2018/bngsim-vs-amici/course-shard-np=4088-cores=256-group=8of10/timing.json": {
+   "sha256": "28d44390147353812d481755993787aeeb81efba32060d5baf650fd12a177496",
+   "bytes": 231035
+  },
+  "jobs/sens/pan_cancer_drug_response_froehlich2018/bngsim-vs-amici/course-shard-np=4088-cores=256-group=9of10/timing.json": {
+   "sha256": "679f2fc163ac7daeeab96137913135f7b647bc622c64ce93e1c063930716300f",
+   "bytes": 230299
+  },
+  "jobs/sens/pan_cancer_drug_response_froehlich2018/bngsim-vs-amici/course-shard-np=4088-cores=32-group=1of2/timing.json": {
+   "sha256": "699d1cb69de65fe0cfaa95f3a47d1b13aa8164b2023b4a9597a206d851907992",
+   "bytes": 259976
+  },
+  "jobs/sens/pan_cancer_drug_response_froehlich2018/bngsim-vs-amici/course-shard-np=4088-cores=32-group=2of2/timing.json": {
+   "sha256": "0e5738f4e1248dcd1574bb35565c6b0335d922132e90d5251b0f4405bcb67449",
+   "bytes": 256063
+  },
+  "jobs/sens/pan_cancer_drug_response_froehlich2018/bngsim-vs-amici/course-shard-np=4088-cores=4-group=1of1/timing.json": {
+   "sha256": "f5605d920927bd9a1aa405be75d559a1386add746f36b856169f6779624e2e61",
+   "bytes": 291270
+  },
+  "jobs/sens/pan_cancer_drug_response_froehlich2018/bngsim-vs-amici/course-shard-np=4088-cores=512-group=10of19/timing.json": {
+   "sha256": "e35fb88b10fd93852eee898250effbd24af19d95be66a89bb2c48e39fc498fcd",
+   "bytes": 231624
+  },
+  "jobs/sens/pan_cancer_drug_response_froehlich2018/bngsim-vs-amici/course-shard-np=4088-cores=512-group=11of19/timing.json": {
+   "sha256": "18629df19ed0194fcfad9c4172fcf8305416c62063c10264aa8b23d015f83edb",
+   "bytes": 231426
+  },
+  "jobs/sens/pan_cancer_drug_response_froehlich2018/bngsim-vs-amici/course-shard-np=4088-cores=512-group=12of19/timing.json": {
+   "sha256": "7deb7435de6d9b76fd024f383bdb5e79890c4e6d1a883701271404c08531f9d0",
+   "bytes": 231601
+  },
+  "jobs/sens/pan_cancer_drug_response_froehlich2018/bngsim-vs-amici/course-shard-np=4088-cores=512-group=13of19/timing.json": {
+   "sha256": "1293cdd495252b6ff1e227083e5d08c7b44acb21ec38d641fe54692a5e69b672",
+   "bytes": 229979
+  },
+  "jobs/sens/pan_cancer_drug_response_froehlich2018/bngsim-vs-amici/course-shard-np=4088-cores=512-group=14of19/timing.json": {
+   "sha256": "c978644f19e90dceaf01c82b473192823fb43d48c5b86ab376ec833c84b8a973",
+   "bytes": 229869
+  },
+  "jobs/sens/pan_cancer_drug_response_froehlich2018/bngsim-vs-amici/course-shard-np=4088-cores=512-group=15of19/timing.json": {
+   "sha256": "3c983c8cac7a553d0f4e377ab0101c5746018342c3d94643692eec2cebfc0144",
+   "bytes": 231174
+  },
+  "jobs/sens/pan_cancer_drug_response_froehlich2018/bngsim-vs-amici/course-shard-np=4088-cores=512-group=16of19/timing.json": {
+   "sha256": "0ab58e8a583296a1392caba2bc648dc10765a6dddd5c6ab0b2a7f5cc6d093409",
+   "bytes": 230481
+  },
+  "jobs/sens/pan_cancer_drug_response_froehlich2018/bngsim-vs-amici/course-shard-np=4088-cores=512-group=17of19/timing.json": {
+   "sha256": "e0e3fb85390629d2fee7b1939a08aff4008b43278b85bd3668b20f97833e7dac",
+   "bytes": 230876
+  },
+  "jobs/sens/pan_cancer_drug_response_froehlich2018/bngsim-vs-amici/course-shard-np=4088-cores=512-group=18of19/timing.json": {
+   "sha256": "dfdcd036477ac54750fde54fa91a1a16aad97ade68769ae21aac99bc53f68a95",
+   "bytes": 228701
+  },
+  "jobs/sens/pan_cancer_drug_response_froehlich2018/bngsim-vs-amici/course-shard-np=4088-cores=512-group=19of19/timing.json": {
+   "sha256": "125bb16ad135d11aff2ee9152f0b4037208ccabb5625fab5854862a2ddf3ad6d",
+   "bytes": 225877
+  },
+  "jobs/sens/pan_cancer_drug_response_froehlich2018/bngsim-vs-amici/course-shard-np=4088-cores=512-group=1of19/timing.json": {
+   "sha256": "3327443efe4cde49785b4c12268c738c785c5fc6074bbf70d60bf024ac511a69",
+   "bytes": 231537
+  },
+  "jobs/sens/pan_cancer_drug_response_froehlich2018/bngsim-vs-amici/course-shard-np=4088-cores=512-group=2of19/timing.json": {
+   "sha256": "9f82c1c3585ac197e5ce805b6c2d8b143354eb169b8fd68d8a346893b62df82e",
+   "bytes": 230342
+  },
+  "jobs/sens/pan_cancer_drug_response_froehlich2018/bngsim-vs-amici/course-shard-np=4088-cores=512-group=3of19/timing.json": {
+   "sha256": "7e77d0a0a505dc75230d8a3c0d7bcd089f5d53f65d3ad05094f549678b07a094",
+   "bytes": 230985
+  },
+  "jobs/sens/pan_cancer_drug_response_froehlich2018/bngsim-vs-amici/course-shard-np=4088-cores=512-group=4of19/timing.json": {
+   "sha256": "833b11c82e783ee64f07d50db3b652fdc1c005305a6cd3ccbc6a79591eda5b92",
+   "bytes": 231417
+  },
+  "jobs/sens/pan_cancer_drug_response_froehlich2018/bngsim-vs-amici/course-shard-np=4088-cores=512-group=5of19/timing.json": {
+   "sha256": "da499b72bebaf8db3e69190561412c8078441d0c2e9b3919d32e7e11691f9c2c",
+   "bytes": 231202
+  },
+  "jobs/sens/pan_cancer_drug_response_froehlich2018/bngsim-vs-amici/course-shard-np=4088-cores=512-group=6of19/timing.json": {
+   "sha256": "b8f9e1d79b3a6a8a8afd613a78666f43178bf376f7c0c77bf0f15cf23f165527",
+   "bytes": 230734
+  },
+  "jobs/sens/pan_cancer_drug_response_froehlich2018/bngsim-vs-amici/course-shard-np=4088-cores=512-group=7of19/timing.json": {
+   "sha256": "071964e55b40aff3fb593e15671eeac5fc04537099be2458928948f8fbd57fad",
+   "bytes": 228575
+  },
+  "jobs/sens/pan_cancer_drug_response_froehlich2018/bngsim-vs-amici/course-shard-np=4088-cores=512-group=8of19/timing.json": {
+   "sha256": "ba52d7874cbdfe0c192805b069a3c1e53f40ad02412932661e5e0ce80b93ccd0",
+   "bytes": 230333
+  },
+  "jobs/sens/pan_cancer_drug_response_froehlich2018/bngsim-vs-amici/course-shard-np=4088-cores=512-group=9of19/timing.json": {
+   "sha256": "d28ec21c831705ebff56d82000f4ce74c4ea651d5c19da0250a82fc69354082a",
+   "bytes": 231384
+  },
+  "jobs/sens/pan_cancer_drug_response_froehlich2018/bngsim-vs-amici/course-shard-np=4088-cores=64-group=1of3/timing.json": {
+   "sha256": "2580bff811d6073b44d41f11903b2ae8a192b97d092d6b5adb6b4c29ae797158",
+   "bytes": 255407
+  },
+  "jobs/sens/pan_cancer_drug_response_froehlich2018/bngsim-vs-amici/course-shard-np=4088-cores=64-group=2of3/timing.json": {
+   "sha256": "1def9b1530aa8cdd76c87547041406797219b4f1b14fccb66ad78f7780952e39",
+   "bytes": 250749
+  },
+  "jobs/sens/pan_cancer_drug_response_froehlich2018/bngsim-vs-amici/course-shard-np=4088-cores=64-group=3of3/timing.json": {
+   "sha256": "8d09eb26931b056ab22432ae849106ab1e3244b3db8082d42203ad3bd90e1519",
+   "bytes": 244855
+  },
+  "jobs/sens/pan_cancer_drug_response_froehlich2018/bngsim-vs-amici/course-shard-np=4088-cores=8-group=1of1/timing.json": {
+   "sha256": "836b8bbf39d6e182755cebb293e98c8c0121f0a8988437dc70ffefb13d0406d4",
+   "bytes": 300668
+  }
+ }
+}

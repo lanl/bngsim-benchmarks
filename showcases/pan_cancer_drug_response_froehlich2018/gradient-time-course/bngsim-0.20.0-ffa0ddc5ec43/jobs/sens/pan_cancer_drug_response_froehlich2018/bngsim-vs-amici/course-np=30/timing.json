@@ -1,0 +1,836 @@
+{
+ "capability": "sens",
+ "engines": "bngsim-vs-amici",
+ "environment": {
+  "amici": {
+   "backports": ["AMICI-dev/AMICI#3566", "AMICI-dev/AMICI#3615", "AMICI-dev/AMICI#3627"],
+   "label": "1.2.0 + backported fixes (wshlavacek/AMICI v1.2.0-bench.2, f9f0dfe3)",
+   "patched": true,
+   "source": {
+    "commit": "f9f0dfe35e1299145da0379797f565e71eed5e5d",
+    "subdirectory": "python/sdist",
+    "tag": "v1.2.0-bench.2",
+    "url": "https://github.com/wshlavacek/AMICI.git",
+    "vcs": "git"
+   },
+   "version": "1.2.0"
+  },
+  "bionetgen": {
+   "fetched": true,
+   "sha256": "857aae078d30e02c47a54db02f1d94c565abb96c0c0b9dc2a582eba91ee2deca",
+   "version": "2.9.5"
+  },
+  "bngsim": {
+   "build_commit": "ffa0ddc5ec43",
+   "codegen_compiler": {
+    "command": "x86_64-conda-linux-gnu-gcc",
+    "version": "x86_64-conda-linux-gnu-gcc (conda-forge gcc 15.3.0-7) 15.3.0"
+   },
+   "features": {
+    "antimony": true,
+    "antimony_import": true,
+    "bngl": true,
+    "codegen": true,
+    "cross_compartment_sensitivities": true,
+    "effective_ic_sensitivity": true,
+    "event_sensitivities": true,
+    "klu": true,
+    "lapack_dense": false,
+    "libsbml": true,
+    "mir": true,
+    "nfsim": true,
+    "output_sensitivities": true,
+    "per_species_atol": true,
+    "rulemonkey": true,
+    "sbml_import": true,
+    "sbml_psa": true,
+    "sbml_ssa": true,
+    "tracking_atol": true,
+    "vivarium": false
+   },
+   "stale": false,
+   "version": "0.20.0"
+  },
+  "copasi": {
+   "basico": "0.93",
+   "version": "4.49.313"
+  },
+  "harness": {
+   "bench": "0.1.0",
+   "forced_env": {
+    "BNGSIM_CODEGEN_JIT": "cc",
+    "BNGSIM_CODEGEN_STRICT": "1"
+   },
+   "parity_core": {
+    "commit": "ffa0ddc5ec437847fc1930d5a5e821580dc19a83",
+    "ref": "v0.20.0",
+    "upstream": "lanl/bngsim"
+   }
+  },
+  "harness_source": {
+   "commit": "579a627af0dcd0dd26d6a1a088ed79afe0ab56aa",
+   "dirty": false,
+   "source_sha256": "dde2929592ee2f3311aa9e38d79ada229178c4e049a6f25de1cb69acbd8f5a1d"
+  },
+  "host": {
+   "boost": null,
+   "cpu_model": "Intel(R) Xeon(R) Gold 6132 CPU @ 2.60GHz",
+   "governor": "performance",
+   "logical_cpus": 28,
+   "machine": "x86_64",
+   "microcode": "0x2007006",
+   "no_turbo": "0",
+   "release": "6.12.0-211.47.1.el10_2.x86_64",
+   "system": "Linux",
+   "usable_cpus": 1
+  },
+  "loader": {
+   "swapped": false
+  },
+  "nfsim": {
+   "bundled_with": "BioNetGen 2.9.5",
+   "path": "./.cache/bionetgen/BioNetGen-2.9.5/bin/NFsim",
+   "sha256": "78f28f937ec5dcef3afc72ae4eb6855e9d8050ed5ab5ea6365ab3e2a2ec0001c",
+   "version": "2.0.1"
+  },
+  "node_type": "Intel(R) Xeon(R) Gold 6132 CPU @ 2.60GHz | x86_64 | Linux",
+  "python": "3.12.16",
+  "roadrunner": {
+   "version": "2.12.0"
+  },
+  "rulemonkey": {
+   "built": true,
+   "commit": "ad3bd755cce7839e09061b747facd7025cacb861",
+   "compiler": "x86_64-conda-linux-gnu-g++ (conda-forge gcc 15.3.0-7) 15.3.0",
+   "path": "./.cache/rulemonkey/RuleMonkey-3.13.0/bin/rm_driver",
+   "sha256": "ec5c07889260c4d84d37ac122efc8a424b32f2858bf3be288c39e5a084d17a77",
+   "version": "3.13.0"
+  },
+  "text_encoding": "utf-8"
+ },
+ "job_id": "sens/pan_cancer_drug_response_froehlich2018/bngsim-vs-amici/course-np=30/timing",
+ "key": "f3b014086c8fd42d6d22495f468af9ea80bdc44453d79cbaf3e44b2840dfefc4",
+ "key_parts": {
+  "environment": {
+   "bionetgen": {
+    "sha256": "857aae078d30e02c47a54db02f1d94c565abb96c0c0b9dc2a582eba91ee2deca",
+    "version": "2.9.5"
+   },
+   "bngsim": {
+    "build_commit": "ffa0ddc5ec43",
+    "version": "0.20.0"
+   },
+   "harness": {
+    "bench": "0.1.0",
+    "forced_env": {
+     "BNGSIM_CODEGEN_JIT": "cc",
+     "BNGSIM_CODEGEN_STRICT": "1"
+    },
+    "parity_core": {
+     "commit": "ffa0ddc5ec437847fc1930d5a5e821580dc19a83",
+     "ref": "v0.20.0",
+     "upstream": "lanl/bngsim"
+    }
+   },
+   "node_type": "Intel(R) Xeon(R) Gold 6132 CPU @ 2.60GHz | x86_64 | Linux"
+  },
+  "job": {
+   "definition": {
+    "conditions": {
+     "k": 10,
+     "seed": 64
+    },
+    "harness": "sens/bngsim-vs-amici/3",
+    "input": {
+     "format": "sbml",
+     "harness": "1"
+    },
+    "max_steps": null,
+    "objective": {
+     "data_factor": 0.9,
+     "sigma_floor_atols": 100.0,
+     "sigma_fraction_of_peak": 0.1
+    },
+    "parameters": {
+     "n": 30,
+     "names_sha256": "8b169484b97aa98b49693a67ce66cffe13fe457040beba393e2fcc0f784aacbb",
+     "of": 4088,
+     "seed": 67
+    },
+    "petab_sha256": {
+     "conditions": "e5a195a245cce7d4ca3745becbc189ed449e02bd3ac887f237c72c705236863d",
+     "measurements": "3871f3d7bc9e9ba05f5960fb7bcdf690e0aad190af4f0afc16a2bce5c4aa4ce1",
+     "observables": "67f38f677e31492b236ac21bf720a7a54e8b137bc2493f4501297f1997b91b9b",
+     "parameters": "7bb54c6825aa622a56f2699a9e8e57fcd002d9f424083d805475efb2c81db22c",
+     "yaml": "57518931164948a29cdff970357f8d396742faaa9baef0bcff6d405824795107"
+    },
+    "reference_versions": {
+     "amici": "1.2.0 + backported fixes (wshlavacek/AMICI v1.2.0-bench.2, f9f0dfe3)",
+     "petab": "0.11.0"
+    },
+    "rows": ["bngsim_gradient", "bngsim_simultaneous_gradient", "amici_gradient", "amici_adjoint"],
+    "source_sha256": "986d6bb603525a80c37ea2c4fa6b1e753b9f94e861906c1cc556b9118f44a2e7",
+    "sweep": {
+     "arm": "time_course",
+     "version": "1"
+    },
+    "times": {
+     "first": 0.01,
+     "last": 100000000.0,
+     "per_decade": 2
+    },
+    "timing": {
+     "budget_seconds": 120.0,
+     "max_rounds": 20,
+     "min_rounds": 5,
+     "warmup_rounds": 1
+    },
+    "timing_check": 3,
+    "tolerances": {
+     "atol": 1e-10,
+     "rtol": 1e-08
+    }
+   },
+   "id": "sens/pan_cancer_drug_response_froehlich2018/bngsim-vs-amici/course-np=30/timing"
+  }
+ },
+ "kind": "timing",
+ "measurements": {
+  "bngsim": {
+   "analytic_sensitivity_rhs": true,
+   "atol": "ExactAtol (scalar, held exactly)",
+   "codegen_backend": "cc",
+   "codegen_seconds": 169.6543979048729,
+   "input": "sbml (Model.from_sbml)",
+   "jacobian": "analytical",
+   "linear_solver": "KLU",
+   "load_seconds": 3.4913751054555178,
+   "sens_deriv_budget": {
+    "BNGSIM_SENS_DERIV_BUDGET_S": "inf"
+   },
+   "sensitivity_method": "staggered",
+   "sensitivity_rhs_decline": null,
+   "solver_stats": {
+    "linear_solver": 1,
+    "n_dense_blas_factorizations": 0,
+    "n_err_test_fails": 190,
+    "n_jac_evals": 1705,
+    "n_jac_formations": 222,
+    "n_jac_rhs_evals": 0,
+    "n_nonlin_conv_fails": 0,
+    "n_nonlin_iters": 16366,
+    "n_rhs_evals": 29174,
+    "n_roundoff_steps": 0,
+    "n_sens_err_test_fails": 385,
+    "n_sens_nonlin_conv_fails": 7,
+    "n_steps": 12393,
+    "solves": 10,
+    "steady_state_reached": 0
+   },
+   "steady_solver_stats": null,
+   "trial": {
+    "budget_seconds": 1800.0,
+    "condition": "TUMOR_HT144_cellline_01_01_Erlotinib_Conc250_0nM",
+    "gradient_length": 30
+   }
+  },
+  "configurations": {
+   "bngsim_simultaneous_gradient": {
+    "analytic_sensitivity_rhs": true,
+    "atol": "ExactAtol (scalar, held exactly)",
+    "codegen_backend": "cc",
+    "codegen_seconds": 4.969906045123935,
+    "input": "sbml (Model.from_sbml)",
+    "jacobian": "analytical",
+    "linear_solver": "KLU",
+    "load_seconds": 3.3385759349912405,
+    "sens_deriv_budget": {
+     "BNGSIM_SENS_DERIV_BUDGET_S": "inf"
+    },
+    "sensitivity_method": "simultaneous",
+    "sensitivity_rhs_decline": null,
+    "solver_stats": {
+     "linear_solver": 1,
+     "n_dense_blas_factorizations": 0,
+     "n_err_test_fails": 426,
+     "n_jac_evals": 1506,
+     "n_jac_formations": 225,
+     "n_jac_rhs_evals": 0,
+     "n_nonlin_conv_fails": 7,
+     "n_nonlin_iters": 17407,
+     "n_rhs_evals": 17437,
+     "n_roundoff_steps": 0,
+     "n_sens_err_test_fails": 0,
+     "n_sens_nonlin_conv_fails": 0,
+     "n_steps": 12740,
+     "solves": 10,
+     "steady_state_reached": 0
+    },
+    "steady_solver_stats": null,
+    "trial": {
+     "budget_seconds": 1800.0,
+     "condition": "TUMOR_HT144_cellline_01_01_Erlotinib_Conc250_0nM",
+     "gradient_length": 30
+    }
+   }
+  },
+  "engine_roles": {
+   "amici_adjoint": "warm, in-process, round-robin (AMICI adjoint, likelihood gradient; timing only)",
+   "amici_gradient": "warm, in-process, round-robin (AMICI forward sensitivities, likelihood gradient; timing only)",
+   "bngsim_gradient": "warm, in-process, round-robin (BNGsim forward sensitivities (staggered) + the harness's likelihood gradient; timing only)",
+   "bngsim_simultaneous_gradient": "warm, in-process, round-robin (BNGsim forward sensitivities (simultaneous) + the harness's likelihood gradient; timing only)"
+  },
+  "first_solve": {
+   "amici_adjoint": {
+    "seconds": 141.07367603108287,
+    "source": "after build",
+    "warmup_round": false
+   },
+   "amici_gradient": {
+    "seconds": 49.63762344606221,
+    "source": "after build",
+    "warmup_round": false
+   },
+   "bngsim_gradient": {
+    "seconds": 60.68219528906047,
+    "source": "after build",
+    "warmup_round": false
+   },
+   "bngsim_simultaneous_gradient": {
+    "seconds": 61.29585682973266,
+    "source": "after build",
+    "warmup_round": false
+   }
+  },
+  "network": {
+   "events": 0,
+   "species": 1396,
+   "state_species": 1228
+  },
+  "parameters": {
+   "drawn": "the first n of the sensitivity set ranked by sha256 of '<seed>:<name>' (sens_sbml.sampled)",
+   "n": 30,
+   "names": ["r10461_k0", "r10486_k0", "r10583_k0", "r11002_kd", "r11020_k0", "r16482_kE2", "r1665_k0", "r16845_k0", "r17810_kE2", "r26595_k0", "r26610_kE1", "r28513_k0", "r28671_kE3", "r2871_kd", "r28790_k0", "r28796_k0", "r28942_k0", "r28973_kd", "r29037_kE14", "r29040_kE10", "r29042_kE6", "r29045_kE7", "r29051_kE10", "r5894_kd", "r619_k0", "r6701_k0", "r87270_k0", "r95359_k0", "r98630_kE15", "r98944_kE2"],
+   "of": 4088,
+   "seed": 67
+  },
+  "petab": {
+   "condition_columns": {
+    "SP_10133_6": "species",
+    "SP_10213_6": "species",
+    "SP_10221_6": "species",
+    "SP_44511_2": "species",
+    "SP_45182_2": "species",
+    "SP_46396_2": "species",
+    "SP_47728_2": "species",
+    "SP_47964_2": "species",
+    "SP_48658_2": "species",
+    "SP_48715_2": "species",
+    "SP_49768_2": "species",
+    "SP_5440_6": "species",
+    "SP_5450_6": "species",
+    "SP_9054_6": "species",
+    "SP_9063_6": "species",
+    "SP_9072_6": "species",
+    "SP_9090_6": "species",
+    "SP_9099_6": "species",
+    "SP_9117_6": "species",
+    "SP_9126_6": "species",
+    "SP_9748_6": "species",
+    "SP_9775_6": "species",
+    "SP_9784_6": "species",
+    "r10220_k_RPKM2protein": "parameter",
+    "r10973_k_RPKM2protein": "parameter",
+    "r10986_k_RPKM2protein": "parameter",
+    "r1254_k_RPKM2protein": "parameter",
+    "r1523_k_RPKM2protein": "parameter",
+    "r1525_k_RPKM2protein": "parameter",
+    "r1535_k_RPKM2protein": "parameter",
+    "r15777_k_RPKM2protein": "parameter",
+    "r1592_k_RPKM2protein": "parameter",
+    "r1615_k_RPKM2protein": "parameter",
+    "r1617_k_RPKM2protein": "parameter",
+    "r16181_k_RPKM2protein": "parameter",
+    "r1621_k_RPKM2protein": "parameter",
+    "r1627_k_RPKM2protein": "parameter",
+    "r16376_k_RPKM2protein": "parameter",
+    "r16447_k_RPKM2protein": "parameter",
+    "r1664_k_RPKM2protein": "parameter",
+    "r1668_k_RPKM2protein": "parameter",
+    "r1682_k_RPKM2protein": "parameter",
+    "r17294_k_RPKM2protein": "parameter",
+    "r17295_k_RPKM2protein": "parameter",
+    "r17803_k_RPKM2protein": "parameter",
+    "r17805_k_RPKM2protein": "parameter",
+    "r17845_k_RPKM2protein": "parameter",
+    "r17_k_RPKM2protein": "parameter",
+    "r18525_k_RPKM2protein": "parameter",
+    "r18527_k_RPKM2protein": "parameter",
+    "r18540_k_RPKM2protein": "parameter",
+    "r185_k_RPKM2protein": "parameter",
+    "r1878_k_RPKM2protein": "parameter",
+    "r187_k_RPKM2protein": "parameter",
+    "r1880_k_RPKM2protein": "parameter",
+    "r189_k_RPKM2protein": "parameter",
+    "r193_k_RPKM2protein": "parameter",
+    "r19_k_RPKM2protein": "parameter",
+    "r1_k_RPKM2protein": "parameter",
+    "r215_k_RPKM2protein": "parameter",
+    "r217_k_RPKM2protein": "parameter",
+    "r21_k_RPKM2protein": "parameter",
+    "r2364_k_RPKM2protein": "parameter",
+    "r23811_k_RPKM2protein": "parameter",
+    "r2395_k_RPKM2protein": "parameter",
+    "r2399_k_RPKM2protein": "parameter",
+    "r23_k_RPKM2protein": "parameter",
+    "r2403_k_RPKM2protein": "parameter",
+    "r247_k_RPKM2protein": "parameter",
+    "r25_k_RPKM2protein": "parameter",
+    "r260_k_RPKM2protein": "parameter",
+    "r26436_k_RPKM2protein": "parameter",
+    "r26456_k_RPKM2protein": "parameter",
+    "r26480_k_RPKM2protein": "parameter",
+    "r26500_k_RPKM2protein": "parameter",
+    "r26582_k_RPKM2protein": "parameter",
+    "r27_k_RPKM2protein": "parameter",
+    "r2825_k_RPKM2protein": "parameter",
+    "r28446_k_RPKM2protein": "parameter",
+    "r28448_k_RPKM2protein": "parameter",
+    "r28450_k_RPKM2protein": "parameter",
+    "r28452_k_RPKM2protein": "parameter",
+    "r28454_k_RPKM2protein": "parameter",
+    "r28456_k_RPKM2protein": "parameter",
+    "r2845_k_RPKM2protein": "parameter",
+    "r29_k_RPKM2protein": "parameter",
+    "r32229_k_RPKM2protein": "parameter",
+    "r34_k_RPKM2protein": "parameter",
+    "r36_k_RPKM2protein": "parameter",
+    "r393_k_RPKM2protein": "parameter",
+    "r406_k_RPKM2protein": "parameter",
+    "r408_k_RPKM2protein": "parameter",
+    "r4126_k_RPKM2protein": "parameter",
+    "r4128_k_RPKM2protein": "parameter",
+    "r4132_k_RPKM2protein": "parameter",
+    "r415_k_RPKM2protein": "parameter",
+    "r418_k_RPKM2protein": "parameter",
+    "r424_k_RPKM2protein": "parameter",
+    "r426_k_RPKM2protein": "parameter",
+    "r428_k_RPKM2protein": "parameter",
+    "r467_k_RPKM2protein": "parameter",
+    "r469_k_RPKM2protein": "parameter",
+    "r471_k_RPKM2protein": "parameter",
+    "r473_k_RPKM2protein": "parameter",
+    "r518_k_RPKM2protein": "parameter",
+    "r522_k_RPKM2protein": "parameter",
+    "r524_k_RPKM2protein": "parameter",
+    "r540_k_RPKM2protein": "parameter",
+    "r5479_k_RPKM2protein": "parameter",
+    "r5481_k_RPKM2protein": "parameter",
+    "r5483_k_RPKM2protein": "parameter",
+    "r570_k_RPKM2protein": "parameter",
+    "r572_k_RPKM2protein": "parameter",
+    "r5847_k_RPKM2protein": "parameter",
+    "r5851_k_RPKM2protein": "parameter",
+    "r5853_k_RPKM2protein": "parameter",
+    "r5869_k_RPKM2protein": "parameter",
+    "r5946_k_RPKM2protein": "parameter",
+    "r59637_k_RPKM2protein": "parameter",
+    "r598_k_RPKM2protein": "parameter",
+    "r59_k_RPKM2protein": "parameter",
+    "r600_k_RPKM2protein": "parameter",
+    "r602_k_RPKM2protein": "parameter",
+    "r604_k_RPKM2protein": "parameter",
+    "r606_k_RPKM2protein": "parameter",
+    "r608_k_RPKM2protein": "parameter",
+    "r610_k_RPKM2protein": "parameter",
+    "r612_k_RPKM2protein": "parameter",
+    "r614_k_RPKM2protein": "parameter",
+    "r618_k_RPKM2protein": "parameter",
+    "r61_k_RPKM2protein": "parameter",
+    "r635_k_RPKM2protein": "parameter",
+    "r66_k_RPKM2protein": "parameter",
+    "r686_k_RPKM2protein": "parameter",
+    "r802_k_RPKM2protein": "parameter",
+    "r812_k_RPKM2protein": "parameter",
+    "r856_k_RPKM2protein": "parameter",
+    "r8644_k_RPKM2protein": "parameter",
+    "r8662_k_RPKM2protein": "parameter",
+    "r928_k_RPKM2protein": "parameter",
+    "r931_k_RPKM2protein": "parameter",
+    "r9420_k_RPKM2protein": "parameter",
+    "r9873_k_RPKM2protein": "parameter",
+    "r98895_k_RPKM2protein": "parameter",
+    "r99_k_RPKM2protein": "parameter"
+   },
+   "conditions": 9169,
+   "estimated": 4231,
+   "measurement_times": 9169,
+   "measurements": 9169,
+   "observables": 1,
+   "with_preequilibration": 0
+  },
+  "references": {
+   "amici_adjoint": {
+    "differentiated": 30,
+    "integrator": "CVODES BDF, adjoint sensitivities, likelihood-only reporting",
+    "integrator_settings": {
+     "linear_multistep_method": "BDF",
+     "linear_solver": "KLU",
+     "max_steps": 100000,
+     "nonlinear_solver_iteration": "newton"
+    },
+    "shared_build": "amici_gradient",
+    "solver_stats": null,
+    "trial": {
+     "budget_seconds": 1800.0,
+     "condition": "TUMOR_HT144_cellline_01_01_Erlotinib_Conc250_0nM",
+     "gradient_length": 30,
+     "reporting": "full",
+     "solver_stats": {
+      "n_err_test_fails": 28,
+      "n_err_test_fails_backward": 119,
+      "n_nonlin_conv_fails": 2,
+      "n_nonlin_conv_fails_backward": 0,
+      "n_rhs_evals": 1605,
+      "n_rhs_evals_backward": 13562,
+      "n_steps": 1174,
+      "n_steps_backward": 12410,
+      "solves": 1
+     }
+    }
+   },
+   "amici_gradient": {
+    "codegen_build": {
+     "compiled_for_timing": {
+      "budget_seconds": 1200.0,
+      "stored_build_not_used": {
+       "built": "2026-12-15T21:24:15+00:00",
+       "compile_seconds": 455.329306691885,
+       "cpu_model": "Intel(R) Xeon(R) Gold 6132 CPU @ 2.60GHz"
+      }
+     },
+     "harness_seconds": 1.226877210661769,
+     "key": "7236d98804c209fd3c52f81184c5bd72",
+     "key_seconds": 1.226877210661769
+    },
+    "codegen_cache_hit": false,
+    "codegen_seconds": 453.63674406707287,
+    "codegen_seconds_source": "measured",
+    "differentiated": 30,
+    "importer": "amici.importers.petab.v1 import_model_sbml",
+    "integrator": "CVODES BDF, forward sensitivities, likelihood-only reporting",
+    "integrator_settings": {
+     "linear_multistep_method": "BDF",
+     "linear_solver": "KLU",
+     "max_steps": 100000,
+     "nonlinear_solver_iteration": "newton"
+    },
+    "load_seconds": 1.666225217282772,
+    "solver_stats": null,
+    "trial": {
+     "budget_seconds": 1800.0,
+     "condition": "TUMOR_HT144_cellline_01_01_Erlotinib_Conc250_0nM",
+     "gradient_length": 30,
+     "reporting": "full",
+     "solver_stats": {
+      "n_err_test_fails": 28,
+      "n_nonlin_conv_fails": 1,
+      "n_rhs_evals": 1665,
+      "n_steps": 1225,
+      "solves": 1
+     }
+    },
+    "version": "1.2.0 + backported fixes (wshlavacek/AMICI v1.2.0-bench.2, f9f0dfe3)"
+   }
+  },
+  "repetitions": {
+   "engines": {
+    "amici_adjoint": {
+     "seconds": [141.5273170042783, 140.872026482597, 144.10749288648367, 143.87182851321995, 143.92515681311488],
+     "warmup_seconds": [141.1608060207218]
+    },
+    "amici_gradient": {
+     "seconds": [49.09744377247989, 49.07322866655886, 49.054332222789526, 49.02984879165888, 49.022747188806534],
+     "warmup_seconds": [49.33374789915979]
+    },
+    "bngsim_gradient": {
+     "seconds": [39.70869897864759, 39.632214829325676, 39.97523448243737, 39.76228832453489, 39.755586467683315],
+     "warmup_seconds": [39.92252433672547]
+    },
+    "bngsim_simultaneous_gradient": {
+     "seconds": [40.70545208454132, 40.616321267560124, 40.48531519807875, 40.40945154055953, 40.454243743792176],
+     "warmup_seconds": [40.76921219564974]
+    }
+   },
+   "order": "bngsim_gradient bngsim_simultaneous_gradient amici_gradient amici_adjoint",
+   "rounds": 5,
+   "warmup_rounds": 1
+  },
+  "reproducibility": {
+   "amici_adjoint": {
+    "max_err_over_peak": 0.0,
+    "n_reps": 5,
+    "passed": true,
+    "per_rep": [0.0, 0.0, 0.0, 0.0, 0.0],
+    "tol": 1e-06,
+    "worst_rep": 0
+   },
+   "amici_gradient": {
+    "max_err_over_peak": 0.0,
+    "n_reps": 5,
+    "passed": true,
+    "per_rep": [0.0, 0.0, 0.0, 0.0, 0.0],
+    "tol": 1e-06,
+    "worst_rep": 0
+   },
+   "bngsim_gradient": {
+    "max_err_over_peak": 0.0,
+    "n_reps": 5,
+    "passed": true,
+    "per_rep": [0.0, 0.0, 0.0, 0.0, 0.0],
+    "tol": 1e-06,
+    "worst_rep": 0
+   },
+   "bngsim_simultaneous_gradient": {
+    "max_err_over_peak": 0.0,
+    "n_reps": 5,
+    "passed": true,
+    "per_rep": [0.0, 0.0, 0.0, 0.0, 0.0],
+    "tol": 1e-06,
+    "worst_rep": 0
+   }
+  },
+  "species_in_amount": [],
+  "steady_state_conditions": 9169,
+  "sweep": {
+   "agreement": {
+    "amici_adjoint": {
+     "max_rel_difference": 1.1145620025148176e-08,
+     "n_parameters": 30,
+     "note": "timing only: the gradients are compared to show the two engines differentiate the same objective, not judged"
+    },
+    "amici_gradient": {
+     "max_rel_difference": 6.2128594468934254e-09,
+     "n_parameters": 30,
+     "note": "timing only: the gradients are compared to show the two engines differentiate the same objective, not judged"
+    },
+    "bngsim_simultaneous_gradient": {
+     "max_rel_difference": 8.737472262066385e-09,
+     "n_parameters": 30,
+     "note": "timing only: the gradients are compared to show the two engines differentiate the same objective, not judged"
+    }
+   },
+   "arm": "time_course",
+   "condition_seed": 64,
+   "conditions": ["TUMOR_HT144_cellline_01_01_Erlotinib_Conc250_0nM", "TUMOR_LUDLU1_cellline_01_01_Erlotinib_Conc800_0nM", "TUMOR_NCIH520_cellline_01_01_Erlotinib_Conc80_0nM", "TUMOR_NCIH2030_cellline_01_01_Lapatinib_Conc80_0nM", "TUMOR_NCIH2286_cellline_01_01_PD0325901_Conc8000_0nM", "TUMOR_NCIH661_cellline_01_01_PLX_4720_Conc2_5nM", "TUMOR_NCIH1092_cellline_01_01_CHIR_265_Conc80_0nM", "TUMOR_NCIH1651_cellline_01_01_Selumetinib_Conc250_0nM", "TUMOR_PANC0203_cellline_01_01_Selumetinib_Conc8_0nM", "TUMOR_NCIH520_cellline_01_01_Vandetanib_Conc25_0nM"],
+   "coverage": "The problem's correctness job checks BNGsim's steady-state sensitivities, not its time-course ones, nor the simultaneous corrector; on this arm the agreement of the four gradients and the small-problem test of the sweep are what check them.",
+   "derived": "the whole problem's seconds: the sum over the 10 conditions x 916.9 (every condition of the problem, as a time course on the arm's grid)",
+   "gradients": {
+    "amici_adjoint": [-0.13200720080684772, -0.1919331606908427, 3.1047681531205287, 0.0, 0.0, 0.05275459162177046, -0.28943558101881356, 1.4534304451337945, -0.023731222760492707, 0.0, 0.0, 7.540089720037657, 0.19638034957134906, -0.04213718071250975, 0.000915373692502748, -0.010985871595135803, -0.15051223797599236, -0.0014874005133136854, -17.97358108682895, -0.012816798476947163, 9.94183191823309e-06, -0.018130966164454913, -0.001511648465526808, 0.016399225477383934, 0.0, -0.000330820074216048, 0.0, 0.0, 0.0, 0.0],
+    "amici_gradient": [-0.13200719646079032, -0.19193316084437256, 3.10476814610419, 0.0, 0.0, 0.052754591201403495, -0.2894356499143453, 1.4534304350697027, -0.023731222487707027, 0.0, 0.0, 7.540089681878244, 0.19638034207773034, -0.04213718063000085, 0.0009153736932368066, -0.010985871570970366, -0.15051223992596627, -0.0014874005276064646, -17.973580865049083, -0.012816798491261926, 9.9418318126939e-06, -0.018130964910429145, -0.0015116483152554164, 0.016399225720173466, 0.0, -0.00033082007314048017, 0.0, 0.0, 0.0, 0.0],
+    "bngsim_gradient": [-0.13200719584585036, -0.19193316291572704, 3.1047681557447806, 0.0, 0.0, 0.05275459064208894, -0.28943564740905037, 1.453430434325941, -0.023731222736518537, 0.0, 0.0, 7.540089821848425, 0.1963803556209216, -0.04213718057760236, 0.0009153737087682461, -0.01098587141486776, -0.15051223886865794, -0.0014874005400178699, -17.973580886502244, -0.012816799005072552, 9.941831873398098e-06, -0.018130965203956562, -0.0015116483242416814, 0.016399225538714216, 0.0, -0.0003308200727286194, 0.0, 0.0, 0.0, 0.0],
+    "bngsim_simultaneous_gradient": [-0.1320072012107078, -0.19193315603674235, 3.1047680664556836, 0.0, 0.0, 0.05275459061547295, -0.2894355885370007, 1.4534304312429547, -0.023731222212902536, 0.0, 0.0, 7.54008969518406, 0.19638034440166172, -0.04213718074337642, 0.000915373669941526, -0.010985871302984188, -0.1505122366798751, -0.0014874005426645564, -17.973580881386436, -0.012816798131481627, 9.941831716832016e-06, -0.018130965641797902, -0.0015116483564186227, 0.016399224120917853, 0.0, -0.00033082006523768294, 0.0, 0.0, 0.0, 0.0]
+   },
+   "llh": {
+    "amici_adjoint": 285.3971078833335,
+    "amici_gradient": 285.3971091687345,
+    "bngsim_gradient": 285.3971087864246,
+    "bngsim_simultaneous_gradient": 285.3971095896183
+   },
+   "n_p": 30,
+   "objective": {
+    "data_factor": 0.9,
+    "engine": "BNGsim, no sensitivities",
+    "observables": ["proliferation"],
+    "per_condition": 21,
+    "rows": 210,
+    "seconds": 29.69830189086497,
+    "sigma": {
+     "TUMOR_HT144_cellline_01_01_Erlotinib_Conc250_0nM/proliferation": 0.09168160895727556,
+     "TUMOR_LUDLU1_cellline_01_01_Erlotinib_Conc800_0nM/proliferation": 0.06311458215693891,
+     "TUMOR_NCIH1092_cellline_01_01_CHIR_265_Conc80_0nM/proliferation": 0.11279893866532005,
+     "TUMOR_NCIH1651_cellline_01_01_Selumetinib_Conc250_0nM/proliferation": 0.09864199123295163,
+     "TUMOR_NCIH2030_cellline_01_01_Lapatinib_Conc80_0nM/proliferation": 0.08414254848165992,
+     "TUMOR_NCIH2286_cellline_01_01_PD0325901_Conc8000_0nM/proliferation": 0.006294345266396571,
+     "TUMOR_NCIH520_cellline_01_01_Erlotinib_Conc80_0nM/proliferation": 0.10533325405432392,
+     "TUMOR_NCIH520_cellline_01_01_Vandetanib_Conc25_0nM/proliferation": 0.10617085650395275,
+     "TUMOR_NCIH661_cellline_01_01_PLX_4720_Conc2_5nM/proliferation": 0.11336856628530595,
+     "TUMOR_PANC0203_cellline_01_01_Selumetinib_Conc8_0nM/proliferation": 0.09168392256357054
+    },
+    "sigma_floor_atols": 100.0,
+    "sigma_fraction_of_peak": 0.1
+   },
+   "of_conditions": 9169,
+   "output_step_seconds": {
+    "bngsim_gradient": [0.3024743739515543, 0.3018982894718647, 0.30389999225735664, 0.3022357653826475, 0.3040836490690708, 0.3017148692160845, 0.29957567900419235],
+    "bngsim_simultaneous_gradient": [0.3032336588948965, 0.3025656808167696, 0.301354356110096, 0.3022325951606035, 0.30200957879424095, 0.30101542733609676, 0.2997889034450054]
+   },
+   "peak_memory": "the job's peak resident set, recorded by the worker",
+   "per_condition_seconds": {
+    "amici_adjoint": [
+     [14.186979139223695, 13.386143459007144, 15.532924428582191, 13.24285807646811, 15.14081159979105, 11.906639391556382, 16.814709624275565, 12.430839322507381, 12.910592386499047, 15.521070389077067],
+     [13.921143651008606, 13.350989695638418, 15.98460017889738, 13.198053592815995, 15.130048921331763, 11.869378231465816, 16.927621906623244, 12.474843664094806, 12.823513183742762, 15.47532188333571],
+     [13.978859756141901, 13.435948986560106, 15.432075921446085, 13.66033362224698, 15.116988562047482, 11.937383247539401, 16.81241307593882, 12.557196505367756, 12.958847176283598, 15.637162616476417],
+     [13.874387810006738, 13.442268319427967, 15.470792578533292, 13.365697437897325, 15.143754251301289, 11.859700255095959, 16.79981842264533, 12.552242070436478, 12.865032592788339, 15.49823347106576],
+     [14.365027651190758, 13.657002352178097, 15.807904394343495, 13.51104193367064, 15.511890532448888, 12.192344782873988, 17.09943512454629, 12.80405443161726, 13.171755205839872, 15.984109919518232],
+     [14.18990351818502, 13.911115352064371, 15.854917287826538, 13.479326227679849, 15.549849543720484, 12.20000390522182, 17.10285878367722, 12.68379233032465, 13.134376648813486, 15.765589851886034],
+     [14.137956431135535, 13.657936798408628, 15.684938255697489, 13.541522132232785, 15.56173231266439, 12.238471189513803, 17.14203068614006, 12.79822164773941, 13.26481070369482, 15.897243605926633]
+    ],
+    "amici_gradient": [
+     [4.78272675909102, 4.5227030124515295, 4.983557937666774, 4.85974064655602, 5.866035703569651, 3.9124794602394104, 5.7716847863048315, 4.3814772963523865, 5.296028787270188, 5.261042237281799],
+     [4.732967054471374, 4.48802400752902, 4.955373629927635, 4.820232912898064, 5.831895176321268, 3.894335515797138, 5.748114852234721, 4.367267260327935, 5.264246778562665, 5.22824034281075],
+     [4.7271734066307545, 4.455757360905409, 4.943778557702899, 4.809953384101391, 5.795262424275279, 3.8686844538897276, 5.735764259472489, 4.333391472697258, 5.23197128623724, 5.1955919321626425],
+     [4.707475550472736, 4.454243514686823, 4.927043220028281, 4.791344242170453, 5.786944830790162, 3.8742937464267015, 5.723274655640125, 4.348200812935829, 5.2379859406501055, 5.222325664013624],
+     [4.710523584857583, 4.456592660397291, 4.919924004003406, 4.7975327502936125, 5.78568310290575, 3.8727594446390867, 5.726018983870745, 4.325095916166902, 5.22499318793416, 5.23094086907804],
+     [4.719512298703194, 4.449542634189129, 4.931414216756821, 4.7915318962186575, 5.7976368721574545, 3.8598713893443346, 5.726184831932187, 4.32719206623733, 5.219663746654987, 5.207204343751073],
+     [4.712995791807771, 4.458099454641342, 4.928604977205396, 4.789472661912441, 5.777750011533499, 3.868543768301606, 5.735062031075358, 4.326060671359301, 5.2204859405756, 5.200835956260562]
+    ],
+    "bngsim_gradient": [
+     [24.282736767083406, 4.009260132908821, 3.9957735165953636, 3.747257085517049, 4.656415177509189, 3.3181341867893934, 4.693170441314578, 3.6369354277849197, 4.077451724559069, 4.262932814657688],
+     [3.775380464270711, 3.9708788003772497, 3.95900334790349, 3.6987671721726656, 4.630081210285425, 3.2736044004559517, 4.46688049659133, 3.8051328398287296, 4.103306436911225, 4.237546660006046],
+     [3.807800728827715, 3.987057700753212, 3.980343710631132, 3.732119480147958, 4.624397436156869, 3.2838620506227016, 4.427558345720172, 3.5755225103348494, 4.053582852706313, 4.233636438846588],
+     [3.773483894765377, 3.988594211637974, 3.962353555485606, 3.718978503718972, 4.638008441776037, 3.2816065326333046, 4.448490919545293, 3.5548088159412146, 4.050329815596342, 4.213619215413928],
+     [3.8075010143220425, 3.9668238516896963, 3.988847617059946, 3.713389227166772, 4.60427974909544, 3.2846504412591457, 4.426299532875419, 3.5714388471096754, 4.3641965221613646, 4.244745519012213],
+     [3.78643636777997, 3.9670547638088465, 3.9835647586733103, 3.738106470555067, 4.6429786290973425, 3.2898836191743612, 4.452741676941514, 3.5836713686585426, 4.076458128169179, 4.239433232694864],
+     [3.7667705416679382, 3.9630630798637867, 3.956751748919487, 3.7011693995445967, 4.822014959529042, 3.2755706179887056, 4.417022572830319, 3.570485020056367, 4.0583633203059435, 4.222460154443979]
+    ],
+    "bngsim_simultaneous_gradient": [
+     [24.442986560985446, 4.0762806087732315, 4.111502677202225, 3.9850988052785397, 4.818524613976479, 3.162017362192273, 4.578230237588286, 3.684917915612459, 4.18355225212872, 4.250755172222853],
+     [3.953092087060213, 4.066467262804508, 4.09363054856658, 3.9797586873173714, 4.831695584580302, 3.144775280728936, 4.590046092867851, 3.7009330485016108, 4.1470463909208775, 4.259834632277489],
+     [3.9142200835049152, 4.010082058608532, 4.057610895484686, 3.9631364811211824, 4.776815889403224, 3.3786419201642275, 4.563368547707796, 3.675194004550576, 4.1467478182166815, 4.21770322881639],
+     [3.9433896485716105, 4.037202011793852, 4.066085055470467, 3.9624492954462767, 4.793090412393212, 3.1559220049530268, 4.565113624557853, 3.6714888624846935, 4.1676408760249615, 4.251942412927747],
+     [3.9073099698871374, 4.015258429571986, 4.068188546225429, 3.9659953992813826, 4.7815425749868155, 3.132182639092207, 4.5762726701796055, 3.6792577523738146, 4.157420076429844, 4.19996308721602],
+     [3.9204682745039463, 4.008772971108556, 4.058517215773463, 3.952303970232606, 4.791908349841833, 3.1269509121775627, 4.547779243439436, 3.6701220963150263, 4.135387012735009, 4.195322476327419],
+     [3.90379954688251, 4.04341541044414, 4.068046530708671, 3.9466343950480223, 4.77489965967834, 3.1341611426323652, 4.560388423502445, 3.6716518979519606, 4.135030724108219, 4.214273924008012]
+    ]
+   },
+   "prepare_seconds": 73.3255310934037,
+   "rounds_max_n_p": 1000,
+   "sum_of_condition_medians": {
+    "amici_adjoint": {
+     "ci_high": 144.10456632822752,
+     "ci_low": 140.87192720919847,
+     "confidence": 0.95,
+     "rounds": 5,
+     "seconds": 143.3783682435751
+    },
+    "amici_gradient": {
+     "ci_high": 49.09732853807509,
+     "ci_low": 49.017911264672875,
+     "confidence": 0.95,
+     "rounds": 5,
+     "seconds": 49.03009374067187
+    },
+    "bngsim_gradient": {
+     "ci_high": 39.972172321751714,
+     "ci_low": 39.6132735311985,
+     "confidence": 0.95,
+     "rounds": 5,
+     "seconds": 39.66568079032004
+    },
+    "bngsim_simultaneous_gradient": {
+     "ci_high": 40.70352092757821,
+     "ci_low": 40.40753252245486,
+     "confidence": 0.95,
+     "rounds": 5,
+     "seconds": 40.469758769497275
+    }
+   },
+   "times": [0.01, 0.03162277660168379, 0.1, 0.31622776601683794, 1.0, 3.1622776601683795, 10.0, 31.622776601683793, 100.0, 316.2277660168379, 1000.0, 3162.2776601683795, 10000.0, 31622.776601683792, 100000.0, 316227.7660168379, 1000000.0, 3162277.660168379, 10000000.0, 31622776.60168379, 100000000.0],
+   "timing": "rounds",
+   "trials": {
+    "amici_adjoint": {
+     "budget_seconds": 1800.0,
+     "condition": "TUMOR_HT144_cellline_01_01_Erlotinib_Conc250_0nM",
+     "gradient_length": 30,
+     "reporting": "full",
+     "solver_stats": {
+      "n_err_test_fails": 28,
+      "n_err_test_fails_backward": 119,
+      "n_nonlin_conv_fails": 2,
+      "n_nonlin_conv_fails_backward": 0,
+      "n_rhs_evals": 1605,
+      "n_rhs_evals_backward": 13562,
+      "n_steps": 1174,
+      "n_steps_backward": 12410,
+      "solves": 1
+     }
+    },
+    "amici_gradient": {
+     "budget_seconds": 1800.0,
+     "condition": "TUMOR_HT144_cellline_01_01_Erlotinib_Conc250_0nM",
+     "gradient_length": 30,
+     "reporting": "full",
+     "solver_stats": {
+      "n_err_test_fails": 28,
+      "n_nonlin_conv_fails": 1,
+      "n_rhs_evals": 1665,
+      "n_steps": 1225,
+      "solves": 1
+     }
+    },
+    "bngsim_gradient": {
+     "budget_seconds": 1800.0,
+     "condition": "TUMOR_HT144_cellline_01_01_Erlotinib_Conc250_0nM",
+     "gradient_length": 30
+    },
+    "bngsim_simultaneous_gradient": {
+     "budget_seconds": 1800.0,
+     "condition": "TUMOR_HT144_cellline_01_01_Erlotinib_Conc250_0nM",
+     "gradient_length": 30
+    }
+   },
+   "whole_problem_seconds": {
+    "amici_adjoint": 131463.625842534,
+    "amici_gradient": 44955.69295082204,
+    "bngsim_gradient": 36369.46271664444,
+    "bngsim_simultaneous_gradient": 37106.72181575205
+   }
+  },
+  "times": {
+   "amici_adjoint": {
+    "ci_high": 144.10749288648367,
+    "ci_low": 140.872026482597,
+    "confidence": 0.95,
+    "median_seconds": 143.87182851321995,
+    "rounds": 5
+   },
+   "amici_gradient": {
+    "ci_high": 49.09744377247989,
+    "ci_low": 49.022747188806534,
+    "confidence": 0.95,
+    "median_seconds": 49.054332222789526,
+    "rounds": 5
+   },
+   "bngsim_gradient": {
+    "ci_high": 39.97523448243737,
+    "ci_low": 39.632214829325676,
+    "confidence": 0.95,
+    "median_seconds": 39.755586467683315,
+    "rounds": 5
+   },
+   "bngsim_simultaneous_gradient": {
+    "ci_high": 40.70545208454132,
+    "ci_low": 40.40945154055953,
+    "confidence": 0.95,
+    "median_seconds": 40.48531519807875,
+    "rounds": 5
+   }
+  }
+ },
+ "memory": {
+  "ran_alone": true,
+  "rss_children_bytes": 2761510912,
+  "rss_self_bytes": 2761510912,
+  "scratch_bytes": 51765248
+ },
+ "outcome": "PASS",
+ "peak_rss_bytes": 2761510912,
+ "pinned_cpu": 0,
+ "problem": "pan_cancer_drug_response_froehlich2018",
+ "schema": 1,
+ "setting": "course-np=30",
+ "started": "2026-12-18T01:39:30.968234+00:00",
+ "wall_seconds": 2758.5638165790588,
+ "whole_node": false
+}

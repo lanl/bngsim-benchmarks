@@ -1,0 +1,836 @@
+{
+ "capability": "sens",
+ "engines": "bngsim-vs-amici",
+ "environment": {
+  "amici": {
+   "backports": ["AMICI-dev/AMICI#3566", "AMICI-dev/AMICI#3615", "AMICI-dev/AMICI#3627"],
+   "label": "1.2.0 + backported fixes (wshlavacek/AMICI v1.2.0-bench.2, f9f0dfe3)",
+   "patched": true,
+   "source": {
+    "commit": "f9f0dfe35e1299145da0379797f565e71eed5e5d",
+    "subdirectory": "python/sdist",
+    "tag": "v1.2.0-bench.2",
+    "url": "https://github.com/wshlavacek/AMICI.git",
+    "vcs": "git"
+   },
+   "version": "1.2.0"
+  },
+  "bionetgen": {
+   "fetched": true,
+   "sha256": "857aae078d30e02c47a54db02f1d94c565abb96c0c0b9dc2a582eba91ee2deca",
+   "version": "2.9.5"
+  },
+  "bngsim": {
+   "build_commit": "ffa0ddc5ec43",
+   "codegen_compiler": {
+    "command": "x86_64-conda-linux-gnu-gcc",
+    "version": "x86_64-conda-linux-gnu-gcc (conda-forge gcc 15.3.0-7) 15.3.0"
+   },
+   "features": {
+    "antimony": true,
+    "antimony_import": true,
+    "bngl": true,
+    "codegen": true,
+    "cross_compartment_sensitivities": true,
+    "effective_ic_sensitivity": true,
+    "event_sensitivities": true,
+    "klu": true,
+    "lapack_dense": false,
+    "libsbml": true,
+    "mir": true,
+    "nfsim": true,
+    "output_sensitivities": true,
+    "per_species_atol": true,
+    "rulemonkey": true,
+    "sbml_import": true,
+    "sbml_psa": true,
+    "sbml_ssa": true,
+    "tracking_atol": true,
+    "vivarium": false
+   },
+   "stale": false,
+   "version": "0.20.0"
+  },
+  "copasi": {
+   "basico": "0.93",
+   "version": "4.49.313"
+  },
+  "harness": {
+   "bench": "0.1.0",
+   "forced_env": {
+    "BNGSIM_CODEGEN_JIT": "cc",
+    "BNGSIM_CODEGEN_STRICT": "1"
+   },
+   "parity_core": {
+    "commit": "ffa0ddc5ec437847fc1930d5a5e821580dc19a83",
+    "ref": "v0.20.0",
+    "upstream": "lanl/bngsim"
+   }
+  },
+  "harness_source": {
+   "commit": "579a627af0dcd0dd26d6a1a088ed79afe0ab56aa",
+   "dirty": false,
+   "source_sha256": "dde2929592ee2f3311aa9e38d79ada229178c4e049a6f25de1cb69acbd8f5a1d"
+  },
+  "host": {
+   "boost": null,
+   "cpu_model": "Intel(R) Xeon(R) Gold 6132 CPU @ 2.60GHz",
+   "governor": "performance",
+   "logical_cpus": 28,
+   "machine": "x86_64",
+   "microcode": "0x2007006",
+   "no_turbo": "0",
+   "release": "6.12.0-211.47.1.el10_2.x86_64",
+   "system": "Linux",
+   "usable_cpus": 1
+  },
+  "loader": {
+   "swapped": false
+  },
+  "nfsim": {
+   "bundled_with": "BioNetGen 2.9.5",
+   "path": "./.cache/bionetgen/BioNetGen-2.9.5/bin/NFsim",
+   "sha256": "78f28f937ec5dcef3afc72ae4eb6855e9d8050ed5ab5ea6365ab3e2a2ec0001c",
+   "version": "2.0.1"
+  },
+  "node_type": "Intel(R) Xeon(R) Gold 6132 CPU @ 2.60GHz | x86_64 | Linux",
+  "python": "3.12.16",
+  "roadrunner": {
+   "version": "2.12.0"
+  },
+  "rulemonkey": {
+   "built": true,
+   "commit": "ad3bd755cce7839e09061b747facd7025cacb861",
+   "compiler": "x86_64-conda-linux-gnu-g++ (conda-forge gcc 15.3.0-7) 15.3.0",
+   "path": "./.cache/rulemonkey/RuleMonkey-3.13.0/bin/rm_driver",
+   "sha256": "ec5c07889260c4d84d37ac122efc8a424b32f2858bf3be288c39e5a084d17a77",
+   "version": "3.13.0"
+  },
+  "text_encoding": "utf-8"
+ },
+ "job_id": "sens/pan_cancer_drug_response_froehlich2018/bngsim-vs-amici/course-np=300/timing",
+ "key": "bfa76847d97e6447302062505609eacd91797f5395530d6807f48549c1890aeb",
+ "key_parts": {
+  "environment": {
+   "bionetgen": {
+    "sha256": "857aae078d30e02c47a54db02f1d94c565abb96c0c0b9dc2a582eba91ee2deca",
+    "version": "2.9.5"
+   },
+   "bngsim": {
+    "build_commit": "ffa0ddc5ec43",
+    "version": "0.20.0"
+   },
+   "harness": {
+    "bench": "0.1.0",
+    "forced_env": {
+     "BNGSIM_CODEGEN_JIT": "cc",
+     "BNGSIM_CODEGEN_STRICT": "1"
+    },
+    "parity_core": {
+     "commit": "ffa0ddc5ec437847fc1930d5a5e821580dc19a83",
+     "ref": "v0.20.0",
+     "upstream": "lanl/bngsim"
+    }
+   },
+   "node_type": "Intel(R) Xeon(R) Gold 6132 CPU @ 2.60GHz | x86_64 | Linux"
+  },
+  "job": {
+   "definition": {
+    "conditions": {
+     "k": 10,
+     "seed": 64
+    },
+    "harness": "sens/bngsim-vs-amici/3",
+    "input": {
+     "format": "sbml",
+     "harness": "1"
+    },
+    "max_steps": null,
+    "objective": {
+     "data_factor": 0.9,
+     "sigma_floor_atols": 100.0,
+     "sigma_fraction_of_peak": 0.1
+    },
+    "parameters": {
+     "n": 300,
+     "names_sha256": "9efa1ce5b1cf4ea95ac47f2580e62708e8e1013b5aaaa7234fa464da902e269f",
+     "of": 4088,
+     "seed": 67
+    },
+    "petab_sha256": {
+     "conditions": "e5a195a245cce7d4ca3745becbc189ed449e02bd3ac887f237c72c705236863d",
+     "measurements": "3871f3d7bc9e9ba05f5960fb7bcdf690e0aad190af4f0afc16a2bce5c4aa4ce1",
+     "observables": "67f38f677e31492b236ac21bf720a7a54e8b137bc2493f4501297f1997b91b9b",
+     "parameters": "7bb54c6825aa622a56f2699a9e8e57fcd002d9f424083d805475efb2c81db22c",
+     "yaml": "57518931164948a29cdff970357f8d396742faaa9baef0bcff6d405824795107"
+    },
+    "reference_versions": {
+     "amici": "1.2.0 + backported fixes (wshlavacek/AMICI v1.2.0-bench.2, f9f0dfe3)",
+     "petab": "0.11.0"
+    },
+    "rows": ["bngsim_gradient", "bngsim_simultaneous_gradient", "amici_gradient", "amici_adjoint"],
+    "source_sha256": "986d6bb603525a80c37ea2c4fa6b1e753b9f94e861906c1cc556b9118f44a2e7",
+    "sweep": {
+     "arm": "time_course",
+     "version": "1"
+    },
+    "times": {
+     "first": 0.01,
+     "last": 100000000.0,
+     "per_decade": 2
+    },
+    "timing": {
+     "budget_seconds": 120.0,
+     "max_rounds": 20,
+     "min_rounds": 5,
+     "warmup_rounds": 1
+    },
+    "timing_check": 3,
+    "tolerances": {
+     "atol": 1e-10,
+     "rtol": 1e-08
+    }
+   },
+   "id": "sens/pan_cancer_drug_response_froehlich2018/bngsim-vs-amici/course-np=300/timing"
+  }
+ },
+ "kind": "timing",
+ "measurements": {
+  "bngsim": {
+   "analytic_sensitivity_rhs": true,
+   "atol": "ExactAtol (scalar, held exactly)",
+   "codegen_backend": "cc",
+   "codegen_seconds": 170.66391214355826,
+   "input": "sbml (Model.from_sbml)",
+   "jacobian": "analytical",
+   "linear_solver": "KLU",
+   "load_seconds": 3.6713475715368986,
+   "sens_deriv_budget": {
+    "BNGSIM_SENS_DERIV_BUDGET_S": "inf"
+   },
+   "sensitivity_method": "staggered",
+   "sensitivity_rhs_decline": null,
+   "solver_stats": {
+    "linear_solver": 1,
+    "n_dense_blas_factorizations": 0,
+    "n_err_test_fails": 196,
+    "n_jac_evals": 1852,
+    "n_jac_formations": 243,
+    "n_jac_rhs_evals": 0,
+    "n_nonlin_conv_fails": 1,
+    "n_nonlin_iters": 17130,
+    "n_rhs_evals": 31253,
+    "n_roundoff_steps": 0,
+    "n_sens_err_test_fails": 464,
+    "n_sens_nonlin_conv_fails": 4,
+    "n_steps": 13629,
+    "solves": 10,
+    "steady_state_reached": 0
+   },
+   "steady_solver_stats": null,
+   "trial": {
+    "budget_seconds": 1800.0,
+    "condition": "TUMOR_HT144_cellline_01_01_Erlotinib_Conc250_0nM",
+    "gradient_length": 300
+   }
+  },
+  "configurations": {
+   "bngsim_simultaneous_gradient": {
+    "analytic_sensitivity_rhs": true,
+    "atol": "ExactAtol (scalar, held exactly)",
+    "codegen_backend": "cc",
+    "codegen_seconds": 5.226690350100398,
+    "input": "sbml (Model.from_sbml)",
+    "jacobian": "analytical",
+    "linear_solver": "KLU",
+    "load_seconds": 3.1855701953172684,
+    "sens_deriv_budget": {
+     "BNGSIM_SENS_DERIV_BUDGET_S": "inf"
+    },
+    "sensitivity_method": "simultaneous",
+    "sensitivity_rhs_decline": null,
+    "solver_stats": {
+     "linear_solver": 1,
+     "n_dense_blas_factorizations": 0,
+     "n_err_test_fails": 473,
+     "n_jac_evals": 1620,
+     "n_jac_formations": 242,
+     "n_jac_rhs_evals": 0,
+     "n_nonlin_conv_fails": 2,
+     "n_nonlin_iters": 18457,
+     "n_rhs_evals": 18487,
+     "n_roundoff_steps": 0,
+     "n_sens_err_test_fails": 0,
+     "n_sens_nonlin_conv_fails": 0,
+     "n_steps": 13828,
+     "solves": 10,
+     "steady_state_reached": 0
+    },
+    "steady_solver_stats": null,
+    "trial": {
+     "budget_seconds": 1800.0,
+     "condition": "TUMOR_HT144_cellline_01_01_Erlotinib_Conc250_0nM",
+     "gradient_length": 300
+    }
+   }
+  },
+  "engine_roles": {
+   "amici_adjoint": "warm, in-process, round-robin (AMICI adjoint, likelihood gradient; timing only)",
+   "amici_gradient": "warm, in-process, round-robin (AMICI forward sensitivities, likelihood gradient; timing only)",
+   "bngsim_gradient": "warm, in-process, round-robin (BNGsim forward sensitivities (staggered) + the harness's likelihood gradient; timing only)",
+   "bngsim_simultaneous_gradient": "warm, in-process, round-robin (BNGsim forward sensitivities (simultaneous) + the harness's likelihood gradient; timing only)"
+  },
+  "first_solve": {
+   "amici_adjoint": {
+    "seconds": 148.57237266935408,
+    "source": "after build",
+    "warmup_round": false
+   },
+   "amici_gradient": {
+    "seconds": 474.92733514122665,
+    "source": "after build",
+    "warmup_round": false
+   },
+   "bngsim_gradient": {
+    "seconds": 490.7275383993983,
+    "source": "after build",
+    "warmup_round": false
+   },
+   "bngsim_simultaneous_gradient": {
+    "seconds": 491.65390398167074,
+    "source": "after build",
+    "warmup_round": false
+   }
+  },
+  "network": {
+   "events": 0,
+   "species": 1396,
+   "state_species": 1228
+  },
+  "parameters": {
+   "drawn": "the first n of the sensitivity set ranked by sha256 of '<seed>:<name>' (sens_sbml.sampled)",
+   "n": 300,
+   "names": ["weight_proliferation_SP_259_6", "weight_proliferation_SP_478_6", "r10391_k0", "r10396_kd", "r10403_k0", "r10404_k0", "r10409_k0", "r10409_kd", "r10461_k0", "r10477_k0", "r10486_k0", "r10504_kd", "r10506_k0", "r10509_k0", "r10513_k0", "r10518_k0", "r10525_k0", "r10527_k0", "r10536_k0", "r10547_kd", "r10549_kd", "r10566_k0", "r10583_k0", "r10589_kd", "r10593_k0", "r10627_kE1", "r10651_k0", "r10657_k0", "r10668_k0", "r10985_k0", "r10989_k0", "r11002_kd", "r11005_kE1", "r11020_k0", "r11072_k0", "r15281_k0", "r15299_kd", "r1536_k0", "r1634_k0", "r16461_k0", "r16480_k0", "r16481_k0", "r16482_kE2", "r16483_k0", "r16488_kE3", "r16489_kE3", "r1665_k0", "r1679_kE2", "r1684_k0", "r16845_k0", "r16868_k0", "r16870_kE2", "r1697_k0", "r17102_k0", "r17107_k0", "r17127_kE1", "r17170_k0", "r17200_k0", "r17810_kE2", "r17821_kE7", "r17821_kE4", "r17824_kE9", "r17824_kE8", "r17825_kE8", "r17826_kE10", "r17826_kE17", "r17827_kE1", "r17834_k0", "r17861_kE4", "r17862_kE6", "r17863_kE2", "r17864_kE2", "r17866_kE7", "r17866_kE5", "r17867_kE9", "r17867_kE4", "r17867_kE1", "r18528_k0", "r18544_kd", "r194_k0", "r19746_kd", "r19748_kd", "r19750_kE1", "r2150_k0", "r2164_k0", "r2367_k0", "r2384_k0", "r2391_k0", "r2410_k0", "r2414_k0", "r2448_k0", "r26454_k0", "r26482_kd", "r26484_k0", "r26486_kd", "r26489_kE1", "r26490_kE1", "r26510_kE1", "r26550_k0", "r26564_k0", "r26579_kE1", "r26584_k0", "r26595_k0", "r26605_kd", "r26610_kE1", "r26612_kd", "r26619_kE1", "r27948_kE10", "r27948_kE7", "r28453_k0", "r28457_k0", "r28463_k0", "r28497_k0", "r28513_k0", "r28531_kd", "r28536_kd", "r2856_k0", "r2856_kd", "r28564_k0", "r28568_k0", "r2857_kd", "r28595_k0", "r28596_k0", "r28619_k0", "r28638_kE3", "r28648_k0", "r28669_kd", "r28671_kE3", "r28680_k0", "r28683_k0", "r28687_k0", "r28705_k0", "r28708_k0", "r2871_k0", "r2871_kd", "r28714_k0", "r28724_kE1", "r28732_k0", "r28773_k0", "r28776_kE3", "r28787_k0", "r2879_kE3", "r28790_k0", "r28796_k0", "r28809_k0", "r28811_k0", "r28825_k0", "r28843_kE3", "r28844_kE7", "r28845_kE6", "r28854_k0", "r28855_k0", "r28856_k0", "r28863_kd", "r28884_k0", "r28906_k0", "r2891_k0", "r28913_k0", "r28925_k0", "r28926_k0", "r28940_k0", "r28942_k0", "r28949_k0", "r28950_k0", "r28965_kE2", "r28973_kd", "r28975_kd", "r28978_k0", "r28979_k0", "r28980_kE3", "r28994_k0", "r29008_k0", "r29037_kE14", "r29037_kE9", "r29039_kE16", "r29039_kE19", "r29039_kE9", "r29040_kE10", "r29040_kE16", "r29040_kE15", "r29041_kE16", "r29042_k0", "r29042_kE6", "r29042_kE1", "r29043_kE1", "r29044_k0", "r29045_kE7", "r29045_kE2", "r29046_kE5", "r29046_kE3", "r29051_kE10", "r29051_kE14", "r30_k0", "r32613_k0", "r394_k0", "r4146_kE5", "r4147_kE5", "r4147_kE3", "r4150_kE6", "r416_k0", "r490_kd", "r5498_k0", "r571_k0", "r57201_k0", "r57210_kE1", "r57212_kE1", "r57223_k0", "r5865_kE1", "r588_k0", "r5894_kd", "r59646_kE1", "r59646_kd", "r59648_kE1", "r59655_kE3", "r6062_k0", "r607_k0", "r61734_kE3", "r619_k0", "r630_kd", "r6492_k0", "r6492_kd", "r6510_k0", "r6517_kE2", "r6550_kd", "r6552_k0", "r6565_k0", "r6598_kE2", "r6608_k0", "r6643_k0", "r6684_k0", "r6686_k0", "r6691_k0", "r6697_k0", "r6701_k0", "r687_k0", "r712_k0", "r714_k0", "r718_k0", "r7452_k0", "r7469_k0", "r7591_kd", "r75958_k0", "r75961_k0", "r75973_kd", "r75997_kd", "r7603_k0", "r79122_k0", "r80471_k0", "r80499_k0", "r8268_kd", "r82752_k0", "r82782_k0", "r82820_k0", "r8298_k0", "r8327_kd", "r8329_k0", "r8360_k0", "r8387_kE3", "r8664_k0", "r8669_kd", "r87167_k0", "r87197_k0", "r87213_k0", "r87270_k0", "r89403_k0", "r9293_k0", "r95351_k0", "r95359_k0", "r95360_kd", "r98616_kE1", "r98618_kE1", "r98624_kE13", "r98626_kE16", "r98626_kE14", "r98627_kE20", "r98627_kE3", "r98628_kE17", "r98628_kE21", "r98629_kE11", "r98629_kE17", "r98630_kE10", "r98630_kE17", "r98630_kE15", "r98631_kE8", "r98634_kE7", "r98640_k0", "r98647_k0", "r9883_kd", "r98906_k0", "r98913_kE1", "r98914_kE1", "r98943_kE2", "r98944_kE2", "r98945_kE11", "r98945_kd", "r98945_kE9", "r98945_kE8", "r98946_kE16", "r98946_kE4", "r98950_kd"],
+   "of": 4088,
+   "seed": 67
+  },
+  "petab": {
+   "condition_columns": {
+    "SP_10133_6": "species",
+    "SP_10213_6": "species",
+    "SP_10221_6": "species",
+    "SP_44511_2": "species",
+    "SP_45182_2": "species",
+    "SP_46396_2": "species",
+    "SP_47728_2": "species",
+    "SP_47964_2": "species",
+    "SP_48658_2": "species",
+    "SP_48715_2": "species",
+    "SP_49768_2": "species",
+    "SP_5440_6": "species",
+    "SP_5450_6": "species",
+    "SP_9054_6": "species",
+    "SP_9063_6": "species",
+    "SP_9072_6": "species",
+    "SP_9090_6": "species",
+    "SP_9099_6": "species",
+    "SP_9117_6": "species",
+    "SP_9126_6": "species",
+    "SP_9748_6": "species",
+    "SP_9775_6": "species",
+    "SP_9784_6": "species",
+    "r10220_k_RPKM2protein": "parameter",
+    "r10973_k_RPKM2protein": "parameter",
+    "r10986_k_RPKM2protein": "parameter",
+    "r1254_k_RPKM2protein": "parameter",
+    "r1523_k_RPKM2protein": "parameter",
+    "r1525_k_RPKM2protein": "parameter",
+    "r1535_k_RPKM2protein": "parameter",
+    "r15777_k_RPKM2protein": "parameter",
+    "r1592_k_RPKM2protein": "parameter",
+    "r1615_k_RPKM2protein": "parameter",
+    "r1617_k_RPKM2protein": "parameter",
+    "r16181_k_RPKM2protein": "parameter",
+    "r1621_k_RPKM2protein": "parameter",
+    "r1627_k_RPKM2protein": "parameter",
+    "r16376_k_RPKM2protein": "parameter",
+    "r16447_k_RPKM2protein": "parameter",
+    "r1664_k_RPKM2protein": "parameter",
+    "r1668_k_RPKM2protein": "parameter",
+    "r1682_k_RPKM2protein": "parameter",
+    "r17294_k_RPKM2protein": "parameter",
+    "r17295_k_RPKM2protein": "parameter",
+    "r17803_k_RPKM2protein": "parameter",
+    "r17805_k_RPKM2protein": "parameter",
+    "r17845_k_RPKM2protein": "parameter",
+    "r17_k_RPKM2protein": "parameter",
+    "r18525_k_RPKM2protein": "parameter",
+    "r18527_k_RPKM2protein": "parameter",
+    "r18540_k_RPKM2protein": "parameter",
+    "r185_k_RPKM2protein": "parameter",
+    "r1878_k_RPKM2protein": "parameter",
+    "r187_k_RPKM2protein": "parameter",
+    "r1880_k_RPKM2protein": "parameter",
+    "r189_k_RPKM2protein": "parameter",
+    "r193_k_RPKM2protein": "parameter",
+    "r19_k_RPKM2protein": "parameter",
+    "r1_k_RPKM2protein": "parameter",
+    "r215_k_RPKM2protein": "parameter",
+    "r217_k_RPKM2protein": "parameter",
+    "r21_k_RPKM2protein": "parameter",
+    "r2364_k_RPKM2protein": "parameter",
+    "r23811_k_RPKM2protein": "parameter",
+    "r2395_k_RPKM2protein": "parameter",
+    "r2399_k_RPKM2protein": "parameter",
+    "r23_k_RPKM2protein": "parameter",
+    "r2403_k_RPKM2protein": "parameter",
+    "r247_k_RPKM2protein": "parameter",
+    "r25_k_RPKM2protein": "parameter",
+    "r260_k_RPKM2protein": "parameter",
+    "r26436_k_RPKM2protein": "parameter",
+    "r26456_k_RPKM2protein": "parameter",
+    "r26480_k_RPKM2protein": "parameter",
+    "r26500_k_RPKM2protein": "parameter",
+    "r26582_k_RPKM2protein": "parameter",
+    "r27_k_RPKM2protein": "parameter",
+    "r2825_k_RPKM2protein": "parameter",
+    "r28446_k_RPKM2protein": "parameter",
+    "r28448_k_RPKM2protein": "parameter",
+    "r28450_k_RPKM2protein": "parameter",
+    "r28452_k_RPKM2protein": "parameter",
+    "r28454_k_RPKM2protein": "parameter",
+    "r28456_k_RPKM2protein": "parameter",
+    "r2845_k_RPKM2protein": "parameter",
+    "r29_k_RPKM2protein": "parameter",
+    "r32229_k_RPKM2protein": "parameter",
+    "r34_k_RPKM2protein": "parameter",
+    "r36_k_RPKM2protein": "parameter",
+    "r393_k_RPKM2protein": "parameter",
+    "r406_k_RPKM2protein": "parameter",
+    "r408_k_RPKM2protein": "parameter",
+    "r4126_k_RPKM2protein": "parameter",
+    "r4128_k_RPKM2protein": "parameter",
+    "r4132_k_RPKM2protein": "parameter",
+    "r415_k_RPKM2protein": "parameter",
+    "r418_k_RPKM2protein": "parameter",
+    "r424_k_RPKM2protein": "parameter",
+    "r426_k_RPKM2protein": "parameter",
+    "r428_k_RPKM2protein": "parameter",
+    "r467_k_RPKM2protein": "parameter",
+    "r469_k_RPKM2protein": "parameter",
+    "r471_k_RPKM2protein": "parameter",
+    "r473_k_RPKM2protein": "parameter",
+    "r518_k_RPKM2protein": "parameter",
+    "r522_k_RPKM2protein": "parameter",
+    "r524_k_RPKM2protein": "parameter",
+    "r540_k_RPKM2protein": "parameter",
+    "r5479_k_RPKM2protein": "parameter",
+    "r5481_k_RPKM2protein": "parameter",
+    "r5483_k_RPKM2protein": "parameter",
+    "r570_k_RPKM2protein": "parameter",
+    "r572_k_RPKM2protein": "parameter",
+    "r5847_k_RPKM2protein": "parameter",
+    "r5851_k_RPKM2protein": "parameter",
+    "r5853_k_RPKM2protein": "parameter",
+    "r5869_k_RPKM2protein": "parameter",
+    "r5946_k_RPKM2protein": "parameter",
+    "r59637_k_RPKM2protein": "parameter",
+    "r598_k_RPKM2protein": "parameter",
+    "r59_k_RPKM2protein": "parameter",
+    "r600_k_RPKM2protein": "parameter",
+    "r602_k_RPKM2protein": "parameter",
+    "r604_k_RPKM2protein": "parameter",
+    "r606_k_RPKM2protein": "parameter",
+    "r608_k_RPKM2protein": "parameter",
+    "r610_k_RPKM2protein": "parameter",
+    "r612_k_RPKM2protein": "parameter",
+    "r614_k_RPKM2protein": "parameter",
+    "r618_k_RPKM2protein": "parameter",
+    "r61_k_RPKM2protein": "parameter",
+    "r635_k_RPKM2protein": "parameter",
+    "r66_k_RPKM2protein": "parameter",
+    "r686_k_RPKM2protein": "parameter",
+    "r802_k_RPKM2protein": "parameter",
+    "r812_k_RPKM2protein": "parameter",
+    "r856_k_RPKM2protein": "parameter",
+    "r8644_k_RPKM2protein": "parameter",
+    "r8662_k_RPKM2protein": "parameter",
+    "r928_k_RPKM2protein": "parameter",
+    "r931_k_RPKM2protein": "parameter",
+    "r9420_k_RPKM2protein": "parameter",
+    "r9873_k_RPKM2protein": "parameter",
+    "r98895_k_RPKM2protein": "parameter",
+    "r99_k_RPKM2protein": "parameter"
+   },
+   "conditions": 9169,
+   "estimated": 4231,
+   "measurement_times": 9169,
+   "measurements": 9169,
+   "observables": 1,
+   "with_preequilibration": 0
+  },
+  "references": {
+   "amici_adjoint": {
+    "differentiated": 300,
+    "integrator": "CVODES BDF, adjoint sensitivities, likelihood-only reporting",
+    "integrator_settings": {
+     "linear_multistep_method": "BDF",
+     "linear_solver": "KLU",
+     "max_steps": 100000,
+     "nonlinear_solver_iteration": "newton"
+    },
+    "shared_build": "amici_gradient",
+    "solver_stats": null,
+    "trial": {
+     "budget_seconds": 1800.0,
+     "condition": "TUMOR_HT144_cellline_01_01_Erlotinib_Conc250_0nM",
+     "gradient_length": 300,
+     "reporting": "full",
+     "solver_stats": {
+      "n_err_test_fails": 28,
+      "n_err_test_fails_backward": 107,
+      "n_nonlin_conv_fails": 2,
+      "n_nonlin_conv_fails_backward": 0,
+      "n_rhs_evals": 1605,
+      "n_rhs_evals_backward": 13459,
+      "n_steps": 1174,
+      "n_steps_backward": 12349,
+      "solves": 1
+     }
+    }
+   },
+   "amici_gradient": {
+    "codegen_build": {
+     "compiled_for_timing": {
+      "budget_seconds": 1200.0,
+      "stored_build_not_used": {
+       "built": "2026-12-15T21:24:15+00:00",
+       "compile_seconds": 455.329306691885,
+       "cpu_model": "Intel(R) Xeon(R) Gold 6132 CPU @ 2.60GHz"
+      }
+     },
+     "harness_seconds": 2.0946728494018316,
+     "key": "7236d98804c209fd3c52f81184c5bd72",
+     "key_seconds": 2.0946728494018316
+    },
+    "codegen_cache_hit": false,
+    "codegen_seconds": 453.14506947621703,
+    "codegen_seconds_source": "measured",
+    "differentiated": 300,
+    "importer": "amici.importers.petab.v1 import_model_sbml",
+    "integrator": "CVODES BDF, forward sensitivities, likelihood-only reporting",
+    "integrator_settings": {
+     "linear_multistep_method": "BDF",
+     "linear_solver": "KLU",
+     "max_steps": 100000,
+     "nonlinear_solver_iteration": "newton"
+    },
+    "load_seconds": 1.4259846545755863,
+    "solver_stats": null,
+    "trial": {
+     "budget_seconds": 1800.0,
+     "condition": "TUMOR_HT144_cellline_01_01_Erlotinib_Conc250_0nM",
+     "gradient_length": 300,
+     "reporting": "full",
+     "solver_stats": {
+      "n_err_test_fails": 57,
+      "n_nonlin_conv_fails": 0,
+      "n_rhs_evals": 2052,
+      "n_steps": 1570,
+      "solves": 1
+     }
+    },
+    "version": "1.2.0 + backported fixes (wshlavacek/AMICI v1.2.0-bench.2, f9f0dfe3)"
+   }
+  },
+  "repetitions": {
+   "engines": {
+    "amici_adjoint": {
+     "seconds": [148.3067662511021, 148.27518885955215, 148.0807588212192, 148.8502447642386, 148.47311820462346],
+     "warmup_seconds": [148.06784653663635]
+    },
+    "amici_gradient": {
+     "seconds": [475.73904248699546, 475.28193349950016, 475.1877153236419, 475.9847985506058, 475.52733682096004],
+     "warmup_seconds": [474.84833652712405]
+    },
+    "bngsim_gradient": {
+     "seconds": [469.4037807919085, 470.1787203606218, 470.66826126538217, 469.951198797673, 470.2109133861959],
+     "warmup_seconds": [470.9862520173192]
+    },
+    "bngsim_simultaneous_gradient": {
+     "seconds": [472.53969277255237, 474.2276440244168, 473.19521609693766, 473.76684689335525, 473.26792227104306],
+     "warmup_seconds": [474.14620879665017]
+    }
+   },
+   "order": "bngsim_gradient bngsim_simultaneous_gradient amici_gradient amici_adjoint",
+   "rounds": 5,
+   "warmup_rounds": 1
+  },
+  "reproducibility": {
+   "amici_adjoint": {
+    "max_err_over_peak": 0.0,
+    "n_reps": 5,
+    "passed": true,
+    "per_rep": [0.0, 0.0, 0.0, 0.0, 0.0],
+    "tol": 1e-06,
+    "worst_rep": 0
+   },
+   "amici_gradient": {
+    "max_err_over_peak": 0.0,
+    "n_reps": 5,
+    "passed": true,
+    "per_rep": [0.0, 0.0, 0.0, 0.0, 0.0],
+    "tol": 1e-06,
+    "worst_rep": 0
+   },
+   "bngsim_gradient": {
+    "max_err_over_peak": 0.0,
+    "n_reps": 5,
+    "passed": true,
+    "per_rep": [0.0, 0.0, 0.0, 0.0, 0.0],
+    "tol": 1e-06,
+    "worst_rep": 0
+   },
+   "bngsim_simultaneous_gradient": {
+    "max_err_over_peak": 0.0,
+    "n_reps": 5,
+    "passed": true,
+    "per_rep": [0.0, 0.0, 0.0, 0.0, 0.0],
+    "tol": 1e-06,
+    "worst_rep": 0
+   }
+  },
+  "species_in_amount": [],
+  "steady_state_conditions": 9169,
+  "sweep": {
+   "agreement": {
+    "amici_adjoint": {
+     "max_rel_difference": 1.8770748178153583e-08,
+     "n_parameters": 300,
+     "note": "timing only: the gradients are compared to show the two engines differentiate the same objective, not judged"
+    },
+    "amici_gradient": {
+     "max_rel_difference": 9.937449949388047e-09,
+     "n_parameters": 300,
+     "note": "timing only: the gradients are compared to show the two engines differentiate the same objective, not judged"
+    },
+    "bngsim_simultaneous_gradient": {
+     "max_rel_difference": 8.263008649487045e-09,
+     "n_parameters": 300,
+     "note": "timing only: the gradients are compared to show the two engines differentiate the same objective, not judged"
+    }
+   },
+   "arm": "time_course",
+   "condition_seed": 64,
+   "conditions": ["TUMOR_HT144_cellline_01_01_Erlotinib_Conc250_0nM", "TUMOR_LUDLU1_cellline_01_01_Erlotinib_Conc800_0nM", "TUMOR_NCIH520_cellline_01_01_Erlotinib_Conc80_0nM", "TUMOR_NCIH2030_cellline_01_01_Lapatinib_Conc80_0nM", "TUMOR_NCIH2286_cellline_01_01_PD0325901_Conc8000_0nM", "TUMOR_NCIH661_cellline_01_01_PLX_4720_Conc2_5nM", "TUMOR_NCIH1092_cellline_01_01_CHIR_265_Conc80_0nM", "TUMOR_NCIH1651_cellline_01_01_Selumetinib_Conc250_0nM", "TUMOR_PANC0203_cellline_01_01_Selumetinib_Conc8_0nM", "TUMOR_NCIH520_cellline_01_01_Vandetanib_Conc25_0nM"],
+   "coverage": "The problem's correctness job checks BNGsim's steady-state sensitivities, not its time-course ones, nor the simultaneous corrector; on this arm the agreement of the four gradients and the small-problem test of the sweep are what check them.",
+   "derived": "the whole problem's seconds: the sum over the 10 conditions x 916.9 (every condition of the problem, as a time course on the arm's grid)",
+   "gradients": {
+    "amici_adjoint": [-56.77608445453202, -94.2031592408409, 2.376458570353674, 0.004483465164387419, 0.02956674246715199, 0.08159996328313905, -51.09671375183145, 53.72951843300768, -0.13200720079198017, 0.28469726450685695, -0.19193316067710484, 0.3772916997795981, -0.011724204544595206, 0.16535937109320842, 0.0013954325974687872, 0.015009884007342022, -0.009711382877114877, -0.015781565328523553, 0.0007047314266357579, 0.005531091525251678, -0.13757625981078472, -0.02195896135368504, 3.1047681529620075, -4.563610579635903, 0.009931491951140922, 1.9277444498010605, 2.877530682768733, 0.006826093752137101, 0.030723406348219687, 0.0, 0.0, 0.0, 0.0, 0.0, 31.421880585479045, 0.0, -0.1416927437744124, -1.1881750018311525, -1.243555911954586, 0.004378164303726083, -0.0011435735260952244, -0.16844479892932285, 0.05275459162177016, -0.0607242780565816, 0.022115818842359528, 0.21763709805241196, -0.28943558149286014, -0.03869043006204238, 0.7942245067201291, 1.4534304451309947, 0.05265793861039256, 2.2558499430882177, -19.96322251570798, 1.2283341095610827, -10.081428634207258, 7.99947439550834e-05, -0.9153704583112807, -0.04264007409786678, -0.023731222760491454, -0.013980073403381327, -0.0030395251824355957, -0.023192337118318793, -0.02595343473474918, 0.0018302969888549497, 4.470463517782012e-06, 0.0002767336221399999, 0.003002251347347398, -0.0028955106367161234, -0.2073842486977668, 0.0, 1.846969723499989e-08, -0.36636363062460303, -0.00015650412457156397, -0.0005841762095020943, -0.05483133015141525, -0.0029984937361290875, -0.017764859872126573, -1.1795756240975728, 0.005789848557484185, 54.35214176450427, 0.0, 0.0, 0.0, 4.317880267592662, -0.029228025166213357, 0.048802687009537826, -2.012701000563805, 0.0, 111.66576904485956, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 5.133263322837589, 0.0, 7.346606968648406e-05, 0.00022237078720158192, 0.10352888819592508, 0.04755539605767836, 1.0078635432649212, -3.5011401058922007, 7.540089719989277, -0.023462426389610554, 0.36871847290903675, -0.027161078199246857, 0.004744827706639319, 0.0026304086915741047, 0.004654675444204512, 0.0035210592928341727, -0.6082590129197709, 0.1489471025880331, 2.7950935251744755, 0.09052452487885622, 2.032613406699649, -0.019258511753506097, 0.19638034954170902, 1.1512677735432055, 1.9363617329232499, 0.0028894628159695885, -0.0858683675444976, -0.004170780757985026, 0.03652794472726732, -0.04213718071465254, 0.018708203423941982, 9.448241625903102e-05, -0.24952759597764262, -4.10526139988498e-06, 0.05935842869963432, 0.20108072149732015, 0.0006233056507940142, 0.0009153736924597709, -0.010985871594707371, 0.1305887063039274, 0.01612876524023584, 0.1436930153993255, -0.4261727664732142, -0.00021627012788480267, -0.32077304659169836, 0.16037776772854254, 0.43668091217502764, 0.6074930476695027, -2.1181773747332318, 0.19646255393497805, 7.21288572629419, -2.7661517410873466e-05, 0.5129088855572965, 1.137175438389518, -1.1622889103885294, -0.18853103727737294, -0.15051223800173674, 0.001185931453677738, -0.0057311061654673895, 0.014253403899807606, -0.0014874005132868196, -0.01115856796005211, 0.02141881894448329, -0.03753824065081705, 0.011295121130513158, 0.006418892587862478, 0.011734067094480096, -17.973581086801698, -1.4158661647201392, -0.006350170939130044, -0.0015658877925428688, -0.0013462298040456424, -0.012816798476368468, -0.0037361468130338443, -0.003520607447417774, -0.22057044938745993, 0.009712852375801946, 9.9418319182485e-06, 3.658853275696522e-08, 2.305552254374596e-08, 0.2839702020781614, -0.0181309661531971, -0.000756185439251859, -0.00021806482890599174, 0.0002807891686684991, -0.0015116484644377916, -0.000183036966194278, 0.33806351475645585, 0.0, -0.08247935305336349, 0.0, 0.0, 0.0, 0.0, -2631.6625184773548, -0.002709372986588264, 0.0, -7.966383638288083, 0.0, 0.0, 0.0, 0.0, 0.2901916892134799, 13.810755495052282, 0.016399225481216407, -4.728321238280917e-05, 1.952050687934228e-05, -3.5064989668039392, 0.004058448362445309, 0.22938818755955265, -113.22151864412726, 1.892628924827475, 0.0, -99.0422471446235, 2.3336074879578943, -0.37289332725296986, -0.005360041458959098, 0.00012982351700373688, 0.28883240422768214, -2.2534950696687885, 0.028486537477426035, 4.733394315062817e-05, 1.2713786335000632, 0.0009210737052215343, 0.008206072722998238, 0.21398578019284029, 0.00020165604259218708, 5.9295614384508675e-05, -0.00033082007426508487, -0.6177242671728331, 5.232410049324174, -4.570127293758668e-05, 0.0, -0.00037233962885756993, 0.0006906863257825176, 0.16394101913604062, 0.0, 0.0, 0.0, 0.0, -0.06910977271443978, -0.04086889198399901, 2.9757606784292943, 0.02728855410736279, -0.03183174040979729, 0.01334177826649829, 3.938134795397109e-06, 0.06666503935754195, 0.031004768767201842, -0.06742098207957518, 0.048429351021912447, 3.3222343763463393, -0.018473607274895512, -23.485155624385136, 4.472291180310738, 0.4328492282406761, 3.7553320729470256e-05, 0.0009971543673733528, 0.0, 5.000251764850533e-06, 0.236248595095184, 0.0, 0.0, 0.0, -0.12334570103824172, 12.893473354244106, -1.2566117391634205e-07, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 9.763808114695872e-05, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0],
+    "amici_gradient": [-56.776086480187864, -94.20316164193059, 2.376458528649647, 0.004483467691463793, 0.029566743675195375, 0.08159997616295822, -51.09671352822373, 53.72951807868668, -0.1320071943552105, 0.28469726004321133, -0.1919331576459986, 0.3772916996543497, -0.01172420626346092, 0.16535937510286042, 0.0013954325406726103, 0.015009883920239376, -0.009711382822230656, -0.015781565636545015, 0.0007047314545391312, 0.00553109156924659, -0.13757625955136635, -0.02195896127070153, 3.1047681338134754, -4.563610543404144, 0.009931489770317341, 1.9277444454300172, 2.877530643969681, 0.006826093315700469, 0.03072340755815431, 0.0, 0.0, 0.0, 0.0, 0.0, 31.42188159463935, 0.0, -0.14169274253613687, -1.1881750027570535, -1.2435559457243468, 0.00437816415083437, -0.0011435734997887446, -0.16844479488430716, 0.05275459084356688, -0.06072427756288834, 0.02211581881607976, 0.21763709289295669, -0.2894356697756583, -0.03869043399008847, 0.7942246534643734, 1.4534304418495485, 0.05265793649901109, 2.25584992097859, -19.963222179510453, 1.2283340997457974, -10.081428588664277, 7.999474295837896e-05, -0.9153704374552755, -0.04264007347817268, -0.023731222607580767, -0.013980073263028433, -0.0030395251590757504, -0.023192338189990776, -0.025953434791557647, 0.001830296998541646, 4.470463558815183e-06, 0.0002767336122014372, 0.0030022513636066435, -0.002895510461462216, -0.20738424839532027, 0.0, 1.8469697308340367e-08, -0.36636362779367593, -0.00015650412360888958, -0.0005841762098575578, -0.054831330217647835, -0.002998493705801975, -0.017764859806463293, -1.1795756712656502, 0.005789848264243269, 54.35214075045872, 0.0, 0.0, 0.0, 4.317880240987734, -0.029228024627434124, 0.0488026868400472, -2.012700985655921, 0.0, 111.66576887251264, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 5.133263644361094, 0.0, 7.346606923091228e-05, 0.00022237078382396008, 0.10352888863897605, 0.04755539602959871, 1.0078636023638075, -3.5011402747923412, 7.540089941649274, -0.023462425383182606, 0.36871847080975745, -0.027161080562224823, 0.004744828092939455, 0.0026303952120665087, 0.004654676679961221, 0.0035210596076840042, -0.6082590221076944, 0.14894710516676174, 2.795093491238964, 0.0905245201727058, 2.032613248554452, -0.019258508369877272, 0.1963803503634896, 1.151267767741844, 1.936361783021976, 0.002889462873110002, -0.08586838342585813, -0.0041707833416747605, 0.036527945043786966, -0.042137180847902474, 0.018708203474192327, 9.448242873863831e-05, -0.24952761617114277, -4.105261443661464e-06, 0.059358431434021815, 0.20108079882465776, 0.0006233056456208543, 0.0009153737779894009, -0.01098587215469617, 0.1305887047648548, 0.0161287651163961, 0.1436930293162462, -0.426172780380805, -0.00021627012754708004, -0.32077304512316734, 0.1603777676835177, 0.4366809060129919, 0.6074930483731802, -2.1181773603819645, 0.1964625519732418, 7.212885709027929, -2.7661516306790092e-05, 0.5129088892270521, 1.1371754204116862, -1.162288890963365, -0.18853103838050037, -0.15051223464643887, 0.0011859322530714306, -0.00573110896802185, 0.014253403906603042, -0.001487400541061199, -0.01115856834769059, 0.021418819634475075, -0.03753824215095186, 0.011295121213067024, 0.006418892724078581, 0.011734067195475697, -17.973581065706732, -1.4158661657678033, -0.006350171077596314, -0.0015658878479869632, -0.0013462298285164638, -0.01281679949231253, -0.0037361476947218746, -0.003520607323256444, -0.2205705336841395, 0.009712852669610665, 9.941831693096659e-06, 3.6588537813164036e-08, 2.3055543485495715e-08, 0.2839702167103953, -0.01813096847360067, -0.00075618581952876, -0.00021806487597692166, 0.0002807891527575391, -0.001511648683868801, -0.00018303696270242448, 0.3380635189517884, 0.0, -0.08247939329979925, 0.0, 0.0, 0.0, 0.0, -2631.6625096129956, -0.0027093733371712143, 0.0, -7.966384229965322, 0.0, 0.0, 0.0, 0.0, 0.2901916846737391, 13.81075577250988, 0.016399224343406158, -4.728320880041267e-05, 1.9520509554571338e-05, -3.50649890933819, 0.004058448510576803, 0.22938819593928567, -113.22151918319827, 1.8926289066218398, 0.0, -99.04224755379492, 2.3336074246022522, -0.37289331579069185, -0.005360041298108676, 0.00012982351468521816, 0.2888323949069784, -2.2534949967530444, 0.02848653664045688, 4.733394115481968e-05, 1.2713786551536206, 0.0009210737091587878, 0.00820607270072807, 0.21398577796761473, 0.00020165605099139067, 5.929561437684374e-05, -0.00033082006578689097, -0.6177242650661353, 5.232410045026402, -4.5701270179860454e-05, 0.0, -0.00037233967905461794, 0.000690686309142972, 0.1639410191317389, 0.0, 0.0, 0.0, 0.0, -0.06910977282089895, -0.04086888944648975, 2.9757606424146683, 0.02728855356574794, -0.031831740439734364, 0.013341778133168697, 3.938134750870272e-06, 0.06666503890651329, 0.031004768738184755, -0.06742098329474205, 0.04842933953693119, 3.322234371826793, -0.018473607132941487, -23.485155600271874, 4.472291144456752, 0.43284922742362475, 3.755332062984002e-05, 0.000997154366568265, 0.0, 5.00025698669125e-06, 0.23624859694803665, 0.0, 0.0, 0.0, -0.12334570079162352, 12.893473281116153, -1.256612089838083e-07, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 9.763808214322331e-05, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0],
+    "bngsim_gradient": [-56.776084672107686, -94.20316193130188, 2.376458553720097, 0.004483466412858851, 0.029566743432331826, 0.08159996582119859, -51.09671375691531, 53.72951838844398, -0.1320071949364701, 0.28469726341191454, -0.19193315989783322, 0.37729169970213977, -0.011724205139381083, 0.16535937232535636, 0.0013954326978012218, 0.015009884149841406, -0.009711382963637626, -0.01578156550723496, 0.000704731429887013, 0.005531091585075822, -0.13757625938261828, -0.021958961206111998, 3.104768149654447, -4.5636105691859346, 0.009931492361791642, 1.9277444474987853, 2.8775306907707217, 0.0068260932870198, 0.030723406899521924, 0.0, 0.0, 0.0, 0.0, 0.0, 31.421880689191404, 0.0, -0.14169274222126257, -1.1881749919988605, -1.2435559427732004, 0.004378164217088723, -0.0011435735509105897, -0.1684448002091275, 0.05275459104098487, -0.0607242773017565, 0.022115819117252595, 0.21763710023431238, -0.28943562729792405, -0.038690431252443064, 0.7942245749311134, 1.4534304365997754, 0.05265793818590264, 2.255849918937206, -19.963222312976917, 1.2283341073622245, -10.081428602799967, 7.999474466803801e-05, -0.9153705541614373, -0.04264007444517238, -0.023731222672565947, -0.013980073348713195, -0.0030395252198923656, -0.02319233692512204, -0.02595343467259878, 0.0018302969822432211, 4.47046363560613e-06, 0.00027673361740781816, 0.003002251307028484, -0.0028955105802678633, -0.20738425054821952, 0.0, 1.8469697060954217e-08, -0.3663636330319444, -0.00015650412370502628, -0.0005841762007353432, -0.054831329658993025, -0.0029984937166635363, -0.017764859711749337, -1.1795755987419847, 0.005789847892962299, 54.352141290580406, 0.0, 0.0, 0.0, 4.317880257459881, -0.029228025378550165, 0.04880268665277812, -2.012700980566964, 0.0, 111.66576826903179, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 5.13326342363546, 0.0, 7.346606966531771e-05, 0.00022237078955646448, 0.10352888696699472, 0.04755539521389873, 1.0078636243297483, -3.5011400930684458, 7.540089654333614, -0.02346242591681634, 0.36871846847198303, -0.027161078497688965, 0.00474482773086623, 0.002630406075238767, 0.00465467553141694, 0.0035210593136045234, -0.6082590087959788, 0.14894710151408014, 2.7950934982473816, 0.09052452341654131, 2.0326133973209757, -0.019258510068085186, 0.19638034591874, 1.1512677633196498, 1.936361771208681, 0.0028894627320434434, -0.08586836724868005, -0.004170780949473157, 0.03652794484147836, -0.0421371806220197, 0.018708203204717597, 9.448240920240691e-05, -0.2495275966433902, -4.1052613116809775e-06, 0.059358428007487536, 0.20108074668189352, 0.0006233056511254554, 0.0009153736815220162, -0.0109858713790076, 0.13058871006824854, 0.016128765684731428, 0.14369302790632948, -0.426172765416324, -0.00021627013210876768, -0.32077305069708945, 0.1603777673469358, 0.43668090852773367, 0.6074930415914402, -2.1181773805614683, 0.1964625518933343, 7.212885682002894, -2.766151701731143e-05, 0.5129088819854887, 1.1371754227790931, -1.1622888955910218, -0.18853103716468508, -0.15051223778822112, 0.0011859316749063356, -0.005731106889329229, 0.014253403849481611, -0.00148740052950284, -0.011158567844020544, 0.02141881887794282, -0.03753824033265594, 0.011295121063482603, 0.0064188925481844265, 0.01173406697324392, -17.973580985424622, -1.4158661557379955, -0.006350170984198911, -0.0015658877816758345, -0.0013462298100508072, -0.0128167982906535, -0.0037361465025680407, -0.003520607459093329, -0.22057044193833164, 0.009712852473169366, 9.94183198468744e-06, 3.658853390638009e-08, 2.3055522641810388e-08, 0.2839702037489754, -0.01813096600221258, -0.0007561854487567548, -0.00021806482586962577, 0.0002807891626564743, -0.0015116484492431685, -0.0001830369699571504, 0.3380635191822338, 0.0, -0.08247936863896473, 0.0, 0.0, 0.0, 0.0, -2631.6625083309254, -0.002709373171241619, 0.0, -7.966383909252818, 0.0, 0.0, 0.0, 0.0, 0.29019167776864846, 13.810755766011127, 0.016399226319979535, -4.7283210562136216e-05, 1.952050771719324e-05, -3.506498920969444, 0.004058448358781834, 0.22938818743134884, -113.22151961527102, 1.892628902113926, 0.0, -99.04224705935279, 2.333607448838622, -0.3728933168746956, -0.005360041937295059, 0.0001298235179203824, 0.2888324107911128, -2.253495116727886, 0.028486537973287582, 4.7333942972088233e-05, 1.271378629051204, 0.0009210736941488809, 0.008206072710175389, 0.21398577785296544, 0.00020165604871201783, 5.929561477057751e-05, -0.0003308200733797879, -0.617724261921609, 5.232410082817002, -4.570127200261385e-05, 0.0, -0.00037233964456971045, 0.0006906863243041525, 0.16394102144955375, 0.0, 0.0, 0.0, 0.0, -0.06910977314894805, -0.04086889032268176, 2.975760703675919, 0.02728855457317998, -0.031831740379536386, 0.013341778067887137, 3.938134744056599e-06, 0.06666503849557576, 0.03100476875429406, -0.06742098382847024, 0.04842934647569431, 3.3222343870101962, -0.018473607106033473, -23.48515566284559, 4.4722911596904185, 0.4328492266308134, 3.755332059152097e-05, 0.0009971543647802135, 0.0, 5.000253418241609e-06, 0.2362485955017842, 0.0, 0.0, 0.0, -0.12334569930065911, 12.893473201505145, -1.2566120057773792e-07, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 9.763808114946536e-05, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0],
+    "bngsim_simultaneous_gradient": [-56.776085479701855, -94.20316156430489, 2.3764585314933946, 0.0044834662965135075, 0.029566743314226505, 0.08159996999862262, -51.09671333686846, 53.72951791371387, -0.13200719836368932, 0.2846972620002275, -0.19193315945350894, 0.37729169977302546, -0.011724205415458024, 0.16535937251565105, 0.0013954328094066657, 0.015009884119793794, -0.009711382906138951, -0.01578156551443174, 0.000704731435037486, 0.005531091578125799, -0.13757625825870262, -0.021958961158659314, 3.1047681399331246, -4.563610528966799, 0.009931492823351247, 1.9277444369449703, 2.8775306299028247, 0.006826093421913827, 0.03072340704941314, 0.0, 0.0, 0.0, 0.0, 0.0, 31.421881153300465, 0.0, -0.14169274270355853, -1.188175002746821, -1.2435559496771085, 0.004378164242132215, -0.0011435735397335742, -0.1684447984427393, 0.05275459098396529, -0.060724277452533164, 0.022115819018839536, 0.21763709763133565, -0.28943565407110067, -0.03869043255907749, 0.7942245884199451, 1.4534304287525868, 0.05265793622215807, 2.2558499167209747, -19.96322221083508, 1.2283340997218257, -10.081428559758779, 7.999474332735802e-05, -0.9153705353631402, -0.04264007470108602, -0.02373122230823011, -0.013980073320768381, -0.0030395251888690996, -0.02319233666978955, -0.025953434579895036, 0.0018302970015132885, 4.470463852826454e-06, 0.0002767336289395246, 0.0030022512621629897, -0.0028955105474557747, -0.20738425034549393, 0.0, 1.8469697092840335e-08, -0.36636363092692037, -0.00015650412140156617, -0.0005841762099704571, -0.054831329818163445, -0.0029984937197509933, -0.017764859734851108, -1.1795756403822437, 0.005789848136137117, 54.35214101780447, 0.0, 0.0, 0.0, 4.317880237453384, -0.029228024191184282, 0.048802686881682426, -2.0127009827561424, 0.0, 111.66576877231086, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 5.133263517580074, 0.0, 7.346606979433904e-05, 0.0002223707880226076, 0.10352888746583654, 0.047555395664697485, 1.0078636389776368, -3.501140195791351, 7.54008982989079, -0.023462425683470116, 0.3687184712051394, -0.02716107775777853, 0.004744827614405719, 0.00263040130522528, 0.004654676052554226, 0.0035210592145379434, -0.6082590132745048, 0.14894710263639488, 2.7950935088899755, 0.09052452365307978, 2.032613312353369, -0.019258510850450338, 0.1963803450934922, 1.1512677698805267, 1.9363618006955337, 0.0028894628006656442, -0.08586837601913222, -0.00417078211533216, 0.036527944883994266, -0.04213718062879797, 0.018708203945104415, 9.448241662341679e-05, -0.24952760330609347, -4.105261374503795e-06, 0.05935842867593485, 0.2010807904947775, 0.0006233056120349075, 0.0009153737178686577, -0.010985871573350028, 0.13058870654614116, 0.0161287652493523, 0.14369302696169298, -0.42617277538680914, -0.0002162701305356263, -0.32077304805732315, 0.16037776617071045, 0.4366809067207119, 0.6074930435670401, -2.1181773697837754, 0.1964625517286694, 7.21288569273926, -2.7661517117299087e-05, 0.5129088859486938, 1.1371754257676645, -1.1622888989484155, -0.18853104019120848, -0.1505122376473532, 0.001185931858140421, -0.005731107693575096, 0.014253403814983474, -0.0014874005294124462, -0.01115856813276895, 0.021418819359182276, -0.03753824121835478, 0.011295121163719562, 0.006418892626921907, 0.011734067119752991, -17.97358109236967, -1.4158661661875727, -0.006350171034383468, -0.0015658878295260984, -0.0013462298261358863, -0.012816798932472322, -0.003736147101446875, -0.0035206074312455833, -0.2205704743440775, 0.009712852558860756, 9.941831797706082e-06, 3.658853680269128e-08, 2.3055533179064788e-08, 0.2839702091284705, -0.01813096543890866, -0.0007561853090502541, -0.00021806480797193064, 0.00028078916405544337, -0.001511648369769802, -0.0001830369683133087, 0.3380635190292408, 0.0, -0.08247935204797446, 0.0, 0.0, 0.0, 0.0, -2631.6624800733857, -0.002709373215733982, 0.0, -7.9663840281274, 0.0, 0.0, 0.0, 0.0, 0.29019167674426716, 13.81075576734811, 0.016399225624217983, -4.728320808073538e-05, 1.952050848442827e-05, -3.5064988789152336, 0.0040584483501129014, 0.22938818570421132, -113.22151890179398, 1.8926289077278593, 0.0, -99.04224703669767, 2.3336074799224167, -0.37289332363921185, -0.005360041263148642, 0.0001298235151475129, 0.2888324065057295, -2.2534950833507974, 0.028486537583381932, 4.7333942483074395e-05, 1.271378594399144, 0.0009210736795024108, 0.008206072676723316, 0.21398577842002622, 0.0002016560501750264, 5.929561462030897e-05, -0.0003308200722536375, -0.6177242613548471, 5.232410061505756, -4.5701271941637e-05, 0.0, -0.00037233965972034694, 0.0006906863224207766, 0.16394101876085632, 0.0, 0.0, 0.0, 0.0, -0.06910976969821093, -0.040868890122826226, 2.975760685935443, 0.02728855428813453, -0.03183174033109549, 0.013341778112369354, 3.938134742342343e-06, 0.06666503860292793, 0.031004768654840156, -0.0674209833798605, 0.048429351668352376, 3.3222343862555457, -0.018473607145506072, -23.485155688710655, 4.47229115244772, 0.43284921949907185, 3.755332033998999e-05, 0.000997154350441985, 0.0, 5.00025433040019e-06, 0.23624859565393844, 0.0, 0.0, 0.0, -0.12334569986116295, 12.893473201449082, -1.2566120889713237e-07, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 9.76380818725196e-05, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0]
+   },
+   "llh": {
+    "amici_adjoint": 285.3971078833335,
+    "amici_gradient": 285.3971070496485,
+    "bngsim_gradient": 285.3971077675321,
+    "bngsim_simultaneous_gradient": 285.39710766788096
+   },
+   "n_p": 300,
+   "objective": {
+    "data_factor": 0.9,
+    "engine": "BNGsim, no sensitivities",
+    "observables": ["proliferation"],
+    "per_condition": 21,
+    "rows": 210,
+    "seconds": 29.11215797252953,
+    "sigma": {
+     "TUMOR_HT144_cellline_01_01_Erlotinib_Conc250_0nM/proliferation": 0.09168160895727556,
+     "TUMOR_LUDLU1_cellline_01_01_Erlotinib_Conc800_0nM/proliferation": 0.06311458215693891,
+     "TUMOR_NCIH1092_cellline_01_01_CHIR_265_Conc80_0nM/proliferation": 0.11279893866532005,
+     "TUMOR_NCIH1651_cellline_01_01_Selumetinib_Conc250_0nM/proliferation": 0.09864199123295163,
+     "TUMOR_NCIH2030_cellline_01_01_Lapatinib_Conc80_0nM/proliferation": 0.08414254848165992,
+     "TUMOR_NCIH2286_cellline_01_01_PD0325901_Conc8000_0nM/proliferation": 0.006294345266396571,
+     "TUMOR_NCIH520_cellline_01_01_Erlotinib_Conc80_0nM/proliferation": 0.10533325405432392,
+     "TUMOR_NCIH520_cellline_01_01_Vandetanib_Conc25_0nM/proliferation": 0.10617085650395275,
+     "TUMOR_NCIH661_cellline_01_01_PLX_4720_Conc2_5nM/proliferation": 0.11336856628530595,
+     "TUMOR_PANC0203_cellline_01_01_Selumetinib_Conc8_0nM/proliferation": 0.09168392256357054
+    },
+    "sigma_floor_atols": 100.0,
+    "sigma_fraction_of_peak": 0.1
+   },
+   "of_conditions": 9169,
+   "output_step_seconds": {
+    "bngsim_gradient": [0.3555659092962742, 0.34723207727074623, 0.34746173210442066, 0.347200695425272, 0.34821444749832153, 0.3458830751478672, 0.347570838406682],
+    "bngsim_simultaneous_gradient": [0.3470118120312691, 0.34641169011592865, 0.3467069361358881, 0.37751415371894836, 0.3457079082727432, 0.3630267381668091, 0.3494742624461651]
+   },
+   "peak_memory": "the job's peak resident set, recorded by the worker",
+   "per_condition_seconds": {
+    "amici_adjoint": [
+     [14.901698853820562, 14.131564663723111, 16.27547800913453, 13.935377437621355, 16.022774260491133, 12.482852151617408, 17.67636022157967, 13.145235322415829, 13.649356992915273, 16.351398680359125],
+     [14.551701437681913, 14.121701631695032, 16.26142370328307, 14.02401508577168, 15.937576973810792, 12.58645067550242, 17.688272919505835, 13.068219263106585, 13.573132636025548, 16.254958670586348],
+     [14.520370228216052, 14.114218017086387, 16.214815121144056, 14.050292083993554, 16.02286833524704, 12.493049120530486, 17.699256232008338, 13.1163544151932, 13.762197339907289, 16.293960612267256],
+     [14.621681738644838, 14.081805970519781, 16.21801420673728, 13.972851321101189, 16.00661057420075, 12.572138724848628, 17.647209022194147, 13.13267558440566, 13.71635845862329, 16.302428226917982],
+     [14.510923568159342, 14.151458445936441, 16.240431347861886, 14.009804546833038, 15.93247883208096, 12.509310191497207, 17.67918173596263, 13.164459511637688, 13.626698730513453, 16.25301418825984],
+     [14.588722102344036, 14.183516010642052, 16.279026059433818, 13.95224006101489, 16.059471672400832, 12.81077147834003, 17.679259225726128, 13.226987197995186, 13.662737432867289, 16.40250045619905],
+     [14.601942781358957, 14.279757663607597, 16.269845021888614, 13.948362352326512, 16.054912453517318, 12.500698303803802, 17.641703989356756, 13.11736025288701, 13.633261650800705, 16.425003804266453]
+    ],
+    "amici_gradient": [
+     [50.74902283959091, 44.18548168800771, 46.43254392966628, 44.546319641172886, 57.49595100991428, 40.36203556507826, 53.4955302644521, 39.40007250010967, 50.72748204879463, 47.5271972194314],
+     [50.66081258840859, 44.15209333598614, 46.45822027698159, 44.7555997017771, 57.51714136451483, 40.32076041586697, 53.520642744377255, 39.33506268262863, 50.61114994250238, 47.51135094836354],
+     [50.61861139163375, 44.17233828268945, 47.033086797222495, 44.57580804824829, 57.542953891679645, 40.31999525241554, 53.611448699608445, 39.39442739635706, 50.66096460074186, 47.58485840819776],
+     [50.60988512635231, 44.19534568488598, 46.447424810379744, 44.654791697859764, 57.73166080377996, 40.32275405526161, 53.577673422172666, 39.49009990878403, 50.69047348946333, 47.560709757730365],
+     [50.73060102760792, 44.20381576567888, 46.56561030820012, 44.64189591631293, 57.49653476476669, 40.2940380256623, 53.549657026305795, 39.40836523845792, 50.720805417746305, 47.57117724046111],
+     [50.71816918067634, 44.3136160094291, 46.51692569255829, 44.70211703516543, 57.628078831359744, 40.43202840350568, 53.75164780393243, 39.51520895585418, 50.74504166468978, 47.6204984318465],
+     [50.6738991830498, 44.258059883490205, 46.55233881622553, 44.64629398845136, 57.591835875064135, 40.39361995458603, 53.6126445196569, 39.488303853198886, 50.71658360399306, 47.59168338030577]
+    ],
+    "bngsim_gradient": [
+     [67.76253832131624, 46.70969159156084, 46.53237528540194, 44.33773297071457, 52.94425987638533, 40.195871671661735, 51.065433552488685, 43.32758441194892, 51.5486776959151, 46.2988371308893],
+     [47.17914984188974, 46.58492068387568, 46.69901331886649, 44.17031367123127, 52.97361513786018, 40.3229933232069, 51.1539468113333, 43.53504308126867, 51.71023909561336, 46.65381984971464],
+     [46.96734217554331, 46.546209359541535, 46.5122919883579, 44.110960399731994, 52.61947615630925, 39.949148282408714, 51.159465519711375, 43.43486539274454, 51.556508189067245, 46.54411195218563],
+     [47.05552370287478, 46.99503134936094, 46.50702620111406, 43.893534960225224, 52.93276305682957, 40.20071540214121, 51.00257743895054, 43.63126949965954, 51.487990302965045, 46.46850584819913],
+     [47.09934324771166, 46.63584003224969, 46.54617924243212, 44.13198731280863, 52.74354019574821, 40.170770566910505, 51.004418052732944, 43.78151245974004, 51.801308730617166, 46.749601040035486],
+     [46.94543449021876, 46.5649339556694, 46.56912240386009, 44.03739129751921, 52.797223867848516, 40.1927198600024, 51.15055998042226, 43.849959306418896, 51.474107747897506, 46.36579619720578],
+     [47.10811994038522, 46.59937513433397, 46.61583220213652, 44.07657514512539, 52.74227322638035, 40.20609234832227, 51.089332066476345, 43.55135198868811, 51.74844980053604, 46.470244485884905]
+    ],
+    "bngsim_simultaneous_gradient": [
+     [69.55168038792908, 43.01345024444163, 45.270667469128966, 44.61036521010101, 54.83865253068507, 38.462048498913646, 54.442484905943274, 42.379986230283976, 51.20381140895188, 47.877415619790554],
+     [49.6158203817904, 43.210414439439774, 45.463067673146725, 44.946350092068315, 55.105711460113525, 38.79151985235512, 54.88740535452962, 42.55727416090667, 51.582327188923955, 47.9833666626364],
+     [49.33609293587506, 43.07487277314067, 45.32587485946715, 44.74295439943671, 54.78461886011064, 38.56755572371185, 54.855452897027135, 42.44131222739816, 51.45507885143161, 47.952614011242986],
+     [50.0311145670712, 43.315320732071996, 45.43789682351053, 44.9521405659616, 55.0537564009428, 38.63984163291752, 54.6907577496022, 42.55230208300054, 51.4353766143322, 48.09785448387265],
+     [49.4006970115006, 43.221006764099, 45.47481666319072, 44.90510722622275, 55.069632643833756, 38.657022612169385, 54.702905444428325, 42.42784518375993, 51.331984957680106, 48.00148282200098],
+     [49.302243223413825, 43.20696059241891, 45.57138403505087, 44.868547482416034, 55.06258882954717, 38.80185787938535, 54.74033675342798, 42.39707192406058, 51.44557054527104, 48.36585023254156],
+     [49.32202418707311, 43.36117170006037, 45.40680124424398, 44.82070568948984, 55.00640815123916, 38.71352902799845, 54.92612170241773, 42.42129944264889, 51.32586349546909, 47.96058686263859]
+    ]
+   },
+   "prepare_seconds": 74.16322237998247,
+   "rounds_max_n_p": 1000,
+   "sum_of_condition_medians": {
+    "amici_adjoint": {
+     "ci_high": 148.8452316969633,
+     "ci_low": 148.07776109874249,
+     "confidence": 0.95,
+     "rounds": 5,
+     "seconds": 148.26266472414136
+    },
+    "amici_gradient": {
+     "ci_high": 475.94333200901747,
+     "ci_low": 475.132101835683,
+     "confidence": 0.95,
+     "rounds": 5,
+     "seconds": 475.39213224872947
+    },
+    "bngsim_gradient": {
+     "ci_high": 470.66450088098645,
+     "ci_low": 469.4003794156015,
+     "confidence": 0.95,
+     "rounds": 5,
+     "seconds": 469.9612675216049
+    },
+    "bngsim_simultaneous_gradient": {
+     "ci_high": 474.20636165328324,
+     "ci_low": 472.53642753884196,
+     "confidence": 0.95,
+     "rounds": 5,
+     "seconds": 473.1793643925339
+    }
+   },
+   "times": [0.01, 0.03162277660168379, 0.1, 0.31622776601683794, 1.0, 3.1622776601683795, 10.0, 31.622776601683793, 100.0, 316.2277660168379, 1000.0, 3162.2776601683795, 10000.0, 31622.776601683792, 100000.0, 316227.7660168379, 1000000.0, 3162277.660168379, 10000000.0, 31622776.60168379, 100000000.0],
+   "timing": "rounds",
+   "trials": {
+    "amici_adjoint": {
+     "budget_seconds": 1800.0,
+     "condition": "TUMOR_HT144_cellline_01_01_Erlotinib_Conc250_0nM",
+     "gradient_length": 300,
+     "reporting": "full",
+     "solver_stats": {
+      "n_err_test_fails": 28,
+      "n_err_test_fails_backward": 107,
+      "n_nonlin_conv_fails": 2,
+      "n_nonlin_conv_fails_backward": 0,
+      "n_rhs_evals": 1605,
+      "n_rhs_evals_backward": 13459,
+      "n_steps": 1174,
+      "n_steps_backward": 12349,
+      "solves": 1
+     }
+    },
+    "amici_gradient": {
+     "budget_seconds": 1800.0,
+     "condition": "TUMOR_HT144_cellline_01_01_Erlotinib_Conc250_0nM",
+     "gradient_length": 300,
+     "reporting": "full",
+     "solver_stats": {
+      "n_err_test_fails": 57,
+      "n_nonlin_conv_fails": 0,
+      "n_rhs_evals": 2052,
+      "n_steps": 1570,
+      "solves": 1
+     }
+    },
+    "bngsim_gradient": {
+     "budget_seconds": 1800.0,
+     "condition": "TUMOR_HT144_cellline_01_01_Erlotinib_Conc250_0nM",
+     "gradient_length": 300
+    },
+    "bngsim_simultaneous_gradient": {
+     "budget_seconds": 1800.0,
+     "condition": "TUMOR_HT144_cellline_01_01_Erlotinib_Conc250_0nM",
+     "gradient_length": 300
+    }
+   },
+   "whole_problem_seconds": {
+    "amici_adjoint": 135942.0372855652,
+    "amici_gradient": 435887.04605886,
+    "bngsim_gradient": 430907.4861905595,
+    "bngsim_simultaneous_gradient": 433858.15921151434
+   }
+  },
+  "times": {
+   "amici_adjoint": {
+    "ci_high": 148.8502447642386,
+    "ci_low": 148.0807588212192,
+    "confidence": 0.95,
+    "median_seconds": 148.3067662511021,
+    "rounds": 5
+   },
+   "amici_gradient": {
+    "ci_high": 475.9847985506058,
+    "ci_low": 475.1877153236419,
+    "confidence": 0.95,
+    "median_seconds": 475.52733682096004,
+    "rounds": 5
+   },
+   "bngsim_gradient": {
+    "ci_high": 470.66826126538217,
+    "ci_low": 469.4037807919085,
+    "confidence": 0.95,
+    "median_seconds": 470.1787203606218,
+    "rounds": 5
+   },
+   "bngsim_simultaneous_gradient": {
+    "ci_high": 474.2276440244168,
+    "ci_low": 472.53969277255237,
+    "confidence": 0.95,
+    "median_seconds": 473.26792227104306,
+    "rounds": 5
+   }
+  }
+ },
+ "memory": {
+  "ran_alone": true,
+  "rss_children_bytes": 3598028800,
+  "rss_self_bytes": 3598028800,
+  "scratch_bytes": 51765248
+ },
+ "outcome": "PASS",
+ "peak_rss_bytes": 3598028800,
+ "pinned_cpu": 0,
+ "problem": "pan_cancer_drug_response_froehlich2018",
+ "schema": 1,
+ "setting": "course-np=300",
+ "started": "2026-12-18T10:16:27.750873+00:00",
+ "wall_seconds": 11965.771662766114,
+ "whole_node": false
+}
