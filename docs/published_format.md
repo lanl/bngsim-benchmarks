@@ -91,6 +91,12 @@ name goes on into another directory's (`${CHECKOUT}-c4/...`), `~` for home and `
 for a job's scratch directory), and `bench publish` refuses if anything of that kind survives,
 a home-relative path (`~/...`) included.
 
+A record's `environment.host.usable_cpus` is how many CPUs the job could use before its
+worker pinned it to one; `pinned_cpu` is that one. Records made before the harness read
+it before the pin give 1 for every pinned job, the CPU it was pinned to. For a sharded
+job of the N<sub>p</sub> sweep (`sens_np_shard`), whose shards run on the job's other
+CPUs, `measurements.sweep.shards.cpus_available` gives how many the shards had.
+
 ## manifest.json
 
 | key | meaning |

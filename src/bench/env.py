@@ -796,9 +796,27 @@ def _microcode() -> str | None:
     return m.group(1).strip() if m else None
 
 
+# The CPUs the job could use before the worker pinned it to one (worker.main), or None
+# where no worker pinned this process: ``usable_cpus`` counts these, not the one CPU
+# the process is left with after the pin.
+_JOB_CPUS: list[int] | None = None
+
+
+def note_job_cpus(cpus: list[int] | None) -> None:
+    """Record the CPUs the job could use, before the worker pins it to one of them."""
+    global _JOB_CPUS
+    _JOB_CPUS = None if cpus is None else list(cpus)
+    host_identity.cache_clear()
+
+
 @lru_cache(maxsize=1)
 def host_identity() -> dict[str, Any]:
-    """The machine, in enough detail to tell node types apart and to judge a timing."""
+    """The machine, in enough detail to tell node types apart and to judge a timing.
+
+    ``usable_cpus`` is how many CPUs the job could use: those the worker noted before
+    it pinned the job to one (``note_job_cpus``; ``pinned_cpu`` in the record is that
+    one), else the process's own affinity.
+    """
     cpu = _cpu_model()
     ident: dict[str, Any] = {
         "hostname": socket.gethostname(),
@@ -813,7 +831,9 @@ def host_identity() -> dict[str, Any]:
         "boost": _read("/sys/devices/system/cpu/cpufreq/boost"),
         "slurm_job_id": os.environ.get("SLURM_JOB_ID"),
     }
-    if hasattr(os, "sched_getaffinity"):
+    if _JOB_CPUS is not None:
+        ident["usable_cpus"] = len(_JOB_CPUS)
+    elif hasattr(os, "sched_getaffinity"):
         ident["usable_cpus"] = len(os.sched_getaffinity(0))
     return ident
 
