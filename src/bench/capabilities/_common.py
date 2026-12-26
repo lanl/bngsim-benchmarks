@@ -89,32 +89,6 @@ def bng2_failure(stderr: str, stdout: str) -> str:
     return " ".join(kept)
 
 
-def _descendants(pid: int) -> list[int]:
-    """Every process below ``pid`` (Linux: read from /proc), deepest first; [] where
-    /proc cannot be read."""
-    children: dict[int, list[int]] = {}
-    try:
-        entries = os.listdir("/proc")
-    except OSError:
-        return []
-    for name in entries:
-        if not name.isdigit():
-            continue
-        try:
-            with open(f"/proc/{name}/stat", encoding="utf-8") as fh:
-                # pid (comm) state ppid ...: comm may hold spaces, so split after ")".
-                ppid = int(fh.read().rsplit(")", 1)[1].split()[1])
-        except (OSError, ValueError, IndexError):
-            continue
-        children.setdefault(ppid, []).append(int(name))
-    out, todo = [], [pid]
-    while todo:
-        for c in children.get(todo.pop(), []):
-            out.append(c)
-            todo.append(c)
-    return out[::-1]
-
-
 def run_tree(argv: list[str], *, timeout: float, **kw: Any) -> subprocess.CompletedProcess:
     """``subprocess.run(argv, capture_output=True, text=True, timeout=timeout, **kw)``,
     except that a timeout kills ``argv[0]``'s children too: BNG2.pl runs NFsim (and
@@ -127,11 +101,7 @@ def run_tree(argv: list[str], *, timeout: float, **kw: Any) -> subprocess.Comple
     try:
         out, err = proc.communicate(timeout=timeout)
     except subprocess.TimeoutExpired:
-        for pid in [*_descendants(proc.pid), proc.pid]:
-            try:
-                os.kill(pid, signal.SIGKILL)
-            except OSError:
-                pass
+        _kill_tree(proc.pid)  # stopped first, so nothing forks between collecting and killing
         out, err = proc.communicate()
         raise subprocess.TimeoutExpired(argv, timeout, output=out, stderr=err) from None
     return subprocess.CompletedProcess(argv, proc.returncode, out, err)
