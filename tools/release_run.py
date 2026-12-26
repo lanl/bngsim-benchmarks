@@ -4368,6 +4368,27 @@ def publish_commit(repo: Path, base: Any, args: argparse.Namespace) -> str:
     return rendered
 
 
+def plan_upstream(base: Any, pub: Path) -> None:
+    """Regenerate upstream/PLAN.md for what the publication adds to the reference-failure
+    ledger, and commit it: CI fails a stale one (tests/test_upstream_kits.py), and a
+    results pull request must not wait on a person for a derived file. Run in the run's
+    environment on the publication's own script, which writes its own checkout's plan.
+    A plan that cannot be made is said, not fatal: CI then says what is wrong."""
+    script = pub / "tools" / "upstream_kits.py"
+    if not script.is_file():
+        return
+    done = SHELL.run([*base.python, str(script), "plan"], cwd=base.path, env=clean_env(),
+                     check=False)
+    if done.returncode != 0:
+        say(f"upstream/PLAN.md not regenerated ({done.returncode}): "
+            f"{(done.err or done.out).strip()[-300:]}")
+        return
+    if git(pub, "status", "--porcelain", "--", "upstream", check=False):
+        git(pub, "add", "--", "upstream")
+        git(pub, "commit", "--quiet", "-m", "Regenerate upstream/PLAN.md for the published results")
+        say("upstream/PLAN.md regenerated and committed")
+
+
 def cmd_publish(args: argparse.Namespace) -> int:
     """Every complete suite (``bench publish``), the standards sets, parameter
     sharding and every complete sweep (``bench sweep publish``), on a new branch,
@@ -4457,6 +4478,7 @@ def cmd_publish(args: argparse.Namespace) -> int:
         if pending:
             say(waiting)
         return 1
+    plan_upstream(base, pub)
     if left:
         body += ["", LEFT_OUT_HEAD, *[f"- {n}: {w}" for n, w in left]]
     pr = base.state / ("PUBLISH-SWEEPS-PR.md" if args.sweeps_only else "PUBLISH-PR.md")

@@ -5,6 +5,7 @@ from __future__ import annotations
 
 import csv
 import json
+import re
 import shutil
 from pathlib import Path
 
@@ -75,7 +76,7 @@ def test_the_index_lists_every_published_sweep():
         assert e["outcomes"]
     rr = next(e for e in idx["sweeps"] if e["sweep"] == "rr-sbml")
     assert rr["corpus"]["name"] == "biomodels" and rr["corpus"]["n_models"] == 992
-    assert rr["outcomes"]["PASS"] == 938 and rr["timed"] == 938
+    assert 0 < rr["timed"] <= rr["outcomes"]["PASS"]
     assert all(e["figure"] for e in idx["sweeps"])
 
 
@@ -118,14 +119,23 @@ def test_every_shown_suite_has_its_tables_on_the_correctness_and_timing_pages():
     # linking to its file, the id the link's title.
     assert ("| model | BNGsim | BioNetGen 2 (run_network) | libRoadRunner | COPASI | AMICI | "
             "BioNetGen 3 |") in timing
-    assert "| **3.17 ms** | 30.2 ms | 4.71 ms | 52.6 ms | 10.1 ms | 203 ms |" in timing
+    from test_present import _seconds, assert_fastest_in_bold
+
+    rows = [r for r in timing.split("\n## Sweeps", 1)[0].splitlines() if r.startswith("| [")]
+    for row in rows:
+        assert_fastest_in_bold(row)
+    assert any(_seconds(c) for r in rows for c in r.split(" | "))
     assert "[Kirsch 2020 (binding)](https://raw.githubusercontent.com/" in correctness
-    # A whole fit that BioNetGen did not finish within the job's limit says so.
-    assert "| 13.2 min | too slow |" in timing
+    # A time with no number says why in a word (a whole fit BioNetGen did not finish
+    # within the job's limit: too slow), never a blank.
+    for row in rows:
+        for cell in row.strip().strip("|").split(" | ")[1:]:
+            assert cell.strip(), row
     # fit-net's best objectives are on the correctness page.
-    assert "| Kirsch 2020 (binding) | 17.1718 | 14.2364 |" in correctness
-    # A reference with no time says why: here, how it failed.
-    assert "| ✓ | ✓ | wrong answer | wrong answer |" in correctness
+    assert re.search(r"\| Kirsch 2020 \(binding\) \| [0-9.]+ \| [0-9.]+ \|", correctness)
+    # A reference with no answer says how it failed (pinned on made-up rows in
+    # test_each_simulators_result_on_a_job); here only that the table has answers.
+    assert "| ✓ |" in correctness
     # The model's id does not take a column of its own.
     assert "| fit_p38atf2_binding_kirsch2020 |" not in timing + correctness
     # A synthetic index has no snapshots to read and stays self-contained.
@@ -1334,8 +1344,8 @@ def test_the_psa_table_compares_bngsim_with_run_network_per_trajectory():
     assert "| model | N_c | regime | scaled | max m̄ | events |" in text
     assert ("| model | N_c | engine | means vs exact | mean shift d | variance ratio | flag |"
             ) in text
-    assert ("| #1 Lin 2016 | ∞ (exact SSA) | 0.00171 | 0.0182 | 11× | 1× | agrees |"
-            ) in text
+    # Its first row is the exact SSA's (N_c = ∞), whatever the times and verdicts are.
+    assert re.search(r"\| #1 Lin 2016 \| ∞ \(exact SSA\) \|(?: [^|\n]+ \|){5}\n", text)
     assert "mean shift d" in text and "per trajectory" in text
 
 
