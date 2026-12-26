@@ -89,6 +89,24 @@ def bng2_failure(stderr: str, stdout: str) -> str:
     return " ".join(kept)
 
 
+def run_tree(argv: list[str], *, timeout: float, **kw: Any) -> subprocess.CompletedProcess:
+    """``subprocess.run(argv, capture_output=True, text=True, timeout=timeout, **kw)``,
+    except that a timeout kills ``argv[0]``'s children too: BNG2.pl runs NFsim (and
+    run_network) as children of its own, and ``subprocess.run`` would leave them running
+    after it killed BNG2.pl (bench #329). The child stays in the caller's process group,
+    so a worker killed as a group (bench.runner) still takes it with it. Raises
+    ``subprocess.TimeoutExpired`` as ``subprocess.run`` does."""
+    proc = subprocess.Popen(argv, stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True,
+                            **kw)
+    try:
+        out, err = proc.communicate(timeout=timeout)
+    except subprocess.TimeoutExpired:
+        _kill_tree(proc.pid)  # stopped first, so nothing forks between collecting and killing
+        out, err = proc.communicate()
+        raise subprocess.TimeoutExpired(argv, timeout, output=out, stderr=err) from None
+    return subprocess.CompletedProcess(argv, proc.returncode, out, err)
+
+
 def generate_network(
     bngl_text: str, netgen_call: str, workdir: Path, *, timeout: float
 ) -> tuple[Path, float]:
@@ -98,10 +116,7 @@ def generate_network(
     net.unlink(missing_ok=True)
     bngl.write_text(netgen_bngl(bngl_text, netgen_call), encoding="utf-8")
     t0 = time.perf_counter()
-    proc = subprocess.run(
-        ["perl", str(env.bng2_pl()), str(bngl)],
-        capture_output=True, text=True, timeout=timeout, cwd=workdir, check=False,
-    )
+    proc = run_tree(["perl", str(env.bng2_pl()), str(bngl)], timeout=timeout, cwd=workdir)
     seconds = time.perf_counter() - t0
     if proc.returncode != 0 or not net.exists():
         raise RuntimeError("BNG2.pl network generation failed: "
