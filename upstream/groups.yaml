@@ -136,7 +136,7 @@ groups:
     title: "von Dassow 2000: CVODE error -4 (convergence failures) in run_network"
     repo: "RuleWorld/bionetgen"
     triage: "expected-behavior"
-    reason: "Same mechanism as AMICI's: the rate laws raise species to non-integer powers, undefined below zero; species dip to about -1e-13 (min -1.0e-11), x^nu is NaN, and CVODE fails at t = 335.8 (BioNetGen 2.9.3 and 2.9.5; re-checked on 2.9.6, which gives the same CVODE error -4 on the same 148-species/724-reaction derived network). The derived .net is faithful (bngsim on it matches the SBML to 3.5e-14); with max(x,0)^nu it runs through; a 2-species model fails the same way in run_network and libRoadRunner. (kits-rr-bng)"
+    reason: "Same mechanism as AMICI's: the rate laws raise species to non-integer powers, undefined below zero; species dip to about -1e-13 (min -1.0e-11), x^nu is NaN, and CVODE fails at t = 335.8 (BioNetGen 2.9.3 and 2.9.5; re-checked on 2.9.6 and 2.9.7, which give the same CVODE error -4 on the same 148-species/724-reaction derived network). The derived .net is faithful (bngsim on it matches the SBML to 3.5e-14); with max(x,0)^nu it runs through; a 2-species model fails the same way in run_network and libRoadRunner. (kits-rr-bng)"
     match:
       engine: "run_network"
       problems: ["segment_polarity_network_vondassow2000"]
@@ -144,7 +144,7 @@ groups:
     title: "NFsim 1.14.3 aborts on Arkin 1998's full circuit"
     repo: "RuleWorld/nfsim"
     triage: "fixed-in-current"
-    reason: "NFsim 1.14.3 aborts because it cannot read the 'PLUS' state; NFsim 2.0.1 (BioNetGen 2.9.5, byte-identical to 2.9.4's) runs it. Re-checked on 2.9.6 / NFsim 2.0.2: two full-circuit trajectories complete all 210 steps with finite values and the harness's XML. kits-rr-bng nf/FIXED-IN-CURRENT.md."
+    reason: "NFsim 1.14.3 aborts because it cannot read the 'PLUS' state; NFsim 2.0.1 (BioNetGen 2.9.5, byte-identical to 2.9.4's) runs it. Re-checked on 2.9.6 / NFsim 2.0.2: two full-circuit trajectories complete all 210 steps with finite values and the harness's XML; on 2.9.7 / NFsim 2.0.3 the same two seeded trajectories are identical to 2.0.2's. kits-rr-bng nf/FIXED-IN-CURRENT.md."
     match:
       engine: "nfsim"
       problems: ["lambda_switch_arkin1998_fullcircuit_exact"]
@@ -152,7 +152,7 @@ groups:
     title: "NFsim 1.14.3 does not hold a $-clamped species fixed (Dolan 2015)"
     repo: "RuleWorld/nfsim"
     triage: "fixed-in-current"
-    reason: "Fixed upstream in NFsim 2.0.0 (RuleWorld/nfsim #60); against NFsim 2.0.1 BNGsim agrees (p 0.37 and 0.80). On BioNetGen 2.9.5 a $-clamp probe holds the species, where 1.14.3 lets it reach 867.7; re-checked on 2.9.6 / NFsim 2.0.2, the same probe holds Sink at 0 and X at 5, with the same seeded trajectory as 2.9.5."
+    reason: "Fixed upstream in NFsim 2.0.0 (RuleWorld/nfsim #60); against NFsim 2.0.1 BNGsim agrees (p 0.37 and 0.80). On BioNetGen 2.9.5 a $-clamp probe holds the species, where 1.14.3 lets it reach 867.7; re-checked on 2.9.6 / NFsim 2.0.2, the same probe holds Sink at 0 and X at 5, with the same seeded trajectory as 2.9.5, and on 2.9.7 / NFsim 2.0.3, with the same five seeded trajectories as 2.0.2."
     match:
       engine: "nfsim"
       problems: ["p53_nhej_dolan2015"]
@@ -160,7 +160,7 @@ groups:
     title: "NFsim 1.14.3 does not enforce a rule's + and . (Creamer 2012)"
     repo: "RuleWorld/nfsim"
     triage: "fixed-in-current"
-    reason: "NFsim 2.0.1 enforces them (with -no-bscb it reproduces 1.14.3's faster AKT_T308 response) and agrees with BNGsim (p 0.47); on BioNetGen 2.9.5 a ring probe keeps the bond, which 1.14.3 breaks in 40 of 40 runs. Re-checked on 2.9.6 / NFsim 2.0.2: its release notes keep `+` and `.` enforced by default (`-no-bscb` restores the old behavior), and the same two seeded Creamer 2012 trajectories give the same final AKT_T308 value as on 2.9.5."
+    reason: "NFsim 2.0.1 enforces them (with -no-bscb it reproduces 1.14.3's faster AKT_T308 response) and agrees with BNGsim (p 0.47); on BioNetGen 2.9.5 a ring probe keeps the bond, which 1.14.3 breaks in 40 of 40 runs. Re-checked on 2.9.6 / NFsim 2.0.2: its release notes keep `+` and `.` enforced by default (`-no-bscb` restores the old behavior), and the same two seeded Creamer 2012 trajectories give the same final AKT_T308 value as on 2.9.5; on 2.9.7 / NFsim 2.0.3 they are identical to 2.0.2's."
     match:
       engine: "nfsim"
       problems: ["erbb_receptor_signaling_creamer2012"]
@@ -169,7 +169,7 @@ groups:
     title: "BNG2.pl with NFsim does not finish Lipniacki 2008's TCR model in the harness's 24,320 s budget"
     repo: "RuleWorld/nfsim"
     triage: "needs-check"
-    reason: "first seen in the bngsim 0.21.0 run on nf-xml-signaling (#10, nf_exact and nf_reject): BNG2.pl driving NFsim 2.0.2 ran out of the 24,320 s per-run budget (round 1's two jobs were cut at the 10 h wall); BNGsim and the other references finished and agree. It is a time limit, not a wrong answer; not yet timed with NFsim alone, so whether this is NFsim's cost or our protocol's is open"
+    reason: "first seen in the bngsim 0.21.0 run on nf-xml-signaling (#10, nf_exact and nf_reject): BNG2.pl driving NFsim 2.0.2 ran out of the 24,320 s per-run budget (round 1's two jobs were cut at the 10 h wall); BNGsim and the other references finished and agree. It is a time limit, not a wrong answer; not yet timed with NFsim alone, so whether this is NFsim's cost or our protocol's is open. Re-checked 2026-12-25 with NFsim alone (BNG2.pl driving it on the protocol, seeds 11 and 12): NFsim 2.0.2 (BioNetGen 2.9.6) did not finish the first trajectory in 1200 s, while NFsim 2.0.3 (BioNetGen 2.9.7), whose release fixes performance faults of 2.0.2 (RuleWorld/nfsim#213 to #216), finished both in 82 s with BNG2.pl's preparation: NFsim 2.0.2's cost, which the 2.9.7 pin should remove; the next release run will say"
     match:
       engine: "nfsim"
       problems: ["tcr_signaling_bistability_lipniacki2008"]

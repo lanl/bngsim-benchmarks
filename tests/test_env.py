@@ -306,10 +306,10 @@ def test_the_launch_tree_wraps_nfsim_and_run_network_in_the_loader(tmp_path, mon
     assert "/h/ld.so" in (tree / "bin" / "NFsim").read_text()
 
 
-@pytest.mark.parametrize("bng, nfsim", [("2.9.6", "2.0.2"), ("2.9.5", "2.0.1"),
-                                   ("2.9.4", "2.0.1"), ("2.9.3", "1.14.3")])
+@pytest.mark.parametrize("bng, nfsim", [("2.9.7", "2.0.3"), ("2.9.6", "2.0.2"),
+                                   ("2.9.5", "2.0.1"), ("2.9.4", "2.0.1"), ("2.9.3", "1.14.3")])
 def test_nfsim_identity_is_the_binary_bioNetGen_bundles(tmp_path, monkeypatch, bng, nfsim):
-    # 2.9.6 is the pinned release (NFsim 2); older ones are for comparison runs.
+    # 2.9.7 is the pinned release (NFsim 2); older ones are for comparison runs.
     root = _bng_dist(tmp_path / f"BioNetGen-{bng}")
     monkeypatch.setenv("BNGPATH", str(root))
     monkeypatch.setattr(env, "bionetgen_identity", lambda: {"version": bng})
@@ -320,6 +320,17 @@ def test_nfsim_identity_is_the_binary_bioNetGen_bundles(tmp_path, monkeypatch, b
         assert ident["path"] == str(root / "bin" / "NFsim") and len(ident["sha256"]) == 64
     finally:
         env.nfsim_identity.cache_clear()
+
+
+@pytest.mark.parametrize("version, flag", [
+    ("2.9.7", ["--on-the-fly"]), ("2.10.0", ["--on-the-fly"]), ("3.0", ["--on-the-fly"]),
+    ("2.9.6", []), ("2.9.3", []), (None, []), ("unknown", [])])
+def test_run_network_is_given_on_the_fly_only_where_it_takes_the_flag(monkeypatch, version,
+                                                                        flag):
+    # BioNetGen 2.9.7's run_network asks about edge species only with --on-the-fly, which
+    # BNG2.pl passes (bionetgen#394); an older one refuses it as an unknown long option.
+    monkeypatch.setattr(env, "bionetgen_identity", lambda: {"version": version})
+    assert env.run_network_on_the_fly() == flag
 
 
 # --- compiled bytecode (python_bytecode) --------------------------------------

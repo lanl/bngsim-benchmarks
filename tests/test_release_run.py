@@ -172,7 +172,7 @@ def make_repo(root: Path, *, pin: str = "0.18.0", index: dict | None = None,
     (repo / "src" / "bench").mkdir(parents=True)
     (repo / "src" / "bench" / "specs.py").write_text(SPECS)
     (repo / "src" / "bench" / "cli.py").write_text('p.add_argument("--estimates")\n')
-    (repo / "src" / "bench" / "fetch.py").write_text('BIONETGEN_VERSION = "2.9.6"\n')
+    (repo / "src" / "bench" / "fetch.py").write_text('BIONETGEN_VERSION = "2.9.7"\n')
     (repo / "pixi.toml").write_text(PIXI.replace("0.18.0", pin))
     (repo / "pixi.lock").write_text(f"    - pypi: https://x/bngsim-{pin}-cp312.whl\n")
     (repo / "published").mkdir()
@@ -1603,7 +1603,7 @@ def fake_fetch(*, amici_has=(3566,), fail=(), latest=None):
             pkg = url.split("/")[4]
             return {"releases": {latest[pkg]: [{}], "0.0.1": [{}], "99.0.0rc1": [{}]}}
         if url.endswith("/repos/RuleWorld/bionetgen/releases/latest"):
-            return {"tag_name": f"BioNetGen-{latest.get('bionetgen', '2.9.6')}"}
+            return {"tag_name": f"BioNetGen-{latest.get('bionetgen', '2.9.7')}"}
         m = re.search(r"/repos/AMICI-dev/AMICI/pulls/(\d+)$", url)
         if m:
             return {"merged_at": "2026-11-23T00:00:00Z", "merge_commit_sha": f"sha{m.group(1)}"}
@@ -1644,15 +1644,15 @@ PINS = {"libroadrunner": {"engine": "libRoadRunner", "version": "2.12.0", "how":
         # such a pin the fixes it backports).
         "amici": {"engine": "AMICI", "version": "1.2.0", "how": "fork tag v1.2.0-bench.2",
                   "fixes": [3566, 3615]},
-        "bionetgen": {"engine": "BioNetGen (with NFsim)", "version": "2.9.6", "how": "fetch.py"}}
+        "bionetgen": {"engine": "BioNetGen (with NFsim)", "version": "2.9.7", "how": "fetch.py"}}
 
 
 def test_engine_report_says_who_is_behind_and_keeps_amici_on_its_patches():
     rows = {r["package"]: r for r in rr.engine_report(
-        PINS, fake_fetch(latest={"libroadrunner": "2.13.0", "bionetgen": "2.9.7"}))}
+        PINS, fake_fetch(latest={"libroadrunner": "2.13.0", "bionetgen": "2.9.8"}))}
     assert rows["libroadrunner"]["behind"] and rows["libroadrunner"]["latest"] == "2.13.0"
     assert not rows["python-copasi"]["behind"]
-    assert rows["bionetgen"]["behind"] and rows["bionetgen"]["latest"] == "2.9.7"
+    assert rows["bionetgen"]["behind"] and rows["bionetgen"]["latest"] == "2.9.8"
     # AMICI 1.3.0 carries #3566 but not #3615: the patched 1.2.0 stays.
     assert rows["amici"]["fixes"] == {"#3566": True, "#3615": False}
     assert not rows["amici"]["behind"] and "keep the patched build" in rows["amici"]["note"]
@@ -1686,14 +1686,14 @@ def test_an_amici_release_pin_is_behind_only_when_a_newer_release_is_out():
 def test_check_exits_12_when_only_engines_are_behind(tmp_path, shell, local_main, capsys):
     repo = make_repo(tmp_path, index={"suites": [
         {"suite": "ode-net", "snapshot": "ode-net/bngsim-0.18.0-abc"}]})
-    newer_bng = fake_fetch(latest={"bionetgen": "2.9.7"})
+    newer_bng = fake_fetch(latest={"bionetgen": "2.9.8"})
     assert check(repo, ["0.18.0"], fetch=newer_bng) == rr.ENGINES_BEHIND
     out = capsys.readouterr().out
     assert "reference engines behind their newest release: BioNetGen (with NFsim)" in out
-    assert "BioNetGen (with NFsim) 2.9.7 is out; the suite runs 2.9.6" in out
+    assert "BioNetGen (with NFsim) 2.9.8 is out; the suite runs 2.9.7" in out
     # A waiting bngsim release keeps exit 10, and still lists the engines.
     assert check(repo, ["0.18.0", "0.19.0"], fetch=newer_bng) == rr.RELEASE_WAITING
-    assert "BioNetGen (with NFsim) 2.9.7 is out" in capsys.readouterr().out
+    assert "BioNetGen (with NFsim) 2.9.8 is out" in capsys.readouterr().out
     # A lookup that fails is reported, and is not a reason to act.
     assert check(repo, ["0.18.0"], fetch=fake_fetch(fail=("api.github",))) == rr.NOTHING_TO_DO
     assert "could not check (OSError" in capsys.readouterr().out

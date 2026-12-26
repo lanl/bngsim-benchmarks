@@ -52,7 +52,7 @@ diffs:
     bngsim: ["0.17.2"]
     wrong: reference
     reason: >-
-      NFsim 1.14.3 does not hold the $-clamped Sink fixed (on a probe model it moves a fixed species to 867.70 where NFsim 2.0.1, rm_driver, run_network and BNGsim hold it at 0); against NFsim 2.0.1 BNGsim agrees (p 0.37 and 0.80). Re-checked on NFsim 2.0.2 (BioNetGen 2.9.6): a $-clamp probe holds Sink at 0 and X at 5, the same seeded trajectory as 2.0.1.
+      NFsim 1.14.3 does not hold the $-clamped Sink fixed (on a probe model it moves a fixed species to 867.70 where NFsim 2.0.1, rm_driver, run_network and BNGsim hold it at 0); against NFsim 2.0.1 BNGsim agrees (p 0.37 and 0.80). Re-checked on NFsim 2.0.2 (BioNetGen 2.9.6): a $-clamp probe holds Sink at 0 and X at 5, the same seeded trajectory as 2.0.1; and on NFsim 2.0.3 (BioNetGen 2.9.7), the same trajectories as 2.0.2.
     evidence: https://github.com/lanl/bngsim-benchmarks/blob/main/docs/evidence/nfsim_1.14.3.md
   - suite: nf-xml-signaling
     problem: p53_nhej_dolan2015
@@ -62,7 +62,7 @@ diffs:
     bngsim: ["0.17.2"]
     wrong: reference
     reason: >-
-      NFsim 1.14.3 does not hold the $-clamped Sink fixed (on a probe model it moves a fixed species to 867.70 where NFsim 2.0.1, rm_driver, run_network and BNGsim hold it at 0); against NFsim 2.0.1 BNGsim agrees (p 0.37 and 0.80). Re-checked on NFsim 2.0.2 (BioNetGen 2.9.6): a $-clamp probe holds Sink at 0 and X at 5, the same seeded trajectory as 2.0.1.
+      NFsim 1.14.3 does not hold the $-clamped Sink fixed (on a probe model it moves a fixed species to 867.70 where NFsim 2.0.1, rm_driver, run_network and BNGsim hold it at 0); against NFsim 2.0.1 BNGsim agrees (p 0.37 and 0.80). Re-checked on NFsim 2.0.2 (BioNetGen 2.9.6): a $-clamp probe holds Sink at 0 and X at 5, the same seeded trajectory as 2.0.1; and on NFsim 2.0.3 (BioNetGen 2.9.7), the same trajectories as 2.0.2.
     evidence: https://github.com/lanl/bngsim-benchmarks/blob/main/docs/evidence/nfsim_1.14.3.md
   - suite: nf-xml-signaling
     problem: erbb_receptor_signaling_creamer2012
@@ -72,7 +72,7 @@ diffs:
     bngsim: ["0.17.2"]
     wrong: reference
     reason: >-
-      NFsim 1.14.3 does not enforce the rules' + and . (NFsim 2.0.1 with -no-bscb, which restores that, reproduces its faster AKT_T308 response); NFsim 2.0.1 agrees with BNGsim (p 0.47). Re-checked on NFsim 2.0.2 (BioNetGen 2.9.6): its release notes keep + and . enforced by default (-no-bscb restores the old behavior), and the same two seeded Creamer 2012 trajectories give the same final AKT_T308 value as on 2.0.1.
+      NFsim 1.14.3 does not enforce the rules' + and . (NFsim 2.0.1 with -no-bscb, which restores that, reproduces its faster AKT_T308 response); NFsim 2.0.1 agrees with BNGsim (p 0.47). Re-checked on NFsim 2.0.2 (BioNetGen 2.9.6): its release notes keep + and . enforced by default (-no-bscb restores the old behavior), and the same two seeded Creamer 2012 trajectories give the same final AKT_T308 value as on 2.0.1; on NFsim 2.0.3 (BioNetGen 2.9.7) they are the same as on 2.0.2.
     evidence: https://github.com/lanl/bngsim-benchmarks/blob/main/docs/evidence/nfsim_1.14.3.md
   - suite: nf-xml-aggregation
     problem: blbr_cooperativity_posner2004
@@ -82,7 +82,7 @@ diffs:
     bngsim: ["0.17.2"]
     wrong: convention
     reason: >-
-      NFsim 1.14.3 truncates the non-integer seed count, where BNGsim and run_network round it half up (NFsim 2.0.2, re-checked on BioNetGen 2.9.6, now rounds half up too); given the rounded seeds NFsim 2.0.1 agrees with BNGsim (p 0.096)
+      NFsim 1.14.3 truncates the non-integer seed count, where BNGsim and run_network round it half up (NFsim 2.0.2 and 2.0.3, re-checked on BioNetGen 2.9.6 and 2.9.7, now round half up too); given the rounded seeds NFsim 2.0.1 agrees with BNGsim (p 0.096)
     evidence: https://github.com/lanl/bngsim-benchmarks/blob/main/docs/evidence/nfsim_1.14.3.md
   - suite: nf-xml-aggregation
     problem: blbr_cooperativity_posner2004
@@ -102,7 +102,7 @@ diffs:
     bngsim: ["0.17.2"]
     wrong: convention
     reason: >-
-      NFsim 1.14.3 truncates the non-integer seed count, where BNGsim and run_network round it half up (NFsim 2.0.2, re-checked on BioNetGen 2.9.6, now rounds half up too); given the rounded seeds NFsim 2.0.1 agrees with BNGsim (p 0.24)
+      NFsim 1.14.3 truncates the non-integer seed count, where BNGsim and run_network round it half up (NFsim 2.0.2 and 2.0.3, re-checked on BioNetGen 2.9.6 and 2.9.7, now round half up too); given the rounded seeds NFsim 2.0.1 agrees with BNGsim (p 0.24)
     evidence: https://github.com/lanl/bngsim-benchmarks/blob/main/docs/evidence/nfsim_1.14.3.md
   - suite: nf-xml-aggregation
     problem: blbr_cooperativity_posner2004
@@ -122,7 +122,7 @@ diffs:
     bngsim: ["0.17.2"]
     wrong: convention
     reason: >-
-      NFsim 1.14.3 truncates the non-integer seed count, where BNGsim and run_network round it half up (NFsim 2.0.2, re-checked on BioNetGen 2.9.6, now rounds half up too); given the rounded seeds NFsim 2.0.1 agrees with BNGsim (p 0.29)
+      NFsim 1.14.3 truncates the non-integer seed count, where BNGsim and run_network round it half up (NFsim 2.0.2 and 2.0.3, re-checked on BioNetGen 2.9.6 and 2.9.7, now round half up too); given the rounded seeds NFsim 2.0.1 agrees with BNGsim (p 0.29)
     evidence: https://github.com/lanl/bngsim-benchmarks/blob/main/docs/evidence/nfsim_1.14.3.md
   - suite: nf-xml-aggregation
     problem: egfr_oligomerization_mitra2019
@@ -142,7 +142,7 @@ diffs:
     bngsim: ["0.17.2"]
     wrong: convention
     reason: >-
-      NFsim 1.14.3 truncates the non-integer seed count, where BNGsim and run_network round it half up (NFsim 2.0.2, re-checked on BioNetGen 2.9.6, now rounds half up too); given the rounded seeds NFsim 2.0.1 agrees with BNGsim (p 0.95)
+      NFsim 1.14.3 truncates the non-integer seed count, where BNGsim and run_network round it half up (NFsim 2.0.2 and 2.0.3, re-checked on BioNetGen 2.9.6 and 2.9.7, now round half up too); given the rounded seeds NFsim 2.0.1 agrees with BNGsim (p 0.95)
     evidence: https://github.com/lanl/bngsim-benchmarks/blob/main/docs/evidence/nfsim_1.14.3.md
   - suite: nf-xml-aggregation
     problem: egfr_oligomerization_mitra2019
@@ -162,7 +162,7 @@ diffs:
     bngsim: ["0.17.2"]
     wrong: convention
     reason: >-
-      NFsim 1.14.3 truncates the non-integer seed count, where BNGsim and run_network round it half up (NFsim 2.0.2, re-checked on BioNetGen 2.9.6, now rounds half up too); given the rounded seeds NFsim 2.0.1 agrees with BNGsim (p 0.32)
+      NFsim 1.14.3 truncates the non-integer seed count, where BNGsim and run_network round it half up (NFsim 2.0.2 and 2.0.3, re-checked on BioNetGen 2.9.6 and 2.9.7, now round half up too); given the rounded seeds NFsim 2.0.1 agrees with BNGsim (p 0.32)
     evidence: https://github.com/lanl/bngsim-benchmarks/blob/main/docs/evidence/nfsim_1.14.3.md
   - suite: nf-xml-signaling
     problem: car_cd3zeta_phosphorylation_rohrs2018
@@ -182,7 +182,7 @@ diffs:
     bngsim: ["0.17.2"]
     wrong: convention
     reason: >-
-      NFsim 1.14.3 truncates the non-integer seed count, where BNGsim and run_network round it half up (NFsim 2.0.2, re-checked on BioNetGen 2.9.6, now rounds half up too); given the rounded seeds NFsim 2.0.1 agrees with BNGsim (p 0.17)
+      NFsim 1.14.3 truncates the non-integer seed count, where BNGsim and run_network round it half up (NFsim 2.0.2 and 2.0.3, re-checked on BioNetGen 2.9.6 and 2.9.7, now round half up too); given the rounded seeds NFsim 2.0.1 agrees with BNGsim (p 0.17)
     evidence: https://github.com/lanl/bngsim-benchmarks/blob/main/docs/evidence/nfsim_1.14.3.md
   - suite: nf-xml-signaling
     problem: car_cd3zeta_phosphorylation_rohrs2018

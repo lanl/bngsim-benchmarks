@@ -524,6 +524,28 @@ def run_network_bin() -> Path:
     return root / "bin" / "run_network"
 
 
+# From BioNetGen 2.9.7, run_network's ssa and psa ask about a species no reaction
+# consumes (``edgepop``, on stdout) and wait for the reply on stdin only when given
+# ``--on-the-fly`` (bionetgen#394). BNG2.pl's simulate passes it for ssa and psa when
+# the model has seed species and reaction rules (BNGAction.pm), as every BNGL the
+# harness generates a network from has. Earlier run_networks always asked, and
+# refuse the flag as an unknown long option.
+RUN_NETWORK_ON_THE_FLY_SINCE = (2, 9, 7)
+
+
+def _version_tuple(version: Any) -> tuple[int, ...] | None:
+    m = re.match(r"\s*(\d+)\.(\d+)(?:\.(\d+))?", str(version or ""))
+    return tuple(int(p or 0) for p in m.groups()) if m else None
+
+
+def run_network_on_the_fly() -> list[str]:
+    """``["--on-the-fly"]`` where BNGPATH's run_network takes the flag BNG2.pl passes
+    a stochastic simulation of a rule-based model, else ``[]`` (an older or unknown
+    distribution: run without it, as before)."""
+    version = _version_tuple(bionetgen_identity().get("version"))
+    return ["--on-the-fly"] if version and version >= RUN_NETWORK_ON_THE_FLY_SINCE else []
+
+
 def glibc_root() -> Path | None:
     """The fetched newer-glibc tree, if one is configured and present.
 
@@ -711,12 +733,12 @@ def run_network_staged(dest: Path):
 # --------------------------------------------------------------------------- #
 # The network-free reference engine: NFsim (bundled with BioNetGen)
 # --------------------------------------------------------------------------- #
-# The NFsim a BioNetGen release bundles (2.9.6's banner: "starting NFsim v2.0.2";
+# The NFsim a BioNetGen release bundles (2.9.7's banner: "starting NFsim v2.0.3";
 # `bench doctor` runs it and checks). A BioNetGen release pins its NFsim, so the
 # version follows from the distribution, whose sha256 is in every fingerprint.
-# 2.9.5, 2.9.4 and 2.9.3 (NFsim 1.14.3) are kept for comparison runs only.
-NFSIM_VERSION = {"2.9.6": "2.0.2", "2.9.5": "2.0.1", "2.9.4": "2.0.1",
-                 "2.9.3": "1.14.3"}
+# 2.9.6 through 2.9.3 (NFsim 1.14.3) are kept for comparison runs only.
+NFSIM_VERSION = {"2.9.7": "2.0.3", "2.9.6": "2.0.2", "2.9.5": "2.0.1",
+                 "2.9.4": "2.0.1", "2.9.3": "1.14.3"}
 # The binaries BNG2.pl execs from ``$BNGPATH/bin``, which a loader swap must wrap.
 LAUNCHED_BINARIES = ("NFsim", "run_network")
 

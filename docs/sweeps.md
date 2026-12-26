@@ -26,7 +26,7 @@ When the code disagrees with this note, one of the two is wrong and gets fixed.
 | `rr-antimony` | BNGsim vs libRoadRunner | `ssys` (117) | the Antimony text (`Model.from_antimony`) | libantimony's SBML of the same text | ODE trajectories | warm solve, first solve, pre-sim |
 | `amici-ode-antimony` | BNGsim vs AMICI | `ssys` (117) | the Antimony text | libantimony's SBML of the same text | plain ODE trajectories | warm solve, first solve, pre-sim |
 | `amici-sens-antimony` | BNGsim vs AMICI | `ssys` (117) | the Antimony text | libantimony's SBML of the same text | trajectories **and** full forward sensitivities (trajectories alone where the model has no parameter to differentiate) | forward-sensitivity solve, with each engine's plain solve beside it; first solve, pre-sim |
-| `rm-nfsim` | BNGsim's RuleMonkey (`nf_exact`) vs BNGsim's NFsim (`nf_reject`) | `bngl-nf` (227) | BNG-XML | BNG-XML | ensembles of the observables; standalone NFsim 2.0.2 breaks a tie | time per trajectory of `nf_exact`, `nf_reject` and standalone NFsim |
+| `rm-nfsim` | BNGsim's RuleMonkey (`nf_exact`) vs BNGsim's NFsim (`nf_reject`) | `bngl-nf` (227) | BNG-XML | BNG-XML | ensembles of the observables; standalone NFsim 2.0.3 breaks a tie | time per trajectory of `nf_exact`, `nf_reject` and standalone NFsim |
 | `bngsim-run_network` | BNGsim vs BioNetGen's run_network | `bngl-ode` (585) | the BNG-generated `.net` | the same `.net` | ODE trajectories | BNGsim's warm solve against a fresh run_network process per solve, first solve, pre-sim (BNGsim's; run_network's is inside every solve) |
 | `bngsim-run_network-ssa` | BNGsim vs run_network, exact SSA | `bngl-ssa` (425) | the `.net`, whole counts | the same `.net` | ensembles of the species | time per trajectory |
 | `bngsim-bng3-net` | BNGsim vs BioNetGen 3 | `bngl-ode` (585) | the BNG-generated `.net` | the same `.net`, through BNG3's BNGL actions | ODE trajectories | BNGsim's warm solve against BNG3 re-reading the `.net` in every solve, first solve, pre-sim (BNGsim's; BNG3's read is inside every solve) |
@@ -35,11 +35,11 @@ When the code disagrees with this note, one of the two is wrong and gets fixed.
 | `scipy-bngsim-rhs-net` | BNGsim vs SciPy | `bngl-ode` (585) | the BNG-generated `.net` | BNGsim's own right-hand side and Jacobian of the same `.net` | ODE trajectories (of the two integrators: the equations are the same code) | warm solve, first solve, pre-sim |
 | `scipy-scan-net` | BNGsim vs SciPy, new parameters before every solve | `bngl-ode` (585) | the BNG-generated `.net` | as `scipy-net` | ODE trajectories at each of 21 parameter sets | time per solve in a pass over the sets, first solve, pre-sim; a network with no parameter to vary, or one the harness does not write, is `NOT_APPLICABLE` |
 | `scipy-bngsim-rhs-scan-net` | BNGsim vs SciPy, new parameters before every solve | `bngl-ode` (585) | the BNG-generated `.net` | as `scipy-bngsim-rhs-net` | ODE trajectories at each of 21 parameter sets (of the two integrators) | time per solve in a pass over the sets, first solve, pre-sim |
-| `bngsim-nfsim` | BNGsim's NFsim (`nf_reject`) vs standalone NFsim 2.0.2 (driven by BNG2.pl) | `bngl-nf` (227) | BNG-XML | BNG-XML (through BNG2.pl) | ensembles of the observables | time per trajectory of `nf_reject` and NFsim |
+| `bngsim-nfsim` | BNGsim's NFsim (`nf_reject`) vs standalone NFsim 2.0.3 (driven by BNG2.pl) | `bngl-nf` (227) | BNG-XML | BNG-XML (through BNG2.pl) | ensembles of the observables | time per trajectory of `nf_reject` and NFsim |
 
-The harness now pins BioNetGen 2.9.6 / NFsim 2.0.2. Published snapshots made before
-that pin used 2.9.5 / 2.0.1 and are marked out of date; their versioned rows remain the
-record of those runs.
+The harness now pins BioNetGen 2.9.7 / NFsim 2.0.3. Published snapshots made before
+that pin used 2.9.6 / 2.0.2 (or earlier) and are marked out of date; their versioned rows
+remain the record of those runs.
 
 AMICI is the one engine with two sweeps on each of its corpora: `amici-ode-*` for
 plain ODE integration and `amici-sens-*` for full forward sensitivities. The names
@@ -101,7 +101,7 @@ Why each:
   rejection of null events (the NFsim it embeds, `nf_reject`) and exact event times
   (the RuleMonkey it embeds, `nf_exact`). They are different algorithms for the same
   law, so on every network-free model they must agree in distribution; where they do
-  not, one of them is wrong, and standalone NFsim 2.0.2, as BioNetGen runs it, says
+  not, one of them is wrong, and standalone NFsim 2.0.3, as BioNetGen runs it, says
   which. The timing answers which of the three gets the same ensemble faster:
   `nf_reject` against NFsim, `nf_exact` against NFsim, and `nf_exact` against
   `nf_reject`, each a ratio of times per trajectory. The harness runs no standalone
@@ -119,7 +119,7 @@ Why each:
   run_network does. Exact SSA runs on the subset of networks small enough for an
   ensemble (§2, `bngl-ssa`), every non-integer initial count rounded half up for
   both engines. Network-free: BNGsim's `nf_reject` (the NFsim it embeds) against
-  standalone NFsim 2.0.2, so this compares an engine with its own upstream; the
+  standalone NFsim 2.0.3, so this compares an engine with its own upstream; the
   rm-nfsim sweep compares BNGsim's two methods with each other.
 - **bngsim-bng3-net, bngsim-bng3-sbml.** BioNetGen 3 (BNG3) is BioNetGen 2's C++
   successor and a separately installed 3.x package (the PyPI/import name
@@ -518,7 +518,7 @@ engine is wrong**, by checks that each may name a side (`bench.arbitration`):
 
 | Check | ODE sweeps (including the plain AMICI sweeps) | AMICI sensitivity sweeps | rm-nfsim | bngsim-nfsim | bngsim-run_network-ssa |
 |---|---|---|---|---|---|
-| a **third engine** at the protocol's settings, compared with each side | SBML: AMICI and COPASI; `.net`: run_network on the same `.net` (libRoadRunner in `bngsim-run_network`) and COPASI on the exported SBML | trajectories: run_network (`.net`) or libRoadRunner (SBML), and COPASI (on the SBML; on a `.net`, the SBML exported from it), each its own check; sensitivities: central finite differences from run_network (`.net`) or libRoadRunner (SBML), each column judged only where its own two-step error estimate resolves it | standalone NFsim 2.0.2 (the tiebreaker), exact SSA by run_network where the network is finite (independent of both) | exact SSA by run_network where the network is finite (independent of the network-free engines); BNGsim's `nf_exact` beside it, recorded without a vote | COPASI's and libRoadRunner's exact SSA on the exported SBML (each where it simulates the jump process exactly), and the exact moments where every propensity is at most linear |
+| a **third engine** at the protocol's settings, compared with each side | SBML: AMICI and COPASI; `.net`: run_network on the same `.net` (libRoadRunner in `bngsim-run_network`) and COPASI on the exported SBML | trajectories: run_network (`.net`) or libRoadRunner (SBML), and COPASI (on the SBML; on a `.net`, the SBML exported from it), each its own check; sensitivities: central finite differences from run_network (`.net`) or libRoadRunner (SBML), each column judged only where its own two-step error estimate resolves it | standalone NFsim 2.0.3 (the tiebreaker), exact SSA by run_network where the network is finite (independent of both) | exact SSA by run_network where the network is finite (independent of the network-free engines); BNGsim's `nf_exact` beside it, recorded without a vote | COPASI's and libRoadRunner's exact SSA on the exported SBML (each where it simulates the jump process exactly), and the exact moments where every propensity is at most linear |
 | a **tight-tolerance re-run** of both sides (rtol a thousandth, at least 1e-12; atol a thousandth) | yes | yes | -- | -- | -- |
 | a **capped-step re-run** of both sides, the step at most a tenth of the output interval (or the SED-ML's cap, if smaller; engines that cannot cap their step, run_network and COPASI, are not asked to) | yes (not in `bngsim-run_network`: run_network cannot cap its step) | -- | -- | -- | -- |
 | a **fresh draw** of both ensembles from new seeds | -- | -- | yes | yes | yes |

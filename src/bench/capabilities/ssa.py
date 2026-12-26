@@ -427,11 +427,14 @@ def run_network_command(net: Path, proto: dict[str, Any], out_prefix: Path, seed
     """The run_network call BNG2.pl makes for ``simulate({method=>"ssa"})``; another
     stochastic method passes its own flags, which BNG2.pl puts in the same place
     (``("-p", "psa", "--poplevel", "100")`` for ``simulate({method=>"psa",
-    poplevel=>100})``)."""
+    poplevel=>100})``). From BioNetGen 2.9.7 BNG2.pl follows them with
+    ``--on-the-fly`` (``env.run_network_on_the_fly``), as for every model here: each
+    network is generated from BNGL with reaction rules."""
     t_end, n_steps = _grid(proto)
     return [
         *env.run_network_launch(),
-        str(env.run_network_bin()), "-o", str(out_prefix), *method, "-h", str(int(seed)),
+        str(env.run_network_bin()), "-o", str(out_prefix), *method,
+        *env.run_network_on_the_fly(), "-h", str(int(seed)),
         "--cdat", "1", "--fdat", "0", "-g", str(net), str(net),
         repr(t_end / n_steps), str(n_steps),
     ]
@@ -444,9 +447,12 @@ def run_network_command(net: Path, proto: dict[str, Any], out_prefix: Path, seed
 # running a simulation from a finished network, replies ``continue``
 # (BNGAction.pm, simulate). Through BioNetGen 2.9.5, a run_network given no reply
 # reads end of file and crashes (signal 11; Rohrs 2018's fully phosphorylated CD3z);
-# 2.9.6 completes without one (bionetgen#361). Every trajectory still gets BNG2.pl's
+# 2.9.6 completes without one (bionetgen#361). From 2.9.7 run_network asks only when
+# given ``--on-the-fly`` (bionetgen#394), which BNG2.pl passes and so does the
+# harness (``env.run_network_on_the_fly``). Every trajectory still gets BNG2.pl's
 # reply on stdin once per species, more than it can ask for, so runs on older pins
-# are unchanged.
+# are unchanged. ``continue`` changes nothing in the simulation: a trajectory is the
+# same with and without the flag (docs/evidence/bionetgen_2.9.7.md).
 EDGEPOP_REPLY = "continue\n"
 
 

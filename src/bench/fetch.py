@@ -20,14 +20,16 @@ import urllib.parse
 import urllib.request
 from pathlib import Path
 
-BIONETGEN_VERSION = "2.9.6"
+BIONETGEN_VERSION = "2.9.7"
 _BIONETGEN_BASE = (
     "https://github.com/RuleWorld/bionetgen/releases/download/"
     f"BioNetGen-{BIONETGEN_VERSION}/BioNetGen-{BIONETGEN_VERSION}"
 )
 # sha256 of the published release assets (GitHub's own digests of them agree).
-# 2.9.6 bundles NFsim 2.0.2; 2.9.5 bundled 2.0.1, as 2.9.4 (the first release to
-# bundle NFsim 2) did. 2.9.5 was: mac
+# 2.9.7 bundles NFsim 2.0.3, 2.9.6 bundled 2.0.2; 2.9.5 bundled 2.0.1, as 2.9.4 (the
+# first release to bundle NFsim 2) did. 2.9.6 was: mac
+# 00cde12a9df7fe6141fe9e14aa4024bbbc8467e968627c7f8e39656b7c8577e7, linux
+# a3085ad30df037b1b117b8a82a7ff568c6b7112f281783755c4a0e29720bb648. 2.9.5 was: mac
 # fa14035c165e4c0f54e35297178ee477cb41dec0632d345c3024fc9d2f256559, linux
 # 857aae078d30e02c47a54db02f1d94c565abb96c0c0b9dc2a582eba91ee2deca. 2.9.4 was:
 # mac 712df23d1c64db0b85a4c3f7ae1027f480ddad06e1565828aa88c911c843f00c, linux
@@ -37,8 +39,8 @@ _BIONETGEN_BASE = (
 # b85743d422aa3fd112aceb3725dd1b1f2ff1ad829d20d71682680426582bcb5d (comparison runs
 # only: unpack it and point BNGPATH at it).
 BIONETGEN_SHA256 = {
-    "mac": "00cde12a9df7fe6141fe9e14aa4024bbbc8467e968627c7f8e39656b7c8577e7",
-    "linux": "a3085ad30df037b1b117b8a82a7ff568c6b7112f281783755c4a0e29720bb648",
+    "mac": "9cca840c1602df308cdc5fa7b110a6a82ce50af286213a6c3796566427edda1c",
+    "linux": "5b9976f2afe842e66f46f24d660f56b49221f479d78a06f5e04c7703afb5d1b4",
 }
 # Written into the extracted distribution; what jobs read to record which
 # BioNetGen they ran, and to tell a fetched copy from one found elsewhere.
@@ -142,7 +144,7 @@ def fetch_bionetgen(cache_dir: str | Path) -> Path:
 # --------------------------------------------------------------------------- #
 # A newer glibc, for machines whose own is too old to load run_network
 # --------------------------------------------------------------------------- #
-# BioNetGen's prebuilt Linux run_network and NFsim (2.9.3 through 2.9.6 alike) need
+# BioNetGen's prebuilt Linux run_network and NFsim (2.9.3 through 2.9.7 alike) need
 # glibc >= 2.34 and libstdc++ GLIBCXX_3.4.29; a cluster on an older OS (e.g. RHEL
 # 8 / glibc 2.28) cannot load them. Rather than rebuild them or pin an older
 # BioNetGen, we run the unchanged binaries under a newer loader, extracted (no

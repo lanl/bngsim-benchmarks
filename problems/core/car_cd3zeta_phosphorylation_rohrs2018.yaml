@@ -10,7 +10,8 @@
 # reaction, so run_network asks BNG2.pl about it ("edgepop") when it first appears; the harness
 # gives it BNG2.pl's reply (docs/DESIGN.md §5.3). Through BioNetGen 2.9.5, without one
 # it crashed, which the pilot recorded as run_network segfaulting on this network;
-# 2.9.6 completes without a reply (bionetgen#361).
+# 2.9.6 completes without a reply (bionetgen#361); 2.9.7 asks only with --on-the-fly
+# (bionetgen#394), which the harness passes, as BNG2.pl does.
 # Also member 6 of the nf-xml-signaling suite (suites-stochastic.md §2.5): finite (65 / 192), so
 # exact SSA on its network is a reference, with functional Michaelis-Menten propensities. Its
 # LCK seed (19.703), which NFsim 2.0.1 truncated to 19, is 20 for every engine. nf

@@ -177,14 +177,18 @@ def test_every_ensemble_draws_from_its_own_seed_block():
 def test_run_network_psa_command_is_what_bng2pl_runs(monkeypatch, tmp_path):
     monkeypatch.setattr(ssa.env, "run_network_bin", lambda: Path("/bng/bin/run_network"))
     monkeypatch.setattr(ssa.env, "run_network_launch", lambda: [])
+    monkeypatch.setattr(ssa.env, "bionetgen_identity", lambda: {"version": "2.9.7"})
     eng = psa.RunNetworkPSA(tmp_path / "m.net", {"t_end": 600, "n_steps": 300},
                             tmp_path / "o" / "rn", timeout=10, poplevel=100)
     cmd = ssa.run_network_command(eng.net, eng.proto, eng.out_prefix, 7, eng.METHOD_ARGS)
-    # BNG2.pl: -o, -p psa, --poplevel, then the method's options (-h seed), then the rest.
-    assert cmd[1:9] == ["-o", str(eng.out_prefix), "-p", "psa", "--poplevel", "100", "-h", "7"]
+    # BNG2.pl: -o, -p psa, --poplevel, --on-the-fly (2.9.7 on), then the method's options
+    # (-h seed), then the rest.
+    assert cmd[1:10] == ["-o", str(eng.out_prefix), "-p", "psa", "--poplevel", "100",
+                         "--on-the-fly", "-h", "7"]
     cfg = eng.config()
     assert cfg["poplevel"] == 100.0 and "psa" in cfg["method"]
-    assert cfg["command"][:8] == ["-o", "<out>", "-p", "psa", "--poplevel", "100", "-h", "<seed>"]
+    assert cfg["command"][:9] == ["-o", "<out>", "-p", "psa", "--poplevel", "100",
+                                  "--on-the-fly", "-h", "<seed>"]
     # The exact-SSA engine still runs -p ssa.
     assert ssa.RunNetworkSSA.METHOD_ARGS == ("-p", "ssa")
 
