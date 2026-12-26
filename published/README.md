@@ -134,7 +134,7 @@ A sweep runs BNGsim and one other simulator on every model of a large collection
 
 In each timing figure, a point is one model on which the two answers agreed, and the axes are logarithmic. Where an axis label says start-up included, the simulator was started as a new process for each run, and its time includes that start-up.
 
-**BNGsim compared with BioNetGen 2 (run_network, and NFsim).** Sweeps: bngsim-nfsim, bngsim-run_network and bngsim-run_network-ssa.
+**BNGsim compared with BioNetGen 2 (run_network, and NFsim).** Sweeps: bngsim-run_network, bngsim-run_network-ssa and bngsim-nfsim.
 
 ![BNGsim compared with BioNetGen 2 (run_network, and NFsim)](sweeps/figures/legacy-parity.svg)
 
@@ -142,7 +142,7 @@ In each timing figure, a point is one model on which the two answers agreed, and
 
 ![BNGsim compared with BioNetGen 3](sweeps/figures/bng3-parity.svg)
 
-**BNGsim compared with libRoadRunner.** Sweeps: rr-antimony, rr-net and rr-sbml.
+**BNGsim compared with libRoadRunner.** Sweeps: rr-net, rr-sbml and rr-antimony.
 
 ![BNGsim compared with libRoadRunner](sweeps/figures/rr-parity.svg)
 
@@ -150,7 +150,7 @@ In each timing figure, a point is one model on which the two answers agreed, and
 
 ![BNGsim compared with COPASI](sweeps/figures/copasi-parity.svg)
 
-**BNGsim compared with AMICI.** Sweeps: amici-ode-antimony, amici-ode-net, amici-ode-sbml, amici-sens-antimony, amici-sens-net and amici-sens-sbml.
+**BNGsim compared with AMICI.** Sweeps: amici-ode-net, amici-ode-sbml, amici-ode-antimony, amici-sens-net, amici-sens-sbml and amici-sens-antimony.
 
 ![BNGsim compared with AMICI](sweeps/figures/amici-parity.svg)
 
