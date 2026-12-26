@@ -36,6 +36,25 @@ FIGURES = {
     "lapack-routing.svg": "The KLU sparse solver compared with dense solvers",
     "structure.svg": "Size and structure of the models in each corpus",
 }
+# The sweeps of each figure in the order of its panels, (a) first: the order a caption
+# names them in (``present.figure_sweeps``); the summary test checks it against the
+# panel titles of each committed figure.
+PANELS = {
+    "legacy-parity.svg": ("bngsim-run_network", "bngsim-run_network-ssa", "bngsim-nfsim"),
+    "bng3-parity.svg": ("bngsim-bng3-net", "bngsim-bng3-sbml"),
+    "rr-parity.svg": ("rr-net", "rr-sbml", "rr-antimony"),
+    "copasi-parity.svg": ("copasi-sbml",),
+    "scipy-parity.svg": ("scipy-net", "scipy-bngsim-rhs-net", "scipy-scan-net",
+                         "scipy-bngsim-rhs-scan-net"),
+    "amici-parity.svg": ("amici-ode-net", "amici-ode-sbml", "amici-ode-antimony",
+                         "amici-sens-net", "amici-sens-sbml", "amici-sens-antimony"),
+    "network-free.svg": ("rm-nfsim",),
+    "settings.svg": ("settings-ode-sbml", "settings-ode-net", "settings-sens-sbml",
+                     "settings-sens-net"),
+    "lapack-routing.svg": ("settings-ode-sbml", "settings-ode-net"),
+    "structure.svg": ("structure-bngl-ode", "structure-bngl-ssa", "structure-bngl-nf",
+                      "structure-biomodels", "structure-ssys"),
+}
 FIGURE_FOR = {
     "bngsim-run_network": "legacy-parity.svg",
     "bngsim-run_network-ssa": "legacy-parity.svg",

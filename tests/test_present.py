@@ -275,9 +275,13 @@ def test_the_html_report_carries_the_sweep_figures(pages):
 
     sweeps = html[html.index('<h2 id="sweeps">'):html.index('<h2 id="suites">')]
     figures = _compared_figures(idx)
+    from html import unescape
+
     plotted = re.findall(r'<svg id="(f\d+)" class="plot" role="img" aria-label="([^"]+)"',
                          sweeps)
-    assert [label for _, label in plotted] == [plots.FIGURES[n] for n in figures]
+    assert [unescape(label) for _, label in plotted] == [plots.FIGURES[n] for n in figures]
+    # A figure's prefix is its place in plots.FIGURES, so adding one renames no other.
+    assert [p for p, _ in plotted] == [f"f{list(plots.FIGURES).index(n)}" for n in figures]
     assert "<?xml" not in html and "<!DOCTYPE svg" not in html
     # Several figures on one page: no id twice, every reference to one that is there,
     # and every rule of a figure's style sheet kept to that figure.
@@ -291,9 +295,10 @@ def test_the_html_report_carries_the_sweep_figures(pages):
         sheets = re.findall(r"<style\b[^>]*>(.*?)</style>", figure, flags=re.S)
         assert sheets
         for sheet in sheets:
+            sheet = re.sub(r"^\s*<!\[CDATA\[|\]\]>\s*$", "", sheet)
             for selector in re.findall(r"(?:^|\})\s*([^{}]+?)\s*\{", sheet):
                 assert all(x.strip().startswith(f"#{prefix} ")
-                           for x in selector.split(",")), (prefix, selector)
+                           for x in re.split(r",(?![^()]*\))", selector)), (prefix, selector)
     # The line under the title points at them.
     top = html[:html.index("<nav>")]
     assert 'href="#sweeps"' in top
@@ -348,8 +353,10 @@ def test_a_sweep_figure_keeps_its_shape_in_the_html_report():
     # Every selector of every rule, in a CDATA wrapper too; an at-rule cannot be scoped.
     assert report_html._scoped("<![CDATA[\n*{a: b}\n.x, g > path {c: d}\n]]>", "p") == \
         "<![CDATA[#p *{a: b}#p .x, #p g > path{c: d}\n]]>"
-    with pytest.raises(ValueError, match="at-rule"):
-        report_html._scoped("@media print{*{a: b}}", "p")
+    assert report_html._scoped("a:is(.x, .y){c: d}", "p") == "#p a:is(.x, .y){c: d}"
+    for sheet in ("@media print{*{a: b}}", '@import url("x.css");'):
+        with pytest.raises(ValueError, match="at-rule"):
+            report_html._scoped(sheet, "p")
 
 
 def test_the_timing_page_has_one_number_per_cell(pages):

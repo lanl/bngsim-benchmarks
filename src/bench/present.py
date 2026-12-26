@@ -1030,10 +1030,11 @@ def sweep_table(comps: list[SweepComparison], *, link_base: str = "") -> list[st
 
 
 def figure_sweeps(name: str, entries: list[dict[str, Any]]) -> list[str]:
-    """The sweeps a sweep figure plots (``entries`` of index.json's ``sweeps``), those
-    compared with another simulator first in SWEEP_PAIRS' order, which is the order of
-    the figure's panels, then the rest by name."""
-    order = {pair[0]: i for i, pair in enumerate(SWEEP_PAIRS)}
+    """The sweeps a sweep figure plots (``entries`` of index.json's ``sweeps``), in the
+    order of its panels (``plots.PANELS``), any other by name after them."""
+    from . import plots
+
+    order = {s: i for i, s in enumerate(plots.PANELS.get(name, ()))}
     return sorted((e["sweep"] for e in entries if e.get("figure") == name),
                   key=lambda s: (order.get(s, len(order)), s))
 

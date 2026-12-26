@@ -285,11 +285,12 @@ def _scoped(css: str, prefix: str) -> str:
     wrapper is kept; an at-rule is refused, as it could not be scoped this way."""
     cdata = re.fullmatch(r"\s*<!\[CDATA\[(.*)\]\]>\s*", css, flags=re.S)
     body = cdata.group(1) if cdata else css
+    if "@" in body:
+        raise ValueError(f"cannot scope the at-rule in a figure's style sheet: {body!r}")
 
     def rule(m: re.Match[str]) -> str:
-        selectors = [x.strip() for x in m.group(2).split(",")]
-        if any(x.startswith("@") for x in selectors):
-            raise ValueError(f"cannot scope the at-rule {m.group(2).strip()!r} of a figure")
+        # A comma inside parentheses (``:is(a, b)``) does not separate selectors.
+        selectors = [x.strip() for x in re.split(r",(?![^()]*\))", m.group(2))]
         return m.group(1) + ", ".join(f"#{prefix} {x}" for x in selectors) + "{"
 
     scoped = re.sub(r"(^|\})\s*([^{}]+?)\s*\{", rule, body)
@@ -407,8 +408,10 @@ def report(idx: dict[str, Any], published: Path | None, snaps: dict[Path, S.Snap
             b.append(_p(P.SWEEP_FIGURES_LEAD + (f" {P.START_UP}" if {
                 "legacy-parity.svg", "network-free.svg"} & {f[0] for f in sweep_figures}
                 else "")))
-        for i, (name, svg, names) in enumerate(sweep_figures, 1):
-            b.append("<figure>" + _plot(svg, f"f{i}", plots.FIGURES[name])
+        for name, svg, names in sweep_figures:
+            # A figure's ids keep their prefix when another figure is added.
+            b.append("<figure>" + _plot(svg, f"f{list(plots.FIGURES).index(name)}",
+                                        plots.FIGURES[name])
                      + f"<figcaption><strong>{escape(plots.FIGURES[name])}.</strong>"
                      + (f" Sweep{'s' if len(names) != 1 else ''}: "
                         f"{escape(S._join(names))}." if names else "")
