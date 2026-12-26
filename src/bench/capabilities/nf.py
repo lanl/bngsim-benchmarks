@@ -33,9 +33,9 @@ embeds, and the harness runs no other copy of it.
 **Seed counts.** A seed count that is not a whole number is read differently by
 the engines: BNGsim and run_network round it half up, NFsim through 2.0.1 truncated
 it (RuleWorld/nfsim#160), and libRoadRunner reads it as written. NFsim 2.0.2 and
-2.0.3 round half up too. Every one is rounded half up first, for every engine, as recorded model
-preparation (``whole_seed_counts``, by BNG2.pl's own ``setConcentration``;
-``model_preparation`` in the measurements).
+2.0.3 round half up too. Every one is rounded half up first, for every engine, as
+recorded model preparation (``whole_seed_counts``, by BNG2.pl's own
+``setConcentration``; ``model_preparation`` in the measurements).
 
 **Correctness.** Every engine draws ``replicates`` trajectories, from seeds in a
 block of its own, on the protocol's grid (each network-free step's ``n_steps + 1``
@@ -377,12 +377,12 @@ def whole_seed_counts(text: str, nf: nfactions.Protocol, xml: Path, workdir: Pat
     (``_common.COUNT_ROUNDING``): NFsim through 2.0.1 truncated a fraction where
     BNGsim and run_network round it, and libRoadRunner reads it as written, so a
     fraction would start them from different states. NFsim 2.0.2 and 2.0.3 round half
-    up too, but the preparation stays explicit for every engine and version. The rounding is
-    BNG2.pl's own ``setConcentration`` before the protocol, so the XML BNGsim reads,
-    the XML BNG2.pl writes for its NFsim and the generated network all carry the same
-    whole counts. Returns the XML, those actions ("" when every count is whole), the
-    record (``model_preparation``) and the seconds BNG2.pl took to write the XML
-    again."""
+    up too, but the preparation stays explicit for every engine and version. The
+    rounding is BNG2.pl's own ``setConcentration`` before the protocol, so the XML
+    BNGsim reads, the XML BNG2.pl writes for its NFsim and the generated network all
+    carry the same whole counts. Returns the XML, those actions ("" when every count
+    is whole), the record (``model_preparation``) and the seconds BNG2.pl took to write
+    the XML again."""
     record: dict[str, Any] = {"rule": COUNT_ROUNDING, "rounded": []}
     counts = seed_counts(xml)
     rounded = non_integer_counts([n for n, _ in counts], [x for _, x in counts])

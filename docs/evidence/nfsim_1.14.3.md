@@ -6,7 +6,7 @@ convention in which NFsim and RuleMonkey differ from BioNetGen's SSA and BNGsim.
 records the checks, run on 2026-11-25 against NFsim 2.0.1 (BioNetGen 2.9.4) with the
 harness's network-free capability, and with small probe models through BNG2.pl. The 0.20.0
 release run used NFsim 2.0.1, where none of these applies, and every non-integer seed
-rounded half up as model preparation. The 2.0.2 re-check is at the end.
+rounded half up as model preparation. The 2.0.2 and 2.0.3 re-checks are at the end.
 
 ## Dolan 2015 (`p53_nhej_dolan2015`), both settings: NFsim 1.14.3 ignores the `$` clamp
 
@@ -73,3 +73,17 @@ Reported as RuleWorld/nfsim#160 and lanl/bngsim#1954.
   on the harness's protocol give the same final `AKT_T308` value on 2.0.1 and 2.0.2.
 - **von Dassow 2000's run_network failure is unchanged.** On the same 148-species,
   724-reaction derived network, 2.9.6 fails with CVODE error -4 as 2.9.5 did.
+
+## Re-check on BioNetGen 2.9.7 / NFsim 2.0.3 (2026-12-25)
+
+The same seeds give the same trajectories as on 2.0.2, byte for byte
+([bionetgen_2.9.7.md](bionetgen_2.9.7.md)):
+
+- **Seed counts.** The probe's 1806.64, 19.703, 0.5, 2.5, 3.5, 0.999 and 4.5 start at
+  1807, 20, 1, 3, 4, 1 and 5, as on 2.0.2.
+- **The `$` clamp holds.** The fixed-species probe gives Sink 0 and X 5 at t = 2, and the
+  same output as 2.0.2 for each of five seeds.
+- **Arkin 1998, Creamer 2012 and Dolan 2015.** Two seeded trajectories of each, on the
+  harness's protocol, are identical to 2.0.2's; Arkin's complete all 210 steps.
+- **von Dassow 2000's run_network failure is unchanged:** CVODE error -4 on the same
+  148-species, 724-reaction derived network.

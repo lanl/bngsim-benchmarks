@@ -714,8 +714,8 @@ engine beside BNGsim's embedded copies. It is not in the pinned environment.
 
 ### NFsim: the binary BioNetGen bundles, under the loader swap
 
-BioNetGen 2.9.7's `bin/NFsim` is NFsim 2.0.3 (2.9.6's was 2.0.2, 2.9.5's and 2.9.4's 2.0.1; 2.9.4 is
-the first BioNetGen release to bundle NFsim 2; 2.9.3's, NFsim 1.14.3, is kept for
+BioNetGen 2.9.7's `bin/NFsim` is NFsim 2.0.3 (2.9.6's was 2.0.2, 2.9.5's and 2.9.4's
+2.0.1; 2.9.4 is the first BioNetGen release to bundle NFsim 2; 2.9.3's, NFsim 1.14.3, is kept for
 comparison runs only, by pointing `BNGPATH` at an unpacked 2.9.3). Like `run_network` it
 needs glibc ≥ 2.34 and `GLIBCXX_3.4.29` (2.9.3's through 2.9.7's binaries alike); on an
 older host (RHEL 8, glibc 2.28) it fails to start with `GLIBC_2.34 not found`. It is

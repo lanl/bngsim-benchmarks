@@ -450,8 +450,8 @@ milliseconds per trajectory, which replaces the estimate from events where given
 
 **Model preparation.** Every engine samples whole molecules, and the engines read a
 count that is not whole in different ways: BNGsim and run_network round it half up;
-NFsim through 2.0.1 truncated it (RuleWorld/nfsim#160), while 2.0.2 rounds half up;
-libRoadRunner starts from it as written. So every non-integer initial count is
+NFsim through 2.0.1 truncated it (RuleWorld/nfsim#160), while 2.0.2 and 2.0.3 round
+half up; libRoadRunner starts from it as written. So every non-integer initial count is
 rounded half up, as BNGsim and run_network round it, before any engine reads the
 model: float noise from evaluating
 the file's expression (Munsky 2012's `m_avg_reg`, 24.999999999999996 -> 25) and a

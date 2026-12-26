@@ -1518,7 +1518,7 @@ Members are ordered by particle count.
   applies a live change to the rates.
 - **Non-integer seed counts.** BNGsim and run_network round a fractional seed count half up;
   NFsim through 2.0.1 truncated it (RuleWorld/nfsim#160, lanl/bngsim#1954), while 2.0.2
-  rounds half up; libRoadRunner reads it as written. So every one is rounded half up
+  and 2.0.3 round half up; libRoadRunner reads it as written. So every one is rounded half up
   first, for every engine, by BNG2.pl's own `setConcentration` before the protocol
   (DESIGN §5.5; decided 2026-12-04), and the record lists each species rounded: Rohrs
   2018's LCK 19.703 -> 20, CaMKII's, Chylek's and Creamer's seeds here, and in the
