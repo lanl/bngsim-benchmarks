@@ -402,32 +402,41 @@ def _repo_with_remote(tmp_path, monkeypatch):
     return repo
 
 
-def test_the_look_syncs_its_checkout_to_main_only_when_hands_off(tmp_path, monkeypatch):
+def _driver(repo, tmp_path):
+    """A linked worktree of ``repo``, detached at its HEAD: the watch's own checkout."""
+    drv = tmp_path / "driver"
+    rr.git(repo, "worktree", "add", "-q", "--detach", str(drv), "HEAD")
+    return drv
+
+
+def test_the_look_syncs_its_driver_checkout_to_main_only_when_hands_off(tmp_path, monkeypatch):
     repo = _repo_with_remote(tmp_path, monkeypatch)
+    drv = _driver(repo, tmp_path)
     args = _args(tmp_path)
-    args.repo = str(repo)
+    args.repo = str(drv)
     monkeypatch.setattr(w, "autopilots_ticking", lambda: ["0.22.0"])
-    assert w.sync_checkout(args) is None and (repo / "f").read_text() == "1\n"  # mid-release
+    assert w.sync_checkout(args) is None and (drv / "f").read_text() == "1\n"  # mid-release
     monkeypatch.setattr(w, "autopilots_ticking", lambda: [])
-    (repo / "f").write_text("local\n")
+    (drv / "f").write_text("local\n")
     assert "local changes" in w.sync_checkout(args)
-    rr.git(repo, "checkout", "-q", "--", "f")
-    rr.git(repo, "checkout", "-q", "-b", "work")
+    rr.git(drv, "checkout", "-q", "--", "f")
+    rr.git(drv, "checkout", "-q", "-b", "work")
     assert "on work, not main" in w.sync_checkout(args)
-    rr.git(repo, "checkout", "-q", "main")
+    rr.git(drv, "checkout", "-q", "--detach", "HEAD")
     # A dry run says what it would do and moves nothing.
-    assert w.sync_checkout(args, dry_run=True) is None and (repo / "f").read_text() == "1\n"
-    assert w.sync_checkout(args) is None and (repo / "f").read_text() == "2\n"
+    assert w.sync_checkout(args, dry_run=True) is None and (drv / "f").read_text() == "1\n"
+    assert w.sync_checkout(args) is None and (drv / "f").read_text() == "2\n"
     assert w.sync_checkout(args) is None  # current: nothing to do
 
 
-def test_a_detached_driver_checkout_is_synced_too(tmp_path, monkeypatch):
+def test_a_main_checkout_is_never_synced(tmp_path, monkeypatch):
     repo = _repo_with_remote(tmp_path, monkeypatch)
-    rr.git(repo, "checkout", "-q", "--detach", "HEAD")
     args = _args(tmp_path)
     args.repo = str(repo)
     monkeypatch.setattr(w, "autopilots_ticking", lambda: [])
-    assert w.sync_checkout(args) is None and (repo / "f").read_text() == "2\n"
+    assert "main checkout" in w.sync_checkout(args)
+    assert (repo / "f").read_text() == "1\n"
+    assert w.sync_checkout(args, dry_run=True) is None
 
 
 def test_a_checkout_that_cannot_sync_is_mailed_once(tmp_path, monkeypatch):

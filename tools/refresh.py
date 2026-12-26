@@ -207,6 +207,11 @@ def refresh(args: argparse.Namespace, version: str) -> int:
             cfg = rr.load_yaml(rr.configs_in(Path(args.configs or repo).resolve())[
                 rr.CORRECTNESS_CONFIG])
             return rr.reexec_on_node(args, cfg, REFRESH_MINUTES)
+    # The fingerprint reads BioNetGen's identity from BNGPATH, which pixi.toml puts under
+    # the checkout's own .cache: without it every record reads stale for BioNetGen.
+    if not (repo / ".cache" / "bionetgen").is_dir():
+        raise rr.DriverError(f"{repo}/.cache/bionetgen is missing: link the checkout's .cache "
+                             "to one that has it (docs/release_run.md, the watch)")
     head = rr.git(repo, "rev-parse", "HEAD")
     main = rr.git(repo, "rev-parse", f"{args.remote}/main")
     if head != main or rr.git(repo, "status", "--porcelain", "--untracked-files=no"):
@@ -230,10 +235,7 @@ def refresh(args: argparse.Namespace, version: str) -> int:
         rr.run_path(args, version) / "results"
     if not results.is_dir():
         raise rr.DriverError(f"no results at {results}: name the run's with --results")
-    # The run's own downloads (its BioNetGen, its models): the fingerprint the records
-    # were keyed with reads them, and the driver checkout need not have fetched any.
-    cache = rr.run_path(args, version) / ".cache"
-    common = ["--results", str(results), *(["--cache", str(cache)] if cache.is_dir() else [])]
+    common = ["--results", str(results)]
     # --verbose lists the records already current too: re-scored by hand, or by a
     # collect, they still need publishing.
     dry = _bench(repo, "rescore", *common, *suites, "--dry-run", "--verbose").out

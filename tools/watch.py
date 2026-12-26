@@ -302,7 +302,8 @@ def run_refresh(args: argparse.Namespace, version: str) -> None:
     me = Path(__file__).resolve().parent / "release_run.py"
     argv = [sys.executable, str(me), "refresh", version, "--repo", str(Path(args.repo).resolve()),
             "--home", str(rr.runs_home(args)),
-            *(["--configs", args.configs] if getattr(args, "configs", None) else [])]
+            *(["--configs", str(Path(args.configs).resolve())]
+              if getattr(args, "configs", None) else [])]
     p = subprocess.run(argv, env=rr.clean_env(), text=True, capture_output=True, check=False)
     out = (p.stdout + p.stderr).strip()
     log(args, kind="refresh", version=version, rc=p.returncode, tail=out[-2000:])
@@ -324,6 +325,14 @@ def sync_checkout(args: argparse.Namespace, *, dry_run: bool = False) -> str | N
     keeps the driver it started with). With ``dry_run``, only say what it would do. None
     when it is current or was moved on; else why not, for a person."""
     repo = Path(args.repo).resolve()
+    # Only a linked worktree (git's own dir is not the common one): a main checkout is
+    # someone's own, and the jobs and environments run from it must not move.
+    git_dir = rr.git(repo, "rev-parse", "--absolute-git-dir", check=False)
+    common = rr.git(repo, "rev-parse", "--path-format=absolute", "--git-common-dir", check=False)
+    if not git_dir or git_dir == common:
+        return (None if dry_run else
+                f"{repo} is a main checkout, which the watch never moves: run the watch "
+                "from a driver worktree of its own (docs/release_run.md)")
     ticking = autopilots_ticking()
     if ticking is None or ticking:
         return None  # hands off mid-release; the next look tries again
@@ -419,7 +428,8 @@ def watch_script(args: argparse.Namespace, cfg: dict) -> str:
     setup = [str(s) for s in cfg.get("setup") or []]
     argv = [py, str(me), "watch-tick", "--repo", str(Path(args.repo).resolve()),
             "--remote", args.remote, "--home", str(rr.runs_home(args)),
-            *(["--configs", args.configs] if getattr(args, "configs", None) else []),
+            *(["--configs", str(Path(args.configs).resolve())]
+              if getattr(args, "configs", None) else []),
             *(["--mail-user", args.mail_user] if getattr(args, "mail_user", None) else []),
             *(["--no-mail"] if getattr(args, "no_mail", False) else [])]
     to = "" if getattr(args, "no_mail", False) else ap.mail_to(args)

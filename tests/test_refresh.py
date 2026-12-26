@@ -180,3 +180,10 @@ def test_removing_a_refresh_prunes_a_worktree_deleted_by_hand(tmp_path, monkeypa
     monkeypatch.setattr(rr, "git", lambda repo, *argv, check=True: calls.append(argv) or "")
     rf._remove(_args(tmp_path), tmp_path / "gone", "refresh-bngsim-0.21.0")
     assert calls == [("worktree", "prune"), ("branch", "-D", "refresh-bngsim-0.21.0")]
+
+
+def test_a_driver_without_bionetgen_in_its_cache_is_told_so(tmp_path, monkeypatch):
+    args = _args(tmp_path)
+    args.here = True  # the node's step
+    with pytest.raises(rr.DriverError, match="cache/bionetgen is missing"):
+        rf.refresh(args, V)

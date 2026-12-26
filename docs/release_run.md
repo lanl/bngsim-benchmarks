@@ -119,10 +119,18 @@ of it) and then looks once, as `check` does (step 1):
 | nothing waiting | nothing |
 
 Run the watch from a checkout of its own, which the autopilots it starts then run from
-too: `git worktree add --detach <home>/driver origin/main`, then
-`python3 <home>/driver/tools/release_run.py watch --repo <home>/driver --configs <your
-checkout>` (the slurm configs are local files). Each look first fast-forwards that
-checkout to `origin/main`, so a driver fix merged there takes effect with no one pulling:
+too: a linked worktree, with your checkout's `.cache` (its BioNetGen: the fingerprint
+reads BioNetGen from the checkout's `.cache`, and bump and run worktrees link theirs to
+it):
+
+```
+git -C <your checkout> worktree add --detach <home>/driver origin/main
+ln -s <your checkout>/.cache <home>/driver/.cache
+python3 <home>/driver/tools/release_run.py watch --repo <home>/driver \
+  --configs <your checkout> --home <home>      # the slurm configs are local files
+```
+ Each look first fast-forwards that
+checkout to `origin/main` (never a main checkout: only a linked worktree), so a driver fix merged there takes effect with no one pulling:
 only when it is `main` or a detached HEAD that `origin/main` is ahead of, with no local
 changes to tracked files, and no release's autopilot is ticking (a release in flight
 keeps the driver it started with). Never run anything else from it: a checkout that test
