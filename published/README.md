@@ -4,7 +4,9 @@ Results for **bngsim 0.21.0** (build `9396728b2e36`), compared with the other si
 
 **Easier to read:** [the same results as one web page](https://lanl.github.io/bngsim-benchmarks/published/results.html), with tables you can sort and details when you point at a number. The page is the file [results.html](results.html): downloaded, it works without a network connection.
 
-More: [Correctness, model by model](correctness.md) · [Times, model by model](timing.md) · [What the reference engines got wrong, and where they were too slow](reference-failures.md) · [Status](status.md) · [Glossary](glossary.md) · [All results as JSON](index.json)
+**Large collections of models:** 16 sweeps run BNGsim and one other simulator on every model of a large collection, such as BioModels (SBML), 992 models: [their speedups and figures](#sweeps-large-collections-of-models). [sweeps.md](sweeps.md) has every sweep, with its data.
+
+More: [Correctness, model by model](correctness.md) · [Times, model by model](timing.md) · [Every sweep](sweeps.md) · [What the reference engines got wrong, and where they were too slow](reference-failures.md) · [Status](status.md) · [Glossary](glossary.md) · [All results as JSON](index.json)
 
 ## The simulators
 
@@ -107,9 +109,9 @@ BNGsim compiles each ODE model to machine code before its first run. On a small 
 
 The notes under each suite's tables on [timing.md](timing.md) say how each simulator is run, for example which ones start a new process for every run.
 
-### Large collections of models (sweeps)
+## Sweeps: large collections of models
 
-A sweep runs BNGsim and one other simulator on every model of a large collection, such as BioModels. With hundreds of models, the brackets give the 10th and 90th percentiles of the ratios instead of the lowest and highest: 80% of the models lie between them. A model is compared only where both simulators finished and agreed; the last column says how many were not, and why, BNGsim's own failures first. Sweeps are not counted in the correctness totals above. Figures: [timing.md#sweeps](timing.md#sweeps).
+A sweep runs BNGsim and one other simulator on every model of a large collection, such as BioModels. With hundreds of models, the brackets give the 10th and 90th percentiles of the ratios instead of the lowest and highest: 80% of the models lie between them. A model is compared only where both simulators finished and agreed; the last column says how many were not, and why, BNGsim's own failures first. Sweeps are not counted in the correctness totals above.
 
 | sweep | compared with | models compared | BNGsim speedup: median [10th, 90th percentile] | BNGsim faster on | not compared, and why |
 |---|---|--:|:-:|--:|---|
@@ -129,6 +131,34 @@ A sweep runs BNGsim and one other simulator on every model of a large collection
 | [amici-sens-antimony](sweeps/amici-sens-antimony/bngsim-0.21.0-9396728b2e36/summary.md) | AMICI<br><sub>forward sensitivities</sub> | 76 of 117<br><sub>Antimony models</sub> | **2.0×** [1.4×, 2.5×] | 75 of 76 (99%) | 1 other simulator failed, 40 not timed |
 | [bngsim-bng3-net](sweeps/bngsim-bng3-net/bngsim-0.21.0-9396728b2e36/summary.md) | BioNetGen 3<br><sub>ODE</sub> | 555 of 585<br><sub>BNGL models (.net)</sub> | **9.4×** [4.5×, 24×] | 553 of 555 (99.6%) | 1 BNGsim declined, 2 disagreed, 14 other simulator failed, 13 could not be prepared |
 | [bngsim-bng3-sbml](sweeps/bngsim-bng3-sbml/bngsim-0.21.0-9396728b2e36/summary.md) | BioNetGen 3<br><sub>ODE</sub> | 780 of 992<br><sub>BioModels (SBML)</sub> | **54×** [17×, 216×] | 780 of 780 (100%) | 7 BNGsim declined, 11 disagreed, 9 other simulator failed, 26 could not be prepared, 159 does not apply |
+
+In each timing figure, a point is one model on which the two answers agreed, and the axes are logarithmic. Where an axis label says start-up included, the simulator was started as a new process for each run, and its time includes that start-up.
+
+**BNGsim compared with BioNetGen 2 (run_network, and NFsim).** Sweeps: bngsim-run_network, bngsim-run_network-ssa and bngsim-nfsim.
+
+![BNGsim compared with BioNetGen 2 (run_network, and NFsim)](sweeps/figures/legacy-parity.svg)
+
+**BNGsim compared with BioNetGen 3.** Sweeps: bngsim-bng3-net and bngsim-bng3-sbml.
+
+![BNGsim compared with BioNetGen 3](sweeps/figures/bng3-parity.svg)
+
+**BNGsim compared with libRoadRunner.** Sweeps: rr-net, rr-sbml and rr-antimony.
+
+![BNGsim compared with libRoadRunner](sweeps/figures/rr-parity.svg)
+
+**BNGsim compared with COPASI.** Sweep: copasi-sbml.
+
+![BNGsim compared with COPASI](sweeps/figures/copasi-parity.svg)
+
+**BNGsim compared with AMICI.** Sweeps: amici-ode-net, amici-ode-sbml, amici-ode-antimony, amici-sens-net, amici-sens-sbml and amici-sens-antimony.
+
+![BNGsim compared with AMICI](sweeps/figures/amici-parity.svg)
+
+**BNGsim (RuleMonkey) compared with BNGsim (NFsim) and BioNetGen 2 (NFsim).** Sweep: rm-nfsim.
+
+![BNGsim (RuleMonkey) compared with BNGsim (NFsim) and BioNetGen 2 (NFsim)](sweeps/figures/network-free.svg)
+
+[sweeps.md](sweeps.md) has every sweep, each with its figure, how many of its models agreed, and its data.
 
 ## Status
 
