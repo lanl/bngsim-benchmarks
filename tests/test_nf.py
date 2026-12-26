@@ -752,3 +752,41 @@ def test_observable_names_come_from_the_xml_in_order(tmp_path):
                    '</ListOfObservables></model></sbml>')
     assert nf.observable_names(xml) == ["Obs_U", "Obs_P"]
     assert os.path.exists(xml)
+
+
+def test_a_timeout_kills_bng2s_children_too(tmp_path):
+    """BNG2.pl runs NFsim as its own child; a trajectory that runs out of time must not
+    leave NFsim running once BNG2.pl is killed (bench #329)."""
+    import os
+    import subprocess
+    import time
+
+    from bench.capabilities import _common
+
+    pidfile = tmp_path / "child.pid"
+    script = f"sleep 60 & echo $! > {pidfile}; wait"
+    with pytest.raises(subprocess.TimeoutExpired):
+        _common.run_tree(["bash", "-c", script], timeout=1.0)
+    child = int(pidfile.read_text())
+    for _ in range(50):
+        try:
+            os.kill(child, 0)
+        except ProcessLookupError:
+            break
+        time.sleep(0.1)
+    else:
+        os.kill(child, 9)
+        pytest.fail("the grandchild outlived the timeout")
+    done = _common.run_tree(["bash", "-c", "echo out; echo err >&2; exit 3"], timeout=10)
+    assert (done.returncode, done.stdout, done.stderr) == (3, "out\n", "err\n")
+
+
+def test_bng2s_tree_stays_in_the_workers_process_group(tmp_path):
+    """A worker killed as a group (bench.runner's killpg) must take BNG2.pl with it, so
+    run_tree does not move the child to a group of its own."""
+    import os
+
+    from bench.capabilities import _common
+
+    done = _common.run_tree(["bash", "-c", "ps -o pgid= -p $$"], timeout=10)
+    assert int(done.stdout.split()[0]) == os.getpgrp()
