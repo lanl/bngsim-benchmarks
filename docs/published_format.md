@@ -7,9 +7,12 @@ is here.
 
 ```
 published/README.md      the front page: the newest release's correctness and speed in
-                         four tables and one figure, status in a sentence (generated)
+                         four tables and one figure, the sweeps in a table and their
+                         figures, status in a sentence (generated)
 published/correctness.md every suite's verdicts, model by model; standards (generated)
-published/timing.md      every suite's times, model by model; sweeps; sharding (generated)
+published/timing.md      every suite's times, model by model; sharding (generated)
+published/sweeps.md      every sweep: the comparisons, every figure, each sweep's data
+                         (generated)
 published/status.md      every suite's snapshot and why one is out of date (generated)
 published/glossary.md    the words the pages use (generated)
 published/results.html   all of the above in one self-contained file (generated)
@@ -412,7 +415,9 @@ drift from the data:
   suite-required modes, extra modes reported apart; *failed to finish* sums `did not
   converge`, `crash` and `too slow`), **Speed** (the figure, then one table for
   repeat runs and one for a run from scratch: a row per comparison, a column per
-  reference simulator, a summary per cell; then one table of the sweeps), any
+  reference simulator, a summary per cell), **Sweeps: large collections of models**
+  (one table of the sweeps that compare BNGsim with another simulator, then their
+  figures; a line under the title links to it and to `sweeps.md`), any
   **Showcases**, and **Status** in a sentence. A comparison (`present.Group`) is one
   suite, or one setting of it where the settings are different calculations
   (fit-net's fixed points and whole fits; the two network-free methods), or one
@@ -430,11 +435,14 @@ drift from the data:
   table of times for repeat runs and, folded, one for a run from scratch: one time per
   cell in µs, ms, s, min or h, the fastest of a row in bold, a ✗ after a wrong
   answer's time, a word where there is none, and BNGsim's speedup over each column at
-  the foot; notes on how the simulators are run; then **Sweeps** (their figures and
-  table) and **Parameter sharding**. `status.md` has every suite's snapshot, whether
+  the foot; notes on how the simulators are run; then **Parameter sharding** (its
+  **Sweeps** heading only points to `sweeps.md`, so that an old link still lands).
+  `sweeps.md` has every sweep of the release: the front page's table of comparisons,
+  every figure with data, and a table of every sweep with its data. `status.md` has every suite's snapshot, whether
   it is shown, why it is out of date, and the outcome codes. `glossary.md` defines the
   words (`present.GLOSSARY`). `results.html` (`bench.report_html`) has the front page
-  and the per-suite tables in one file with no external resource, its links to the
+  (the sweep figures in it, their coordinates to 0.01 pt and their ids prefixed per
+  figure) and the per-suite tables in one file with no external resource, its links to the
   repository on GitHub, sortable tables, a switch between the two costs, and the
   numbers behind a cell on hover. `figures/speedups.svg` (`bench.figures`) is the
   forest plot of every comparison: each model a dot at its ratio, the range as a
@@ -572,10 +580,11 @@ summary.md            the sweep's outcomes, attributions and timing summary
 `published/index.json` has a separate `sweeps` array, one entry per published
 section, with its provenance fields and the outcome counts read from `rows.csv`;
 `suites` remains the core suites and its totals exclude sweeps.
-`published/README.md` renders a **Sweeps** table linking each section's
-`summary.md`, with its corpus, BNGsim build, PASS-row count, timed count, raw
-`rows.csv` and figure. A structure sweep has no timing, so its timed cell is
-`–`. Below the table, the **Sweep figures** are generated from those same
+`published/sweeps.md` renders a table of every sweep linking each section's
+`summary.md`, with its corpus, PASS-row count, timed count, raw `rows.csv` and
+figure (`published/README.md` shows the comparisons and their figures). A
+structure sweep has no timing, so its timed cell is `–`. The **Sweep figures**
+are generated from those same
 committed rows: `published/sweeps/figures/*.svg` (parity against the legacy
 stack, libRoadRunner, COPASI and AMICI, network-free engines, settings against
 their defaults, KLU against built-in and BLAS/LAPACK dense, and model structure).

@@ -60,7 +60,8 @@ border:1px solid var(--axis);background:var(--surface);color:var(--ink);border-r
 cursor:pointer}.toggle button[aria-pressed=true]{border-color:var(--fast);
 box-shadow:inset 0 -2px 0 var(--fast)}
 details{margin:10px 0}summary{cursor:pointer;font-weight:600}
-figure{margin:12px 0;overflow-x:auto}figcaption{color:var(--ink2);font-size:13px;
+figure{margin:12px 0;overflow-x:auto}svg.plot{max-width:100%;height:auto;
+background:#fff}figcaption{color:var(--ink2);font-size:13px;
 max-width:80ch}dl{max-width:85ch}dt{font-weight:600;margin-top:10px}dd{margin:2px 0 0 0}
 .note{color:var(--ink2);font-size:14px}
 """
@@ -252,10 +253,36 @@ def _sweeps(comps: list[P.SweepComparison]) -> str:
                    "not compared, and why"], rows)
 
 
+def _short(m: re.Match[str]) -> str:
+    """An attribute's coordinates to 0.01 pt, a hundredth of what a screen shows."""
+    return re.sub(r"-?\d+\.\d{3,}",
+                  lambda n: f"{float(n.group(0)):.2f}".rstrip("0").rstrip("."), m.group(0))
+
+
+def _plot(svg: str, prefix: str) -> str:
+    """A sweep figure (matplotlib's SVG file) as an ``<svg>`` element to put in the page:
+    without the XML prolog and metadata, every id prefixed and its style scoped to it, so
+    that no two figures on the page share an id and none restyles the page; its points'
+    coordinates to 0.01 pt, so that the page stays small."""
+    svg = re.sub(r'\b(?:d|x|y)="[^"]*"', _short, svg)
+    svg = re.sub(r"^\s*<\?xml[^>]*\?>\s*", "", svg)
+    svg = re.sub(r"^<!DOCTYPE[^>]*>\s*", "", svg)
+    svg = re.sub(r"\s*<metadata>.*?</metadata>", "", svg, count=1, flags=re.S)
+    svg = re.sub(r'\bid="([^"]+)"', lambda m: f'id="{prefix}-{m.group(1)}"', svg)
+    svg = re.sub(r'(\bhref=")#([^"]+)"', lambda m: f'{m.group(1)}#{prefix}-{m.group(2)}"', svg)
+    svg = re.sub(r"url\(#([^)]+)\)", lambda m: f"url(#{prefix}-{m.group(1)})", svg)
+    svg = svg.replace("<style type=\"text/css\">*{", f"<style type=\"text/css\">#{prefix} *{{")
+    return re.sub(r"^<svg\b", f'<svg id="{prefix}" class="plot" role="img"', svg.strip(),
+                  count=1)
+
+
 def report(idx: dict[str, Any], published: Path | None, snaps: dict[Path, S.Snapshot],
            groups: list[P.Group], comps: list[P.SweepComparison], version: str | None,
-           hidden: list[str], forest: str, pages: dict[str, str]) -> str:
-    """The HTML report; ``pages`` are the Markdown pages it links to."""
+           hidden: list[str], forest: str, pages: dict[str, str],
+           sweep_svgs: dict[str, str] | None = None) -> str:
+    """The HTML report; ``pages`` are the Markdown pages it links to, ``sweep_svgs`` the
+    figures of the sweeps compared, by file name (``plots.FIGURES``), shown under their
+    table."""
     suites = [e for e in idx.get("suites") or [] if e.get("shown")]
     shown = idx.get("shown_release") or {}
     nodes = "; ".join(n.replace(" | ", ", ") for n in shown.get("node_types") or [])
@@ -277,6 +304,8 @@ def report(idx: dict[str, Any], published: Path | None, snaps: dict[Path, S.Snap
         b.append(_p(f"We have not yet run {S._join(hidden)} with bngsim {version}, so "
                     f"{'its results are' if len(hidden) == 1 else 'their results are'} not "
                     "shown.", "ink2"))
+    if comps:
+        b.append(_p(P.sweeps_pointer(comps, "#sweeps")))
     key = P.key_rows(idx, groups)
     if key:
         b.append(_p("BioNetGen comes in several programs, and BNGsim has two network-free "
@@ -342,16 +371,29 @@ def report(idx: dict[str, Any], published: Path | None, snaps: dict[Path, S.Snap
             part.append("</div>")
             b.append("".join(part))
     if comps:
-        b += ['<h2 id="sweeps">Sweeps: large collections of models</h2>',
+        from . import plots
+
+        b += [f'<h2 id="sweeps">{escape(P.SWEEPS_HEADING)}</h2>',
               _p("A sweep runs BNGsim and one other simulator on every model of a large "
                  "collection, such as BioModels, and compares the repeat-run times of the "
                  "models on which they agreed. The brackets give the 10th and 90th "
                  "percentiles of the ratios: 80% of the models lie between them. The last "
                  "column says how many models were not compared, and why, BNGsim's own "
-                 "failures first. Sweeps "
-                 "are not counted in the correctness totals. The figures for each sweep "
-                 f"are on [{P.TIMING_PAGE}]({P.TIMING_PAGE}#sweeps)."),
+                 "failures first. Sweeps are not counted in the correctness totals."),
               _sweeps(comps)]
+        svgs = sweep_svgs or {}
+        if svgs:
+            b.append(_p(P.SWEEP_FIGURES_LEAD + (f" {P.START_UP}" if {
+                "legacy-parity.svg", "network-free.svg"} & set(svgs) else "")))
+        for name, svg in svgs.items():
+            names = [c.sweep for c in comps if plots.FIGURE_FOR.get(c.sweep) == name]
+            b.append("<figure>" + _plot(svg, "s" + name.removesuffix(".svg"))
+                     + f"<figcaption><strong>{escape(plots.FIGURES[name])}.</strong>"
+                     + (f" Sweep{'s' if len(names) != 1 else ''}: "
+                        f"{escape(S._join(names))}." if names else "")
+                     + "</figcaption></figure>")
+        b.append(_p(f"[{P.SWEEPS_PAGE}]({P.SWEEPS_PAGE}) has every sweep, each with its "
+                    "figure, how many of its models agreed, and its data."))
     if groups:
         b.append('<h2 id="suites">Suites, model by model</h2>')
         b.append(_p("Every time below is one number: the fastest in each row in bold, a ✗ "

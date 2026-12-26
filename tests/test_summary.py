@@ -331,7 +331,7 @@ def test_the_sweep_figures_are_generated_and_embedded():
     assert "reference warm solve (s)" not in files[rr] + files[amici]
     idx = json.loads((PUBLISHED / summary.INDEX_JSON).read_text())
     readme = pages_text(idx)
-    # The sweeps section leads with the figures, then the table they plot. Only the
+    # sweeps.md shows the figures, then the table of the sweeps they plot. Only the
     # shown release's sweeps are drawn: a sweep of an older bngsim is named on the
     # front page as not yet run with it, not plotted.
     version = (idx.get("shown_release") or {}).get("version")
@@ -340,8 +340,8 @@ def test_the_sweep_figures_are_generated_and_embedded():
     assert shown
     for name in shown:
         assert f"![{plots.FIGURES[name]}](sweeps/{plots.FIGURE_DIR}/{name})" in readme
-    sweeps = readme[readme.index("## Sweeps"):]
-    assert sweeps.index("![") < sweeps.index("<details>") < sweeps.index("| sweep |")
+    page = summary.pages(idx)["sweeps.md"]
+    assert page.index("## Figures") < page.index("![") < page.index("| sweep | corpus")
 
 def test_every_committed_csv_row_names_its_setting():
     for paths in summary.snapshots(PUBLISHED).values():

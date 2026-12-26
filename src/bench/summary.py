@@ -1667,14 +1667,48 @@ def sweeps_index(published: Path | str) -> list[dict[str, Any]]:
     return sorted(out, key=lambda e: (e["sweep"], bool(e.get("partial"))))
 
 
-def _sweeps_section(entries: list[dict[str, Any]], figures: list[str]) -> list[str]:
-    """The landing page's sweeps: their figures first (``figures``, those with data),
-    then the table of the sweeps behind them, folded. Empty when there are none."""
-    if not entries:
-        return []
+def _sweep_figure_lines(entries: list[dict[str, Any]], figures: list[str]) -> list[str]:
+    """Each of ``figures`` (those with data, in ``plots.FIGURES``' order) under a line
+    that names it and the sweeps it plots, after a sentence on how to read them."""
     from . import plots
+    from .present import START_UP, SWEEP_FIGURES_LEAD
+
+    if not figures:
+        return []
+    lines = [SWEEP_FIGURES_LEAD + (f" {START_UP}" if {"legacy-parity.svg", "network-free.svg"}
+                                   & set(figures) else ""), ""]
+    for name in figures:
+        names = [e["sweep"] for e in entries if e.get("figure") == name]
+        sweeps = f" Sweep{'s' if len(names) != 1 else ''}: {_join(names)}." if names else ""
+        lines += [f"**{plots.FIGURES[name]}.**{sweeps}",
+                  "", f"![{plots.FIGURES[name]}](sweeps/{plots.FIGURE_DIR}/{name})", ""]
+    return lines
+
+
+def _sweeps_page(entries: list[dict[str, Any]], figures: list[str], comps: list[Any],
+                 version: str | None) -> str:
+    """published/sweeps.md: every sweep of the page's release. The comparisons with
+    another simulator (the front page's table), every figure with data (``figures``),
+    then a table of every sweep with its data."""
+    from . import plots
+    from . import present as P
     from .sweeps import SWEEPS
 
+    lines = [f"# {P.SWEEPS_HEADING}", ""]
+    if not entries:
+        return "\n".join(lines + [f"No sweeps are published for bngsim {version}."
+                                   if version else "No sweeps are published.", ""])
+    lines += [(f"Every sweep for bngsim {version}. " if version else "Every sweep. ")
+              + "A sweep compares BNGsim with another simulator, or compares two settings "
+              "of BNGsim, on every model in a large collection (a corpus), such as "
+              "BioModels. Sweeps are not counted in the correctness totals of the front "
+              "page, [README.md](README.md), which also shows the comparisons with other "
+              "simulators.", ""]
+    if comps:
+        lines += ["## BNGsim compared with another simulator", "", P.SWEEPS_LEAD, "",
+                  *P.sweep_table(comps), ""]
+    if figures:
+        lines += ["## Figures", "", *_sweep_figure_lines(entries, figures)]
     rows = []
     # A settings sweep times a model whose alternative settings mostly agree with the
     # default even where one disagrees, so it can time more models than agree.
@@ -1698,23 +1732,7 @@ def _sweeps_section(entries: list[dict[str, Any]], figures: list[str]) -> list[s
                      f"[rows.csv]({e['snapshot']}/rows.csv)",
                      f"[view](sweeps/{plots.FIGURE_DIR}/{figure})"
                      if figure in figures else "–"])
-    lines = ["", "## Sweeps", "",
-             "A sweep compares BNGsim with another simulator, or compares two settings of "
-             "BNGsim, on every model in a large collection (a corpus), such as BioModels. "
-             "Sweeps are not counted in the totals above. In each timing figure, a point is "
-             "one model on which the two answers agreed, and the axes are logarithmic."
-             + (" Where an axis label says start-up included, the simulator was started as "
-                "a new process for each run, and its time includes that start-up."
-                if {"legacy-parity.svg", "network-free.svg"} & set(figures) else "")
-             + " The table below the figures lists the sweeps.", ""]
-    for name in figures:
-        names = [e["sweep"] for e in entries if e.get("figure") == name]
-        sweeps = f" Sweep{'s' if len(names) != 1 else ''}: {_join(names)}." if names else ""
-        lines += [f"**{plots.FIGURES[name]}.**{sweeps}",
-                  "", f"![{plots.FIGURES[name]}](sweeps/{plots.FIGURE_DIR}/{name})", ""]
-    lines += ["<details><summary>The "
-              f"{len(entries)} sweep{'s' if len(entries) != 1 else ''} behind the "
-              "figures</summary>", "",
+    lines += [f"## Every sweep ({len(entries)})", "",
               "Agree gives the number of models on which the answers agreed (the rows of "
               "the sweep's rows.csv with the outcome PASS), and timed gives the number with "
               "a time."
@@ -1724,9 +1742,10 @@ def _sweeps_section(entries: list[dict[str, Any]], figures: list[str]) -> list[s
               + " The summary of each sweep says how it was run and gives every "
               "outcome.", "",
               *_table(["sweep", "corpus (models)", "agree", "timed", "data", "figure"],
-                      "llrrll", rows),
-              "", "</details>"]
-    return lines
+                      "llrrll", rows), "",
+              "This page is generated by `bench publish --index` from the published "
+              "results, so it should not be edited by hand."]
+    return "\n".join(lines) + "\n"
 
 
 def _timing_status(row: dict[str, str]) -> str:
@@ -2854,17 +2873,20 @@ def index_readme(idx: dict[str, Any], published: Path | None = None,
 
 
 # The pages ``pages`` writes beside the front page, relative to published/.
-PAGES = ("correctness.md", "timing.md", "status.md", "glossary.md", "results.html",
-         "figures/speedups.svg")
+PAGES = ("correctness.md", "timing.md", "sweeps.md", "status.md", "glossary.md",
+         "results.html", "figures/speedups.svg")
 
 
 def pages(idx: dict[str, Any], published: Path | None = None,
-          snaps: dict[Path, Snapshot] | None = None) -> dict[str, str]:
+          snaps: dict[Path, Snapshot] | None = None,
+          sweep_svgs: dict[str, str] | None = None) -> dict[str, str]:
     """Every top-level page of one bngsim release's results (``shown_release``), by
     its path under published/: the front page (README.md), correctness and timing
-    model by model, the status of every snapshot, the glossary, the summary figure and
-    the self-contained HTML report (``bench.present``, ``bench.report_html``). The
-    figure is left out where there is nothing to compare."""
+    model by model, the sweeps, the status of every snapshot, the glossary, the summary
+    figure and the self-contained HTML report (``bench.present``, ``bench.report_html``).
+    The figure is left out where there is nothing to compare. ``sweep_svgs`` are the
+    sweep figures by file name (``plots.generated``), which the HTML report carries;
+    without them they are drawn here."""
     from . import figures, plots, present, report_html
 
     snaps = snaps or {}
@@ -2896,23 +2918,40 @@ def pages(idx: dict[str, Any], published: Path | None = None,
     groups = present.all_groups(suites, snaps, published, labels)
     comparisons = present.sweep_comparisons(sweeps, published)
     forest = figures.forest(groups, comparisons) if groups or comparisons else ""
-    sweeps_lines = _sweeps_section(sweeps, sweep_figures)
+    # The front page and the HTML report show the figures of the sweeps compared with
+    # another simulator; sweeps.md has every figure.
+    compared = {c.sweep for c in comparisons}
+    compared_figures = [name for name in sweep_figures if any(
+        e.get("figure") == name and e["sweep"] in compared for e in sweeps)]
+    if sweep_svgs is None:
+        sweep_svgs = ({p.name: text for p, text in plots.generated(published, version).items()}
+                      if published is not None and compared_figures else {})
+    # timing.md had the sweeps; its heading stays, so that an old link still lands.
+    sweeps_lines = ["", "## Sweeps", "", "The sweeps, every one with its figure and data, "
+                    f"are on [{present.SWEEPS_PAGE}]({present.SWEEPS_PAGE})"
+                    + ("; the front page shows those that compare BNGsim with another "
+                       "simulator ([README.md](README.md"
+                       f"#{present._anchor(present.SWEEPS_HEADING)}))." if comparisons
+                       else ".")] if sweeps else []
     sharding_lines = _sharding_section(sharding[0] if sharding else None, published)
     standards_lines = _standards_section(standards)
     showcases_lines = _showcases_section(idx.get("showcases") or [])
     out = {
         README: present.landing(idx, groups, comparisons, version, hidden, bool(forest),
-                                showcases_lines),
+                                showcases_lines,
+                                sweep_figures=_sweep_figure_lines(sweeps, compared_figures)),
         "correctness.md": present.correctness_page(idx, published, snaps, version,
                                                    standards_lines),
         "timing.md": present.timing_page(groups, version, sweeps_lines, sharding_lines),
+        present.SWEEPS_PAGE: _sweeps_page(sweeps, sweep_figures, comparisons, version),
         "status.md": present.status_page(idx, seen, version),
         "glossary.md": present.glossary_page(),
     }
     if forest:
         out[f"{present.FIGURE_DIR}/{present.FOREST}"] = forest
-    out[present.HTML_PAGE] = report_html.report(idx, published, snaps, groups, comparisons,
-                                                version, hidden, forest, out)
+    out[present.HTML_PAGE] = report_html.report(
+        idx, published, snaps, groups, comparisons, version, hidden, forest, out,
+        {name: sweep_svgs[name] for name in compared_figures if name in sweep_svgs})
     return out
 
 
@@ -3010,7 +3049,13 @@ def generated(published: Path, problems: list[specs.Problem], jobs: list, *,
                 snap, provisional.get((snap.manifest.get("bngsim") or {}).get("version")))
     idx = index(published, problems, jobs, release=release, root=root, snaps=snaps)
     files[published / INDEX_JSON] = json.dumps(idx, indent=1) + "\n"
-    files.update({published / name: text for name, text in pages(idx, published, snaps).items()})
+    # The sweep figures, from the same committed rows as the page's sweep table: the
+    # full snapshots of the page's release. The HTML report carries them too.
+    from . import plots
+
+    sweep_figures = plots.generated(published, page_release(idx))
+    files.update({published / name: text for name, text in pages(
+        idx, published, snaps, {p.name: t for p, t in sweep_figures.items()}).items()})
     # Every reference-engine failure, by engine, across the suites the page shows and
     # screening.
     from . import ledger
@@ -3020,11 +3065,7 @@ def generated(published: Path, problems: list[specs.Problem], jobs: list, *,
                     for e in idx["suites"])}
     files.update(ledger.files(published, {p: snaps[p] for p in shown},
                               attribution.load(published), staleness.pins(root)))
-    # The sweep figures, from the same committed rows as the page's sweep table: the
-    # full snapshots of the page's release.
-    from . import plots
-
-    files.update(plots.generated(published, page_release(idx)))
+    files.update(sweep_figures)
     # The parameter-sharding figures, from the newest snapshot's committed CSV.
     files.update(plots.sharding_generated(published, idx.get("sharding") or [],
                                           labels={p.id: model_label(p) for p in problems}))

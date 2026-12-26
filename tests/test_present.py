@@ -219,8 +219,102 @@ def test_the_front_page_is_short_and_every_speed_cell_is_paired(pages):
     assert "Above 1× means BNGsim was faster" in text
     # The figure, the HTML report and the detail pages are linked from the front page.
     for target in (f"{P.FIGURE_DIR}/{P.FOREST}", P.HTML_PAGE, P.TIMING_PAGE,
-                   P.CORRECTNESS_PAGE, P.STATUS_PAGE, P.GLOSSARY_PAGE):
+                   P.CORRECTNESS_PAGE, P.STATUS_PAGE, P.GLOSSARY_PAGE, P.SWEEPS_PAGE):
         assert f"]({target})" in text
+
+
+def _shown_sweeps(idx):
+    """The full sweeps of the release the pages show."""
+    return [e for e in summary._shown(idx["sweeps"], summary.page_release(idx))
+            if not e.get("partial")]
+
+
+def _compared_figures(idx):
+    """The figures of the shown sweeps that compare BNGsim with another simulator."""
+    from bench import plots
+
+    pairs = {row[0] for row in P.SWEEP_PAIRS}
+    return [name for name in plots.FIGURES if any(
+        e.get("figure") == name and e["sweep"] in pairs for e in _shown_sweeps(idx))]
+
+
+def test_the_sweeps_are_a_section_of_the_front_page_with_their_figures(pages):
+    """A reader of the front page finds the sweeps without looking for them: a line
+    under the title links to their section, a section of its own (not under Speed),
+    with the figure of every sweep compared with another simulator in it."""
+    idx, files = pages
+    text = files[summary.README]
+    anchor = P._anchor(P.SWEEPS_HEADING)
+    top = text[:text.index("\n## ")]
+    assert f"](#{anchor})" in top and f"]({P.SWEEPS_PAGE})" in top
+    assert f"\n## {P.SWEEPS_HEADING}\n" in text
+    section = text[text.index(f"\n## {P.SWEEPS_HEADING}\n"):]
+    section = section[:section.index("\n## ", 1)]
+    figures = _compared_figures(idx)
+    assert figures
+    for name in figures:
+        assert f"](sweeps/figures/{name})" in section, name
+    # The figures of sweeps that compare nothing with another simulator are on
+    # sweeps.md, which has every figure and every sweep.
+    page = files[P.SWEEPS_PAGE]
+    shown = _shown_sweeps(idx)
+    for e in shown:
+        assert f"[{e['sweep']}]({e['snapshot']}/summary.md)" in page
+    for name in {e["figure"] for e in shown}:
+        assert re.search(rf"!\[[^\]]+\]\(sweeps/figures/{re.escape(name)}\)", page), name
+    # timing.md keeps its Sweeps heading for old links, and sends them there.
+    timing = files[P.TIMING_PAGE]
+    assert f"]({P.SWEEPS_PAGE})" in timing.split("\n## Sweeps", 1)[1]
+
+
+def test_the_html_report_carries_the_sweep_figures(pages):
+    idx, files = pages
+    html = files[P.HTML_PAGE]
+    sweeps = html[html.index('<h2 id="sweeps">'):html.index('<h2 id="suites">')]
+    figures = _compared_figures(idx)
+    assert sweeps.count('<svg id="s') == len(figures)
+    for name in figures:
+        assert f'<svg id="s{name.removesuffix(".svg")}" class="plot"' in sweeps
+    assert "<?xml" not in html and "<!DOCTYPE svg" not in html
+    # Several figures on one page: no id twice, every reference to one that is there,
+    # and matplotlib's rule for its strokes kept to its own figure.
+    ids = re.findall(r'\bid="([^"]+)"', html)
+    assert len(ids) == len(set(ids))
+    refs = set(re.findall(r'href="#([^"]+)"', html)) | set(re.findall(r"url\(#([^)]+)\)", html))
+    assert refs <= set(ids)
+    assert "<style type=\"text/css\">*{" not in html
+    # The line under the title points at them.
+    top = html[:html.index("<nav>")]
+    assert 'href="#sweeps"' in top
+
+
+def test_without_sweeps_no_page_mentions_them():
+    idx = {"bngsim_release": {}, "skipped_releases": {}, "provisional_releases": {},
+           "suites": [], "standards": [], "sweeps": []}
+    files = summary.pages(idx)
+    assert "## Sweeps" not in files[summary.README] + files[P.TIMING_PAGE]
+    assert "No sweeps are published" in files[P.SWEEPS_PAGE]
+    assert "Large collections of models" not in files[P.HTML_PAGE]
+    assert 'id="sweeps"' not in files[P.HTML_PAGE]
+
+
+def test_a_sweep_figure_keeps_its_shape_in_the_html_report():
+    from bench import report_html
+
+    svg = ('<?xml version="1.0"?>\n<!DOCTYPE svg PUBLIC "x"\n  "y">\n'
+           '<svg xmlns:xlink="http://www.w3.org/1999/xlink" width="10pt" viewBox="0 0 10 10">'
+           "<metadata>m</metadata><defs><style type=\"text/css\">*{stroke: red}</style>"
+           '<path id="m1" d="M 0.123456 1.5\nL -2.987654 3"/><clipPath id="c1"/></defs>'
+           '<g clip-path="url(#c1)"><use xlink:href="#m1" x="1.234567" y="2.5"/></g></svg>')
+    out = report_html._plot(svg, "sfig")
+    assert out.startswith('<svg id="sfig" class="plot" role="img" xmlns:xlink=')
+    assert "<metadata>" not in out and "<?xml" not in out and "DOCTYPE" not in out
+    assert 'id="sfig-m1" d="M 0.12 1.5\nL -2.99 3"' in out
+    assert 'clip-path="url(#sfig-c1)"' in out and 'xlink:href="#sfig-m1"' in out
+    assert 'x="1.23" y="2.5"' in out
+    # The viewBox is the figure's own, never rounded.
+    assert 'viewBox="0 0 10 10"' in out and 'width="10pt"' in out
+    assert "#sfig *{stroke: red}" in out
 
 
 def test_the_timing_page_has_one_number_per_cell(pages):
@@ -244,7 +338,8 @@ def test_the_html_report_is_self_contained(pages):
     html = files[P.HTML_PAGE]
     assert html.startswith("<!doctype html>")
     assert "<script src" not in html and "<link" not in html
-    assert "@import" not in html and "url(" not in html
+    # A figure's url(#id) points inside the page; any other url() would load something.
+    assert "@import" not in html and not re.search(r"url\((?!#)", html)
     # Every link is to the repository or a model's source, never a resource to load.
     for src in re.findall(r'\bsrc="([^"]+)"', html):
         pytest.fail(f"external resource {src}")
