@@ -16,7 +16,7 @@ published/sweeps.md      every sweep: the comparisons, every figure, each sweep'
 published/status.md      every suite's snapshot and why one is out of date (generated)
 published/glossary.md    the words the pages use (generated)
 published/results.html   all of the above in one self-contained file (generated)
-published/figures/speedups.svg  the front page's figure (generated)
+published/figures/speedups.svg  the front page's summary figure, of the suites and sweeps (generated)
 published/index.json     the same, machine-readable (generated)
 published/reference-failures.md   every reference-engine failure, by engine, each with
                                   its upstream issue or "not filed yet" (generated)

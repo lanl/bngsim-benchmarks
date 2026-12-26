@@ -1671,14 +1671,14 @@ def _sweep_figure_lines(entries: list[dict[str, Any]], figures: list[str]) -> li
     """Each of ``figures`` (those with data, in ``plots.FIGURES``' order) under a line
     that names it and the sweeps it plots, after a sentence on how to read them."""
     from . import plots
-    from .present import START_UP, SWEEP_FIGURES_LEAD
+    from .present import START_UP, SWEEP_FIGURES_LEAD, figure_sweeps
 
     if not figures:
         return []
     lines = [SWEEP_FIGURES_LEAD + (f" {START_UP}" if {"legacy-parity.svg", "network-free.svg"}
                                    & set(figures) else ""), ""]
     for name in figures:
-        names = [e["sweep"] for e in entries if e.get("figure") == name]
+        names = figure_sweeps(name, entries)
         sweeps = f" Sweep{'s' if len(names) != 1 else ''}: {_join(names)}." if names else ""
         lines += [f"**{plots.FIGURES[name]}.**{sweeps}",
                   "", f"![{plots.FIGURES[name]}](sweeps/{plots.FIGURE_DIR}/{name})", ""]
@@ -1702,8 +1702,9 @@ def _sweeps_page(entries: list[dict[str, Any]], figures: list[str], comps: list[
               + "A sweep compares BNGsim with another simulator, or compares two settings "
               "of BNGsim, on every model in a large collection (a corpus), such as "
               "BioModels. Sweeps are not counted in the correctness totals of the front "
-              "page, [README.md](README.md), which also shows the comparisons with other "
-              "simulators.", ""]
+              "page, [README.md](README.md)"
+              + (", which also shows the comparisons with other simulators." if comps
+                 else "."), ""]
     if comps:
         lines += ["## BNGsim compared with another simulator", "", P.SWEEPS_LEAD, "",
                   *P.sweep_table(comps), ""]
@@ -2886,7 +2887,8 @@ def pages(idx: dict[str, Any], published: Path | None = None,
     figure and the self-contained HTML report (``bench.present``, ``bench.report_html``).
     The figure is left out where there is nothing to compare. ``sweep_svgs`` are the
     sweep figures by file name (``plots.generated``), which the HTML report carries;
-    without them they are drawn here."""
+    without them, the committed figures are read (``generated`` passes the ones it
+    draws, and the summary test keeps the committed ones current)."""
     from . import figures, plots, present, report_html
 
     snaps = snaps or {}
@@ -2924,8 +2926,11 @@ def pages(idx: dict[str, Any], published: Path | None = None,
     compared_figures = [name for name in sweep_figures if any(
         e.get("figure") == name and e["sweep"] in compared for e in sweeps)]
     if sweep_svgs is None:
-        sweep_svgs = ({p.name: text for p, text in plots.generated(published, version).items()}
-                      if published is not None and compared_figures else {})
+        sweep_svgs = {}
+        for name in compared_figures if published is not None else []:
+            path = Path(published) / "sweeps" / plots.FIGURE_DIR / name
+            if path.is_file():
+                sweep_svgs[name] = path.read_text(encoding="utf-8")
     # timing.md had the sweeps; its heading stays, so that an old link still lands.
     sweeps_lines = ["", "## Sweeps", "", "The sweeps, every one with its figure and data, "
                     f"are on [{present.SWEEPS_PAGE}]({present.SWEEPS_PAGE})"
@@ -2939,7 +2944,8 @@ def pages(idx: dict[str, Any], published: Path | None = None,
     out = {
         README: present.landing(idx, groups, comparisons, version, hidden, bool(forest),
                                 showcases_lines,
-                                sweep_figures=_sweep_figure_lines(sweeps, compared_figures)),
+                                sweep_figures=_sweep_figure_lines(sweeps, compared_figures),
+                                sweeps_page=bool(sweeps)),
         "correctness.md": present.correctness_page(idx, published, snaps, version,
                                                    standards_lines),
         "timing.md": present.timing_page(groups, version, sweeps_lines, sharding_lines),
@@ -2951,7 +2957,8 @@ def pages(idx: dict[str, Any], published: Path | None = None,
         out[f"{present.FIGURE_DIR}/{present.FOREST}"] = forest
     out[present.HTML_PAGE] = report_html.report(
         idx, published, snaps, groups, comparisons, version, hidden, forest, out,
-        {name: sweep_svgs[name] for name in compared_figures if name in sweep_svgs})
+        [(name, sweep_svgs[name], present.figure_sweeps(name, sweeps))
+         for name in compared_figures if name in sweep_svgs], sweeps_page=bool(sweeps))
     return out
 
 

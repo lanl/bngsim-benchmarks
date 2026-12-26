@@ -230,12 +230,13 @@ def _shown_sweeps(idx):
 
 
 def _compared_figures(idx):
-    """The figures of the shown sweeps that compare BNGsim with another simulator."""
+    """The figures of the shown sweeps that compare BNGsim with another simulator on
+    some model (``sweep_comparisons``: a pair with no model compared has no row)."""
     from bench import plots
 
-    pairs = {row[0] for row in P.SWEEP_PAIRS}
+    compared = {c.sweep for c in P.sweep_comparisons(_shown_sweeps(idx), PUBLISHED)}
     return [name for name in plots.FIGURES if any(
-        e.get("figure") == name and e["sweep"] in pairs for e in _shown_sweeps(idx))]
+        e.get("figure") == name and e["sweep"] in compared for e in _shown_sweeps(idx))]
 
 
 def test_the_sweeps_are_a_section_of_the_front_page_with_their_figures(pages):
@@ -270,22 +271,50 @@ def test_the_sweeps_are_a_section_of_the_front_page_with_their_figures(pages):
 def test_the_html_report_carries_the_sweep_figures(pages):
     idx, files = pages
     html = files[P.HTML_PAGE]
+    from bench import plots
+
     sweeps = html[html.index('<h2 id="sweeps">'):html.index('<h2 id="suites">')]
     figures = _compared_figures(idx)
-    assert sweeps.count('<svg id="s') == len(figures)
-    for name in figures:
-        assert f'<svg id="s{name.removesuffix(".svg")}" class="plot"' in sweeps
+    plotted = re.findall(r'<svg id="(f\d+)" class="plot" role="img" aria-label="([^"]+)"',
+                         sweeps)
+    assert [label for _, label in plotted] == [plots.FIGURES[n] for n in figures]
     assert "<?xml" not in html and "<!DOCTYPE svg" not in html
     # Several figures on one page: no id twice, every reference to one that is there,
-    # and matplotlib's rule for its strokes kept to its own figure.
+    # and every rule of a figure's style sheet kept to that figure.
     ids = re.findall(r'\bid="([^"]+)"', html)
     assert len(ids) == len(set(ids))
     refs = set(re.findall(r'href="#([^"]+)"', html)) | set(re.findall(r"url\(#([^)]+)\)", html))
     assert refs <= set(ids)
-    assert "<style type=\"text/css\">*{" not in html
+    for prefix, _ in plotted:
+        figure = sweeps[sweeps.index(f'<svg id="{prefix}"'):]
+        figure = figure[:figure.index("</svg>")]
+        sheets = re.findall(r"<style\b[^>]*>(.*?)</style>", figure, flags=re.S)
+        assert sheets
+        for sheet in sheets:
+            for selector in re.findall(r"(?:^|\})\s*([^{}]+?)\s*\{", sheet):
+                assert all(x.strip().startswith(f"#{prefix} ")
+                           for x in selector.split(",")), (prefix, selector)
     # The line under the title points at them.
     top = html[:html.index("<nav>")]
     assert 'href="#sweeps"' in top
+
+
+def test_sweeps_with_no_comparison_are_still_linked_from_the_front_page(pages):
+    """Only settings and structure sweeps for the release (the comparisons not run yet):
+    no comparison section, but sweeps.md, which has them, is linked from the top."""
+    idx, _ = pages
+    only = {**idx, "sweeps": [e for e in idx["sweeps"]
+                              if e["sweep"].startswith(("settings-", "structure-"))]}
+    assert only["sweeps"]
+    files = summary.pages(only, PUBLISHED)
+    front, html, page = files[summary.README], files[P.HTML_PAGE], files[P.SWEEPS_PAGE]
+    assert f"\n## {P.SWEEPS_HEADING}\n" not in front
+    top = front[:front.index("\n## ")]
+    assert f"]({P.SWEEPS_PAGE})" in top
+    assert f"#{P._anchor(P.SWEEPS_HEADING)}" not in front
+    assert 'id="sweeps"' not in html and f"{P.SWEEPS_PAGE}\"" in html
+    assert "## Figures" in page and "also shows the comparisons" not in page
+    assert "## BNGsim compared with another simulator" not in page
 
 
 def test_without_sweeps_no_page_mentions_them():
@@ -306,8 +335,9 @@ def test_a_sweep_figure_keeps_its_shape_in_the_html_report():
            "<metadata>m</metadata><defs><style type=\"text/css\">*{stroke: red}</style>"
            '<path id="m1" d="M 0.123456 1.5\nL -2.987654 3"/><clipPath id="c1"/></defs>'
            '<g clip-path="url(#c1)"><use xlink:href="#m1" x="1.234567" y="2.5"/></g></svg>')
-    out = report_html._plot(svg, "sfig")
-    assert out.startswith('<svg id="sfig" class="plot" role="img" xmlns:xlink=')
+    out = report_html._plot(svg, "sfig", "A <figure>")
+    assert out.startswith('<svg id="sfig" class="plot" role="img" '
+                          'aria-label="A &lt;figure&gt;" xmlns:xlink=')
     assert "<metadata>" not in out and "<?xml" not in out and "DOCTYPE" not in out
     assert 'id="sfig-m1" d="M 0.12 1.5\nL -2.99 3"' in out
     assert 'clip-path="url(#sfig-c1)"' in out and 'xlink:href="#sfig-m1"' in out
@@ -315,6 +345,11 @@ def test_a_sweep_figure_keeps_its_shape_in_the_html_report():
     # The viewBox is the figure's own, never rounded.
     assert 'viewBox="0 0 10 10"' in out and 'width="10pt"' in out
     assert "#sfig *{stroke: red}" in out
+    # Every selector of every rule, in a CDATA wrapper too; an at-rule cannot be scoped.
+    assert report_html._scoped("<![CDATA[\n*{a: b}\n.x, g > path {c: d}\n]]>", "p") == \
+        "<![CDATA[#p *{a: b}#p .x, #p g > path{c: d}\n]]>"
+    with pytest.raises(ValueError, match="at-rule"):
+        report_html._scoped("@media print{*{a: b}}", "p")
 
 
 def test_the_timing_page_has_one_number_per_cell(pages):

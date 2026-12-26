@@ -259,7 +259,7 @@ def _short(m: re.Match[str]) -> str:
                   lambda n: f"{float(n.group(0)):.2f}".rstrip("0").rstrip("."), m.group(0))
 
 
-def _plot(svg: str, prefix: str) -> str:
+def _plot(svg: str, prefix: str, label: str = "") -> str:
     """A sweep figure (matplotlib's SVG file) as an ``<svg>`` element to put in the page:
     without the XML prolog and metadata, every id prefixed and its style scoped to it, so
     that no two figures on the page share an id and none restyles the page; its points'
@@ -271,18 +271,40 @@ def _plot(svg: str, prefix: str) -> str:
     svg = re.sub(r'\bid="([^"]+)"', lambda m: f'id="{prefix}-{m.group(1)}"', svg)
     svg = re.sub(r'(\bhref=")#([^"]+)"', lambda m: f'{m.group(1)}#{prefix}-{m.group(2)}"', svg)
     svg = re.sub(r"url\(#([^)]+)\)", lambda m: f"url(#{prefix}-{m.group(1)})", svg)
-    svg = svg.replace("<style type=\"text/css\">*{", f"<style type=\"text/css\">#{prefix} *{{")
-    return re.sub(r"^<svg\b", f'<svg id="{prefix}" class="plot" role="img"', svg.strip(),
-                  count=1)
+    svg = re.sub(r"(<style\b[^>]*>)(.*?)(</style>)",
+                 lambda m: m.group(1) + _scoped(m.group(2), prefix) + m.group(3), svg,
+                 flags=re.S)
+    label = f' aria-label="{escape(label)}"' if label else ""
+    return re.sub(r"^<svg\b", f'<svg id="{prefix}" class="plot" role="img"{label}',
+                  svg.strip(), count=1)
+
+
+def _scoped(css: str, prefix: str) -> str:
+    """A figure's style sheet with every selector inside ``#prefix``: matplotlib's
+    ``*{stroke-linejoin: round}`` would otherwise apply to the whole page. A CDATA
+    wrapper is kept; an at-rule is refused, as it could not be scoped this way."""
+    cdata = re.fullmatch(r"\s*<!\[CDATA\[(.*)\]\]>\s*", css, flags=re.S)
+    body = cdata.group(1) if cdata else css
+
+    def rule(m: re.Match[str]) -> str:
+        selectors = [x.strip() for x in m.group(2).split(",")]
+        if any(x.startswith("@") for x in selectors):
+            raise ValueError(f"cannot scope the at-rule {m.group(2).strip()!r} of a figure")
+        return m.group(1) + ", ".join(f"#{prefix} {x}" for x in selectors) + "{"
+
+    scoped = re.sub(r"(^|\})\s*([^{}]+?)\s*\{", rule, body)
+    return f"<![CDATA[{scoped}]]>" if cdata else scoped
 
 
 def report(idx: dict[str, Any], published: Path | None, snaps: dict[Path, S.Snapshot],
            groups: list[P.Group], comps: list[P.SweepComparison], version: str | None,
            hidden: list[str], forest: str, pages: dict[str, str],
-           sweep_svgs: dict[str, str] | None = None) -> str:
-    """The HTML report; ``pages`` are the Markdown pages it links to, ``sweep_svgs`` the
-    figures of the sweeps compared, by file name (``plots.FIGURES``), shown under their
-    table."""
+           sweep_figures: list[tuple[str, str, list[str]]] = (),
+           sweeps_page: bool = False) -> str:
+    """The HTML report; ``pages`` are the Markdown pages it links to. ``sweep_figures``
+    are the figures of the sweeps compared, each its file name (``plots.FIGURES``), its
+    SVG and the sweeps it plots, shown under their table; ``sweeps_page`` says there are
+    sweeps at all, so that sweeps.md is linked."""
     suites = [e for e in idx.get("suites") or [] if e.get("shown")]
     shown = idx.get("shown_release") or {}
     nodes = "; ".join(n.replace(" | ", ", ") for n in shown.get("node_types") or [])
@@ -304,7 +326,7 @@ def report(idx: dict[str, Any], published: Path | None, snaps: dict[Path, S.Snap
         b.append(_p(f"We have not yet run {S._join(hidden)} with bngsim {version}, so "
                     f"{'its results are' if len(hidden) == 1 else 'their results are'} not "
                     "shown.", "ink2"))
-    if comps:
+    if comps or sweeps_page:
         b.append(_p(P.sweeps_pointer(comps, "#sweeps")))
     key = P.key_rows(idx, groups)
     if key:
@@ -381,13 +403,12 @@ def report(idx: dict[str, Any], published: Path | None, snaps: dict[Path, S.Snap
                  "column says how many models were not compared, and why, BNGsim's own "
                  "failures first. Sweeps are not counted in the correctness totals."),
               _sweeps(comps)]
-        svgs = sweep_svgs or {}
-        if svgs:
+        if sweep_figures:
             b.append(_p(P.SWEEP_FIGURES_LEAD + (f" {P.START_UP}" if {
-                "legacy-parity.svg", "network-free.svg"} & set(svgs) else "")))
-        for name, svg in svgs.items():
-            names = [c.sweep for c in comps if plots.FIGURE_FOR.get(c.sweep) == name]
-            b.append("<figure>" + _plot(svg, "s" + name.removesuffix(".svg"))
+                "legacy-parity.svg", "network-free.svg"} & {f[0] for f in sweep_figures}
+                else "")))
+        for i, (name, svg, names) in enumerate(sweep_figures, 1):
+            b.append("<figure>" + _plot(svg, f"f{i}", plots.FIGURES[name])
                      + f"<figcaption><strong>{escape(plots.FIGURES[name])}.</strong>"
                      + (f" Sweep{'s' if len(names) != 1 else ''}: "
                         f"{escape(S._join(names))}." if names else "")

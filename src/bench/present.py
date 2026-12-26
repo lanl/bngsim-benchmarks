@@ -58,7 +58,7 @@ MEASURES = {
 }
 CORRECTNESS_PAGE, TIMING_PAGE, STATUS_PAGE = "correctness.md", "timing.md", "status.md"
 SWEEPS_PAGE = "sweeps.md"
-# The heading of the sweeps on the front page and the HTML report, and its anchor.
+# The heading of the sweeps on the front page, sweeps.md and the HTML report.
 SWEEPS_HEADING = "Sweeps: large collections of models"
 GLOSSARY_PAGE, HTML_PAGE = "glossary.md", "results.html"
 # Where GitHub Pages serves published/ (the repository's main branch, from its root).
@@ -1029,9 +1029,22 @@ def sweep_table(comps: list[SweepComparison], *, link_base: str = "") -> list[st
                      "not compared, and why"], "llrcrl", rows)
 
 
+def figure_sweeps(name: str, entries: list[dict[str, Any]]) -> list[str]:
+    """The sweeps a sweep figure plots (``entries`` of index.json's ``sweeps``), those
+    compared with another simulator first in SWEEP_PAIRS' order, which is the order of
+    the figure's panels, then the rest by name."""
+    order = {pair[0]: i for i, pair in enumerate(SWEEP_PAIRS)}
+    return sorted((e["sweep"] for e in entries if e.get("figure") == name),
+                  key=lambda s: (order.get(s, len(order)), s))
+
+
 def sweeps_pointer(comps: list[SweepComparison], anchor: str) -> str:
     """The line near the top of the front page (and the HTML report) that says the sweeps
-    are there and where: ``anchor`` is their section on the same page."""
+    are there and where: ``anchor`` is their section on the same page. With sweeps but
+    none compared with another simulator (``comps`` empty), only where sweeps.md is."""
+    if not comps:
+        return (f"**Large collections of models:** [{SWEEPS_PAGE}]({SWEEPS_PAGE}) has the "
+                "sweeps, each with its figure and data.")
     biggest = max(comps, key=lambda c: c.models)
     return (f"**Large collections of models:** {len(comps)} sweep"
             f"{'s run' if len(comps) != 1 else ' runs'} BNGsim and one other simulator on "
@@ -1125,10 +1138,11 @@ START_UP = ("Where an axis label says start-up included, the simulator was start
 def landing(idx: dict[str, Any], groups_: list[Group], sweeps: list[SweepComparison],
             version: str | None,
             hidden: list[str], has_figure: bool, showcases_lines: list[str] = (),
-            sweep_figures: list[str] = ()) -> str:
+            sweep_figures: list[str] = (), sweeps_page: bool = False) -> str:
     """The front page: every number on it paired with BNGsim's. ``sweep_figures`` are
     the lines that show the figures of the sweeps compared (``summary``), put under
-    their table in a section of its own, so that a reader finds them without looking."""
+    their table in a section of its own, so that a reader finds them without looking;
+    ``sweeps_page`` says there are sweeps at all, so that sweeps.md is linked."""
     shown_release = idx.get("shown_release") or {}
     suites = [e for e in idx.get("suites") or [] if e.get("shown")]
     builds = ", ".join(f"`{b}`" for b in shown_release.get("builds") or [])
@@ -1154,12 +1168,12 @@ def landing(idx: dict[str, Any], groups_: list[Group], sweeps: list[SweepCompari
               "with tables you can sort and details when you point at a number. The page is "
               f"the file [{HTML_PAGE}]({HTML_PAGE}): downloaded, it works without a network "
               "connection.", "",
-              *([sweeps_pointer(sweeps, f"#{_anchor(SWEEPS_HEADING)}"), ""] if sweeps
-                else []),
+              *([sweeps_pointer(sweeps, f"#{_anchor(SWEEPS_HEADING)}"), ""]
+                if sweeps or sweeps_page else []),
               "More: " + " · ".join(f"[{t}]({p})" for t, p in (
                   ("Correctness, model by model", CORRECTNESS_PAGE),
                   ("Times, model by model", TIMING_PAGE),
-                  *([("Every sweep", SWEEPS_PAGE)] if sweeps else []),
+                  *([("Every sweep", SWEEPS_PAGE)] if sweeps or sweeps_page else []),
                   (S.REFERENCE_SECTION, S.REFERENCE_FAILURES),
                   ("Status", STATUS_PAGE), ("Glossary", GLOSSARY_PAGE),
                   ("All results as JSON", S.INDEX_JSON))), ""]
