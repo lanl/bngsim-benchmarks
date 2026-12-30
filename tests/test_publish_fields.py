@@ -98,6 +98,16 @@ def test_bngsims_counters_sum_over_solves_and_keep_the_linear_solver():
     assert _common.solver_stats([None]) is None
 
 
+@pytest.mark.parametrize("ordering", [-1, 0, 1, 2])
+def test_klus_ordering_is_a_code_kept_and_never_summed(ordering):
+    # bngsim 0.22.0 reports the ordering KLU factored in: 0 AMD, 1 COLAMD, 2 natural, -1
+    # with no KLU. Summed over three phases, COLAMD would read 3 and no KLU -3.
+    phase = {"n_steps": 10, "klu_ordering": ordering}
+    out = _common.solver_stats([phase] * 3)
+    assert out == {"n_steps": 30, "klu_ordering": ordering, "solves": 3}
+    assert _common.merge_solver_stats(out, out)["klu_ordering"] == ordering
+
+
 def test_amicis_counters_are_each_runs_last_output_time_summed_under_bngsims_names():
     rd1 = SimpleNamespace(numsteps=[0, 81, 105], num_rhs_evals=[0, 90, 120],
                           num_err_test_fails=[0, 1, 2], num_non_lin_solv_conv_fails=[0, 0, 0],

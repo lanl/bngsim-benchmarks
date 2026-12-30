@@ -5,6 +5,8 @@ for real, on a scratch repository)."""
 from __future__ import annotations
 
 import argparse
+import base64
+import hashlib
 import importlib.util
 import json
 import re
@@ -1214,6 +1216,96 @@ def test_bump_pins_locks_doctors_and_commits_on_a_new_branch(tmp_path, shell, ca
     assert any(f"--constraint={TIMING_CFG['constraint']}" in c for c in nodes)
 
 
+def _bump_with_suites(tmp_path, shell, monkeypatch, *, upstream: bytes, fail: str = ""):
+    """A bump that vendors, in a repository holding the suites' v0.17.0 copies and one
+    adapted grader whose upstream file at the tag is ``upstream``."""
+    repo = make_repo(tmp_path)
+    disc, core = repo / rr.DISCONTINUITY[2], repo / rr.PARITY_CORE[2]
+    grader = repo / rr.GRADERS
+    for path in (disc, grader):
+        path.parent.mkdir(parents=True)
+    core.write_text(json.dumps({"ref": "v0.18.0", "commit": "c" * 40}))
+    disc.write_text(json.dumps({"ref": "v0.17.0", "commit": "a" * 40,
+                                "files": {"_judge.py": "1", "_case.py": "2", "_old.py": "3"}}))
+    grader.write_text(json.dumps({"source": "lanl/bngsim", "ref": "v0.17.0", "files": {
+        "fair.py": {"upstream": "benchmarks/run.py",
+                    "upstream_sha256": hashlib.sha256(b"as copied").hexdigest()}}}))
+    spec = repo / rr.SPECS_DIR / "discontinuity_x.yaml"
+    spec.parent.mkdir(parents=True)
+    spec.write_text("points: 1\n")
+    (repo / "docs").mkdir()
+    (repo / "docs" / "standards.md").write_text("vendored at v0.17.0\n")
+    for argv in (["add", "-A"], ["commit", "-q", "-m", "suites"]):
+        subprocess.run(["git", "-C", str(repo), *argv], check=True)
+    fake_bump_node(shell)
+
+    def tool(argv, kw):
+        assert argv[2:] == ["--ref", "v0.19.0"]
+        if argv[1] == fail:
+            return rr.Done(1, "", "no such tag")
+        if argv[1] == rr.PARITY_CORE[1]:
+            (kw["cwd"] / rr.PARITY_CORE[2]).write_text(json.dumps(
+                {"ref": "v0.19.0", "commit": "d" * 40}))
+        else:
+            (kw["cwd"] / rr.DISCONTINUITY[2]).write_text(json.dumps(
+                {"ref": "v0.19.0", "commit": "b" * 40,
+                 "files": {"_judge.py": "1", "_case.py": "9", "_new.py": "4"}}))
+        return rr.Done(0, "")
+    shell.on(lambda a: a[0] == sys.executable, tool)
+    asked = []
+
+    def fetch(url):
+        asked.append(url)
+        return {"content": base64.b64encode(upstream).decode()}
+    monkeypatch.setattr(rr, "fetch_json", fetch)
+    args = argparse.Namespace(version="0.19.0", repo=str(repo), configs=str(
+        make_configs(tmp_path)), no_fetch=True, remote="origin", base="main",
+        home=str(tmp_path / "home"), no_vendor=False, no_timing_doctor=True)
+    rc = rr.cmd_bump(args, releases=["0.18.0", "0.19.0"])
+    return rc, tmp_path / "home" / "bump-bngsim-0.19.0", asked
+
+
+def test_bump_brings_the_discontinuity_suite_and_its_specs_to_the_release(
+        tmp_path, shell, monkeypatch):
+    # bump re-vendored the comparison core alone, so 0.21.0 was judged on 0.20.0's cases.
+    rc, wt, asked = _bump_with_suites(tmp_path, shell, monkeypatch, upstream=b"changed")
+    assert rc == 0
+    script = (wt / rr.STATE / "bump-node.sh").read_text()
+    # The specs are rebuilt in the new environment, before the index and the tests.
+    order = [script.index(s) for s in ("pixi install", rr.BUILD_SPECS, "publish --index",
+                                       "--frozen test")]
+    assert order == sorted(order)
+    show = subprocess.run(["git", "-C", str(wt), "show", "--name-only", "--format=%b", "HEAD~1"],
+                          capture_output=True, text=True, check=True).stdout
+    assert rr.DISCONTINUITY[2] in show and rr.PARITY_CORE[2] in show
+    # Of the old and new files, one changed, one left and one came.
+    assert "discontinuity suite at v0.19.0 (was v0.17.0): 3 of its 3 files differ." in show
+    # The core's own list does not count the suite's files.
+    assert "No copied file differs." in show
+    # The graders are adapted copies: compared at the tag, and named for a person.
+    assert asked == ["https://api.github.com/repos/lanl/bngsim/contents/benchmarks/run.py"
+                     "?ref=v0.19.0"]
+    assert "changed since: benchmarks/run.py. Not carried over here." in show
+    pr = (wt / rr.STATE / "PR.md").read_text()
+    assert "Still naming v0.17.0" in pr and "- docs/standards.md:1" in pr
+
+
+def test_bump_says_nothing_of_graders_that_did_not_change(tmp_path, shell, monkeypatch):
+    rc, wt, asked = _bump_with_suites(tmp_path, shell, monkeypatch, upstream=b"as copied")
+    assert rc == 0 and asked
+    assert "graders" not in (wt / rr.STATE / "PR.md").read_text()
+
+
+def test_bump_stops_when_a_suite_is_not_at_the_tag(tmp_path, shell, monkeypatch):
+    with pytest.raises(rr.DriverError, match="could not vendor the discontinuity suite"):
+        _bump_with_suites(tmp_path, shell, monkeypatch, upstream=b"", fail=rr.DISCONTINUITY[1])
+
+
+def test_bump_without_vendoring_builds_no_specs():
+    assert rr.BUILD_SPECS not in rr._bump_script("p")
+    assert rr.BUILD_SPECS in rr._bump_script("p", specs=True)
+
+
 def test_bump_says_when_the_environment_is_not_ready(tmp_path, shell, capsys):
     repo = make_repo(tmp_path)
     fake_bump_node(shell, ready=False, tests_rc=1)
@@ -1488,11 +1580,11 @@ def test_the_newest_measured_peak_memory_plans_a_jobs_neighbors(tmp_path):
     assert est[C.format(2)]["peak_bytes"] == 2.5e9
     write_record(new, C.format(3), 9.0, "2026-12-01T00:00:00+00:00")
     assert "peak_bytes" not in rr.planning_estimates(rr.measured_seconds([new]))[C.format(3)]
-    # A child that runs beside the worker counts too: both, and the scratch.
+    # The largest process and the scratch: the worker's own and its child's are not added.
     write_record(new, C.format(4), 9.0, "2026-12-01T00:00:00+00:00", peak_rss_bytes=3e9,
                  memory={"rss_self_bytes": 3e9, "rss_children_bytes": 2e9,
                          "scratch_bytes": 1e8})
-    assert rr.measured_seconds([new])[C.format(4)]["peak_bytes"] == 5.1e9
+    assert rr.measured_seconds([new])[C.format(4)]["peak_bytes"] == 3.1e9
     # The run report names the jobs a node out of memory broke.
     assert rr.LOG_MARKERS.search("[3/9] HARNESS-FAILED x: harness failure, again when run alone")
 

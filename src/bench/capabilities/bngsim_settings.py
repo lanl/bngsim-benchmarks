@@ -212,14 +212,15 @@ def jobs(problem: Problem, sweep) -> list[Job]:
     vs = variants(kind)
     harness = (f"bngsim_settings/{HARNESS_VERSION}/{mod.__name__.rsplit('.', 1)[-1]}/"
                f"{mod.HARNESS_VERSION}")
+    # The variants are the engines of ``ode`` or ``sens`` (``pair_ode``'s and
+    # ``pair_sens``'s BNGsim), so that module's version keys these jobs too, as it keys
+    # the pair's own: a change to those engines makes a settings record stale (#314).
     if kind == "sens":
         from . import sens
 
-        # The variants are sens's engines (``pair_sens._bngsim``), so sens's version keys
-        # these jobs too, as it keys pair_sens's: sens 4 (BNGsim's float atol) restales
-        # every settings-sens record. The ODE kind's key has no such part, so adding one
-        # would restale every settings-ode record for nothing.
         harness += f"/sens/{sens.HARNESS_VERSION}"
+    else:
+        harness += f"/ode/{ode.HARNESS_VERSION}"
     base = {
         "harness": harness,
         "sweep": {"name": sweep.name, "harness": SWEEP_HARNESS_VERSION},

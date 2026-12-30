@@ -432,7 +432,7 @@ def run_isolated(fn, budget: float, workdir: Path, *, poll: float = 0.2) -> dict
             rec_file.write_text(json.dumps({"config": config}, default=str), encoding="utf-8")
         except BaseException as exc:  # noqa: BLE001 - every failure is reported
             try:
-                rec_file.write_text(json.dumps({"error": f"{type(exc).__name__}: {exc}"[:400]}),
+                rec_file.write_text(json.dumps({"error": exception_text(exc)}),
                                     encoding="utf-8")
             except BaseException:  # noqa: BLE001
                 code = 1
@@ -780,8 +780,9 @@ def first_solves(explicit: dict[str, float], reps: dict[str, Any], roles: dict[s
 
 
 # BNGsim's Result.solver_stats keys that are not counters: kept from the last solve
-# when several are summed (``solver_stats``).
-_NOT_COUNTERS = ("linear_solver", "steady_state_reached")
+# when several are summed (``solver_stats``). ``klu_ordering`` (bngsim 0.22.0) is a code:
+# 0 AMD, 1 COLAMD, 2 natural, -1 where KLU did not run.
+_NOT_COUNTERS = ("linear_solver", "klu_ordering", "steady_state_reached")
 
 
 def solver_stats(results) -> dict[str, Any] | None:
@@ -1083,12 +1084,41 @@ BNGSIM_STATE_REFUSALS = (
 )
 
 
+# BNGsim's refusals by error code: what its ODE engine says of a model whose rate laws or
+# events switch, where it has no answer it can stand behind. That engine is the default
+# from bngsim 0.22.0 (lanl/bngsim#2060); 0.21.0 runs it only for ``switches="held"``. The
+# codes are the ones bngsim's own checks count as refusals and not as crashes (its
+# parity_checks/differential/_held_check.py). The messages name the model's own switches
+# and are worded case by case, so ``exception_text`` marks the error with its code while
+# the exception is at hand, and ``bngsim_refused`` reads the mark.
+BNGSIM_REFUSAL_CODES = frozenset({
+    "held.not_supported",
+    "held.slide",
+    "solver.branch_not_finite",
+    "solver.branch_not_unique",
+    "solver.branches_not_settled",
+    "solver.chattering",
+    "solver.slide_not_unique",
+})
+
+
+def exception_text(exc: BaseException, limit: int = 400) -> str:
+    """An exception as a record keeps it: its type and message, cut at ``limit``. One of
+    BNGsim's refusals by code (``BNGSIM_REFUSAL_CODES``) is marked as an adapter marks its
+    own, ``NotSupportedError: UNSUPPORTED: held.slide: ...``, ahead of the message, so the
+    cut cannot drop it."""
+    code = getattr(exc, "code", None)
+    mark = (f"UNSUPPORTED: {code}: " if isinstance(code, str) and code in BNGSIM_REFUSAL_CODES
+            else "")
+    return f"{type(exc).__name__}: {mark}{exc}"[:limit]
+
+
 def bngsim_refused(error: str | None, extra: tuple[str, ...] = ()) -> bool:
     """Whether BNGsim's error is its own refusal of the model or the protocol --
     a construct it will not simulate (``BNGSIM_CONSTRUCT_REFUSALS``), a state it
     will not answer at (``BNGSIM_STATE_REFUSALS``), one of ``extra`` (the
-    capability's own), or an error its adapter marked UNSUPPORTED -- rather than a
-    failure."""
+    capability's own), or an error marked UNSUPPORTED (by its adapter, or by
+    ``exception_text`` for its code) -- rather than a failure."""
     text = str(error or "")
     if not text:
         return False

@@ -666,6 +666,17 @@ def test_bngsim_failing_is_an_exception_a_timeout_or_with_every_reference_a_bad_
     assert steady.run_correctness(None, None, _ctx(tmp_path))["outcome"] == "BAD_TEST"
 
 
+@pytest.mark.parametrize("references_fail", [False, True])
+def test_a_steady_state_bngsim_refuses_is_unsupported_whatever_the_references_did(
+        monkeypatch, tmp_path, references_fail):
+    refs = {n: _fake_reference(boom="x") for n in _refs()} if references_fail else _refs()
+    refusal = "UNSUPPORTED: solver.branches_not_settled: two switches chase each other"
+    _install(monkeypatch, refs, bngsim=_fake_bngsim(boom=refusal))
+    rec = steady.run_correctness(None, None, _ctx(tmp_path))
+    assert rec["outcome"] == "UNSUPPORTED"
+    assert "solver.branches_not_settled" in rec["bngsim_error"]
+
+
 def test_preparation_failure_is_a_bad_test(monkeypatch, tmp_path):
     def boom(problem, ctx):
         raise ValueError("the network has no parameter 'nope' to set")

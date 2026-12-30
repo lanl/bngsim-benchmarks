@@ -1207,6 +1207,41 @@ def test_a_construct_bngsim_will_not_simulate_is_a_refusal_in_every_capability()
     assert not nf.bngsim_refused("SensitivityUnsupportedError: uses max()")
 
 
+class _Coded(Exception):
+    def __init__(self, message, code=None):
+        super().__init__(message)
+        self.code = code
+
+
+@pytest.mark.parametrize("code, refused", [
+    ("held.not_supported", True), ("held.slide", True), ("solver.branch_not_finite", True),
+    ("solver.branch_not_unique", True), ("solver.branches_not_settled", True),
+    ("solver.chattering", True), ("solver.slide_not_unique", True),
+    # Failures, and the harness's own misuse of a call: not refusals of the model.
+    ("solver.failed", False), ("solver.stalled", False), ("usage.not_supported", False),
+    (None, False), (7, False),
+])
+def test_a_refusal_bngsim_names_by_code_is_unsupported_in_every_capability(
+        tmp_path, code, refused):
+    # bngsim 0.22.0's default ODE engine refuses a model whose switches it cannot follow
+    # with a code, in words that differ from case to case. A child's exception comes back
+    # as text cut at 400 characters, so the code goes ahead of the message.
+    from bench.capabilities import nf, pair_sens
+    from bench.capabilities._common import bngsim_refused, run_isolated
+
+    message = "The held engine cannot place every crossing of switch 3: " + "x" * 600
+
+    def refuses(stage):
+        raise _Coded(message, code)
+
+    error = run_isolated(refuses, 60, tmp_path)["error"]
+    assert len(error) == 400
+    assert error.startswith(f"_Coded: UNSUPPORTED: {code}: The held engine" if refused
+                            else "_Coded: The held engine")
+    for test in (bngsim_refused, nf.bngsim_refused, pair_sens.bngsim_refused):
+        assert test(error) is refused
+
+
 def test_a_state_bngsim_will_not_answer_at_is_a_refusal_too(monkeypatch, tmp_path):
     # Not a construct in the model but a point of its trajectory: bngsim declines and
     # says why, which is UNSUPPORTED, and the structure census wrote EXCEPTION (#267).
