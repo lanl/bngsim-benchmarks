@@ -160,6 +160,12 @@ In each timing figure, a point is one model on which the two answers agreed, and
 
 [sweeps.md](sweeps.md) has every sweep, each with its figure, how many of its models agreed, and its data.
 
+## Showcases
+
+We also ran a few large applications in full. They are too costly to repeat for every bngsim release, so we report them separately, in [showcases](../showcases/README.md), each with the bngsim build, the other simulators and the computer it was measured with. They are not counted in the totals above.
+
+- [Fröhlich 2018: Cost of a gradient over a time course](../showcases/pan_cancer_drug_response_froehlich2018/gradient-time-course/bngsim-0.20.0-ffa0ddc5ec43/README.md), measured with bngsim 0.20.0 on Intel(R) Xeon(R) Gold 6132 CPU @ 2.60GHz, x86_64, Linux.
+
 ## Status
 
 These are the results for bngsim 0.21.0, published 2026-12-25. This is the newest release on PyPI (checked 2026-12-25). Every suite is up to date ([status.md](status.md)).
