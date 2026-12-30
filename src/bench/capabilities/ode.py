@@ -160,6 +160,7 @@ from ._common import (  # noqa: F401 - re-exported under their ode names
     amici_solver_settings,
     amici_solver_stats,
     bngsim_names,
+    bngsim_refused,
     budget_expired,
     copasi_settings,
     correctness_failures,
@@ -466,7 +467,9 @@ def _copasi_check_steps(dm, proto: dict[str, Any]) -> None:
 #    REFERENCE_FAILED, its verdict marked ``refuted_by``, as in the sens and nf
 #    capabilities. Any other disagreement is still DIFF.
 # 4: outcome rule 3 -- a budget running out is TIMEOUT wherever the budget is, and a
-#    state BNGsim declines is UNSUPPORTED (``_common.OUTCOME_RULE``).
+#    state BNGsim declines is UNSUPPORTED (``_common.OUTCOME_RULE``). ``_score`` read
+#    only the first half until bngsim 0.22.0, whose default engine refuses models by
+#    name. No version for that: no published ODE suite has a BNGsim failure to re-score.
 # 5: a species with no signal above the floor is not judged (``SPECIES_FLOOR_SIGNAL``).
 VERDICT_VERSION = 5
 # How many other references must agree with BNGsim and disagree with a reference for
@@ -3035,7 +3038,9 @@ def _score(bn: np.ndarray | None, refs: dict[str, np.ndarray], configs: dict[str
     refuted = {name: "refuted" for name, v in verdicts.items() if v.get("refuted_by")}
     outcome = _outcome(bn_error, {**ref_errors, **refuted}, len(registry) - len(not_applicable),
                        all_passed({n: v for n, v in verdicts.items() if n not in refuted}))
-    if bn_error and budget_expired(bn_error) and outcome == "EXCEPTION":
+    if bngsim_refused(bn_error):
+        outcome = "UNSUPPORTED"  # it declined the model and said why, whatever else failed
+    elif bn_error and budget_expired(bn_error) and outcome == "EXCEPTION":
         outcome = "TIMEOUT"  # BNGsim, not a reference, ran out of time
     return verdicts, outcome
 

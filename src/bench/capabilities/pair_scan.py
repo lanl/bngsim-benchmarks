@@ -63,8 +63,8 @@ from ..jobs import CORRECTNESS, Job
 from ..specs import Problem
 from ..timing import absolute_time_stats, round_robin_interleaved
 from . import ode, pair_ode
-from ._common import bngsim_refused, engine_role, first_solves, isolated_trial, \
-    pair_outcome, progress, reproducibility, run_isolated, threads
+from ._common import bngsim_refused, engine_role, exception_text, first_solves, \
+    isolated_trial, pair_outcome, progress, reproducibility, run_isolated, threads
 
 # Bump when this module's computation changes; every result it wrote goes stale (and a
 # change of ``pair_ode``'s or ``ode``'s, whose versions are in the definition too).
@@ -218,7 +218,7 @@ def _solve_series(name: str, build: Callable[[], Any], sets: list[dict[str, floa
                 errors.append(None)
                 config = config or _config(engine, result)
             except Exception as exc:  # noqa: BLE001 - this set's, not the series'
-                errors.append(f"{type(exc).__name__}: {exc}"[:300] + f" (parameter set {k})")
+                errors.append(exception_text(exc, 300) + f" (parameter set {k})")
             seconds.append(time.perf_counter() - t0)
         return out, {**config, "set_errors": errors, "set_seconds": seconds}
     return fn

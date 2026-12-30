@@ -296,6 +296,31 @@ def test_outcome_attributes_failure_to_the_right_engine(bn_error, ref_errors, pa
     assert ode._outcome(bn_error, ref_errors, n_refs=2, passed=passed) == outcome
 
 
+HELD_REFUSAL = ("NotSupportedError: UNSUPPORTED: held.not_supported: The held engine, the "
+                "default for ODE runs, cannot run this model")
+
+
+@pytest.mark.parametrize("ref_errors", [
+    {}, {"run_network": "boom"}, {"run_network": "boom", "roadrunner": "boom"}])
+@pytest.mark.parametrize("bn_error, alone, with_all", [
+    # Refused by name (bngsim 0.22.0's default engine), or a construct it never ran.
+    (HELD_REFUSAL, "UNSUPPORTED", "UNSUPPORTED"),
+    ("ModelError: Model contains constructs bngsim cannot faithfully simulate under ODE: delay",
+     "UNSUPPORTED", "UNSUPPORTED"),
+    ("TIMEOUT: no result within the 1200 s per-engine budget (stopped in: first solve)",
+     "TIMEOUT", "BAD_TEST"),
+    # A solver that gave up failed, and did not decline.
+    ("SimulationError: CVODE failed with flag -4", "EXCEPTION", "BAD_TEST"),
+])
+def test_an_ode_suite_records_a_model_bngsim_refuses_as_unsupported(
+        ref_errors, bn_error, alone, with_all):
+    # The sweeps and the sensitivity suites did; an ODE suite called a refusal a crash.
+    registry = ("run_network", "roadrunner")
+    _, outcome = ode._score(None, {}, {}, {"atol": 1e-8}, species=None, bn_error=bn_error,
+                            ref_errors=ref_errors, not_applicable={}, registry=registry)
+    assert outcome == (with_all if len(ref_errors) == len(registry) else alone)
+
+
 # --------------------------------------------------------------------------- #
 # Verdict and closeness
 # --------------------------------------------------------------------------- #
