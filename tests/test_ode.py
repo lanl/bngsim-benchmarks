@@ -216,6 +216,41 @@ def test_netgen_joins_a_continued_line_as_bng2pl_does():
     assert "A(b!1).B(a!1) 10" in out
 
 
+def test_netgen_joins_one_line_so_a_blocks_end_survives_a_trailing_backslash():
+    # A block's last statement ending in a backslash, then a blank line, then the
+    # block's end -- common in fitted models written by a generator. Joining the
+    # backslash with *everything* that followed glued `end functions` onto the
+    # statement, and BNG2.pl then refused the model ("begin block before end of
+    # previous block functions") on four rulehub models we recorded as its own
+    # network generation failing (#283).
+    text = MODEL.replace("end model",
+                         "begin functions\n  f() = 1\\\n+2\\\n\nend functions\n"
+                         "begin observables\n  Molecules A A()\nend observables\n"
+                         "end model")
+    out = ode.netgen_bngl(text, NETGEN)
+    assert "f() = 1+2" in out
+    assert "\nend functions\n" in out and "2end functions" not in out
+    assert "begin observables" in out
+
+
+def test_a_bng2pl_failure_is_reported_by_what_it_said_not_where():
+    # BNG2.pl prints the reason and then the location on a line of its own, so the
+    # last line alone is "  at line 49" and says nothing (#270).
+    from bench.capabilities._common import bng2_failure
+
+    out = ("BioNetGen version 2.9.5\nRead 5 parameters.\n"
+           "ABORT: Syntax error (invalid trailing characters) in  0 Ray1() 0\n"
+           "  at line 49\n")
+    said = bng2_failure("", out)
+    assert said.startswith("ABORT: Syntax error") and said.endswith("at line 49")
+    # An ERROR line counts too, and the newest one wins.
+    assert bng2_failure("ERROR: first\nERROR: second\n  at line 2\n", "") == \
+        "ERROR: second at line 2"
+    # With neither marker, the last two lines: a location and what came before it.
+    assert bng2_failure("", "something broke\n  at line 7\n") == "something broke at line 7"
+    assert bng2_failure("", "") == ""
+
+
 def test_read_dat_without_header_names_columns(tmp_path):
     p = tmp_path / "x.cdat"
     p.write_text("0 1 2 3\n")
@@ -261,6 +296,31 @@ def test_outcome_attributes_failure_to_the_right_engine(bn_error, ref_errors, pa
     assert ode._outcome(bn_error, ref_errors, n_refs=2, passed=passed) == outcome
 
 
+HELD_REFUSAL = ("NotSupportedError: UNSUPPORTED: held.not_supported: The held engine, the "
+                "default for ODE runs, cannot run this model")
+
+
+@pytest.mark.parametrize("ref_errors", [
+    {}, {"run_network": "boom"}, {"run_network": "boom", "roadrunner": "boom"}])
+@pytest.mark.parametrize("bn_error, alone, with_all", [
+    # Refused by name (bngsim 0.22.0's default engine), or a construct it never ran.
+    (HELD_REFUSAL, "UNSUPPORTED", "UNSUPPORTED"),
+    ("ModelError: Model contains constructs bngsim cannot faithfully simulate under ODE: delay",
+     "UNSUPPORTED", "UNSUPPORTED"),
+    ("TIMEOUT: no result within the 1200 s per-engine budget (stopped in: first solve)",
+     "TIMEOUT", "BAD_TEST"),
+    # A solver that gave up failed, and did not decline.
+    ("SimulationError: CVODE failed with flag -4", "EXCEPTION", "BAD_TEST"),
+])
+def test_an_ode_suite_records_a_model_bngsim_refuses_as_unsupported(
+        ref_errors, bn_error, alone, with_all):
+    # The sweeps and the sensitivity suites did; an ODE suite called a refusal a crash.
+    registry = ("run_network", "roadrunner")
+    _, outcome = ode._score(None, {}, {}, {"atol": 1e-8}, species=None, bn_error=bn_error,
+                            ref_errors=ref_errors, not_applicable={}, registry=registry)
+    assert outcome == (with_all if len(ref_errors) == len(registry) else alone)
+
+
 # --------------------------------------------------------------------------- #
 # Verdict and closeness
 # --------------------------------------------------------------------------- #
@@ -290,6 +350,136 @@ def test_error_where_a_species_has_decayed_is_judged_against_its_peak():
     small = _decay()
     small[60:, 0] *= 1.10  # t >= 6: 100 e^-6 = 0.25, i.e. 0.25% of the peak of 100
     assert ode._verdict(small, _decay(), atol=1e-8)["passed"] is True
+
+
+def test_a_species_with_no_signal_above_the_floor_is_not_judged():
+    # bench #293: the species' whole range is at the floor, so one engine holding zero
+    # where the other holds noise is not a disagreement. biomd0000000480's s6 to scale:
+    # err 1.662e-11 against a peak of 1.663e-11 and a floor of 1e-11.
+    atol = 1e-12
+    floor = atol * ode.SPECIES_ATOL_FACTOR
+    a, b = _decay(), _decay()
+    a[:, 1] = 0.0
+    b[:, 1] = 1.663 * floor                     # 1.66 floors: under SPECIES_FLOOR_SIGNAL
+    check = ode.species_check(a, b, atol)
+    assert check["passed"] is True
+    assert check["n_fail"] == 0
+    assert check["n_judged"] == 1               # the decaying species, not this one
+    assert check["n_species"] == 2
+    # The worst cell names a species the check actually decided, not the skipped one.
+    assert check["worst"]["species"] == "#0"
+
+
+def test_a_model_whose_every_species_is_at_the_floor_does_not_pass_vacuously():
+    # Found in review of bench #293: with the floor as the only rule, two engines differing
+    # by the full amplitude of *every* species judged nothing and so "passed". Such a model
+    # is one whose protocol does not resolve it; when no species clears the floor, every
+    # species is judged.
+    atol = 1e-12
+    a, b = np.zeros((5, 2)), np.full((5, 2), 2e-11)
+    check = ode.species_check(a, b, atol)
+    assert check["passed"] is False
+    assert check["n_judged"] == 2
+
+
+def test_a_model_at_the_floor_is_judged_on_every_species_not_only_its_largest():
+    # Review round 4 of bench #293: judging only the largest species of a model that nothing
+    # lifts off the floor passed a full-amplitude disagreement on a smaller one (species 1,
+    # zero against 2.4 floors, beside an agreeing species at 2.5 floors).
+    atol = 1e-12
+    floor = atol * ode.SPECIES_ATOL_FACTOR
+    a, b = np.zeros((5, 2)), np.zeros((5, 2))
+    a[:, 0] = b[:, 0] = 2.5 * floor
+    b[:, 1] = 2.4 * floor
+    check = ode.species_check(a, b, atol)
+    assert check["passed"] is False
+    assert check["n_judged"] == 2 and check["failing"] == ["#1"]
+
+
+def test_the_signal_cut_is_strictly_above_three_floors():
+    # Beside a species with signal, one whose peak is exactly SPECIES_FLOOR_SIGNAL floors is
+    # not judged; one just past it is.
+    atol = 1e-12
+    floor = atol * ode.SPECIES_ATOL_FACTOR
+    assert ode.SPECIES_FLOOR_SIGNAL == 3.0
+    for level, judged in ((ode.SPECIES_FLOOR_SIGNAL, 1), (1.01 * ode.SPECIES_FLOOR_SIGNAL, 2)):
+        a, b = np.zeros((5, 2)), np.zeros((5, 2))
+        a[:, 0] = b[:, 0] = 100 * floor
+        b[:, 1] = level * floor
+        check = ode.species_check(a, b, atol)
+        assert check["n_judged"] == judged, level
+        assert check["passed"] is (judged == 1), level
+
+
+def test_the_artifact_is_skipped_beside_any_species_with_signal():
+    # A relative second axis was tried and failed here: 1e-3 of the model's largest species
+    # stops excluding anything once that species is under ~3000 floors, so the artifact came
+    # back on any model without three decades of range. The floor must stay absolute: the
+    # artifact is skipped however little its neighbour clears the floor by.
+    atol = 1e-12
+    floor = atol * ode.SPECIES_ATOL_FACTOR
+    for model_max in (1e6, 1e3, 1e2, 1e1, 3.01):
+        a, b = np.zeros((5, 2)), np.zeros((5, 2))
+        a[:, 0] = b[:, 0] = model_max * floor      # a real species, both engines agree
+        b[:, 1] = 1.663 * floor                    # the artifact: 1.66 floors, zero vs noise
+        check = ode.species_check(a, b, atol)
+        assert check["passed"] is True, model_max
+        assert check["n_judged"] == 1, model_max
+
+
+def test_two_engines_that_both_returned_no_number_have_not_agreed():
+    # nan against nan is a zero difference and contributes no peak, so without a guard the
+    # comparison passes on an empty judgment. Found in review of bench #293.
+    nan = np.full((5, 2), np.nan)
+    check = ode.species_check(nan, nan.copy(), 1e-9)
+    assert check["passed"] is False
+    assert check["n_judged"] == 2              # nothing clears the floor, so all are judged
+    assert "number" in check["reason"]
+    # but two engines that both hold every species at zero HAVE agreed
+    zero = ode.species_check(np.zeros((5, 2)), np.zeros((5, 2)), 1e-9)
+    assert zero["passed"] is True
+
+
+def test_a_species_far_above_the_floor_is_judged_however_small_beside_its_neighbours():
+    # The floor is absolute: 1e-6 against an atol of 1e-12 is 1e5 floors and is judged, even
+    # though it is 1e-18 of the model's largest species.
+    atol = 1e-12
+    a, b = np.zeros((5, 2)), np.zeros((5, 2))
+    a[:, 0] = b[:, 0] = 1e12
+    b[:, 1] = 1e-6
+    check = ode.species_check(a, b, atol)
+    assert check["passed"] is False
+    assert check["n_judged"] == 2
+
+
+def test_a_non_finite_value_is_judged_whatever_its_peak():
+    # The floor-signal rule must not swallow the rule above it: `peak` is built from the
+    # finite values alone, so a species the reference reports as nan contributes nothing to
+    # its own peak and would be skipped as "at the floor". It has no magnitude to be at the
+    # floor with. Found in review of bench #293.
+    atol = 1e-12
+    for bad in (np.nan, np.inf):
+        a, b = _decay(), _decay()
+        a[:, 1] = 0.0
+        b[:, 1] = bad
+        check = ode.species_check(a, b, atol)
+        assert check["passed"] is False, bad
+        assert check["n_fail"] == 1, bad
+        assert check["worst"]["species"] == "#1", bad
+
+
+def test_a_species_just_above_the_floor_is_still_judged():
+    # The rule must not swallow a species with real signal: the nearest real failure in
+    # the 0.21.0 run sits at 49.6 floors, so an order of magnitude above the cut must fail.
+    atol = 1e-12
+    floor = atol * ode.SPECIES_ATOL_FACTOR
+    a, b = _decay(), _decay()
+    a[:, 1] = 0.0
+    b[:, 1] = 50.0 * floor
+    check = ode.species_check(a, b, atol)
+    assert check["passed"] is False
+    assert check["n_fail"] == 1
+    assert check["n_judged"] == 2
 
 
 def test_extra_trailing_row_is_ignored_not_misaligned():
@@ -1097,6 +1287,20 @@ def test_run_isolated_returns_the_childs_trajectory_and_config(tmp_path):
     assert out["config"] == {"engine": "x", "cold_seconds": 0.1}
 
 
+def test_run_isolated_gives_the_child_its_budget_as_the_compile_wall(tmp_path,
+                                                                     monkeypatch):
+    # bngsim's codegen wall of its own stopped a build this budget allows (#278): the
+    # child compiles under the budget it is being held to, and the caller's is untouched.
+    monkeypatch.setenv("BNGSIM_CODEGEN_TIMEOUT", "600")
+
+    def fn(stage):
+        return _decay(), {"wall": os.environ.get("BNGSIM_CODEGEN_TIMEOUT")}
+
+    out = ode.run_isolated(fn, 1200.0, tmp_path / "child", poll=0.01)
+    assert out["config"]["wall"] == "1200.0"
+    assert os.environ["BNGSIM_CODEGEN_TIMEOUT"] == "600"
+
+
 def test_run_isolated_reports_the_childs_exception(tmp_path):
     def fn(stage):
         raise KeyError("['I'] not in index")
@@ -1285,7 +1489,7 @@ def test_a_verdict_scored_before_refutation_is_rescored_to_reference_failed(monk
            "verdicts": {n: {k: x for k, x in v.items() if k not in ("refuted_by", "vs_refuters")}
                         for n, v in rec["verdicts"].items()}}
     assert _rescored(old)["outcome"] == "REFERENCE_FAILED"
-    assert ode.VERDICT_VERSION == 3
+    assert ode.VERDICT_VERSION == 5
 
 
 def test_correctness_records_a_reference_timeout_and_scores_the_rest(monkeypatch, tmp_path):

@@ -60,10 +60,12 @@ from __future__ import annotations
 
 import argparse
 import ast
+import base64
 import contextlib
 import datetime as dt
 import fcntl
 import getpass
+import hashlib
 import importlib.util
 import json
 import math
@@ -74,6 +76,7 @@ import shutil
 import socket
 import subprocess
 import sys
+import tempfile
 import time
 import tomllib
 import urllib.request
@@ -101,6 +104,9 @@ CONFIGS = (TIMING_CONFIG, TIMING_LONG_CONFIG, CORRECTNESS_CONFIG, CORRECTNESS_LO
 
 MANIFEST = "RUN.json"  # in the run worktree, beside the driver's own directory:
 STATE = "release-run"  # scripts, logs, doctor output and the report (git-ignored)
+# The heading of the list of what publish could not include, in the commit and the
+# pull request body; the autopilot reads it (autopilot.left_out).
+LEFT_OUT_HEAD = "Not published, not complete and current:"
 # Conformance sets outside the core suites that a release runs and publishes too.
 # Their jobs are opt-in, so each is named by its pattern (bench submit 'dsmts/',
 # bench submit 'discontinuity/').
@@ -1361,6 +1367,46 @@ def engine_lines(rows: list[dict[str, Any]]) -> list[str]:
 # --------------------------------------------------------------------------- #
 # check
 # --------------------------------------------------------------------------- #
+def bngsim_step(pin: str | None, skipped: dict[str, Any], found: list[str],
+                index_json: Callable[[], str | None]) -> tuple[int, str | None, list[str]]:
+    """What check says of bngsim, from main's pin, the releases skipped on purpose and
+    PyPI's final releases (``found``, oldest first): RELEASE_WAITING and the release to
+    bump; RUN_WAITING and the pinned release no published suite measured; or
+    NOTHING_TO_DO and no release. ``index_json`` reads main's published/index.json (only
+    when no release waits). The lines are what check prints."""
+    lines: list[str] = []
+    newer = [v for v in found if pin is None or release_key(v) > release_key(pin)]
+    waiting = [v for v in newer if v not in skipped]
+    for v in newer:
+        if v in skipped:
+            lines.append(f"bngsim {v} is skipped on purpose: {skipped[v]}")
+    if waiting:
+        target = waiting[-1]
+        lines.insert(0, f"bngsim {target} is on PyPI; main pins {pin}. Next: "
+                        f"`tools/release_run.py bump {target}` (docs/release_run.md)")
+        return RELEASE_WAITING, target, lines
+    index = index_json()
+    measured = published_versions(index)
+    partial, provisional = published_marks(index)
+    at_pin = sorted(s for s, v in measured.items() if v == pin)
+    if pin is not None and not at_pin:
+        lines.insert(0, f"main pins bngsim {pin}, but no published suite measured it. "
+                        f"Next: `tools/release_run.py launch {pin}` (docs/release_run.md)")
+        return RUN_WAITING, pin, lines
+    behind = sorted(s for s, v in measured.items() if v != pin)
+    lines.insert(0, f"nothing to do: main pins bngsim {pin}, the newest release on "
+                    f"PyPI ({found[-1]})" if pin == found[-1] else
+                 f"nothing to do: main pins bngsim {pin}; PyPI's newest is {found[-1]}")
+    if behind:
+        lines.append(f"not published at {pin}: {', '.join(behind)}")
+    if partial:
+        lines.append(f"partial (jobs pending; publish again when they finish): "
+                     f"{', '.join(partial)}")
+    for version, why in provisional.items():
+        lines.append(f"bngsim {version}'s results are provisional: {why}")
+    return NOTHING_TO_DO, None, lines
+
+
 def cmd_check(args: argparse.Namespace, releases=None, fetch=None) -> int:
     """Whether a bngsim release is waiting: on PyPI, newer than main's pin and not
     skipped on purpose (10); or pinned on main but in no published snapshot (11). Then
@@ -1394,38 +1440,9 @@ def cmd_check(args: argparse.Namespace, releases=None, fetch=None) -> int:
     if not found:
         print("release_run check: PyPI lists no final bngsim release", file=sys.stderr)
         return ERROR
-    newer = [v for v in found if pin is None or release_key(v) > release_key(pin)]
-    waiting = [v for v in newer if v not in skipped]
-    for v in newer:
-        if v in skipped:
-            lines.append(f"bngsim {v} is skipped on purpose: {skipped[v]}")
-    if waiting:
-        target = waiting[-1]
-        lines.insert(0, f"bngsim {target} is on PyPI; main pins {pin}. Next: "
-                        f"`tools/release_run.py bump {target}` (docs/release_run.md)")
-        code = RELEASE_WAITING
-    else:
-        index_json = git_show(repo, ref, "published/index.json")
-        measured = published_versions(index_json)
-        partial, provisional = published_marks(index_json)
-        at_pin = sorted(s for s, v in measured.items() if v == pin)
-        if pin is not None and not at_pin:
-            lines.insert(0, f"main pins bngsim {pin}, but no published suite measured it. "
-                            f"Next: `tools/release_run.py launch {pin}` (docs/release_run.md)")
-            code = RUN_WAITING
-        else:
-            behind = sorted(s for s, v in measured.items() if v != pin)
-            lines.insert(0, f"nothing to do: main pins bngsim {pin}, the newest release on "
-                            f"PyPI ({found[-1]})" if pin == found[-1] else
-                         f"nothing to do: main pins bngsim {pin}; PyPI's newest is {found[-1]}")
-            if behind:
-                lines.append(f"not published at {pin}: {', '.join(behind)}")
-            if partial:
-                lines.append(f"partial (jobs pending; publish again when they finish): "
-                             f"{', '.join(partial)}")
-            for version, why in provisional.items():
-                lines.append(f"bngsim {version}'s results are provisional: {why}")
-            code = NOTHING_TO_DO
+    code, _, found_lines = bngsim_step(pin, skipped, found,
+                                       lambda: git_show(repo, ref, "published/index.json"))
+    lines = found_lines + lines
     late = [r for r in engines if r["behind"]]
     if late:
         lines.append(f"reference engines behind their newest release: "
@@ -1462,7 +1479,55 @@ def mentions(root: Path, text: str) -> list[str]:
             if ln.count(":") >= 2]
 
 
-def _bump_script(partition: str) -> str:
+# What bump copies from bngsim at the release tag: (what it is, the tool, its record).
+PARITY_CORE = ("parity_core", "tools/vendor_parity_core.py", "src/bench/_vendor/VENDOR.json")
+DISCONTINUITY = ("the discontinuity suite", "tools/vendor_discontinuity.py",
+                 "src/bench/_vendor/discontinuity/VENDOR.json")
+# The suite's problem specs, which name its commit and count its points.
+BUILD_SPECS = "tools/build_discontinuity_specs.py"
+SPECS_DIR = "problems/standards"
+# The SBML semantic set's graders: adapted copies, so no tool can refresh them.
+GRADERS = "src/bench/standards/_vendor/VENDOR.json"
+
+
+def vendor(wt: Path, version: str, what: tuple[str, str, str], log: Path) -> dict[str, Any]:
+    """Copy one of bngsim's suites into the bump worktree at the release tag; return its
+    record (VENDOR.json)."""
+    name, tool, record = what
+    done = SHELL.run([sys.executable, tool, "--ref", f"v{version}"], cwd=wt, env=clean_env(),
+                     log=log, check=False)
+    if done.returncode != 0:
+        raise DriverError(f"could not vendor {name} at v{version} (see {log}); is the tag on "
+                          f"lanl/bngsim? `git worktree remove {wt}`, then retry, or bump with "
+                          "--no-vendor")
+    got = json.loads((wt / record).read_text(encoding="utf-8"))
+    say(f"re-vendored {name} at v{version} ({got.get('commit', '')[:12]})")
+    return got
+
+
+def graders_changed(wt: Path, version: str) -> tuple[str, list[str]] | None:
+    """The ref the SBML graders were copied at, and the upstream files of theirs that
+    differ at the release tag, for a person to carry over; None when there are none here
+    or the tag's could not be read (said)."""
+    path = wt / GRADERS
+    if not path.is_file():
+        return None
+    rec = json.loads(path.read_text(encoding="utf-8"))
+    changed = []
+    try:
+        for f in rec["files"].values():
+            got = fetch_json(f"{GITHUB_API}/repos/{rec['source']}/contents/{f['upstream']}"
+                             f"?ref=v{version}")
+            body = base64.b64decode(got["content"])
+            if hashlib.sha256(body).hexdigest() != f["upstream_sha256"]:
+                changed.append(f["upstream"])
+    except (DriverError, OSError, ValueError, KeyError, TypeError) as exc:
+        say(f"could not compare the SBML graders with v{version}: {exc}")
+        return None
+    return rec["ref"], sorted(changed)
+
+
+def _bump_script(partition: str, *, specs: bool = False) -> str:
     return "\n".join([
         "set -uo pipefail",
         f"S={STATE}",
@@ -1471,6 +1536,9 @@ def _bump_script(partition: str) -> str:
         'echo "== pixi install"; pixi install --locked || exit 4',
         'echo "== precompile"; pixi run --frozen bench precompile > $S/precompile.txt 2>&1',
         'echo "== fetch-bionetgen"; pixi run --frozen bench fetch-bionetgen || exit 5',
+        # The re-vendored suite's specs, before anything reads them.
+        *([f'echo "== discontinuity specs"; pixi run --frozen python {BUILD_SPECS} || exit 6']
+          if specs else []),
         f'echo "== doctor ({partition})"',
         f"pixi run --frozen bench doctor > $S/doctor-{partition}.txt 2>&1",
         # The published index first: the new pin makes every published suite out of
@@ -1532,21 +1600,20 @@ def cmd_bump(args: argparse.Namespace, releases=None) -> int:
                         encoding="utf-8")
         say(f"pinned bngsim {version} in {reqs}")
 
-    vendored = None
+    vendored = suite = graders = None
+    old_suite: dict[str, Any] = {}
     if not args.no_vendor:
-        done = SHELL.run([sys.executable, "tools/vendor_parity_core.py", "--ref", f"v{version}"],
-                         cwd=wt, env=clean_env(), log=state / "logs" / "vendor.txt", check=False)
-        if done.returncode != 0:
-            raise DriverError(f"could not vendor parity_core at v{version} (see "
-                              f"{state / 'logs/vendor.txt'}); is the tag on lanl/bngsim? "
-                              f"`git worktree remove {wt}`, then retry, or bump with --no-vendor")
-        vendored = json.loads((wt / "src/bench/_vendor/VENDOR.json").read_text(encoding="utf-8"))
-        say(f"re-vendored parity_core at v{version} ({vendored.get('commit', '')[:12]})")
+        if (wt / DISCONTINUITY[2]).is_file():
+            old_suite = json.loads((wt / DISCONTINUITY[2]).read_text(encoding="utf-8"))
+        vendored = vendor(wt, version, PARITY_CORE, state / "logs" / "vendor.txt")
+        suite = vendor(wt, version, DISCONTINUITY, state / "logs" / "vendor-discontinuity.txt")
+        graders = graders_changed(wt, version)
 
     # Lock, install, doctor and the unit tests on a correctness node; doctor again on a
     # timing node. The outputs stay in the bump worktree's release-run/ (git-ignored).
     script = state / "bump-node.sh"
-    script.write_text(_bump_script(ccfg.get("partition") or "correctness"), encoding="utf-8")
+    script.write_text(_bump_script(ccfg.get("partition") or "correctness",
+                                   specs=suite is not None), encoding="utf-8")
     SHELL.run(on_node(["bash", str(script)], wt, ccfg, INSTALL_MINUTES), cwd=wt,
               env=clean_env(), log=state / "logs" / "bump-node.txt", check=False)
     doctor = ["pixi", "run", "--frozen", "bench", "doctor"]
@@ -1586,13 +1653,25 @@ def cmd_bump(args: argparse.Namespace, releases=None) -> int:
     paths = ["pixi.toml", "pixi.lock",
              *([str(PYBNF_REQUIREMENTS)] if (wt / PYBNF_REQUIREMENTS).is_file() else [])]
     if vendored is not None:
-        changed = git(wt, "status", "--porcelain", "--", "src/bench/_vendor").splitlines()
+        changed = git(wt, "status", "--porcelain", "--", "src/bench/_vendor",
+                      ":!src/bench/_vendor/discontinuity").splitlines()
         names = sorted({Path(ln[3:]).name for ln in changed} - {"VENDOR.json"})
         body += [f"Re-vendor the parity comparison core at the release tag v{version} (commit",
                  f"{vendored.get('commit', '')[:12]}). " + (
                      "No copied file differs." if not names else
                      "Copied files that differ: " + ", ".join(names) + "."), ""]
         paths.append("src/bench/_vendor")
+    if suite is not None:
+        old, new = old_suite.get("files") or {}, suite.get("files") or {}
+        n = sum(old.get(k) != new.get(k) for k in {*old, *new})
+        body += [f"Re-vendor the discontinuity suite at v{version} (was "
+                 f"{old_suite.get('ref', 'not vendored')}): {n} of its {len(new)} files differ.",
+                 f"Its problem specs are regenerated ({BUILD_SPECS}).", ""]
+        paths.append(SPECS_DIR)
+    if graders is not None and graders[1]:
+        body += [f"The SBML semantic set's graders are adapted copies from {graders[0]}, and "
+                 "upstream",
+                 f"changed since: {', '.join(graders[1])}. Not carried over here.", ""]
     body += [f"bench doctor: {', '.join(f'{v} on a {k} node' for k, v in ready.items())}.",
              f"Unit tests: {tests_tail[0] if tests_tail else '?'} (exit {tests_rc})."]
     git(wt, "add", "--", *paths)
@@ -1607,12 +1686,16 @@ def cmd_bump(args: argparse.Namespace, releases=None) -> int:
             f"gives bngsim {version} as a reason it is out of date, until the release run",
             "publishes it (docs/release_run.md)."])
     review = mentions(wt, pin) if pin else []
+    was = str(old_suite.get("ref") or "")
+    stale_refs = mentions(wt, was) if was and was not in (f"v{pin}", f"v{version}") else []
     pr = state / "PR.md"
     pr.write_text("\n".join([
         f"Move the build under test to bngsim {version}.", "", *body, "",
         "After merge: `tools/release_run.py launch " + version + "` (docs/release_run.md).",
         *(["", f"Still naming {pin} (review; change those that describe the pin):",
-           *[f"- {r}" for r in review]] if review else []), ""]), encoding="utf-8")
+           *[f"- {r}" for r in review]] if review else []),
+        *(["", f"Still naming {was}, the discontinuity suite's old tag (the same):",
+           *[f"- {r}" for r in stale_refs]] if stale_refs else []), ""]), encoding="utf-8")
     say("")
     say(f"bump-bngsim-{version} committed in {wt}. Review, then:")
     say(f"  git -C {wt} push -u origin {branch}")
@@ -1651,19 +1734,22 @@ def history_dirs(args: argparse.Namespace, own_results: Path, repo: Path) -> lis
 
 
 def record_peak(rec: dict[str, Any]) -> float | None:
-    """A record's peak memory in bytes (``bench.memory.expected_peak``): the worker's
-    peak resident set and its largest child's together, and what its scratch directory
-    held; ``peak_rss_bytes`` and the scratch where the parts are not recorded. None for
-    a record without it."""
-    def num(v: Any) -> float:
-        return float(v) if isinstance(v, (int, float)) and not isinstance(v, bool) \
-            and v > 0 else 0.0
+    """A record's peak memory in bytes, by the one rule the runner plans with
+    (``bench.memory.expected_peak``): its largest process's peak resident set and what
+    its scratch directory held, with a run that was cut short before it reached its peak
+    read as the lower bound it is. None for a record without a peak."""
+    from bench import memory
 
-    if not num(rec.get("peak_rss_bytes")):
-        return None
-    m = rec.get("memory") if isinstance(rec.get("memory"), dict) else {}
-    both = num(m.get("rss_self_bytes")) + num(m.get("rss_children_bytes"))
-    return (both or num(rec.get("peak_rss_bytes"))) + num(m.get("scratch_bytes"))
+    return memory.expected_peak(rec)
+
+
+def record_peak_measured(rec: dict[str, Any]) -> float | None:
+    """What the record's run actually held, with nothing read into it
+    (``bench.memory.measured_peak``). A run that was cut short is reported by this and
+    planned by ``record_peak``, so ``measured_peak_bytes`` stays a measurement."""
+    from bench import memory
+
+    return memory.measured_peak(rec)
 
 
 def measured_seconds(dirs: list[Path]) -> dict[str, dict[str, Any]]:
@@ -1673,7 +1759,7 @@ def measured_seconds(dirs: list[Path]) -> dict[str, dict[str, Any]]:
     record that measured it, where one did. Synthetic records (``estimate
     --assume-pass``) and records without a wall time are left out."""
     best: dict[str, dict[str, Any]] = {}
-    peaks: dict[str, tuple[str, float]] = {}
+    peaks: dict[str, tuple[str, float, float | None]] = {}
     for d in dirs:
         if not d.is_dir():
             continue
@@ -1696,22 +1782,29 @@ def measured_seconds(dirs: list[Path]) -> dict[str, dict[str, Any]]:
                                  "record": str(path)}
                 peak = record_peak(rec)
                 if peak is not None and (jid not in peaks or str(when) > peaks[jid][0]):
-                    peaks[jid] = (str(when), peak)
-    for jid, (_, peak) in peaks.items():
+                    peaks[jid] = (str(when), peak, record_peak_measured(rec))
+    for jid, (_, peak, held) in peaks.items():
         best[jid]["peak_bytes"] = peak
+        # What that record measured, where it is not what the job is planned at: a run
+        # that was cut short is planned at a multiple of it (``memory.truncated``).
+        if held is not None and held != peak:
+            best[jid]["measured_peak_bytes"] = held
     return best
 
 
 def planning_estimates(measured: dict[str, dict[str, Any]]) -> dict[str, dict[str, Any]]:
     """What ``bench submit --estimates`` reads: each measured job at HISTORY_FACTOR times
     its newest wall time (bench plans the larger of that and its spec's estimate), and
-    at HISTORY_FACTOR times its peak memory where a record measured it (each array
-    task's ``bench run`` bounds its workers by it, ``bench.memory``)."""
+    at HISTORY_FACTOR times the memory its record expects it to hold (each array task's
+    ``bench run`` bounds its workers by it, ``bench.memory``). ``measured_peak_bytes``
+    is what that record measured, which for a run that was cut short is less than what
+    the job is planned at (``memory.truncated``)."""
     return {jid: {"seconds": round(HISTORY_FACTOR * m["seconds"], 1),
                   "measured_seconds": round(m["seconds"], 1), "started": m["started"],
                   "record": m["record"],
                   **({"peak_bytes": round(HISTORY_FACTOR * m["peak_bytes"]),
-                      "measured_peak_bytes": round(m["peak_bytes"])}
+                      "measured_peak_bytes": round(m.get("measured_peak_bytes")
+                                                   or m["peak_bytes"])}
                      if m.get("peak_bytes") else {})}
             for jid, m in sorted(measured.items())}
 
@@ -2838,6 +2931,53 @@ def _harness(run_root: Path):
     return attribution, jobs, publish, results, slurm, specs, summary
 
 
+def run_attributions(run: Run, attribution) -> tuple[Any, str, str | None]:
+    """The attributions the run's report judges its findings by, whose they are, and
+    why the publication's could not be read (None when they could).
+
+    They are the publication's: those of the commit it renders with (``publish_commit``)
+    when one is pinned, else those of the run's own commit. The run worktree stays at
+    the run's commit, so an attribution that lands on main after the launch never
+    reaches its ``published/attributions.yaml``; read there, a settled finding would
+    stand in the report and stop the autopilot (#302). Pinning a commit that carries it
+    is how it reaches the publication, so that is where the report looks too. They
+    never change a verdict or a job's definition, so reading them from a later commit
+    cannot stale a result. (They do decide whether a DIFF's timing may run: one
+    attributed after the launch is withheld by the publication, since the run's own
+    ``bench submit`` never saw the attribution, and ``suite_states`` counts it so.)
+
+    The pinned files are parsed by the run's harness, which is also what ``bench
+    publish`` parses them with. When they cannot be read here, publish would fail on
+    them too (the commit is not in the repository, or the file does not parse) or apply
+    none (the commit has no such file): the run's own attributions stand in for the
+    states and the tallies, and the reason is returned so that the report can stop the
+    release for a person."""
+    own = str(run.manifest.get("commit") or "")
+    pinned = str(run.manifest.get("publish_commit") or "")
+    if not pinned or pinned == own:
+        return (attribution.beside(run.path / "problems"), f"the run's own commit {own[:12]}",
+                None)
+    upstream = importlib.import_module(f"{attribution.__package__}.upstream")
+    mine = f"published/{attribution.FILE}"
+    files = {rel: git_show(run.path, pinned, rel)
+             for rel in (mine, f"{upstream.DIR}/{upstream.FILED}")}
+    why = f"{mine} is not readable at {pinned[:12]}"
+    if files[mine] is not None:
+        with tempfile.TemporaryDirectory() as tmp:
+            for rel, text in files.items():
+                if text is not None:
+                    (Path(tmp) / rel).parent.mkdir(parents=True, exist_ok=True)
+                    (Path(tmp) / rel).write_text(text, encoding="utf-8")
+            try:
+                return (attribution.load(Path(tmp) / "published"),
+                        f"the commit the publication renders with, {pinned[:12]}", None)
+            except Exception as exc:  # noqa: BLE001 - a person must look; publish would fail
+                why = (f"the attributions of {pinned[:12]} do not parse with this run's "
+                       f"harness: {type(exc).__name__}: {exc}")
+    return (attribution.beside(run.path / "problems"),
+            f"the run's own commit {own[:12]}, not the publication's", why)
+
+
 def suite_states(run: Run) -> dict[str, Any]:
     """Each suite's jobs by state (``bench plan``'s states, timing judged on the timing
     config's node type), whether it is complete, and its jobs without a current result."""
@@ -2852,7 +2992,7 @@ def suite_states(run: Run) -> dict[str, Any]:
         if nt:
             fps = {**fps, jobs_mod.TIMING: {**fps[jobs_mod.TIMING], "node_type": nt}}
     res = run.results or run.path / "results"
-    notes = attribution.beside(run.path / "problems")
+    notes, _, _ = run_attributions(run, attribution)
     members = specs.suite_members(problems)
     out: dict[str, Any] = {}
     for suite in run.suites:
@@ -2951,11 +3091,12 @@ def build_report(run: Run) -> dict[str, Any]:
     all_jobs = jobs_mod.jobs_for(problems)
     members = specs.suite_members(problems)
     res = run.results or run.path / "results"
-    notes = attribution.beside(run.path / "problems")
+    notes, notes_from, notes_problem = run_attributions(run, attribution)
     known = _known_failures(run.path / "published")
     states = suite_states(run)
     rep: dict[str, Any] = {"version": run.manifest.get("version"),
                            "commit": run.manifest.get("commit"), "generated": now(),
+                           "attributions": notes_from, "attributions_problem": notes_problem,
                            "results": str(res), "suites": {}, "needs_human": [],
                            "bngsim_wrong": [], "bngsim_declines": [], "new_reference_failures": [],
                            "timeouts": [], "slurm": [], "logs": []}
@@ -3024,10 +3165,16 @@ def report_markdown(rep: dict[str, Any]) -> str:
     v = rep["version"]
     L = [f"# bngsim {v} release run", "",
          f"Commit {str(rep['commit'])[:12]}, results in `{rep['results']}`, report written "
-         f"{rep['generated']}.", "",
-         "## Suites", "",
-         "| suite | jobs | complete | BNGsim correct | wrong | declines | not judged | "
-         "no result | open jobs |", "|---|---:|---|---:|---:|---:|---:|---:|---|"]
+         f"{rep['generated']}.", ""]
+    if rep.get("attributions"):
+        L += [f"Findings judged by the attributions of {rep['attributions']}.", ""]
+    if rep.get("attributions_problem"):
+        L += [f"**The publication's attributions cannot be read: publish would fail on them, "
+              f"or apply none**: {rep['attributions_problem']}. Fix the file or the pin "
+              "(`publish-commit`), then run `report --run` again.", ""]
+    L += ["## Suites", "",
+          "| suite | jobs | complete | BNGsim correct | wrong | declines | not judged | "
+          "no result | open jobs |", "|---|---:|---|---:|---:|---:|---:|---:|---|"]
     for name, s in rep["suites"].items():
         t = s["bngsim"]
         open_states = ", ".join(f"{k} {n}" for k, n in sorted(s["states"].items())
@@ -3475,6 +3622,44 @@ def _status_suites(done: Done) -> int:
     return 0
 
 
+def publication_lines(run: Run, args: argparse.Namespace) -> list[str]:
+    """What the publication of this run will render with, said where a person looks.
+
+    A publication is cut at the run's own commit, so a presentation fix that landed
+    after the launch reaches it only through ``publish-commit`` (#280 was missed that
+    way once). ``status`` says which commit is in force and whether the remote's main
+    has moved past it, so the choice is in front of whoever reads it instead of in
+    whoever remembers ``cmd_publish``. Nothing is fetched for this: it reads the
+    remote-tracking branch as it is."""
+    commit = run.manifest["commit"]
+    pinned = run.manifest.get("publish_commit")
+    try:
+        repo = Path(git(run.path, "rev-parse", "--path-format=absolute",
+                        "--git-common-dir")).parent
+        # ``go`` prints the status at the end with a Namespace of its own, which carries
+        # no ``remote``: this says what it can rather than raising there.
+        remote = getattr(args, "remote", None) or "origin"
+        main = git(repo, "rev-parse", "--verify", f"{remote}/main", check=False)
+    except (DriverError, OSError):
+        return []
+    rendering = pinned or commit
+    out = []
+    if pinned:
+        out.append(f"publication: the results are the run's, rendered with {pinned[:12]} "
+                   f"(`publish-commit {run.manifest['version']}` takes that back)")
+    if not main or main == rendering:
+        return out
+    ahead = git(repo, "rev-list", "--count", f"{rendering}..{main}", check=False)
+    if not ahead or ahead == "0":
+        return out
+    which = "the commit it renders with" if pinned else "the run's commit"
+    out.append(f"publication: {remote}/main is {ahead} commit(s) past {which} "
+               f"({rendering[:12]}); a presentation fix among them reaches this release only "
+               f"through `publish-commit {run.manifest['version']} {main[:12]}` (a change to a "
+               "verdict or a job's definition must not be pinned: it stales the results)")
+    return out
+
+
 def cmd_status(args: argparse.Namespace) -> int:
     """The run's Slurm jobs and suites, then its sweeps' (tools/sweeps_run.py), when it
     has them; the sweeps alone when they were launched without a release run."""
@@ -3490,6 +3675,8 @@ def cmd_status(args: argparse.Namespace) -> int:
         m = run.manifest
         say(f"bngsim {m['version']} run at {m['commit'][:12]} in {run.path} "
             f"(round {run.round}{', dry run' if m.get('dry_run') else ''})")
+        for line in publication_lines(run, args):
+            say(line)
         _status_jobs(run)
     if sweeps is not None:
         say("")
@@ -3583,9 +3770,7 @@ def _publish_dsmts(run: Run, pub: Path) -> tuple[bool, str]:
         check=False, log="publish-dsmts.txt")
     if r.returncode != 0:
         shutil.rmtree(tmp, ignore_errors=True)
-        why = [ln for ln in (r.err or r.out).strip().splitlines()
-               if ln.strip() and not ln.lstrip().startswith("WARN ")]
-        return False, " ".join(why[:2])[:300] or f"exit {r.returncode}"
+        return False, _failure_text(r)
     src = tmp / "standards" / "dsmts"
     if not src.is_dir():
         shutil.rmtree(tmp, ignore_errors=True)
@@ -3599,24 +3784,68 @@ def _publish_dsmts(run: Run, pub: Path) -> tuple[bool, str]:
     return True, f"{len(list(dest.iterdir()))} snapshot"
 
 
+DISCONTINUITY_UNBUILT_REASON = (
+    "AMICI's build did not finish within its build budget, so AMICI has no points "
+    "there; bngsim's points are included")
+
+
+def discontinuity_unbuilt(run_path: Path, results: Path) -> list[str]:
+    """The discontinuity cases to leave out on AMICI alone: those whose AMICI build
+    ran out of its build budget in this run. Each must hold on three counts, so the
+    skip cannot hide a broken AMICI or drop rows the run has:
+
+    - the AMICI coverage cache (``bench discontinuity``'s, one JSON per case) says
+      the build did not finish (``"in": null``) because the build budget ran out (its
+      why holds the watcher's ``'timeout':`` key) -- a crashed or erroring build is
+      ``null`` too, and the publisher should refuse that run;
+    - this run has no AMICI rows for the case (the cache is shared with every other
+      checkout, so its entry alone may be another run's);
+    - the case is one of the run's own discontinuity problems."""
+    cache = run_path / ".cache" / "discontinuity" / "coverage"
+    rows = results / "standards" / "discontinuity" / "rows" / "amici"
+    out = []
+    for path in sorted(cache.glob("*.json")):
+        case = path.stem
+        try:
+            entry = json.loads(path.read_text(encoding="utf-8"))
+        except (OSError, ValueError):
+            continue
+        if not (isinstance(entry, dict) and "in" in entry and entry["in"] is None
+                and "'timeout':" in str(entry.get("why") or "")):
+            continue
+        if (rows / f"{case}.jsonl").exists():
+            continue
+        if not (run_path / "problems" / "standards" / f"discontinuity_{case}.yaml").is_file():
+            continue
+        out.append(case)
+    return out
+
+
 def _publish_discontinuity(run: Run, pub: Path) -> tuple[bool, str]:
     """Publish the discontinuity snapshot into the publication worktree, through a
-    temporary directory so a failed or partial publish leaves no files behind."""
+    temporary directory so a failed or partial publish leaves no files behind.
+
+    A case whose AMICI build did not finish has no AMICI points, and the publisher
+    refuses a run with points missing, so such a case is left out on AMICI alone
+    (``--skip case:amici``, named on the page): bngsim's points for it still publish.
+    The 0.20.0 snapshot was published that way by hand."""
     tmp = pub / ".discontinuity-publish"
     if tmp.exists():
         shutil.rmtree(tmp)
     results = run.results or run.path / "results"
+    cache = run.path / ".cache"
+    unbuilt = discontinuity_unbuilt(run.path, results)
+    selection = (["--skip", ",".join(f"{c}:amici" for c in unbuilt),
+                  "--exclude-reason", DISCONTINUITY_UNBUILT_REASON] if unbuilt else [])
     r = run.run_bench(
         ["discontinuity", "publish", "--problems", str(run.path / "problems"),
          "--results", str(results / "standards" / "discontinuity"),
-         "--jobs-results", str(results), "--cache", str(run.path / ".cache"),
-         "--out", str(tmp), "--root", str(run.path)],
+         "--jobs-results", str(results), "--cache", str(cache),
+         "--out", str(tmp), "--root", str(run.path), *selection],
         check=False, log="publish-discontinuity.txt")
     if r.returncode != 0:
         shutil.rmtree(tmp, ignore_errors=True)
-        why = [ln for ln in (r.err or r.out).strip().splitlines()
-               if ln.strip() and not ln.lstrip().startswith("WARN ")]
-        return False, " ".join(why[:2])[:300] or f"exit {r.returncode}"
+        return False, _failure_text(r)
     src = tmp / "standards" / "discontinuity"
     if not src.is_dir():
         shutil.rmtree(tmp, ignore_errors=True)
@@ -3627,7 +3856,11 @@ def _publish_discontinuity(run: Run, pub: Path) -> tuple[bool, str]:
     dest.parent.mkdir(parents=True, exist_ok=True)
     shutil.copytree(src, dest)
     shutil.rmtree(tmp)
-    return True, f"{len(list(dest.iterdir()))} snapshot"
+    info = f"{len(list(dest.iterdir()))} snapshot"
+    if unbuilt:
+        info += (f"; AMICI left out of {', '.join(unbuilt)}: its build did not finish "
+                 "within the build budget")
+    return True, info
 
 
 EXTRA_FILES = {
@@ -3721,8 +3954,12 @@ def _extra_states_for_publish(run: Run) -> dict[str, Any] | None:
 
 
 def _failure_text(r) -> str:
+    """Why a bench command failed, in one line: what it said (pixi's own WARN lines
+    left out), or for a crash the exception, the traceback's last line."""
     why = [ln for ln in (r.err or r.out).strip().splitlines()
            if ln.strip() and not ln.lstrip().startswith("WARN ")]
+    if any(ln.startswith("Traceback (most recent call last)") for ln in why):
+        why = why[-1:]
     return " ".join(why[:2])[:300] or f"exit {r.returncode}"
 
 
@@ -3884,12 +4121,14 @@ def _publish_sharding(run: Run, pub: Path) -> tuple[bool, str]:
 
 
 def _publish_suites(run: Run, pub: Path, version: str,
-                    prepared: dict[str, tuple[bool, str]] | None = None) -> list[str] | None:
+                    prepared: dict[str, tuple[bool, str]] | None = None
+                    ) -> tuple[list[str] | None, list[tuple[str, str]]]:
     """``bench publish`` of every suite, the standards sets and parameter sharding
-    into the publication worktree, then the index, and one commit; its body, or
-    None when nothing is complete. Each suite snapshot's manifest.json says what
-    the release run cost (``release_run_cost``). ``prepared`` is the standalone
-    standards' state from ``_prepare_extra_standards``."""
+    into the publication worktree, then the index, and one commit; its body (None
+    when nothing is complete) and what it could not publish, each with why. Each
+    suite snapshot's manifest.json says what the release run cost
+    (``release_run_cost``). ``prepared`` is the standalone standards' state from
+    ``_prepare_extra_standards``."""
     done, skipped = [], []
     if prepared is None:
         prepared = _prepare_extra_standards(run)
@@ -3903,10 +4142,8 @@ def _publish_suites(run: Run, pub: Path, version: str,
             say(f"published {suite}")
         else:
             # pixi prints its own WARN lines first; the reason is what bench said.
-            why = [ln for ln in (r.err or r.out).strip().splitlines()
-                   if ln.strip() and not ln.lstrip().startswith("WARN ")]
-            skipped.append((suite, " ".join(why[:2])[:300]))
-            say(f"NOT published {suite}: {why[0] if why else r.returncode}")
+            skipped.append((suite, _failure_text(r)))
+            say(f"NOT published {suite}: {skipped[-1][1]}")
     standards_done = []
     for name, publisher in (("dsmts", _publish_dsmts),
                             ("discontinuity", _publish_discontinuity)):
@@ -3943,7 +4180,7 @@ def _publish_suites(run: Run, pub: Path, version: str,
             say(f"NOT published parameter sharding: {info}")
     if not done and not standards_done and not sharding_done:
         say("no suite, standard or sharding result is complete: nothing published")
-        return None
+        return None, skipped
     run.run_bench(["publish", "--index", "--out", str(pub / "published")], log="publish-index.txt")
     rep = {}
     if (run.state / "report.json").exists():
@@ -3961,11 +4198,11 @@ def _publish_suites(run: Run, pub: Path, version: str,
             *[f"- {s}: {what}" for s, what in standards_done],
             *[f"- {s}: {what}" for s, what in sharding_done]]
     if skipped:
-        body += ["", "Not published, not complete and current:",
+        body += ["", LEFT_OUT_HEAD,
                  *[f"- {s}: {w}" for s, w in skipped]]
     _commit(pub, f"Publish the bngsim {version} results of {len(done)} "
                  f"suite{'s' if len(done) != 1 else ''}", body)
-    return body
+    return body, skipped
 
 
 def _sweep_published(out: str) -> str:
@@ -3988,13 +4225,50 @@ def sweeps_on_main(repo: Path, ref: str, version: str) -> set[str]:
     return {m.group(1) for ln in done.out.splitlines() if (m := pat.match(ln.strip()))}
 
 
+def _unchanged_on(pub: Path, ref: str, name: str) -> bool:
+    """Whether ``bench sweep publish`` just wrote ``name``'s sweep directory exactly as
+    ``ref`` holds it, every file but each section's provenance.json (its creation time
+    and cost share differ on every publish)."""
+    where = f"published/sweeps/{name}"
+    git(pub, "add", "-A", "--", where)
+    return SHELL.run(["git", "-C", str(pub), "diff", "--cached", "--quiet", ref, "--", where,
+                      f":(exclude,glob){where}/**/provenance.json"],
+                     env=clean_env(), check=False).returncode == 0
+
+
+def _starts_with_mains(pub: Path, ref: str, name: str) -> bool:
+    """Whether the branch started with ``ref``'s copy of ``name``'s sweep directory, so
+    a section published over it replaces main's when merged (else the merge conflicts,
+    or keeps both builds' sections)."""
+    return SHELL.run(["git", "-C", str(pub), "diff", "--quiet", "HEAD", ref, "--",
+                      f"published/sweeps/{name}"], env=clean_env(), check=False).returncode == 0
+
+
+def _put_back(pub: Path, name: str) -> None:
+    """``name``'s sweep directory as the branch had it before ``bench sweep publish``."""
+    where = f"published/sweeps/{name}"
+    git(pub, "reset", "--quiet", "--", where)
+    git(pub, "checkout", "--quiet", "HEAD", "--", where, check=False)  # absent at HEAD: none
+    git(pub, "clean", "-fdq", "--", where)
+
+
 def _publish_sweeps(sweeps, sr, pub: Path, version: str, names: list[str], *,
-                    on_main: set[str] = frozenset(), remote: str = "origin"
+                    on_main: set[str] = frozenset(), remote: str = "origin",
+                    index: Callable[[], Any] | None = None
                     ) -> tuple[list[str] | None, list[tuple[str, str]]]:
     """``bench sweep publish`` of every complete sweep of ``names`` (``bench sweep plan``
     shows none of its jobs missing, stale or waiting) into the publication worktree's
-    published/sweeps/, and one commit; its body (None when none is published), and the
-    sweeps not published, each with why."""
+    published/sweeps/, then ``index`` (``bench publish --index``) unless the branch starts
+    before the remote's main (whose publication the index would leave out), and one
+    commit; its body (None when none is published), and the sweeps not published, each
+    with why.
+
+    A sweep ``on_main`` (main has a section of ``version``) is published again and
+    compared: written just as main has it, it is put back and named unchanged; a re-run
+    of the release that changed it publishes it over main's section, when the branch
+    started with main's copy of it (else it is put back and listed: rebase, publish
+    again). One whose results here are not complete is listed, as any other, with main
+    keeping its section."""
     m = sweeps.manifest
     whole = ("a dry run: nothing was submitted" if m.get("dry_run") else
              f"a pilot of {m['sample']} models a sweep (bench sweep publish --allow-partial "
@@ -4002,14 +4276,11 @@ def _publish_sweeps(sweeps, sr, pub: Path, version: str, names: list[str], *,
     if whole:
         say(f"NOT published, the sweeps ({sweeps.path / sr.MANIFEST}): {whole}")
         return None, [(n, whole) for n in names]
-    if on_main:
-        say(f"already published at bngsim {version} on {remote}/main, so left out: "
-            + ", ".join(n for n in names if n in on_main))
-        names = [n for n in names if n not in on_main]
+    main = f"{remote}/main"
     plan = SHELL.run(sr.plan_argv(sweeps), cwd=sweeps.path, env=clean_env(), check=False,
                      log=sweeps.state / "logs" / "plan-publish.txt")
     states = sr.parse_plan(plan.out)
-    published, pending = [], []
+    published, pending, unchanged = [], [], []
     cost = read_cost(sweeps.path / sr.MANIFEST, sweep_groups, by="sweeps")
     for name in names:
         st = states.get(name)
@@ -4020,7 +4291,9 @@ def _publish_sweeps(sweeps, sr, pub: Path, version: str, names: list[str], *,
         elif not st["complete"]:
             pending.append((name, f"{st['open']} of {st['jobs']} jobs without a current result ("
                             + ", ".join(f"{k} {st['states'][k]}" for k in sr.OPEN_STATES
-                                        if st["states"].get(k)) + ")"))
+                                        if st["states"].get(k)) + ")"
+                            + (f"; {main} keeps its bngsim {version} section"
+                               if name in on_main else "")))
         else:
             tcfg = sweeps.config(TIMING_CONFIG)
             r = sweeps.sweep(["publish", "--out", str(pub / "published" / "sweeps"),
@@ -4028,21 +4301,55 @@ def _publish_sweeps(sweeps, sr, pub: Path, version: str, names: list[str], *,
                              check=False, log=f"publish-{name}.txt")
             if r.returncode == 0:
                 add_cost(r.out, "provenance.json", cost, "sweeps")
-                published.append((name, _sweep_published(r.out)))
+                if name in on_main and _unchanged_on(pub, main, name):
+                    _put_back(pub, name)
+                    unchanged.append(name)
+                    continue
+                if name in on_main and not _starts_with_mains(pub, main, name):
+                    _put_back(pub, name)
+                    pending.append((name, f"changed, but the branch starts before {main}'s copy "
+                                    f"of it: publish it from {main}'s commit (publish {version} "
+                                    f"--sweeps-only --sweeps {name} --commit <its sha>)"))
+                    say(f"NOT published sweep {name}: {pending[-1][1]}")
+                    continue
+                what = _sweep_published(r.out)
+                if name in on_main:
+                    what += f" (replaces the bngsim {version} section {main} has)"
+                published.append((name, what))
                 say(f"published sweep {name}")
                 continue
-            why = [ln for ln in (r.err or r.out).strip().splitlines()
-                   if ln.strip() and not ln.lstrip().startswith("WARN ")]
-            pending.append((name, " ".join(why[:2])[:300] or f"exit {r.returncode}"))
+            pending.append((name, _failure_text(r)))
         say(f"NOT published sweep {pending[-1][0]}: {pending[-1][1]}")
+    if unchanged:
+        say(f"already published at bngsim {version} on {main}, unchanged, so left out: "
+            + ", ".join(unchanged))
     if not published:
         return None, pending
-    git(pub, "add", "--", "published/sweeps")
+    stale_index = None
+    if index is not None:
+        has_main = SHELL.run(["git", "-C", str(pub), "rev-parse", "--verify", "--quiet",
+                              f"{main}^{{commit}}"], env=clean_env(), check=False)
+        behind = has_main.returncode == 0 and not _is_ancestor(pub, main, "HEAD")
+        if not behind:
+            index()
+        else:
+            stale_index = (f"The index (bench publish --index) is not regenerated for these "
+                           f"sweeps: the branch starts before {main}, whose publication it "
+                           "would leave out. Rebase on it, then run bench publish --index.")
+            say(stale_index)
+    git(pub, "add", "-A", "--", "published")
     body = [f"bench sweep publish on the results of the bngsim {version} sweeps (commit",
-            f"{m['commit'][:12]}; docs/sweeps.md), into published/sweeps/.", "",
+            f"{m['commit'][:12]}; docs/sweeps.md), into published/sweeps/"
+            + (", then bench publish --index." if index is not None and not stale_index
+               else "."), "",
             *[f"- {n}: {what}" for n, what in published]]
+    if unchanged:
+        body += ["", f"Already published at bngsim {version} on {main}, and unchanged: "
+                     + ", ".join(unchanged)]
+    if stale_index:
+        body += ["", stale_index]
     if pending:
-        body += ["", "Not published, not complete and current:",
+        body += ["", LEFT_OUT_HEAD,
                  *[f"- {n}: {w}" for n, w in pending]]
     _commit(pub, f"Publish the bngsim {version} results of {len(published)} "
                  f"sweep{'s' if len(published) != 1 else ''}", body)
@@ -4061,6 +4368,93 @@ def free_branch(repo: Path, branch: str, main: str) -> None:
                           f"finish that publication, or `git -C {repo} branch -D {branch}`")
     git(repo, "branch", "-D", branch)
     say(f"deleted the local branch {branch}, which {main} has merged")
+
+
+def cmd_publish_commit(args: argparse.Namespace) -> int:
+    """Record (or clear) the commit whose code renders this run's publication. The
+    autopilot runs ``publish`` with no arguments of its own, so this is how an
+    unattended release is told to present its results with newer code."""
+    version = _version(args.version)
+    path = run_path(args, version)
+    if not (path / MANIFEST).is_file():
+        raise no_run(path, args)
+    run = Run(path).load()
+    commit = run.manifest["commit"]
+    if not args.commit:
+        if run.manifest.pop("publish_commit", None) is None:
+            say(f"the publication of bngsim {version} already renders with the run's own commit "
+                f"{commit[:12]}")
+            return 0
+        run.save()
+        run.event(f"publish renders with the run's own commit {commit[:12]} again")
+        say(f"the publication of bngsim {version} renders with the run's own commit "
+            f"{commit[:12]} again")
+        return 0
+    repo = Path(git(path, "rev-parse", "--path-format=absolute", "--git-common-dir")).parent
+    rendered = git(repo, "rev-parse", "--verify", f"{args.commit}^{{commit}}", check=False)
+    if not rendered:
+        raise DriverError(f"{args.commit}: no such commit in {repo}")
+    run.manifest["publish_commit"] = rendered
+    run.save()
+    run.event(f"publish renders with {rendered[:12]} ({args.commit}), not the run's "
+              f"{commit[:12]}")
+    say(f"the publication of bngsim {version} will render the results measured at "
+        f"{commit[:12]} with the code of {rendered[:12]} ({args.commit})")
+    if git(repo, "merge-base", commit, rendered, check=False) != commit:
+        say(f"note: {rendered[:12]} does not have {commit[:12]} in its history")
+    return 0
+
+
+def publish_commit(repo: Path, base: Any, args: argparse.Namespace) -> str:
+    """The commit whose code renders the publication: the run's own, unless another is
+    asked for with ``--commit`` or carried in the run's manifest (``publish_commit``,
+    set by ``publish-commit``, which is what the autopilot reads since it runs publish
+    with no arguments of its own).
+
+    The results are the run's whatever this is -- a publication worktree holds the
+    run's records and only the code that presents them -- so this is for a presentation
+    fix that landed after the run began. It is not a way to re-judge: newer code that
+    changes a verdict or a job's definition stales the run's results, and `bench
+    publish` then refuses them as not current, which is the right answer and says so.
+    """
+    commit = base.manifest["commit"]
+    ref = getattr(args, "commit", None) or base.manifest.get("publish_commit")
+    if not ref:
+        return commit
+    rendered = git(repo, "rev-parse", "--verify", f"{ref}^{{commit}}", check=False)
+    if not rendered:
+        raise DriverError(f"--commit {ref}: no such commit in {repo}")
+    if rendered == commit:
+        return commit
+    if git(repo, "merge-base", commit, rendered, check=False) != commit:
+        say(f"note: {rendered[:12]} ({ref}) does not have the run's commit {commit[:12]} in its "
+            "history: the code publishing these results is not a later version of the code that "
+            "measured them")
+    say(f"publishing the results measured at {commit[:12]} with the code of {rendered[:12]} "
+        f"({ref}); if a suite is refused as not current, that code judges it differently and the "
+        "override is the wrong tool for it")
+    return rendered
+
+
+def plan_upstream(base: Any, pub: Path) -> None:
+    """Regenerate upstream/PLAN.md for what the publication adds to the reference-failure
+    ledger, and commit it: CI fails a stale one (tests/test_upstream_kits.py), and a
+    results pull request must not wait on a person for a derived file. Run in the run's
+    environment on the publication's own script, which writes its own checkout's plan.
+    A plan that cannot be made is said, not fatal: CI then says what is wrong."""
+    script = pub / "tools" / "upstream_kits.py"
+    if not script.is_file():
+        return
+    done = SHELL.run([*base.python, str(script), "plan"], cwd=base.path, env=clean_env(),
+                     check=False)
+    if done.returncode != 0:
+        say(f"upstream/PLAN.md not regenerated ({done.returncode}): "
+            f"{(done.err or done.out).strip()[-300:]}")
+        return
+    if git(pub, "status", "--porcelain", "--", "upstream", check=False):
+        git(pub, "add", "--", "upstream")
+        git(pub, "commit", "--quiet", "-m", "Regenerate upstream/PLAN.md for the published results")
+        say("upstream/PLAN.md regenerated and committed")
 
 
 def cmd_publish(args: argparse.Namespace) -> int:
@@ -4109,26 +4503,52 @@ def cmd_publish(args: argparse.Namespace) -> int:
     if run is not None and sweeps is not None and sweeps.manifest.get("commit") != commit:
         say(f"note: the sweeps ran at {str(sweeps.manifest.get('commit'))[:12]}, the suites at "
             f"{commit[:12]}; the branch starts at the suites'")
+    rendered = publish_commit(repo, base, args)
     on_main = sweeps_on_main(repo, f"{args.remote}/main", version) if sweeps is not None else set()
-    git(repo, "worktree", "add", "--quiet", "-b", branch, str(pub), commit)
+    git(repo, "worktree", "add", "--quiet", "-b", branch, str(pub), rendered)
     body: list[str] = []
+    if rendered != commit:
+        body += [f"The results are the run's, measured at `{commit[:12]}`. This publication is "
+                 f"rendered with `{rendered[:12]}`, which the run predates: only how a result is "
+                 "presented differs, never what was measured. Every suite and sweep published "
+                 "here was still judged complete and current under that code.", ""]
+    # What a half that published nothing could not include: its own commit, which lists
+    # it, was never made, so the body lists it (the autopilot stops on the list).
+    left: list[tuple[str, str]] = []
     if run is not None:
-        body += _publish_suites(run, pub, version, prepared) or []
+        sbody, skipped = _publish_suites(run, pub, version, prepared)
+        body += sbody or []
+        if not sbody:
+            left += skipped
     pending: list[tuple[str, str]] = []
     if sweeps is not None:
+        def index() -> None:
+            out = ["publish", "--index", "--out", str(pub / "published")]
+            if run is not None:
+                run.run_bench(out, log="publish-index-sweeps.txt")
+            else:
+                SHELL.run([*sr.bench_cmd(sweeps.manifest), *out], cwd=sweeps.path,
+                          env=clean_env(), log=sweeps.state / "logs" / "publish-index.txt")
+
         sbody, pending = _publish_sweeps(sweeps, sr, pub, version, names, on_main=on_main,
-                                         remote=args.remote)
+                                         remote=args.remote, index=index)
         body += ([""] if body and sbody else []) + (sbody or [])
+        if not sbody and not (sweeps.manifest.get("dry_run") or sweeps.manifest.get("sample")):
+            left += pending
     elif run is not None and not args.no_sweeps:
         say(f"no sweeps for bngsim {version} ({SWEEPS_MANIFEST}): none published")
     waiting = f"sweeps not published yet: {', '.join(n for n, _ in pending)}"
     if not body:
         git(repo, "worktree", "remove", "--force", str(pub))
         git(repo, "branch", "-D", branch)
-        say("nothing is complete: nothing published (the publication branch is removed)")
+        say("nothing is complete and new: nothing published (the publication branch is "
+            "removed)")
         if pending:
             say(waiting)
         return 1
+    plan_upstream(base, pub)
+    if left:
+        body += ["", LEFT_OUT_HEAD, *[f"- {n}: {w}" for n, w in left]]
     pr = base.state / ("PUBLISH-SWEEPS-PR.md" if args.sweeps_only else "PUBLISH-PR.md")
     pr.parent.mkdir(parents=True, exist_ok=True)
     pr.write_text("\n".join(body) + "\n", encoding="utf-8")
@@ -4760,7 +5180,8 @@ def main(argv: list[str] | None = None) -> int:
     p.add_argument("version")
     p.add_argument("--base", help="the commit to branch from (default: origin/main)")
     p.add_argument("--no-vendor", action="store_true",
-                   help="do not re-vendor parity_core at the release tag")
+                   help="do not re-vendor parity_core and the discontinuity suite at the "
+                        "release tag")
     p.add_argument("--no-timing-doctor", action="store_true",
                    help="skip bench doctor on a timing node (when that partition has no "
                         "node free soon); the commit and PR body say it was not run")
@@ -4848,8 +5269,22 @@ def main(argv: list[str] | None = None) -> int:
                         "once they are complete after the suites were published")
     p.add_argument("--sweeps", help="comma-separated sweeps to publish (default: every one "
                                     "the run launched)")
+    p.add_argument("--commit", help="render the publication with this commit's code instead of "
+                                    "the run's (the results are the run's either way): for a "
+                                    "presentation fix that landed after the run began. A suite "
+                                    "that code judges differently is refused as not current")
     p.add_argument("--here", action="store_true", help=argparse.SUPPRESS)
     p.set_defaults(fn=cmd_publish)
+
+    p = sub.add_parser(
+        "publish-commit", help="record the commit whose code is to render this run's publication "
+                               "(what publish --commit takes, kept in RUN.json so the autopilot's "
+                               "publish uses it too)")
+    common(p)
+    p.add_argument("version")
+    p.add_argument("commit", nargs="?", help="a commit or ref; omit to go back to the run's own")
+    p.add_argument("--run")
+    p.set_defaults(fn=cmd_publish_commit)
 
     p = sub.add_parser("estimate", help="what a run costs, from the jobs' estimates")
     p.add_argument("--root", default=str(REPO), help="the checkout whose jobs to estimate")
@@ -4861,13 +5296,18 @@ def main(argv: list[str] | None = None) -> int:
                         "(repeatable), as launch does")
     p.set_defaults(fn=cmd_estimate)
 
-    # The autopilot (tools/autopilot.py): next, tick and autopilot. It imports this
+    # The autopilot (tools/autopilot.py): next, tick and autopilot; and the watch
+    # (tools/watch.py) that starts it. Each imports this
     # module by name, so it must be this one (one SHELL, one DriverError).
     sys.modules.setdefault("release_run", sys.modules[__name__])
     sys.path.insert(0, str(Path(__file__).resolve().parent))
     import autopilot
+    import refresh
+    import watch
 
     autopilot.add_parsers(sub, common)
+    watch.add_parsers(sub, common)
+    refresh.add_parsers(sub, common)
 
     args = ap.parse_args(argv)
     _ARGV[:] = sys.argv[1:] if argv is None else list(argv)

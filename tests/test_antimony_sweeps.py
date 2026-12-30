@@ -104,7 +104,8 @@ def test_antimony_sweeps_jobs_are_their_own_and_carry_the_preparation(tmp_path):
     assert am[0].definition["setting"]["parameter_rule"] == pair_sens.PARAMETER_RULE_VERSION["sbml"]
     assert am[0].definition["protocol"]["parameters"]["rule"] == "every_parameter"
     assert sweeps.SWEEPS["rr-antimony"].arbiters == ("amici", "copasi")
-    assert sweeps.SWEEPS["amici-sens-antimony"].arbiters == ("roadrunner", "fd_roadrunner")
+    assert sweeps.SWEEPS["amici-sens-antimony"].arbiters == ("roadrunner", "copasi",
+                                                             "fd_roadrunner")
     assert "rr-antimony" in sweeps.PAIRWISE and "structure-ssys" in sweeps.STRUCTURE
 
 

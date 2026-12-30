@@ -116,8 +116,19 @@ def test_report_json_carries_the_presim_breakdown(gathered):
     # A reference that ran out of its per-engine budget is named as a timeout.
     ({"verdicts": {"a": {"passed": True}}, "c_error": "TIMEOUT: no result within 3600 s"},
      "PARTIAL 1/2 (c: timeout)"),
+    # So is one whose adapter let subprocess.run's own timeout raise: a time limit,
+    # in Python's words, is not a crash.
+    ({"verdicts": {"a": {"passed": True}}, "c_error": "TimeoutExpired: Command '['perl', "
+      "'BNG2.pl', 'model.bngl']' timed out after 24320.0 seconds"},
+     "PARTIAL 1/2 (c: timeout)"),
     # The job-level "error" is not a reference crash; nothing attempted reads blank.
     ({"verdicts": {}, "error": "netgen failed"}, ""),
+    # A reference, or our code for running it, that cannot run the model faithfully
+    # is n/a, bare or behind the exception's type, as a forked engine's error reads.
+    ({"verdicts": {"a": {"passed": True}}, "c_error": "UNSUPPORTED: no faithful form"},
+     "PARTIAL 1/2 (c: n/a)"),
+    ({"verdicts": {"a": {"passed": True}}, "c_error": "RuntimeError: UNSUPPORTED: the "
+      "harness cannot read X's concentration"}, "PARTIAL 1/2 (c: n/a)"),
 ])
 def test_reference_agreement_label(row, label):
     assert g.reference_agreement(row) == label

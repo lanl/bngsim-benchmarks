@@ -94,6 +94,7 @@ from ._common import (
     COUNT_ROUNDING,
     all_passed,
     bngsim_refused as _bngsim_refused,
+    budget_expired,
     correctness_timeouts,
     engine_role,
     first_solves,
@@ -107,6 +108,7 @@ from ._common import (
     recorded_command,
     reproducibility,
     run_isolated,
+    run_tree,
     threads,
 )
 from .ssa import edgepop_replies, replicate_stack
@@ -133,7 +135,9 @@ REPRO_TOL = 1e-9
 # verdicts combine into the outcome (``verdict_outcome``): in the correctness
 # definition, so a change restales every correctness result (re-scored by
 # ``bench rescore`` from its stored ensembles).
-VERDICT = {**SSA_VERDICT, "bngsim_refusal_rule": 1}
+# Refusal rule 2: RuleMonkey's own refusal of a BNG XML joins the set below (#267),
+# so a record written under rule 1 scores differently and goes stale with it.
+VERDICT = {**SSA_VERDICT, "bngsim_refusal_rule": 2}
 # BNGsim refusing a protocol in its own words (a feature it does not have) is its
 # result, UNSUPPORTED, as in the sens capability -- never EXCEPTION, and never worked
 # around. RuleMonkeySession takes set_param before initialize only (RuleMonkey's own
@@ -141,7 +145,13 @@ VERDICT = {**SSA_VERDICT, "bngsim_refusal_rule": 1}
 # protocol that sets a parameter between network-free steps. The message is matched
 # as well as the adapter's UNSUPPORTED prefix, so ``bench rescore`` reclassifies a
 # record written before the rule (``bngsim_refusal_rule``).
-BNGSIM_REFUSALS = ("Cannot set_param during active session",)
+#
+# RuleMonkey -- BNGsim's own network-free engine -- declines a BNG XML it cannot
+# honor faithfully the same way, naming the construct (``RateLaw@totalrate``: a
+# TotalRate rule whose reactant pattern can match a species more than once). Its
+# result, UNSUPPORTED, in nf and in rm-nfsim alike (#260, #267).
+BNGSIM_REFUSALS = ("Cannot set_param during active session",
+                   "RuleMonkey cannot honor this BNG XML")
 
 DEFAULT_SEED = 1
 DEFAULT_TIMING_REPLICATES = 20
@@ -295,8 +305,9 @@ def _bng2(text: str, workdir: Path, *, timeout: float, bngpath: Path | None = No
     if root is None:
         raise RuntimeError("BNGPATH is not set; run `pixi run fetch-bionetgen` and use `pixi run`")
     run_env["BNGPATH"] = str(root)
-    return subprocess.run(["perl", str(root / "BNG2.pl"), f"{name}.bngl"], capture_output=True,
-                          text=True, timeout=timeout, cwd=workdir, env=run_env, check=False)
+    # The whole tree on a timeout: BNG2.pl's NFsim must not outlive it (bench #329).
+    return run_tree(["perl", str(root / "BNG2.pl"), f"{name}.bngl"], timeout=timeout,
+                    cwd=workdir, env=run_env)
 
 
 def _tail(proc: subprocess.CompletedProcess) -> str:
@@ -868,7 +879,7 @@ def verdict_outcome(bn_error: str | None, ref_errors: dict[str, str], applicable
         result = outcome(bn_error, ref_errors, len(applicable), False)
         if result in ("EXCEPTION", "BAD_TEST") and bngsim_refused(bn_error):
             return "UNSUPPORTED"
-        return "TIMEOUT" if bn_error.startswith("TIMEOUT") and result == "EXCEPTION" else result
+        return "TIMEOUT" if budget_expired(bn_error) and result == "EXCEPTION" else result
     judges = [name for name in applicable if name in verdicts]
     if any(not verdicts[name].get("passed") for name in judges):
         return "DIFF"

@@ -1,0 +1,146 @@
+[
+ {
+  "id": "ic_only",
+  "feature": "Parameter entering only through an initial condition",
+  "notes": "df/dX0 is identically zero and the entire answer is the seed yS(0) = 1, so an engine that drives everything from df/dp returns zero. This is the AMICI x0 constant-folding failure (AMICI-dev/AMICI#3214) in its smallest possible form.",
+  "bngsim": {
+   "n_species": 1,
+   "n_params": 2,
+   "kind": "closed_form",
+   "max_rel_dev": 4.698184477711691e-09,
+   "passes": true,
+   "median_s": 0.0020299030002206564,
+   "seconds": 1.0007205290021375
+  },
+  "amici": {
+   "n_species": 1,
+   "n_params": 2,
+   "kind": "closed_form",
+   "max_rel_dev": 1.5900901386522352e-09,
+   "passes": true,
+   "median_s": 0.0035777839948423207,
+   "seconds": 20.01200547796907
+  },
+  "outcome": "PASS"
+ },
+ {
+  "id": "ic_nested",
+  "feature": "Initial-condition parameter that is itself a derived expression",
+  "notes": "The distinguishing case for AMICI-dev/AMICI#3214. `ic_only` shows AMICI handles a plain constant referenced by a species initial assignment, so that issue is not a general failure for initial-condition parameters. Here the chain is two assignments deep: `base` defines `X0`, which defines the species. jakstat's `init_STAT` has exactly this shape, because antimony emits every parameter assignment as an initialAssignment.",
+  "bngsim": {
+   "n_species": 1,
+   "n_params": 1,
+   "kind": "closed_form",
+   "max_rel_dev": 3.0967616161290567e-09,
+   "passes": true,
+   "median_s": 0.001950619975104928,
+   "seconds": 2.0013976649497636
+  },
+  "amici": {
+   "n_species": 1,
+   "n_params": 1,
+   "kind": "closed_form",
+   "max_rel_dev": 2.7720940042221876e-09,
+   "passes": true,
+   "median_s": 0.0024542150204069912,
+   "seconds": 18.612215296016075
+  },
+  "outcome": "PASS"
+ },
+ {
+  "id": "ic_const_assignment",
+  "feature": "Differentiating a parameter whose own assignment has a constant RHS",
+  "notes": "jakstat's `init_STAT` shape exactly: the estimated parameter is itself the target of an assignment whose right-hand side references no other parameter, so it looks foldable, and it is also what a species initial condition is defined from. `ic_only` and `ic_nested` isolate the two halves of this and both pass, so if AMICI-dev/AMICI#3214 reproduces anywhere small, it is here.",
+  "bngsim": {
+   "n_species": 1,
+   "n_params": 1,
+   "kind": "closed_form",
+   "max_rel_dev": 4.037166462544127e-09,
+   "passes": true,
+   "median_s": 0.0017192079685628414,
+   "seconds": 1.0007375830318779
+  },
+  "amici": {
+   "n_species": 1,
+   "n_params": 1,
+   "kind": "closed_form",
+   "max_rel_dev": 3.962814455970318e-09,
+   "passes": true,
+   "median_s": 0.0027327119605615735,
+   "seconds": 18.412210267037153
+  },
+  "outcome": "PASS"
+ },
+ {
+  "id": "ic_and_rate",
+  "feature": "Parameter in both a rate law and an initial condition",
+  "notes": "The two contributions must be added. An engine that handles the initial-condition seed and an ordinary rate constant separately can still apply one path and not the other, and the result is a plausible curve rather than a zero, so it survives eyeballing.",
+  "bngsim": {
+   "n_species": 1,
+   "n_params": 1,
+   "kind": "closed_form",
+   "max_rel_dev": 5.896174797988057e-07,
+   "passes": true,
+   "median_s": 0.0022671669721603394,
+   "seconds": 1.0007341049495153
+  },
+  "amici": {
+   "n_species": 1,
+   "n_params": 1,
+   "kind": "closed_form",
+   "max_rel_dev": 8.034921157448508e-07,
+   "passes": true,
+   "median_s": 0.003157794999424368,
+   "seconds": 20.01324336900143
+  },
+  "outcome": "PASS"
+ },
+ {
+  "id": "scale_spread",
+  "feature": "Rate constants spanning six orders of magnitude",
+  "notes": "The slow column's sensitivity is many decades below the fast one's at every time. A shared absolute tolerance, or an error control that treats the tensor as one object, truncates the small column silently while the large one looks fine.",
+  "bngsim": {
+   "n_species": 3,
+   "n_params": 3,
+   "kind": "closed_form",
+   "max_rel_dev": 1.302848440697314e-08,
+   "passes": true,
+   "median_s": 0.004506636003497988,
+   "seconds": 1.0007119770161808
+  },
+  "amici": {
+   "n_species": 3,
+   "n_params": 3,
+   "kind": "closed_form",
+   "max_rel_dev": 1.804268383764683e-08,
+   "passes": true,
+   "median_s": 0.007094024971593171,
+   "seconds": 19.012599912006408
+  },
+  "outcome": "PASS"
+ },
+ {
+  "id": "conserved_total",
+  "feature": "Sensitivities of a conserved total must cancel",
+  "notes": "Neither total depends on a rate constant, so both sensitivity sums are identically zero however the binding proceeds.",
+  "bngsim": {
+   "n_species": 3,
+   "n_params": 2,
+   "kind": "invariant",
+   "residual": 8.881784197001252e-16,
+   "passes": true,
+   "median_s": 0.003133155987598002,
+   "seconds": 1.0007265550084412
+  },
+  "amici": {
+   "n_species": 3,
+   "n_params": 2,
+   "kind": "invariant",
+   "residual": 8.881784197001252e-16,
+   "passes": true,
+   "median_s": 0.0068163060350343585,
+   "seconds": 18.812169152952265
+  },
+  "outcome": "PASS"
+ }
+]

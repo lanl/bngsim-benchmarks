@@ -192,3 +192,17 @@ def test_result_files_are_plain_json(tmp_path, pair):
     c, _ = pair
     path = results.write_result(tmp_path, c, {"outcome": "PASS", "values": [1, 2]})
     assert json.loads(path.read_text())["values"] == [1, 2]
+
+
+def test_every_capability_that_scores_an_error_carries_the_outcome_rule():
+    # A capability that turns a stored error into an outcome has to go stale when that
+    # rule changes, or the same error reads as a crash in one suite and a budget running
+    # out in another (#267). ode keeps the rule in VERDICT_VERSION, the sweeps in
+    # SWEEP_HARNESS_VERSION; the rest carry it in their verdict, as ssa does.
+    from bench import sweeps
+    from bench.capabilities import _common, nf, ode, psa, sens, sens_sbml, sens_shard, ssa, steady
+
+    for mod in (ssa, nf, psa, sens, sens_sbml, sens_shard, steady):
+        assert mod.VERDICT["outcome_rule"] == _common.OUTCOME_RULE, mod.CAPABILITY
+    assert (_common.OUTCOME_RULE, ode.VERDICT_VERSION, sweeps.SWEEP_HARNESS_VERSION) \
+        == (3, 5, "2")

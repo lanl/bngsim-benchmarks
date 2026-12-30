@@ -68,6 +68,56 @@ def test_result_records_the_forced_settings(one_job, monkeypatch):
     assert record["environment"]["harness"]["forced_env"] == env.HARNESS_ENV
 
 
+def test_usable_cpus_counts_the_cpus_from_before_the_pin(one_job, monkeypatch):
+    # A job given 28 CPUs, which the worker pins to CPU 5: its record says it could
+    # use 28 (a sharded job runs its shards on the other 27) and was pinned to 5. Read
+    # after the pin, the affinity is {5}, and usable_cpus would wrongly be 1.
+    job, args, _, results = one_job
+    affinity = set(range(28))
+
+    def pin(_pid, cpus):
+        affinity.clear()
+        affinity.update(cpus)
+
+    monkeypatch.setattr(os, "sched_getaffinity", lambda _pid: set(affinity), raising=False)
+    monkeypatch.setattr(os, "sched_setaffinity", pin, raising=False)
+    monkeypatch.setenv("BENCH_CPU", "5")
+    monkeypatch.setattr(env, "_JOB_CPUS", None)
+    monkeypatch.setattr(env, "environment", lambda: {"host": env.host_identity()})
+    env.host_identity.cache_clear()
+    try:
+        assert worker.main(args) == 0
+    finally:
+        env.host_identity.cache_clear()
+    record = json.loads(result_path(results, job).read_text())
+    assert affinity == {5}
+    assert record["pinned_cpu"] == 5
+    assert record["environment"]["host"]["usable_cpus"] == 28
+
+
+def test_bngsims_compile_wall_follows_the_wall_the_job_runs_under(one_job, monkeypatch):
+    # Two nested walls stopped a build the outer one would have allowed: bngsim's
+    # codegen wall is 600 s by default, inside a 1200 s per-engine budget (#278). The
+    # worker sets it to its own timeout; an engine under a budget tightens it to that.
+    job, args, _, _ = one_job
+    seen: dict[str, str | None] = {}
+
+    def run(job_, problem, ctx):
+        seen["wall"] = os.environ.get("BNGSIM_CODEGEN_TIMEOUT")
+        return {"outcome": "PASS"}
+
+    monkeypatch.setattr(CAPABILITIES[job.capability], "run", run)
+    # A caller's own 600 s does not survive: the job's wall decides.
+    monkeypatch.setenv("BNGSIM_CODEGEN_TIMEOUT", "600")
+    assert worker.main([*args, "--subprocess-timeout", "4321"]) == 0
+    assert seen["wall"] == "4321.0"
+    # It is not a forced setting: the value is this job's wall, not a fixed choice, so
+    # it stays out of the freshness key.
+    assert "BNGSIM_CODEGEN_TIMEOUT" not in env.HARNESS_ENV
+    assert env.codegen_timeout_env(1200.0) == {"BNGSIM_CODEGEN_TIMEOUT": "1200.0"}
+    assert env.codegen_timeout_env(0.0) == {}
+
+
 @pytest.mark.parametrize("timing", [False, True])
 def test_forced_settings_are_part_of_the_freshness_key(timing):
     # Changing a forced setting must make every old result stale.

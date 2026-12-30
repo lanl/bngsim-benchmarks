@@ -18,13 +18,17 @@ own steps use: origin/main's pin, the pull requests on GitHub, RUN.json and SWEE
 Slurm's accounting, and the run's report (release-run/report.json). The autopilot keeps
 no state of its own but its log and what it has mailed (``<home>/autopilot-bngsim-V/``).
 
-Where it stops for a person, by design: a bump that is not clean, CI that fails, a pull
-request closed by hand, a disagreement that stands in a core suite (the report's
+Where it stops for a person, by design: a reference engine behind its newest release
+before the launch (the release is measured against the newest engines: bump it on main
+first, or write ``ENGINES_OK`` in the autopilot's directory to run on the pins as they
+are), a bump that is not clean, CI that fails, a pull request closed by hand, a disagreement that stands in a core suite (the report's
 ``needs_human``), BNGsim wrong in a core suite otherwise (``bngsim_wrong``), jobs still
-without a result after ``MAX_ROUNDS`` rounds, and any step or check that errs. A sweep's
+without a result after ``MAX_ROUNDS`` rounds, a results pull request that leaves out a
+suite, set or sweep (it would drop off the pages, which show only the shown release),
+and any step or check that errs. A sweep's
 findings do not stop it: they are published with the sweep (its row says how many models
 were left out, and why) and listed in the mail that says the release is done; so are
-units that fit no allocation, and what publish left out. New reference failures do not
+units that fit no allocation. New reference failures do not
 stop it either: they are recorded results (published/reference-failures.md).
 
 The heavy steps (installing an environment, importing the engines) are run with the
@@ -62,6 +66,9 @@ CI_LOOK_SECONDS, CI_LOOK_POLL = 180.0, 60.0
 FINAL_STATES = ("fresh", "blocked", "withheld")
 TICK_MINUTES, PERSON_TICK_MINUTES = 30, 120
 TICK_TIME, TICK_CPUS = "10:00:00", 2
+# In the autopilot's directory: a person's word that this release runs on the engine pins
+# as they are, though one is behind its newest release.
+ENGINES_OK = "ENGINES-OK"
 
 
 @dataclass
@@ -103,6 +110,12 @@ class Evidence:
     publish_pr: dict[str, Any] | None = None
     publish_ci: str | None = None              # pass / fail / skipped / timeout
     publish_head: str | None = None
+    # What the results pull request leaves out (PUBLISH-PR.md's "Not published" lines).
+    publish_left_out: list[str] = field(default_factory=list)
+    # Before the launch: the reference engines behind their newest release on main's pins
+    # ("<engine> <newest>"), and whether a person said to run on the pins as they are.
+    engines_behind: list[str] | None = field(default_factory=list)  # None: not known
+    engines_ok: bool = False
 
 
 # --------------------------------------------------------------------------- #
@@ -127,10 +140,28 @@ def resumable(report: dict[str, Any], round_: int) -> list[tuple[str, dict[str, 
 def findings(report: dict[str, Any]) -> list[str]:
     """What in the core suites a person must decide before the results are published."""
     out = []
+    if report.get("attributions_problem"):
+        out.append(f"the publication's attributions: {report['attributions_problem']}")
     for x in report.get("needs_human") or []:
         out.append(f"disagreement that stands: {x['where']}")
     for x in report.get("bngsim_wrong") or []:
         out.append(f"BNGsim wrong: {x['where']} ({x.get('outcome')})")
+    return out
+
+
+def left_out(body: str) -> list[str]:
+    """The names publish lists as not published in a pull request body it wrote: each
+    ``- <name>: <why>`` line under a ``release_run.LEFT_OUT_HEAD`` line, up to the next
+    line that is not one."""
+    out, under = [], False
+    for ln in body.splitlines():
+        if ln.strip() == rr.LEFT_OUT_HEAD:
+            under = True
+            continue
+        if under and ln.startswith("- "):
+            out.append(ln[2:].split(": ", 1)[0].strip())
+            continue
+        under = False
     return out
 
 
@@ -149,6 +180,13 @@ def decide(e: Evidence, *, report_md: Path, sweeps_report: Path | None,
             return Action(PERSON, f"the results pull request {url} was closed without being "
                                   "merged: reopen it, or remove the publish worktree and branch "
                                   "to publish again")
+        if e.publish_ci == "pass" and e.publish_left_out:
+            # A set or sweep that failed to publish would drop off the pages without a
+            # word: the pages show only the shown release's results.
+            return Action(PERSON, f"the results pull request {url} leaves out "
+                                  f"{', '.join(e.publish_left_out)} (its body says why): "
+                                  "publish them into it and take their lines out of its "
+                                  "body, or merge it by hand as it is")
         if e.publish_ci == "pass":
             return Action(RUN, f"merge {url} (CI passed at {str(e.publish_head)[:12]})",
                           [Step(["gh", "pr", "merge", str(e.publish_pr["number"]), "--repo",
@@ -176,6 +214,20 @@ def decide(e: Evidence, *, report_md: Path, sweeps_report: Path | None,
         if e.run_exists and e.run_round >= MAX_ROUNDS:
             return Action(PERSON, f"the launch of bngsim {v} has submitted nothing in "
                                   f"{e.run_round} rounds (RUN.json's events say why)")
+        if e.engines_behind is None and not e.engines_ok:
+            # Not known is not current: a lookup that failed must not let a release
+            # past a hold. The next tick looks again.
+            return Action(WAIT, "the reference engines could not be compared with their "
+                                "newest releases: looking again next tick")
+        if e.engines_behind and not e.engines_ok:
+            # A release is measured against the newest engines: bump them on main first.
+            where = (f"; then remove <home>/run-bngsim-{v} (made at the old pins, never "
+                     "launched) so go makes it again at main" if e.run_exists else "")
+            return Action(PERSON, f"reference engines behind their newest release: "
+                                  f"{', '.join(e.engines_behind)}. Bump them on main first "
+                                  f"(bngsim {v} then runs on them){where}; or write "
+                                  f"<home>/autopilot-bngsim-{v}/{ENGINES_OK} to run on the "
+                                  "pins as they are")
         what = ("launch the run and the sweeps" if e.pinned else
                 "bump, open the pull request, merge it when CI passes, launch")
         return Action(RUN, f"go {v} ({what})", [cmds["go"]])
@@ -198,10 +250,11 @@ def decide(e: Evidence, *, report_md: Path, sweeps_report: Path | None,
         return Action(PERSON, f"{len(found)} finding(s) in the core suites need a person "
                               f"before publishing: {'; '.join(found[:3])}"
                               + (" ..." if len(found) > 3 else "") + f" (see {report_md}). "
-                              "Settle each (attribute it in published/attributions.yaml, in "
-                              "the run worktree too, or file it), then `tools/release_run.py "
-                              f"report --run {report_md.parent.parent}`: the autopilot goes on "
-                              "once the report has none")
+                              "Settle each (attribute it in published/attributions.yaml on "
+                              "main and pin that commit, `tools/release_run.py publish-commit "
+                              f"{v} <sha>`, or file it), then `tools/release_run.py report "
+                              f"--run {report_md.parent.parent}`: the autopilot goes on once "
+                              "the report has none")
     if e.sweeps_open is None:
         return Action(WAIT, "the sweeps' jobs are judged on a compute node: the tick does "
                             f"that (or `tools/release_run.py status {v}`)")
@@ -256,6 +309,39 @@ def _head(wt: Path) -> str | None:
     return (rr.git(wt, "rev-parse", "HEAD", check=False) or None) if wt.exists() else None
 
 
+def _pr_body(number: int, local: Path) -> str:
+    """The pull request's body as GitHub shows it now (a person may have published what
+    was missing and taken its lines out); the body publish wrote, if GitHub cannot say."""
+    done = rr.SHELL.run(["gh", "pr", "view", str(number), "--repo", rr.PR_REPO, "--json",
+                         "body"], env=rr.clean_env(), check=False)
+    if done.returncode == 0:
+        try:
+            return str(json.loads(done.out or "{}").get("body") or "")
+        except ValueError:
+            pass
+    return local.read_text(encoding="utf-8") if local.is_file() else ""
+
+
+def engines_behind(repo: Path, ref: str, fetch=None) -> list[str] | None:
+    """The reference engines ``ref`` pins that are behind their newest release, as
+    ``check`` reports them (AMICI by its backports); None when any lookup failed, since
+    an engine not looked up is not known to be current."""
+    try:
+        pins = rr.engine_pins(rr.git_show(repo, ref, "pixi.toml") or "",
+                              rr.git_show(repo, ref, "pixi.lock") or "",
+                              rr.git_show(repo, ref, "src/bench/fetch.py") or "",
+                              rr.git_show(repo, ref, "src/bench/env.py") or "")
+        rows = rr.engine_report(pins, fetch)
+    except Exception as exc:  # noqa: BLE001 - said, and treated as not known
+        rr.say(f"the reference engines could not be compared: {exc}")
+        return None
+    if any(r.get("error") for r in rows):
+        rr.say("the reference engines could not all be compared: "
+               + "; ".join(f"{r.get('engine')}: {r['error']}" for r in rows if r.get("error")))
+        return None
+    return [f"{r['engine']} {r.get('latest')}" for r in rows if r.get("behind")]
+
+
 def observe(args: argparse.Namespace, version: str, *, heavy: bool = True) -> Evidence:
     """The evidence. Without ``heavy`` (``next`` on a login node), the sweeps' plan is not
     read and CI gets one look."""
@@ -281,6 +367,11 @@ def observe(args: argparse.Namespace, version: str, *, heavy: bool = True) -> Ev
             _newest_submission(m)
     if not e.launched:
         e.bump_pr = rr.find_pr(f"bump-bngsim-{version}", _head(home / f"bump-bngsim-{version}"))
+        # The pins the launch would run on: a run worktree made but never launched is
+        # resumed at its own commit, so it is its pins that count; else main's.
+        ref = (_head(run_dir) if e.run_exists else None) or f"{args.remote}/main"
+        e.engines_behind = engines_behind(repo, ref)
+        e.engines_ok = (home / f"autopilot-bngsim-{version}" / ENGINES_OK).exists()
     spath = rr.sweeps_path(args, version)
     if spath is not None:
         sm = rr.read_json(spath / rr.SWEEPS_MANIFEST) or {}
@@ -300,6 +391,8 @@ def observe(args: argparse.Namespace, version: str, *, heavy: bool = True) -> Ev
         ahead = rr.git(pub, "rev-list", "--count", f"{args.remote}/main..HEAD", check=False)
         e.publish_branch = ahead not in ("", "0")
     if e.publish_pr is not None and e.publish_pr.get("state") == "OPEN":
+        e.publish_left_out = left_out(_pr_body(e.publish_pr["number"],
+                                               run_dir / rr.STATE / "PUBLISH-PR.md"))
         e.publish_ci, _, e.publish_head = rr.wait_for_checks(
             e.publish_pr["number"], timeout=CI_LOOK_SECONDS if heavy else 0.0,
             poll=CI_LOOK_POLL)
@@ -362,7 +455,9 @@ def commands(args: argparse.Namespace, version: str) -> dict[str, Step]:
     tools = Path(rr.__file__).resolve().parent
     rel, sw = [py, str(tools / "release_run.py")], [py, str(tools / "sweeps_run.py")]
     where = ["--repo", str(Path(args.repo).resolve()), "--home", str(rr.runs_home(args))]
-    cfg = ["--configs", args.configs] if getattr(args, "configs", None) else []
+    # Resolved: the tick runs its steps after cd-ing into the checkout.
+    cfg = (["--configs", str(Path(args.configs).resolve())]
+           if getattr(args, "configs", None) else [])
     run_dir = rr.run_path(args, version)
     spath = rr.sweeps_path(args, version) or run_dir
     at = ["--run", str(run_dir)] if getattr(args, "run", None) else []
@@ -533,7 +628,8 @@ def tick_script(args: argparse.Namespace, version: str, cfg: dict[str, Any]) -> 
     setup = [str(s) for s in cfg.get("setup") or []]
     argv = [py, str(me), "tick", version, "--repo", str(Path(args.repo).resolve()),
             "--home", str(rr.runs_home(args)),
-            *(["--configs", args.configs] if getattr(args, "configs", None) else []),
+            *(["--configs", str(Path(args.configs).resolve())]
+              if getattr(args, "configs", None) else []),
             *(["--run", str(Path(args.run).resolve())] if getattr(args, "run", None) else []),
             *(["--mail-user", args.mail_user] if getattr(args, "mail_user", None) else []),
             *(["--no-mail"] if getattr(args, "no_mail", False) else [])]

@@ -413,6 +413,20 @@ def test_bngsim_failing_is_an_exception_or_a_timeout(monkeypatch, tmp_path):
     assert rec["outcome"] == "TIMEOUT" and "ensemble of 200" in rec["bngsim_error"]
 
 
+def test_a_row_says_timeout_only_where_every_point_ran_out_of_its_budget():
+    # BNGsim's error here is one per population level, joined; the report row's reason
+    # has to say what the record's outcome says, and that is TIMEOUT only when every
+    # one of them is a budget running out (#267).
+    budget = "TIMEOUT: no result within the 1200 s per-engine budget"
+    assert psa._why({"bngsim_error": f"bngsim@nc=10: {budget}; bngsim@nc=30: {budget}"},
+                    "bngsim") == "timeout"
+    assert psa._why({"bngsim_error": f"bngsim@nc=10: {budget}; "
+                     "bngsim@nc=30: RuntimeError: std::bad_alloc"}, "bngsim") == "crash"
+    assert psa._why({"bngsim_error": "bngsim@nc=10: RuntimeError: std::bad_alloc"},
+                    "bngsim") == "crash"
+    assert psa._why({}, "bngsim") == ""
+
+
 def test_preparation_failure_is_a_bad_test(monkeypatch, tmp_path):
     def boom(problem, ctx):
         raise RuntimeError("BNG2.pl network generation failed")

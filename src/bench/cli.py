@@ -503,6 +503,10 @@ def cmd_staleness(args) -> int:
     if not shown:
         print("published/README.md does not show this: run `bench publish --index` "
               "and commit it")
+    if args.json:
+        args.json.write_text(json.dumps(
+            [{k: e.get(k) for k in ("suite", "status", "snapshot", "reasons")}
+             for e in idx["suites"]], indent=1) + "\n", encoding="utf-8")
     if args.markdown:
         args.markdown.write_text(summary.staleness_markdown(idx, shown=shown,
                                                             link_base=args.link_base),
@@ -858,6 +862,24 @@ sys.exit(0)
 '''
 
 
+def _check_scipy_loads(env) -> bool:
+    """Whether SciPy, the other engine of the SciPy sweeps, works here: a missing
+    package, or solvers whose compiled part does not load on this host, is a broken
+    environment, so this FAILs rather than warns."""
+    ident = env.scipy_identity()
+    if not ident.get("version"):
+        print(f"FAIL SciPy: {ident.get('error') or 'not installed'} "
+              "(pinned in pixi.toml as `scipy`)")
+        return False
+    try:
+        import scipy.integrate  # noqa: F401
+    except Exception as exc:  # noqa: BLE001 - any import failure is a FAIL
+        print(f"FAIL SciPy {ident['version']} does not import: {type(exc).__name__}: {exc}")
+        return False
+    print(f"OK   SciPy {ident['version']} imports")
+    return True
+
+
 def _check_amici_loads(env) -> bool:
     """Whether AMICI, the CVODES reference engine, compiles AND runs a model here.
 
@@ -1141,6 +1163,7 @@ def cmd_doctor(args) -> int:
     ok = _check_copasi_loads(env) and ok
     ok = _check_amici_loads(env) and ok
     ok = _check_bng3_loads(env) and ok
+    ok = _check_scipy_loads(env) and ok
     if not g.get("error"):
         ok = _check_nfsim_loads(env) and ok
     rec = parity_core_record()
@@ -1349,6 +1372,8 @@ def main(argv: list[str] | None = None) -> int:
                    help="URL that published/ paths in --markdown are relative to")
     p.add_argument("--write", action="store_true",
                    help="also regenerate the summaries with this status (as publish --index)")
+    p.add_argument("--json", type=Path,
+                   help="also write each suite's status, snapshot and reasons as JSON")
     p.set_defaults(fn=cmd_staleness, patterns=None)
 
     p = sub.add_parser("fetch-bionetgen", help="download and check BioNetGen")

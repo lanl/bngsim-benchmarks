@@ -51,7 +51,7 @@ import numpy as np
 
 from ..jobs import CORRECTNESS, Job
 from ..specs import Problem
-from ._common import bngsim_refused, prepare_network, progress, run_isolated
+from ._common import bngsim_refused, budget_expired, prepare_network, progress, run_isolated
 
 HARNESS_VERSION = "1"
 # Dense eigenvalues past this many species cost more than the job is worth.
@@ -91,7 +91,20 @@ def _budget(ctx: dict[str, Any]) -> float:
 def stiffness(J: np.ndarray, span: float) -> dict[str, Any]:
     """The stiffness indicator of a Jacobian on a horizon ``span`` (see the module
     docstring)."""
-    lam = np.linalg.eigvals(np.asarray(J, dtype=float))
+    a = np.asarray(J, dtype=float)
+    bad = int(np.count_nonzero(~np.isfinite(a)))
+    if bad:
+        # NumPy's eigenvalue call raises LinAlgError on an inf or a NaN rather than
+        # returning one, and that exception was being recorded as BNGsim failing on
+        # the model. It is this census's own call that cannot run: record what the
+        # Jacobian held and leave the indicator blank (#267). A Jacobian that is not
+        # finite at t0 is worth a look of its own, so say how much of it, and which.
+        return {"stiffness_span": None, "stiffness_ratio": None,
+                "stiffness_note":
+                    f"{bad} of {a.size} Jacobian entries are not finite at t0 "
+                    f"({int(np.count_nonzero(np.isnan(a)))} NaN, "
+                    f"{int(np.count_nonzero(np.isinf(a)))} inf): no eigenvalues computed"}
+    lam = np.linalg.eigvals(a)
     if lam.size == 0 or not np.all(np.isfinite(lam)):
         return {"stiffness_span": None, "stiffness_ratio": None,
                 "stiffness_note": "no finite eigenvalues"}
@@ -200,7 +213,7 @@ def run(job: Job, problem: Problem, ctx: dict[str, Any], sweep) -> dict[str, Any
             # BNGsim refusing the model in its own words is UNSUPPORTED, as in every
             # other capability: it declined and said why (_common.bngsim_refused).
             err = str(out["error"])
-            return {"outcome": "TIMEOUT" if err.startswith("TIMEOUT")
+            return {"outcome": "TIMEOUT" if budget_expired(err)
                     else "UNSUPPORTED" if bngsim_refused(err) else "EXCEPTION",
                     "bngsim_error": err[:1000],
                     "measurements": {**info, "structure": structure}}

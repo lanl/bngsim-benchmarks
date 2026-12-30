@@ -106,7 +106,8 @@ OUTCOME_MEANINGS = {
                    "declined.",
     "EXCEPTION": "BNGsim failed on a model that a reference simulator ran. Counted as "
                  "wrong.",
-    "TIMEOUT": "BNGsim did not finish in the time allowed. Counted as wrong.",
+    "TIMEOUT": "BNGsim did not finish in the time allowed -- its run, or a build its "
+               "run needs. Counted as wrong.",
     "BAD_TEST": "The model could not be prepared, or every simulator failed. Not judged.",
     "NOT_APPLICABLE": "No reference simulator can run the model (for example, BNG3 on an "
                       "SBML model with no faithful BNGL form), so there is nothing to "
@@ -131,6 +132,11 @@ RESULT_WORDS = {
 # attribution of its rows never makes the job correct.
 ROWLESS_DIFF = frozenset({"sens"})
 REFERENCE_FAILURES = "reference-failures.md"
+# The section that lists what a reference did on its own, and the anchor that
+# links to it. A run that was only too slow is in it and is not a failure, so the
+# title says both and the counts keep them apart (#280).
+REFERENCE_SECTION = "What the reference engines got wrong, and where they were too slow"
+REFERENCE_ANCHOR = "#" + REFERENCE_SECTION.lower().replace(",", "").replace(" ", "-")
 # Environment versions, not engine labels: ``bionetgen`` is BioNetGen 2's
 # distribution (run_network, NFsim), while BNG3 is the separate 3.x package that
 # happens to share the PyPI/import name. The fitting application is PyBioNetFit
@@ -138,7 +144,7 @@ REFERENCE_FAILURES = "reference-failures.md"
 # fit tables (``_fit_engine_label``).
 ENGINE_NAMES = {"bionetgen": "BioNetGen 2 distribution", "roadrunner": "libRoadRunner",
                 "copasi": "COPASI", "amici": "AMICI",
-                "bng3": "BioNetGen 3 (BNG3)", "nfsim": "NFsim",
+                "bng3": "BioNetGen 3 (BNG3)", "nfsim": "NFsim", "scipy": "SciPy",
                 "antimony": "Antimony", "petab": "PEtab"}
 
 
@@ -512,6 +518,8 @@ SIM_RESULTS = ("correct", "wrong answer", "did not converge", "crash", "too slow
 BNGSIM_SIM_RESULT = {"DIFF": "wrong answer", "EXCEPTION": "crash", "TIMEOUT": "too slow",
                      "UNSUPPORTED": "unsupported"}
 # What a reference got wrong (``attribution.kind``) in those words.
+# A reference that produced no result inside our budget (``attribution.kind``).
+TOO_SLOW = "too slow"
 KIND_RESULT = {"refuted": "wrong answer", "DIFF (attributed)": "wrong answer",
                "missing output": "wrong answer", "wrong answer": "wrong answer",
                "did not converge": "did not converge", "crash": "crash",
@@ -529,9 +537,10 @@ ORACLES = ("analytic",)
 # BNGsim (present.KEY says what each is and how it is run).
 SIMULATORS = {"run_network": "BioNetGen 2 (run_network)", "roadrunner": "libRoadRunner",
               "copasi": "COPASI", "amici": "AMICI", "nfsim": "BioNetGen 2 (NFsim)",
-              "bng3": "BioNetGen 3", "bionetgen": "PyBioNetFit + BioNetGen 2"}
+              "bng3": "BioNetGen 3", "scipy": "SciPy",
+              "bionetgen": "PyBioNetFit + BioNetGen 2"}
 SIMULATOR_ORDER = ("run_network", "roadrunner", "copasi", "amici", "nfsim", "bng3",
-                   "bionetgen")
+                   "scipy", "bionetgen")
 
 
 def _reference_result(row: dict[str, str]) -> str | None:
@@ -915,9 +924,13 @@ def _headline(snap: Snapshot) -> list[str]:
     fails_all = collapse(reference_failures(snap.correctness))
     fails = [f for f in fails_all if not f.get("extra")]
     extra = [f for f in fails_all if f.get("extra")]
-    lines.append(f"- Reference engines: {len(fails)} failure{'s' if len(fails) != 1 else ''} "
-                 "of a reference engine on its own, listed under "
-                 "[What the reference engines got wrong](#what-the-reference-engines-got-wrong)"
+    slow = [f for f in fails if f["kind"] == TOO_SLOW]
+    wrong = len(fails) - len(slow)
+    lines.append(f"- Reference engines: {wrong} failure{'s' if wrong != 1 else ''} "
+                 "of a reference engine on its own"
+                 + (f", and {len(slow)} run{'s' if len(slow) != 1 else ''} that only ran out "
+                    "of the time budget this harness gave it" if slow else "")
+                 + f", listed under [{REFERENCE_SECTION}]({REFERENCE_ANCHOR})"
                  f"; every suite's: [{REFERENCE_FAILURES}](../../{REFERENCE_FAILURES}).")
     if extra:
         lines.append(f"- Non-default modes: {len(extra)} further failure"
@@ -1003,7 +1016,7 @@ def _reference_section(snap: Snapshot, multi: bool) -> list[str]:
     fails_all = collapse(reference_failures(snap.correctness))
     fails = [f for f in fails_all if not f.get("extra")]
     extra = [f for f in fails_all if f.get("extra")]
-    lines = ["", "## What the reference engines got wrong", ""]
+    lines = ["", f"## {REFERENCE_SECTION}", ""]
     if not fails_all:
         return lines + ["Nothing: every reference that applies ran and agreed with BNGsim, "
                         "or disagreed with it where BNGsim is counted wrong above."]
@@ -1019,7 +1032,13 @@ def _reference_section(snap: Snapshot, multi: bool) -> list[str]:
                 rows.append([e, r["position"], r["problem"],
                              *([r.get("setting") or ""] if multi else []),
                              what, r["symptom"], issues_cell(r.get("issue"))])
-        return [f"{len(rs)} failure{'s' if len(rs) != 1 else ''}.",
+        n_slow = sum(1 for r in rs if r["kind"] == TOO_SLOW)
+        n_wrong = len(rs) - n_slow
+        return [f"{n_wrong} failure{'s' if n_wrong != 1 else ''}"
+                + (f", and {n_slow} {'runs that were' if n_slow != 1 else 'run that was'} "
+                   "only too slow "
+                   "(no result inside this harness's budget, which the symptom names)"
+                   if n_slow else "") + ".",
                 *_table(["engine", "#", "model", *(["setting"] if multi else []), "what",
                          "symptom", "upstream issue"],
                         "lrl" + ("l" if multi else "") + "lll", rows)]
@@ -1530,7 +1549,10 @@ def index(published: Path, problems: list[specs.Problem], jobs: list, *,
             correctness={"jobs": len(outcomes),
                          "outcomes": dict(sorted(Counter(outcomes).items()))},
             bngsim_result=bngsim_tally(_groups(snap.correctness), m.get("capabilities") or []),
-            reference_failures={"failures": len(fails),
+            # A run that was only too slow is counted apart here as it is in the
+            # ledger, so a reader of the JSON never adds it to the failures (#280).
+            reference_failures={"failures": sum(1 for f in fails if f["kind"] != TOO_SLOW),
+                                "too_slow": sum(1 for f in fails if f["kind"] == TOO_SLOW),
                                 "not_filed": sum(1 for f in fails if not f.get("issue")),
                                 **({"extra_modes": len(extra)} if extra else {})},
             status=staleness.OUT_OF_DATE if reasons else staleness.CURRENT, reasons=reasons,
@@ -1645,14 +1667,49 @@ def sweeps_index(published: Path | str) -> list[dict[str, Any]]:
     return sorted(out, key=lambda e: (e["sweep"], bool(e.get("partial"))))
 
 
-def _sweeps_section(entries: list[dict[str, Any]], figures: list[str]) -> list[str]:
-    """The landing page's sweeps: their figures first (``figures``, those with data),
-    then the table of the sweeps behind them, folded. Empty when there are none."""
-    if not entries:
-        return []
+def _sweep_figure_lines(entries: list[dict[str, Any]], figures: list[str]) -> list[str]:
+    """Each of ``figures`` (those with data, in ``plots.FIGURES``' order) under a line
+    that names it and the sweeps it plots, after a sentence on how to read them."""
     from . import plots
+    from .present import START_UP, SWEEP_FIGURES_LEAD, figure_sweeps
+
+    if not figures:
+        return []
+    lines = [SWEEP_FIGURES_LEAD + (f" {START_UP}" if {"legacy-parity.svg", "network-free.svg"}
+                                   & set(figures) else ""), ""]
+    for name in figures:
+        names = figure_sweeps(name, entries)
+        sweeps = f" Sweep{'s' if len(names) != 1 else ''}: {_join(names)}." if names else ""
+        lines += [f"**{plots.FIGURES[name]}.**{sweeps}",
+                  "", f"![{plots.FIGURES[name]}](sweeps/{plots.FIGURE_DIR}/{name})", ""]
+    return lines
+
+
+def _sweeps_page(entries: list[dict[str, Any]], figures: list[str], comps: list[Any],
+                 version: str | None) -> str:
+    """published/sweeps.md: every sweep of the page's release. The comparisons with
+    another simulator (the front page's table), every figure with data (``figures``),
+    then a table of every sweep with its data."""
+    from . import plots
+    from . import present as P
     from .sweeps import SWEEPS
 
+    lines = [f"# {P.SWEEPS_HEADING}", ""]
+    if not entries:
+        return "\n".join(lines + [f"No sweeps are published for bngsim {version}."
+                                   if version else "No sweeps are published.", ""])
+    lines += [(f"Every sweep for bngsim {version}. " if version else "Every sweep. ")
+              + "A sweep compares BNGsim with another simulator, or compares two settings "
+              "of BNGsim, on every model in a large collection (a corpus), such as "
+              "BioModels. Sweeps are not counted in the correctness totals of the front "
+              "page, [README.md](README.md)"
+              + (", which also shows the comparisons with other simulators." if comps
+                 else "."), ""]
+    if comps:
+        lines += ["## BNGsim compared with another simulator", "", P.SWEEPS_LEAD, "",
+                  *P.sweep_table(comps), ""]
+    if figures:
+        lines += ["## Figures", "", *_sweep_figure_lines(entries, figures)]
     rows = []
     # A settings sweep times a model whose alternative settings mostly agree with the
     # default even where one disagrees, so it can time more models than agree.
@@ -1676,23 +1733,7 @@ def _sweeps_section(entries: list[dict[str, Any]], figures: list[str]) -> list[s
                      f"[rows.csv]({e['snapshot']}/rows.csv)",
                      f"[view](sweeps/{plots.FIGURE_DIR}/{figure})"
                      if figure in figures else "–"])
-    lines = ["", "## Sweeps", "",
-             "A sweep compares BNGsim with another simulator, or compares two settings of "
-             "BNGsim, on every model in a large collection (a corpus), such as BioModels. "
-             "Sweeps are not counted in the totals above. In each timing figure, a point is "
-             "one model on which the two answers agreed, and the axes are logarithmic."
-             + (" Where an axis label says start-up included, the simulator was started as "
-                "a new process for each run, and its time includes that start-up."
-                if {"legacy-parity.svg", "network-free.svg"} & set(figures) else "")
-             + " The table below the figures lists the sweeps.", ""]
-    for name in figures:
-        names = [e["sweep"] for e in entries if e.get("figure") == name]
-        sweeps = f" Sweep{'s' if len(names) != 1 else ''}: {_join(names)}." if names else ""
-        lines += [f"**{plots.FIGURES[name]}.**{sweeps}",
-                  "", f"![{plots.FIGURES[name]}](sweeps/{plots.FIGURE_DIR}/{name})", ""]
-    lines += ["<details><summary>The "
-              f"{len(entries)} sweep{'s' if len(entries) != 1 else ''} behind the "
-              "figures</summary>", "",
+    lines += [f"## Every sweep ({len(entries)})", "",
               "Agree gives the number of models on which the answers agreed (the rows of "
               "the sweep's rows.csv with the outcome PASS), and timed gives the number with "
               "a time."
@@ -1702,9 +1743,10 @@ def _sweeps_section(entries: list[dict[str, Any]], figures: list[str]) -> list[s
               + " The summary of each sweep says how it was run and gives every "
               "outcome.", "",
               *_table(["sweep", "corpus (models)", "agree", "timed", "data", "figure"],
-                      "llrrll", rows),
-              "", "</details>"]
-    return lines
+                      "llrrll", rows), "",
+              "This page is generated by `bench publish --index` from the published "
+              "results, so it should not be edited by hand."]
+    return "\n".join(lines) + "\n"
 
 
 def _timing_status(row: dict[str, str]) -> str:
@@ -2832,17 +2874,21 @@ def index_readme(idx: dict[str, Any], published: Path | None = None,
 
 
 # The pages ``pages`` writes beside the front page, relative to published/.
-PAGES = ("correctness.md", "timing.md", "status.md", "glossary.md", "results.html",
-         "figures/speedups.svg")
+PAGES = ("correctness.md", "timing.md", "sweeps.md", "status.md", "glossary.md",
+         "results.html", "figures/speedups.svg")
 
 
 def pages(idx: dict[str, Any], published: Path | None = None,
-          snaps: dict[Path, Snapshot] | None = None) -> dict[str, str]:
+          snaps: dict[Path, Snapshot] | None = None,
+          sweep_svgs: dict[str, str] | None = None) -> dict[str, str]:
     """Every top-level page of one bngsim release's results (``shown_release``), by
     its path under published/: the front page (README.md), correctness and timing
-    model by model, the status of every snapshot, the glossary, the summary figure and
-    the self-contained HTML report (``bench.present``, ``bench.report_html``). The
-    figure is left out where there is nothing to compare."""
+    model by model, the sweeps, the status of every snapshot, the glossary, the summary
+    figure and the self-contained HTML report (``bench.present``, ``bench.report_html``).
+    The figure is left out where there is nothing to compare. ``sweep_svgs`` are the
+    sweep figures by file name (``plots.generated``), which the HTML report carries;
+    without them, the committed figures are read (``generated`` passes the ones it
+    draws, and the summary test keeps the committed ones current)."""
     from . import figures, plots, present, report_html
 
     snaps = snaps or {}
@@ -2874,23 +2920,45 @@ def pages(idx: dict[str, Any], published: Path | None = None,
     groups = present.all_groups(suites, snaps, published, labels)
     comparisons = present.sweep_comparisons(sweeps, published)
     forest = figures.forest(groups, comparisons) if groups or comparisons else ""
-    sweeps_lines = _sweeps_section(sweeps, sweep_figures)
+    # The front page and the HTML report show the figures of the sweeps compared with
+    # another simulator; sweeps.md has every figure.
+    compared = {c.sweep for c in comparisons}
+    compared_figures = [name for name in sweep_figures if any(
+        e.get("figure") == name and e["sweep"] in compared for e in sweeps)]
+    if sweep_svgs is None:
+        sweep_svgs = {}
+        for name in compared_figures if published is not None else []:
+            path = Path(published) / "sweeps" / plots.FIGURE_DIR / name
+            if path.is_file():
+                sweep_svgs[name] = path.read_text(encoding="utf-8")
+    # timing.md had the sweeps; its heading stays, so that an old link still lands.
+    sweeps_lines = ["", "## Sweeps", "", "The sweeps, every one with its figure and data, "
+                    f"are on [{present.SWEEPS_PAGE}]({present.SWEEPS_PAGE})"
+                    + ("; the front page shows those that compare BNGsim with another "
+                       "simulator ([README.md](README.md"
+                       f"#{present._anchor(present.SWEEPS_HEADING)}))." if comparisons
+                       else ".")] if sweeps else []
     sharding_lines = _sharding_section(sharding[0] if sharding else None, published)
     standards_lines = _standards_section(standards)
     showcases_lines = _showcases_section(idx.get("showcases") or [])
     out = {
         README: present.landing(idx, groups, comparisons, version, hidden, bool(forest),
-                                showcases_lines),
+                                showcases_lines,
+                                sweep_figures=_sweep_figure_lines(sweeps, compared_figures),
+                                sweeps_page=bool(sweeps)),
         "correctness.md": present.correctness_page(idx, published, snaps, version,
                                                    standards_lines),
         "timing.md": present.timing_page(groups, version, sweeps_lines, sharding_lines),
+        present.SWEEPS_PAGE: _sweeps_page(sweeps, sweep_figures, comparisons, version),
         "status.md": present.status_page(idx, seen, version),
         "glossary.md": present.glossary_page(),
     }
     if forest:
         out[f"{present.FIGURE_DIR}/{present.FOREST}"] = forest
-    out[present.HTML_PAGE] = report_html.report(idx, published, snaps, groups, comparisons,
-                                                version, hidden, forest, out)
+    out[present.HTML_PAGE] = report_html.report(
+        idx, published, snaps, groups, comparisons, version, hidden, forest, out,
+        [(name, sweep_svgs[name], present.figure_sweeps(name, sweeps))
+         for name in compared_figures if name in sweep_svgs], sweeps_page=bool(sweeps))
     return out
 
 
@@ -2988,7 +3056,13 @@ def generated(published: Path, problems: list[specs.Problem], jobs: list, *,
                 snap, provisional.get((snap.manifest.get("bngsim") or {}).get("version")))
     idx = index(published, problems, jobs, release=release, root=root, snaps=snaps)
     files[published / INDEX_JSON] = json.dumps(idx, indent=1) + "\n"
-    files.update({published / name: text for name, text in pages(idx, published, snaps).items()})
+    # The sweep figures, from the same committed rows as the page's sweep table: the
+    # full snapshots of the page's release. The HTML report carries them too.
+    from . import plots
+
+    sweep_figures = plots.generated(published, page_release(idx))
+    files.update({published / name: text for name, text in pages(
+        idx, published, snaps, {p.name: t for p, t in sweep_figures.items()}).items()})
     # Every reference-engine failure, by engine, across the suites the page shows and
     # screening.
     from . import ledger
@@ -2998,11 +3072,7 @@ def generated(published: Path, problems: list[specs.Problem], jobs: list, *,
                     for e in idx["suites"])}
     files.update(ledger.files(published, {p: snaps[p] for p in shown},
                               attribution.load(published), staleness.pins(root)))
-    # The sweep figures, from the same committed rows as the page's sweep table: the
-    # full snapshots of the page's release.
-    from . import plots
-
-    files.update(plots.generated(published, page_release(idx)))
+    files.update(sweep_figures)
     # The parameter-sharding figures, from the newest snapshot's committed CSV.
     files.update(plots.sharding_generated(published, idx.get("sharding") or [],
                                           labels={p.id: model_label(p) for p in problems}))

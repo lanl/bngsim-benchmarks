@@ -93,6 +93,8 @@ from ..timing import absolute_time_stats, round_robin_interleaved
 from . import ssa
 from ._common import (
     COUNT_ROUNDING,
+    OUTCOME_RULE,
+    budget_expired,
     engine_role,
     first_solves,
     outcome,
@@ -114,7 +116,10 @@ EXACT = "exact"
 DEFAULT_POPLEVELS = (10, 30, 100, 300, 1000)
 
 # The gated comparisons' test: the ssa capability's, minus its exact-moments half.
+# ``outcome_rule`` comes with it (``_common.OUTCOME_RULE``): this module turns a stored
+# error into an outcome by that rule, so a change to it restales correctness here too.
 VERDICT = {k: ssa.VERDICT[k] for k in ("two_sample", "alpha", "permutations", "stop_exceedances")}
+VERDICT["outcome_rule"] = OUTCOME_RULE
 # The reported comparison against exact SSA, and from which N_c a significant
 # difference in means is flagged. In the correctness definition, like VERDICT.
 ACCURACY = {"means": "permutation max-T on means/1", "flag_from_poplevel": 100}
@@ -639,7 +644,7 @@ def run_correctness(job: Job, problem: Problem, ctx: dict[str, Any]) -> dict[str
     if bn_errors:
         bn_error = "; ".join(f"{name}: {err}" for name, err in bn_errors.items())[:2000]
         result = outcome(bn_error, ref_errors, n_refs, False)
-        if result == "EXCEPTION" and all(e.startswith("TIMEOUT") for e in bn_errors.values()):
+        if result == "EXCEPTION" and all(budget_expired(e) for e in bn_errors.values()):
             result = "TIMEOUT"
     elif failed:
         result = "DIFF"  # a wrong answer, whatever else failed
@@ -811,10 +816,15 @@ def _g(x: Any, spec: str = ".3g") -> str:
 
 
 def _why(row: dict[str, Any], name: str) -> str:
+    # BNGsim's error here is one per population level, joined with "; "
+    # (``run_correctness``), and the row says "timeout" only where every one of them is
+    # a budget running out -- which is what makes the record's outcome TIMEOUT. One
+    # point that timed out beside one that crashed is a crash, as the outcome says.
     err = str(row.get(f"{name}_error") or "")
     if not err:
         return ""
-    return "timeout" if err.startswith("TIMEOUT") else "crash"
+    parts = [p for p in err.split("; ") if p.strip()]
+    return "timeout" if parts and all(budget_expired(p) for p in parts) else "crash"
 
 
 def report_lines(kind: str, rows: list[dict[str, Any]]) -> list[str]:

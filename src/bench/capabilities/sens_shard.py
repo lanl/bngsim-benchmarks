@@ -45,7 +45,7 @@ from ..jobs import CORRECTNESS, TIMING, Job
 from ..specs import Problem
 from ..timing import absolute_time_stats, round_robin_interleaved
 from . import sens
-from ._common import engine_role, progress, run_isolated
+from ._common import budget_expired, engine_role, progress, run_isolated
 from .pair_sens import bngsim_refused
 
 CAPABILITY = "sens_shard"
@@ -225,16 +225,19 @@ def _prepare(problem: Problem, ctx: dict[str, Any], setting: str) -> dict[str, A
     return prep
 
 
+# The serial and plain solves hold atol exactly, as the shards do (``ShardedSens``), so
+# all three solve at one tolerance; sens-net's own solves take bngsim's float.
 def _serial(prep: dict[str, Any]):
     eng = sens.BngsimSens(prep["net"], prep["proto"], prep["params"],
-                          schedule=prep["schedule"])
+                          schedule=prep["schedule"], exact_atol=True)
     raw = eng.run()
     S, X = eng.tensors(raw)
     return eng, sens.pack(S, X)
 
 
 def _base(prep: dict[str, Any]):
-    eng = sens.BngsimPlain(prep["net"], prep["proto"], schedule=prep["schedule"])
+    eng = sens.BngsimPlain(prep["net"], prep["proto"], schedule=prep["schedule"],
+                           exact_atol=True)
     raw = eng.run()
     return eng, np.asarray(eng.trajectory(raw), dtype=float)
 
@@ -292,7 +295,7 @@ def _verdict(prep: dict[str, Any], got: np.ndarray, ref: np.ndarray) -> dict[str
 def _classify(error: str | None) -> str:
     if not error:
         return "EXCEPTION"
-    if error.startswith("TIMEOUT"):
+    if budget_expired(error):
         return "TIMEOUT"
     if bngsim_refused(error) or "UNSUPPORTED" in error.split(":")[:2]:
         return "UNSUPPORTED"

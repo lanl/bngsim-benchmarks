@@ -275,8 +275,12 @@ def _p_value(v: dict[str, Any]) -> float | None:
 def _species_summary(check: dict[str, Any] | None) -> dict[str, Any] | None:
     if not check:
         return None
+    # ``n_judged`` travels with ``worst`` so a reader can reconcile a pass against the cell
+    # it reports: species under ``ode.SPECIES_FLOOR_SIGNAL`` floors are not judged when
+    # another species clears them (when none does, every species is), so ``worst`` is
+    # always a judged species.
     return {k: check.get(k) for k in ("passed", "n_fail", "n_species", "n_at_floor", "tol",
-                                      "floor", "failing", "worst")}
+                                      "floor", "floor_signal", "n_judged", "failing", "worst")}
 
 
 def _engine_free_summary(check: dict[str, Any] | None) -> dict[str, Any] | None:
@@ -636,13 +640,15 @@ def _errored_engines(r: dict[str, Any]) -> set[str]:
 
 
 def _why(r: dict[str, Any], name: str) -> str:
-    """How a reference failed to run: ``timeout`` (its per-engine budget ran out),
-    ``n/a`` (it cannot simulate this model faithfully, so it was not run) or
-    ``crash`` (anything else)."""
+    """How a reference failed to run: ``timeout`` (a budget ran out -- its per-engine
+    budget, or a build wall inside it), ``n/a`` (it cannot simulate this model
+    faithfully, so it was not run) or ``crash`` (anything else)."""
+    from .capabilities._common import budget_expired, declined
+
     err = str(r.get(f"{name}_error") or "")
-    if err.startswith("TIMEOUT"):
+    if budget_expired(err):
         return "timeout"
-    return "n/a" if err.startswith("UNSUPPORTED") else "crash"
+    return "n/a" if declined(err) else "crash"
 
 
 def reference_agreement(r: dict[str, Any]) -> str:

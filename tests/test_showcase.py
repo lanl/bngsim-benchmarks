@@ -361,6 +361,81 @@ def test_the_readme_reports_the_crossovers_and_both_tables(tmp_path):
     assert "## Files" in text
 
 
+def _slow_down(dest: Path, cores: int, group: int, factor: float) -> None:
+    """Make one group's node slower in a published snapshot, in every round."""
+    (path,) = [p for p in (dest / "jobs").rglob("*.json")
+               if f"-cores={cores}-group={group}of" in str(p)]
+    rec = json.loads(path.read_text())
+    per = rec["measurements"]["sweep"]["per_condition_seconds"]
+    per[sens_np_shard.ROW] = [[s * factor for s in r] for r in per[sens_np_shard.ROW]]
+    path.write_text(json.dumps(rec))
+
+
+def _cores_row(files: dict[Path, str], dest: Path, cores: int) -> dict[str, str]:
+    rows = csv.DictReader(files[dest / "cores.csv"].splitlines())
+    return next(r for r in rows if r["cores"] == str(cores))
+
+
+def test_the_page_names_a_slow_node_and_gives_the_others_time(tmp_path):
+    # The time on several nodes is the slowest node's: in the study of bngsim 0.20.0 one
+    # node of 5 took 1.33 times the median and made 128 cores look out of line.
+    _, dest = _publish(tmp_path)
+    before = showcase.snapshot_files(dest)
+    assert _cores_row(before, dest, 128)["slow_groups"] == ""
+    assert "On 128 cores" not in before[dest / "README.md"]
+    _slow_down(dest, 128, 1, 1.5)
+    files = showcase.snapshot_files(dest)
+    r = _cores_row(files, dest, 128)
+    # Group g takes 2 (100/128 + 0.01 g) s: 1.5825 s for group 1, now 2.37375 s, and
+    # 1.6025 to 1.6625 s for groups 2 to 5, whose slowest is their time combined.
+    assert r["slow_groups"] == "1"
+    assert float(r["sharded_s"]) == pytest.approx(2.37375)
+    assert (float(r["others_min_s"]), float(r["others_max_s"]), float(r["others_s"])) == (
+        pytest.approx(1.6025), pytest.approx(1.6625), pytest.approx(1.6625))
+    assert ("On 128 cores, one of the 5 nodes (group 1) took more than 1.2 times as long as "
+            "the median node, which makes that time high. The other nodes took ") \
+        in files[dest / "README.md"]
+    # 2,044 s on 1 core over 1.6625 s.
+    assert "s combined in the same way (1,229× over 1 core)." in files[dest / "README.md"]
+
+
+def test_a_slow_node_is_named_only_where_the_others_show_it(tmp_path):
+    _, dest = _publish(tmp_path)
+    _slow_down(dest, 32, 2, 3.0)  # of two nodes, either may be the odd one
+    _slow_down(dest, 64, 3, 1.15)  # within 1.2 times the median
+    files = showcase.snapshot_files(dest)
+    for cores in (32, 64):
+        assert _cores_row(files, dest, cores)["slow_groups"] == ""
+        assert f"On {cores} cores" not in files[dest / "README.md"]
+    # Several are named together: on 512 cores group g takes 2 (100/512 + 0.01 g) s, past
+    # 1.2 times the median (group 10's) from group 16 on.
+    assert _cores_row(files, dest, 512)["slow_groups"] == "16 17 18 19"
+    assert "On 512 cores, 4 of the 19 nodes (groups 16, 17, 18 and 19) took more than" \
+        in files[dest / "README.md"]
+
+
+@pytest.mark.parametrize(("usable", "noted"), [(None, False), ([1], True),
+                                               ([1, 28], True), ([28], False)])
+def test_the_readme_says_what_usable_cpus_counts_in_records_read_after_the_pin(
+        tmp_path, usable, noted):
+    # Records made before the worker noted its CPUs before the pin give usable_cpus 1
+    # (the pinned CPU); the page says so, and where a sharded job's CPUs are, also
+    # when later records (28) are beside them. Hosts that count more CPUs, or none,
+    # are not such records.
+    _, dest = _publish(tmp_path)
+    manifest = json.loads((dest / "manifest.json").read_text())
+    host = {k: v for k, v in manifest["host"].items() if k != "usable_cpus"}
+    manifest["hosts"] = ([host] if usable is None
+                         else [{**host, "usable_cpus": n} for n in usable])
+    (dest / "manifest.json").write_text(json.dumps(manifest))
+    text = showcase.snapshot_files(dest)[dest / "README.md"]
+    note = ("A record that gives `environment.host.usable_cpus` as 1 may have been made "
+            "before the harness read it ahead of the pin: there it was read after the "
+            "job's worker had pinned itself to one CPU (`pinned_cpu`)")
+    assert (note in text) is noted
+    assert ("`measurements.sweep.shards.cpus_available`" in text) is noted
+
+
 def test_the_showcases_index_lists_the_study(tmp_path):
     _, dest = _publish(tmp_path)
     out = tmp_path / "showcases"

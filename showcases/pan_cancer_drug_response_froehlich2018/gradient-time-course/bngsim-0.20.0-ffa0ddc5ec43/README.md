@@ -49,6 +49,10 @@ Table 2. Seconds to compute the gradient over the conditions, with BNGsim's para
 | 512 | 19 | 7–8 | 19.64 | 386× | 168.8 | 0.116 | 8,163 | 1.6e-08 |
 | 1,024 | 38 | 3–4 | 12.82 | 591× | 168.5 | 0.0761 | 10,732 | 1.3e-08 |
 
+On 128 cores, one of the 5 nodes (group 1) took more than 1.2 times as long as the median node, which makes that time high. The other nodes took 61.18 to 64.15 s each, and 65.06 s combined in the same way (116× over 1 core).
+
+A record that gives `environment.host.usable_cpus` as 1 may have been made before the harness read it ahead of the pin: there it was read after the job's worker had pinned itself to one CPU (`pinned_cpu`), so it counts that CPU, not the CPUs the job could use. A sharded job's shards ran on the node's other CPUs, and `measurements.sweep.shards.cpus_available` in its record gives how many they had.
+
 ## Files
 
 The tables are in [gradient_cost.csv](gradient_cost.csv) and [cores.csv](cores.csv), and every job's full record, without the names of the computers it ran on, is in [jobs/](jobs/). [manifest.json](manifest.json) names the builds, the protocol and the jobs, with each record's SHA-256 checksum. [docs/showcases.md](../../../../docs/showcases.md) describes the showcases and how to run them.

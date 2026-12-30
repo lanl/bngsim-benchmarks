@@ -6,6 +6,7 @@ from __future__ import annotations
 
 import argparse
 import importlib.util
+import json
 import sys
 from pathlib import Path
 
@@ -95,6 +96,12 @@ def test_bngsim_wrong_in_a_core_suite_stops_before_publishing():
     assert decide(**{**LAUNCHED, "report": rep}).kind == ap.PERSON
 
 
+def test_unreadable_publication_attributions_stop_before_publishing():
+    rep = report(attributions_problem="published/attributions.yaml is not readable at abc")
+    a = decide(**{**LAUNCHED, "report": rep})
+    assert a.kind == ap.PERSON and "the publication's attributions: published/" in a.text
+
+
 def test_new_reference_failures_and_sweep_findings_do_not_stop_publishing():
     rep = report(new_reference_failures=[{"where": "w", "engine": "copasi"}])
     a = decide(**{**LAUNCHED, "report": rep})
@@ -117,6 +124,50 @@ def test_the_results_pull_request_is_pushed_then_merged_on_green():
     assert a.kind == ap.RUN
     assert argvs(a)[0][:4] == ["gh", "pr", "merge", "7"] and argvs(a)[0][-1] == "abc123"
     assert decide(publish_pr={**pr, "state": "MERGED"}).kind == ap.DONE
+
+
+def test_a_results_pull_request_that_leaves_something_out_waits_for_a_person():
+    """0.21.0's results were merged without the discontinuity set, whose publish had
+    failed: the pages show only the shown release, so the set dropped off them."""
+    body = "\n".join([
+        "bench publish on the results of the bngsim 0.21.0 release run (commit", "", "- ode-net",
+        "", ap.rr.LEFT_OUT_HEAD,
+        "- discontinuity: RuntimeError: the run is incomplete",
+        "- parameter sharding: no snapshot", "",
+        "bench sweep publish on the results", "", "- rr-sbml: 992 models", "",
+        ap.rr.LEFT_OUT_HEAD, "- copasi-sbml: 3 of 992 jobs without a current result"])
+    assert ap.left_out(body) == ["discontinuity", "parameter sharding", "copasi-sbml"]
+    assert ap.left_out("- ode-net\n- rr-sbml: 992 models\n") == []
+    pr = {"state": "OPEN", "url": "u", "number": 7}
+    left = ["discontinuity"]
+    a = decide(publish_pr=pr, publish_ci="pass", publish_head="abc", publish_left_out=left)
+    assert a.kind == ap.PERSON and "leaves out discontinuity" in a.text
+    assert "merge it by hand" in a.text
+    # CI still decides first, and a person's merge ends it.
+    assert decide(publish_pr=pr, publish_ci=None, publish_left_out=left).kind == ap.WAIT
+    assert decide(publish_pr=pr, publish_ci="fail", publish_left_out=left).kind == ap.PERSON
+    assert decide(publish_pr={**pr, "state": "MERGED"}, publish_left_out=left).kind == ap.DONE
+
+
+def test_the_body_is_read_from_github_else_from_the_file_publish_wrote(tmp_path, monkeypatch):
+    local = tmp_path / "PUBLISH-PR.md"
+    local.write_text(f"{ap.rr.LEFT_OUT_HEAD}\n- discontinuity: crashed\n")
+
+    class Gh:
+        def __init__(self, done):
+            self.done = done
+
+        def run(self, argv, **kw):
+            assert argv[:3] == ["gh", "pr", "view"]
+            return self.done
+
+    # A person published it and took its line out: GitHub's body says so.
+    monkeypatch.setattr(ap.rr, "SHELL", Gh(ap.rr.Done(0, json.dumps({"body": "- ode-net\r\n"}))))
+    assert ap.left_out(ap._pr_body(7, local)) == []
+    for done in (ap.rr.Done(1, "", "HTTP 502"), ap.rr.Done(0, "not json")):
+        monkeypatch.setattr(ap.rr, "SHELL", Gh(done))
+        assert ap.left_out(ap._pr_body(7, local)) == ["discontinuity"]
+    assert ap._pr_body(7, tmp_path / "missing.md") == ""
 
 
 def test_every_action_is_one_line_with_its_exit_code():
@@ -215,3 +266,42 @@ def test_a_tick_that_errs_reports_and_keeps_the_chain(tmp_path, monkeypatch):
     monkeypatch.setattr(ap, "next_action", boom)
     assert ap.cmd_tick(args) == ap.EXIT["PERSON"]
     assert "gh: not logged in" in (ap.state_dir(args, V) / "log.jsonl").read_text()
+
+
+def test_a_reference_engine_behind_holds_the_release_before_its_launch():
+    a = decide(engines_behind=["BioNetGen (with NFsim) 2.9.7"])
+    assert a.kind == ap.PERSON and "BioNetGen (with NFsim) 2.9.7" in a.text
+    assert ap.ENGINES_OK in a.text
+    # Also once main pins it, until the launch; a person may say to run on the pins.
+    assert decide(pinned=True, engines_behind=["x 2"]).kind == ap.PERSON
+    a = decide(engines_behind=["x 2"], engines_ok=True)
+    assert (a.kind, argvs(a)) == (ap.RUN, [["go"]])
+    # A launched run is not held: the engines it measured are in its results.
+    assert decide(**LAUNCHED, engines_behind=["x 2"]).kind != ap.PERSON
+
+
+def test_an_engine_lookup_that_fails_is_not_known(monkeypatch, tmp_path):
+    rr = ap.rr  # the module the autopilot calls (another test may have loaded its own)
+    monkeypatch.setattr(rr, "git_show", lambda *a: "")
+
+    def boom(pins, fetch=None):
+        raise RuntimeError("rate limited")
+    monkeypatch.setattr(rr, "engine_pins", lambda *a: {})
+    monkeypatch.setattr(rr, "engine_report", boom)
+    assert ap.engines_behind(tmp_path, "origin/main") is None
+    rows = [{"engine": "BioNetGen (with NFsim)", "latest": "2.9.7", "behind": True},
+            {"engine": "libRoadRunner", "latest": "2.11.0", "behind": False}]
+    monkeypatch.setattr(rr, "engine_report", lambda pins, fetch=None: rows)
+    assert ap.engines_behind(tmp_path, "origin/main") == ["BioNetGen (with NFsim) 2.9.7"]
+    # One engine not looked up: not known, so not current.
+    rows[1] = {**rows[1], "behind": False, "error": "PyPI timed out"}
+    assert ap.engines_behind(tmp_path, "origin/main") is None
+
+
+def test_engines_not_known_wait_rather_than_launch():
+    a = decide(engines_behind=None)
+    assert a.kind == ap.WAIT and "could not be compared" in a.text
+    assert decide(engines_behind=None, engines_ok=True).kind == ap.RUN
+    # A run made at the old pins and never launched: the hold says to remove it.
+    a = decide(engines_behind=["x 2"], run_exists=True)
+    assert a.kind == ap.PERSON and "remove <home>/run-bngsim-" in a.text

@@ -1,0 +1,119 @@
+{
+ "sweep": "structure-bngl-nf",
+ "title": "Each bngl-nf model's structure (size, Jacobian sparsity, conservation laws, stiffness at t0)",
+ "pair": "",
+ "arbiters": [],
+ "cross_checks": [],
+ "corpus": {
+  "name": "bngl-nf",
+  "built_from": {
+   "repo": "lanl/bngsim",
+   "commit": "08f4fe4b0a3b65089f93ad3cb004249cc519c978",
+   "files": [
+    "parity_checks/bng_parity/manifest.json",
+    "parity_checks/bng_parity/jobs.json"
+   ]
+  },
+  "n_models": 227,
+  "n_excluded": 8
+ },
+ "rows": 227,
+ "timed": 0,
+ "untimed": 0,
+ "partial": false,
+ "bngsim": {
+  "version": "0.21.0",
+  "build_commit": "9396728b2e36",
+  "features": {
+   "antimony": true,
+   "antimony_import": true,
+   "bngl": true,
+   "codegen": true,
+   "cross_compartment_sensitivities": true,
+   "effective_ic_sensitivity": true,
+   "event_sensitivities": true,
+   "klu": true,
+   "lapack_dense": false,
+   "libsbml": true,
+   "mir": true,
+   "nfsim": true,
+   "output_sensitivities": true,
+   "per_species_atol": true,
+   "rulemonkey": true,
+   "sbml_import": true,
+   "sbml_psa": true,
+   "sbml_ssa": true,
+   "tracking_atol": true,
+   "vivarium": false
+  },
+  "codegen_compiler": {
+   "command": "x86_64-conda-linux-gnu-gcc",
+   "version": "x86_64-conda-linux-gnu-gcc (conda-forge gcc 15.3.0-7) 15.3.0"
+  }
+ },
+ "engines": {
+  "bionetgen": [
+   "2.9.6"
+  ],
+  "roadrunner": [
+   "2.12.0"
+  ],
+  "copasi": [
+   "4.49.313"
+  ],
+  "amici": [
+   "1.3.0"
+  ]
+ },
+ "node_type": null,
+ "harness": {
+  "commit": "de8bcaa9fd09ebe2bdbdd99d6e9ddd8def9fbfd7",
+  "dirty": false
+ },
+ "created": "2026-12-23T23:48:42+00:00",
+ "release_run_cost": {
+  "read": "2026-12-23T23:48:30Z",
+  "how": "sacct, for every Slurm job the manifest records: node-hours and CPU-hours allocated (NNodes and AllocCPUS times ElapsedRaw) and CPU-hours used (TotalCPU of the job's steps), of allocations that have ended. A suite's or sweep's share of an array task is its jobs' share of the wall time the task's log gives its jobs; the chain and collect jobs are the driver's.",
+  "this_sweep": {
+   "node_hours": 0.07,
+   "cpu_hours_allocated": 4.8,
+   "cpu_hours_used": 0.75
+  },
+  "all_sweeps": {
+   "total": {
+    "node_hours": 101.37,
+    "cpu_hours_allocated": 7298.72,
+    "cpu_hours_used": 178.34,
+    "allocations": 67
+   },
+   "phases": {
+    "chain": {
+     "node_hours": 0.44,
+     "cpu_hours_allocated": 31.98,
+     "cpu_hours_used": 0.16,
+     "allocations": 2
+    },
+    "collect": {
+     "node_hours": 0.05,
+     "cpu_hours_allocated": 3.86,
+     "cpu_hours_used": 0.03,
+     "allocations": 1
+    },
+    "correctness": {
+     "node_hours": 12.2,
+     "cpu_hours_allocated": 878.46,
+     "cpu_hours_used": 98.72,
+     "allocations": 4
+    },
+    "timing": {
+     "node_hours": 88.67,
+     "cpu_hours_allocated": 6384.42,
+     "cpu_hours_used": 79.42,
+     "allocations": 60
+    }
+   }
+  },
+  "allocations_not_ended": 0,
+  "jobs_not_in_sacct": 0
+ }
+}

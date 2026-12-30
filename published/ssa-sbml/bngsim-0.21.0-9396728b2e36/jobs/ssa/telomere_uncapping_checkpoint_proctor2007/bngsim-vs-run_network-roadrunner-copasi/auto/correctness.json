@@ -1,0 +1,731 @@
+{
+ "capability": "ssa",
+ "engines": "bngsim-vs-run_network-roadrunner-copasi",
+ "environment": {
+  "amici": {
+   "version": "1.3.0"
+  },
+  "bionetgen": {
+   "fetched": true,
+   "sha256": "a3085ad30df037b1b117b8a82a7ff568c6b7112f281783755c4a0e29720bb648",
+   "version": "2.9.6"
+  },
+  "bng3": {
+   "version": "3.0.0a1"
+  },
+  "bngsim": {
+   "build_commit": "9396728b2e36",
+   "codegen_compiler": {
+    "command": "x86_64-conda-linux-gnu-gcc",
+    "version": "x86_64-conda-linux-gnu-gcc (conda-forge gcc 15.3.0-7) 15.3.0"
+   },
+   "features": {
+    "antimony": true,
+    "antimony_import": true,
+    "bngl": true,
+    "codegen": true,
+    "cross_compartment_sensitivities": true,
+    "effective_ic_sensitivity": true,
+    "event_sensitivities": true,
+    "klu": true,
+    "lapack_dense": false,
+    "libsbml": true,
+    "mir": true,
+    "nfsim": true,
+    "output_sensitivities": true,
+    "per_species_atol": true,
+    "rulemonkey": true,
+    "sbml_import": true,
+    "sbml_psa": true,
+    "sbml_ssa": true,
+    "tracking_atol": true,
+    "vivarium": false
+   },
+   "stale": false,
+   "version": "0.21.0"
+  },
+  "copasi": {
+   "basico": "0.93",
+   "version": "4.49.313"
+  },
+  "harness": {
+   "bench": "0.1.0",
+   "forced_env": {
+    "BNGSIM_CODEGEN_JIT": "cc",
+    "BNGSIM_CODEGEN_STRICT": "1"
+   },
+   "parity_core": {
+    "commit": "9396728b2e3627d69e3d81224da89728d740ee16",
+    "ref": "v0.21.0",
+    "upstream": "lanl/bngsim"
+   }
+  },
+  "harness_source": {
+   "commit": "de8bcaa9fd09ebe2bdbdd99d6e9ddd8def9fbfd7",
+   "dirty": false,
+   "source_sha256": "e957e1a9dc18aa91f32999d56ed49372b09cbe61747bf6ced1d0c1b5db1a18de"
+  },
+  "host": {
+   "boost": null,
+   "cpu_model": "Intel(R) Xeon(R) CPU E5-2695 v4 @ 2.10GHz",
+   "governor": "performance",
+   "logical_cpus": 72,
+   "machine": "x86_64",
+   "microcode": "0xb000038",
+   "no_turbo": "0",
+   "release": "4.18.0-553.184.1.el8_10.x86_64",
+   "system": "Linux",
+   "usable_cpus": 1
+  },
+  "loader": {
+   "glibc_version": "2.34",
+   "libstdcxx_version": "3.4.29",
+   "rpms": [
+    "9049801a0f9865ffbdb16835c2345c46c00b671582377ae7f7cf1a9a8798bfb5",
+    "c2396f89268ca7d21f0571bfd38ad33657b4a845e446d8662d41c432f1c194de"
+   ],
+   "swapped": true,
+   "tag": "rocky-9.5"
+  },
+  "nfsim": {
+   "bundled_with": "BioNetGen 2.9.6",
+   "path": "./.cache/bionetgen/BioNetGen-2.9.6/bin/NFsim",
+   "sha256": "156d4f7d581bf43c9cb2403ca9884776bf08f3babc2203c37c5d536b854e4a7e",
+   "version": "2.0.2"
+  },
+  "node_type": "Intel(R) Xeon(R) CPU E5-2695 v4 @ 2.10GHz | x86_64 | Linux",
+  "python": "3.12.16",
+  "python_bytecode": {
+   "packages": {
+    "COPASI": {
+     "compiled": 1,
+     "modules": 1
+    },
+    "amici": {
+     "compiled": 79,
+     "modules": 79
+    },
+    "basico": {
+     "compiled": 25,
+     "modules": 25
+    },
+    "bngsim": {
+     "compiled": 106,
+     "modules": 106
+    },
+    "numpy": {
+     "compiled": 407,
+     "modules": 407
+    },
+    "roadrunner": {
+     "compiled": 31,
+     "modules": 31
+    },
+    "scipy": {
+     "compiled": 988,
+     "modules": 988
+    },
+    "sympy": {
+     "compiled": 1532,
+     "modules": 1532
+    }
+   },
+   "pycache_prefix": null,
+   "writes": true
+  },
+  "roadrunner": {
+   "version": "2.12.0"
+  },
+  "text_encoding": "utf-8"
+ },
+ "job_id": "ssa/telomere_uncapping_checkpoint_proctor2007/bngsim-vs-run_network-roadrunner-copasi/auto/correctness",
+ "key": "c213e3e465f66fd00188762f1ec9cfddc405281f8bb639d32348f7c058718c2e",
+ "key_parts": {
+  "environment": {
+   "bionetgen": {
+    "sha256": "a3085ad30df037b1b117b8a82a7ff568c6b7112f281783755c4a0e29720bb648",
+    "version": "2.9.6"
+   },
+   "bngsim": {
+    "build_commit": "9396728b2e36",
+    "version": "0.21.0"
+   },
+   "harness": {
+    "bench": "0.1.0",
+    "forced_env": {
+     "BNGSIM_CODEGEN_JIT": "cc",
+     "BNGSIM_CODEGEN_STRICT": "1"
+    },
+    "parity_core": {
+     "commit": "9396728b2e3627d69e3d81224da89728d740ee16",
+     "ref": "v0.21.0",
+     "upstream": "lanl/bngsim"
+    }
+   }
+  },
+  "job": {
+   "definition": {
+    "harness": "ssa/bngsim-vs-run_network-roadrunner-copasi/3",
+    "input": {
+     "format": "sbml",
+     "harness": "1"
+    },
+    "protocol": {
+     "n_steps": 100,
+     "replicates": 4000,
+     "seed": 1,
+     "t_end": 43200,
+     "timing_replicates": 20
+    },
+    "reference_versions": {
+     "copasi": "4.49.313",
+     "roadrunner": "2.12.0"
+    },
+    "setting": {
+     "method": "ssa",
+     "propensities": "auto"
+    },
+    "source_sha256": "db96e47fdd29c3d867e42f1ef0ce738e973dd1059bdbf473996b3cd48b5acd93",
+    "verdict": {
+     "alpha": 0.001,
+     "analytic": "Bonferroni z on means and log-variances/1",
+     "outcome_rule": 3,
+     "permutations": 1999,
+     "stop_exceedances": 20,
+     "two_sample": "permutation max-T on means and variances/1"
+    }
+   },
+   "id": "ssa/telomere_uncapping_checkpoint_proctor2007/bngsim-vs-run_network-roadrunner-copasi/auto/correctness"
+  }
+ },
+ "kind": "correctness",
+ "measurements": {
+  "bngsim": {
+   "codegen_seconds": 0.5830064329784364,
+   "cold_seconds": 150.64419479100616,
+   "diagnostics": {
+    "n_negative_crossings": 0,
+    "n_reverse_fires": 0,
+    "n_rounded_populations": 0,
+    "propensity_backend": "cc"
+   },
+   "ensemble_seconds": 149.9032092569978,
+   "events_per_trajectory": {
+    "max": 1246929.0,
+    "mean": 71784.65875,
+    "median": 41709.5
+   },
+   "input": "sbml (Model.from_sbml)",
+   "load_seconds": 0.15735262000816874,
+   "method": "ssa",
+   "propensity_backend": "cc",
+   "seed": 1
+  },
+  "derived_network": {
+   "seconds": 0.20015841702115722
+  },
+  "engine_budget_seconds": 28800.0,
+  "ensembles": {
+   "bngsim": {
+    "final_mean": {
+     "ADP": 1000.34425,
+     "ATP": 9999.65575,
+     "Cdc13": 300.318,
+     "Chk1A": 0.0,
+     "Chk1I": 60.0,
+     "Ctelo": 63.682,
+     "Dun1A": 0.0,
+     "Dun1I": 3000.0,
+     "Exo1A": 667.477,
+     "Exo1I": 2.523,
+     "ExoXA": 0.09575,
+     "ExoXI": 69.90425,
+     "G1": 0.32575,
+     "G1CdkA": 0.055,
+     "G1CdkI": 0.945,
+     "G1Soff": 0.9735,
+     "G1Son": 0.0265,
+     "G1cyclin": 42.049,
+     "G2": 0.16925,
+     "G2CdkA": 0.01475,
+     "G2CdkI": 0.98525,
+     "G2Moff": 0.851,
+     "G2Mon": 0.149,
+     "G2cyclin": 24.33125,
+     "M": 0.2085,
+     "MCdkA": 0.03725,
+     "MCdkI": 0.96275,
+     "MG1off": 0.9795,
+     "MG1on": 0.0205,
+     "Mcyclin": 35.69675,
+     "Mec1": 3942.37325,
+     "Mec1RPAssDNA": 37.99175,
+     "RPA": 3941.3495,
+     "RPAssDNA": 0.04975,
+     "RPAssDNA1": 0.33875,
+     "RPAssDNA2": 0.38125,
+     "Rad17": 69.84875,
+     "Rad17Utelo": 0.15125,
+     "Rad53A": 0.0,
+     "Rad53I": 6900.0,
+     "Rad9A": 0.0,
+     "Rad9I": 20.0,
+     "Rad9Kin": 0.0,
+     "S": 0.2965,
+     "SCdkA": 0.03775,
+     "SCdkI": 0.96225,
+     "SG2off": 0.9825,
+     "SG2on": 0.0175,
+     "Scyclin": 31.34375,
+     "Utelo": 0.16675,
+     "budscar": 7.7605,
+     "recovery": 0.21975,
+     "ssDNA": 0.1895
+    },
+    "final_variance": {
+     "ADP": 0.34132726931735735,
+     "ATP": 0.3413272693173167,
+     "Cdc13": 0.3314588647161994,
+     "Chk1A": 0.0,
+     "Chk1I": 0.0,
+     "Ctelo": 0.3314588647161856,
+     "Dun1A": 0.0,
+     "Dun1I": 0.0,
+     "Exo1A": 717.010223555817,
+     "Exo1I": 717.010223555817,
+     "ExoXA": 0.14961934233558385,
+     "ExoXI": 0.14961934233558438,
+     "G1": 0.21969186046510908,
+     "G1CdkA": 0.05198799699925022,
+     "G1CdkI": 0.05198799699925022,
+     "G1Soff": 0.025804201050264517,
+     "G1Son": 0.025804201050264517,
+     "G1cyclin": 1299.1338824706168,
+     "G2": 0.14063959739934692,
+     "G2CdkA": 0.014536071517878921,
+     "G2CdkI": 0.014536071517878921,
+     "G2Moff": 0.12683070767691507,
+     "G2Mon": 0.12683070767691507,
+     "G2cyclin": 836.6081754813769,
+     "M": 0.1650690172543162,
+     "MCdkA": 0.035871405351339196,
+     "MCdkI": 0.035871405351339196,
+     "MG1off": 0.020084771192798386,
+     "MG1on": 0.020084771192798386,
+     "Mcyclin": 1109.9777838834705,
+     "Mec1": 2707.7438704051065,
+     "Mec1RPAssDNA": 3358.0116848587218,
+     "RPA": 2702.993098024546,
+     "RPAssDNA": 0.07029251062765875,
+     "RPAssDNA1": 0.2520614528632279,
+     "RPAssDNA2": 0.26296417854463616,
+     "Rad17": 0.1644145411352778,
+     "Rad17Utelo": 0.1644145411352789,
+     "Rad53A": 0.0,
+     "Rad53I": 0.0,
+     "Rad9A": 0.0,
+     "Rad9I": 0.0,
+     "Rad9Kin": 0.0,
+     "S": 0.20863990997750137,
+     "SCdkA": 0.03633402100525343,
+     "SCdkI": 0.03633402100525343,
+     "SG2off": 0.01719804951237863,
+     "SG2on": 0.01719804951237863,
+     "Scyclin": 1189.1498734058514,
+     "Utelo": 0.16198493373344258,
+     "budscar": 0.18918704676167916,
+     "recovery": 0.1715028132032904,
+     "ssDNA": 0.7792845711427946
+    },
+    "replicates": 4000
+   },
+   "copasi": {
+    "final_mean": {
+     "ADP": 1000.3665,
+     "ATP": 9999.6335,
+     "Cdc13": 300.162,
+     "Chk1A": 0.0,
+     "Chk1I": 60.0,
+     "Ctelo": 63.838,
+     "Dun1A": 0.0,
+     "Dun1I": 3000.0,
+     "Exo1A": 516.5525,
+     "Exo1I": 153.4475,
+     "ExoXA": 0.0,
+     "ExoXI": 70.0,
+     "G1": 0.26175,
+     "G1CdkA": 0.3835,
+     "G1CdkI": 0.6165,
+     "G1Soff": 0.96675,
+     "G1Son": 0.03325,
+     "G1cyclin": 35.04425,
+     "G2": 0.2185,
+     "G2CdkA": 0.37125,
+     "G2CdkI": 0.62875,
+     "G2Moff": 0.7815,
+     "G2Mon": 0.2185,
+     "G2cyclin": 30.02375,
+     "M": 0.25475,
+     "MCdkA": 0.42,
+     "MCdkI": 0.58,
+     "MG1off": 0.965,
+     "MG1on": 0.035,
+     "Mcyclin": 34.4535,
+     "Mec1": 3999.9945,
+     "Mec1RPAssDNA": 0.0,
+     "RPA": 3965.4135,
+     "RPAssDNA": 0.0,
+     "RPAssDNA1": 0.3535,
+     "RPAssDNA2": 0.34225,
+     "Rad17": 70.0,
+     "Rad17Utelo": 0.0,
+     "Rad53A": 0.0,
+     "Rad53I": 6900.0,
+     "Rad9A": 0.0,
+     "Rad9I": 20.0,
+     "Rad9Kin": 0.0,
+     "S": 0.265,
+     "SCdkA": 0.38825,
+     "SCdkI": 0.61175,
+     "SG2off": 0.96825,
+     "SG2on": 0.03175,
+     "Scyclin": 34.281,
+     "Utelo": 0.162,
+     "budscar": 13.108,
+     "recovery": 0.58675,
+     "ssDNA": 0.0
+    },
+    "final_variance": {
+     "ADP": 0.36276844211051656,
+     "ATP": 0.3627684421105051,
+     "Cdc13": 0.15479469867468418,
+     "Chk1A": 0.0,
+     "Chk1I": 0.0,
+     "Ctelo": 0.15479469867467707,
+     "Dun1A": 0.0,
+     "Dun1I": 0.0,
+     "Exo1A": 77174.7304263583,
+     "Exo1I": 77174.7304263583,
+     "ExoXA": 0.0,
+     "ExoXI": 0.0,
+     "G1": 0.1932852588146932,
+     "G1CdkA": 0.2364868717179211,
+     "G1CdkI": 0.2364868717179211,
+     "G1Soff": 0.03215247561890542,
+     "G1Son": 0.03215247561890542,
+     "G1cyclin": 1100.3238729057211,
+     "G2": 0.17080045011253991,
+     "G2CdkA": 0.23348180795198306,
+     "G2CdkI": 0.23348180795198306,
+     "G2Moff": 0.17080045011253991,
+     "G2Mon": 0.17080045011253991,
+     "G2cyclin": 973.9061624781176,
+     "M": 0.189899912478132,
+     "MCdkA": 0.24366091522879982,
+     "MCdkI": 0.24366091522879982,
+     "MG1off": 0.033783445861467976,
+     "MG1on": 0.033783445861467976,
+     "Mcyclin": 1051.539222555636,
+     "Mec1": 0.005471117779444558,
+     "Mec1RPAssDNA": 0.0,
+     "RPA": 16.043028507126834,
+     "RPAssDNA": 0.0,
+     "RPAssDNA1": 0.26010277569390483,
+     "RPAssDNA2": 0.24917723180794976,
+     "Rad17": 0.0,
+     "Rad17Utelo": 0.0,
+     "Rad53A": 0.0,
+     "Rad53I": 0.0,
+     "Rad9A": 0.0,
+     "Rad9I": 0.0,
+     "Rad9Kin": 0.0,
+     "S": 0.19482370592649023,
+     "SCdkA": 0.2375713303325769,
+     "SCdkI": 0.2375713303325769,
+     "SG2off": 0.030749624906228887,
+     "SG2on": 0.030749624906228887,
+     "Scyclin": 1077.7644801200292,
+     "Utelo": 0.15479469867467685,
+     "budscar": 0.9315688922231206,
+     "recovery": 0.24253507126782353,
+     "ssDNA": 0.0
+    },
+    "replicates": 4000
+   },
+   "roadrunner": {
+    "final_mean": {
+     "ADP": 1000.335,
+     "ATP": 9999.665,
+     "Cdc13": 300.31875,
+     "Chk1A": 0.0,
+     "Chk1I": 60.0,
+     "Ctelo": 63.68125,
+     "Dun1A": 0.0,
+     "Dun1I": 3000.0,
+     "Exo1A": 667.30525,
+     "Exo1I": 2.69475,
+     "ExoXA": 0.109,
+     "ExoXI": 69.891,
+     "G1": 0.3225,
+     "G1CdkA": 0.052,
+     "G1CdkI": 0.948,
+     "G1Soff": 0.97375,
+     "G1Son": 0.02625,
+     "G1cyclin": 42.12975,
+     "G2": 0.16525,
+     "G2CdkA": 0.01225,
+     "G2CdkI": 0.98775,
+     "G2Moff": 0.85575,
+     "G2Mon": 0.14425,
+     "G2cyclin": 23.5465,
+     "M": 0.20625,
+     "MCdkA": 0.044,
+     "MCdkI": 0.956,
+     "MG1off": 0.97725,
+     "MG1on": 0.02275,
+     "Mcyclin": 35.31325,
+     "Mec1": 3943.64625,
+     "Mec1RPAssDNA": 36.7645,
+     "RPA": 3942.6425,
+     "RPAssDNA": 0.03875,
+     "RPAssDNA1": 0.33275,
+     "RPAssDNA2": 0.38775,
+     "Rad17": 69.85025,
+     "Rad17Utelo": 0.14975,
+     "Rad53A": 0.0,
+     "Rad53I": 6900.0,
+     "Rad9A": 0.0,
+     "Rad9I": 20.0,
+     "Rad9Kin": 0.0,
+     "S": 0.306,
+     "SCdkA": 0.037,
+     "SCdkI": 0.963,
+     "SG2off": 0.9825,
+     "SG2on": 0.0175,
+     "Scyclin": 32.2735,
+     "Utelo": 0.169,
+     "budscar": 7.77075,
+     "recovery": 0.2175,
+     "ssDNA": 0.1755
+    },
+    "final_variance": {
+     "ADP": 0.31935483870971054,
+     "ATP": 0.3193548387096651,
+     "Cdc13": 0.3262299949987659,
+     "Chk1A": 0.0,
+     "Chk1I": 0.0,
+     "Ctelo": 0.32622999499876115,
+     "Dun1A": 0.0,
+     "Dun1I": 0.0,
+     "Exo1A": 899.4634382971161,
+     "Exo1I": 899.4634382971161,
+     "ExoXA": 0.18866616654164528,
+     "ExoXI": 0.18866616654164572,
+     "G1": 0.21854838709677574,
+     "G1CdkA": 0.04930832708176751,
+     "G1CdkI": 0.04930832708176751,
+     "G1Soff": 0.02556732933233401,
+     "G1Son": 0.02556732933233401,
+     "G1cyclin": 1276.6530782070472,
+     "G2": 0.13797693173294398,
+     "G2CdkA": 0.01210296324080969,
+     "G2CdkI": 0.01210296324080969,
+     "G2Moff": 0.12347280570143167,
+     "G2Mon": 0.12347280570143167,
+     "G2cyclin": 810.2048889722407,
+     "M": 0.16375187546887496,
+     "MCdkA": 0.042074518629658136,
+     "MCdkI": 0.042074518629658136,
+     "MG1off": 0.02223799699924869,
+     "MG1on": 0.02223799699924869,
+     "Mcyclin": 1109.2924475493833,
+     "Mec1": 2265.710038447094,
+     "Mec1RPAssDNA": 2867.0593045761693,
+     "RPA": 2260.6673605901524,
+     "RPAssDNA": 0.04776037759440029,
+     "RPAssDNA1": 0.25109021005250354,
+     "RPAssDNA2": 0.26196542885721363,
+     "Rad17": 0.15936477869468452,
+     "Rad17Utelo": 0.159364778694684,
+     "Rad53A": 0.0,
+     "Rad53I": 0.0,
+     "Rad9A": 0.0,
+     "Rad9I": 0.0,
+     "Rad9Kin": 0.0,
+     "S": 0.21241710427605107,
+     "SCdkA": 0.035639909977494055,
+     "SCdkI": 0.035639909977494055,
+     "SG2off": 0.01719804951237842,
+     "SG2on": 0.01719804951237842,
+     "Scyclin": 1210.1932460615124,
+     "Utelo": 0.17098174543636074,
+     "budscar": 0.18374037259313586,
+     "recovery": 0.17023630907727683,
+     "ssDNA": 0.6923728432108454
+    },
+    "replicates": 4000
+   }
+  },
+  "network": {
+   "reactions": 43,
+   "species": 55
+  },
+  "references": {
+   "copasi": {
+    "cold_seconds": 11973.983699328033,
+    "ensemble_seconds": 11972.63100249102,
+    "first_seed": 30000001,
+    "load_seconds": 0.3611211520037614,
+    "method": "direct method (Gillespie)",
+    "output": "particle number",
+    "quantity_unit": "# (imported as #)",
+    "start_seconds": 0.007937903981655836,
+    "version": "4.49.313"
+   },
+   "roadrunner": {
+    "cold_seconds": 340.38607985997805,
+    "ensemble_seconds": 340.21399067298626,
+    "first_seed": 20000001,
+    "input": "sbml",
+    "integrator": "gillespie (fixed output steps)",
+    "load_seconds": 0.12798027900862508,
+    "output": "amount",
+    "reset": "resetAll",
+    "version": "2.12.0"
+   }
+  },
+  "sbml": {
+   "compared_species": 53,
+   "compartments": {
+    "cellMembrane": 1.0,
+    "nucleus": 1.0
+   },
+   "events": 9,
+   "not_compared": {
+    "assignment_rule": [],
+    "constant": [],
+    "unchanged": [
+     "Rad24",
+     "sink"
+    ]
+   },
+   "reactions": 43,
+   "species": 55,
+   "time_events": []
+  }
+ },
+ "memory": {
+  "rss_children_bytes": 2269155328,
+  "rss_self_bytes": 2269155328,
+  "scratch_bytes": 514064384
+ },
+ "not_applicable": {
+  "run_network": "no faithful BNGL form: bngsim.convert.sbml_to_bngl refuses it (BIOMD0000000087_url.xml: cannot convert faithfully to cBNGL \u2014 event 'Rad9KinaseActivation' is state-triggered (the trigger depends on a species: Mec1RPAssDNA) \u2014 no scheduled fire time; event 'ssDNAremoval' is state-triggered (the trigger depends on a species: Mec1RPAssDNA, RPAssDNA, ssDNA) \u2014 no scheduled fire time; event 'G2MRecoveryCo"
+ },
+ "outcome": "DIFF",
+ "peak_rss_bytes": 2269155328,
+ "pinned_cpu": 12,
+ "problem": "telomere_uncapping_checkpoint_proctor2007",
+ "schema": 1,
+ "setting": "auto",
+ "started": "2026-12-22T02:14:02.551541+00:00",
+ "trajectories": {
+  "arrays": [
+   "bngsim",
+   "copasi",
+   "keep",
+   "roadrunner",
+   "species",
+   "time"
+  ],
+  "bytes": 23693358,
+  "file": "correctness.npz",
+  "in_snapshot": false,
+  "note": "not in this snapshot: the suite's stored trajectories total 274221350 bytes, over the 5000000-byte limit; bytes and sha256 identify the file",
+  "sha256": "3096f68e12c2564f9ecbf17f9f8e67e73bbe8e01a7158eacce8f452c5c8bd156"
+ },
+ "verdicts": {
+  "copasi": {
+   "alpha": 0.001,
+   "critical_z": 4.925422532410351,
+   "n_cells": 5353,
+   "n_flagged": {
+    "mean": 2990,
+    "variance": 1266
+   },
+   "n_tested": {
+    "mean": 4284,
+    "variance": 2150
+   },
+   "p_value": 0.0005,
+   "parity_core": {
+    "frac_pass": 0.9458247711563609,
+    "k": 60.0,
+    "max_z": 336.09928907704744,
+    "passed": false
+   },
+   "passed": false,
+   "permutations": 1999,
+   "replicates": [
+    4000,
+    4000
+   ],
+   "seed": 1596810411,
+   "stopped_early": false,
+   "test": "permutation max-T on per-cell means and variances (Westfall-Young)",
+   "worst": {
+    "species": "budscar",
+    "species_index": 52,
+    "statistic": "mean",
+    "time": 39744.0,
+    "time_index": 92,
+    "z": 86.42974643176315
+   },
+   "z_max": 86.42974643176315,
+   "z_max_mean": 86.42974643176315,
+   "z_max_variance": 71.93214273956156
+  },
+  "roadrunner": {
+   "alpha": 0.001,
+   "critical_z": 5.198155570264323,
+   "n_cells": 5353,
+   "n_flagged": {
+    "mean": 5,
+    "variance": 0
+   },
+   "n_tested": {
+    "mean": 4241,
+    "variance": 2122
+   },
+   "p_value": 0.0005,
+   "parity_core": {
+    "frac_pass": 0.9998131888660564,
+    "k": 60.0,
+    "max_z": 80.50223384743236,
+    "passed": true
+   },
+   "passed": false,
+   "permutations": 1999,
+   "replicates": [
+    4000,
+    4000
+   ],
+   "seed": 1189033389,
+   "stopped_early": false,
+   "test": "permutation max-T on per-cell means and variances (Westfall-Young)",
+   "worst": {
+    "species": "recovery",
+    "species_index": 27,
+    "statistic": "mean",
+    "time": 432.0,
+    "time_index": 1,
+    "z": 59.83597200362681
+   },
+   "z_max": 59.83597200362681,
+   "z_max_mean": 59.83597200362681,
+   "z_max_variance": 3.427312812502833
+  }
+ },
+ "wall_seconds": 12504.186532100022,
+ "whole_node": false
+}

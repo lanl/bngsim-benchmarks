@@ -55,6 +55,21 @@ HARNESS_ENV = {
 }
 
 
+def codegen_timeout_env(budget: float) -> dict[str, str]:
+    """``BNGSIM_CODEGEN_TIMEOUT`` for a run under a wall of ``budget`` seconds.
+
+    bngsim's codegen has a compile wall of its own (600 s by default), and the
+    harness has one around the whole run: the per-engine budget of a correctness
+    job, the worker's own timeout otherwise. Two nested walls stopped a build that
+    the outer one would have allowed -- a 15.6 MB generated source compiles in about
+    950 s on the one core a worker is pinned to, well inside the 1200 s per-engine
+    budget, and bngsim stopped it at 600 s (#278). So the inner wall is set to the
+    outer one: whoever is enforcing the budget stops the work, and a build that is
+    genuinely too slow is reported as that budget running out, naming the stage.
+    """
+    return {"BNGSIM_CODEGEN_TIMEOUT": repr(float(budget))} if budget > 0 else {}
+
+
 def _read(path: str) -> str | None:
     try:
         return Path(path).read_text(encoding="utf-8").strip()
@@ -216,6 +231,20 @@ def copasi_identity() -> dict[str, Any]:
     except Exception as exc:  # noqa: BLE001 - any failure means "absent/unreadable"
         ident = {"version": None, "error": f"{type(exc).__name__}: {exc}"}
     return ident
+
+
+@lru_cache(maxsize=1)
+def scipy_identity() -> dict[str, Any]:
+    """The installed SciPy, the other engine of the SciPy sweeps
+    (``capabilities/scipy_ode.py``), from package metadata without paying an import.
+    ``{version: None, error}`` when absent -- the environment is pinned to install
+    it, so that is a broken environment, reported as such."""
+    try:
+        from importlib.metadata import version
+
+        return {"version": version("scipy")}
+    except Exception as exc:  # noqa: BLE001 - any failure means "absent/unreadable"
+        return {"version": None, "error": f"{type(exc).__name__}: {exc}"}
 
 
 # AMICI builds the environment may pin that are not releases: a tag of a fork that is
@@ -767,9 +796,27 @@ def _microcode() -> str | None:
     return m.group(1).strip() if m else None
 
 
+# The CPUs the job could use before the worker pinned it to one (worker.main), or None
+# where no worker pinned this process: ``usable_cpus`` counts these, not the one CPU
+# the process is left with after the pin.
+_JOB_CPUS: list[int] | None = None
+
+
+def note_job_cpus(cpus: list[int] | None) -> None:
+    """Record the CPUs the job could use, before the worker pins it to one of them."""
+    global _JOB_CPUS
+    _JOB_CPUS = None if cpus is None else list(cpus)
+    host_identity.cache_clear()
+
+
 @lru_cache(maxsize=1)
 def host_identity() -> dict[str, Any]:
-    """The machine, in enough detail to tell node types apart and to judge a timing."""
+    """The machine, in enough detail to tell node types apart and to judge a timing.
+
+    ``usable_cpus`` is how many CPUs the job could use: those the worker noted before
+    it pinned the job to one (``note_job_cpus``; ``pinned_cpu`` in the record is that
+    one), else the process's own affinity.
+    """
     cpu = _cpu_model()
     ident: dict[str, Any] = {
         "hostname": socket.gethostname(),
@@ -784,7 +831,9 @@ def host_identity() -> dict[str, Any]:
         "boost": _read("/sys/devices/system/cpu/cpufreq/boost"),
         "slurm_job_id": os.environ.get("SLURM_JOB_ID"),
     }
-    if hasattr(os, "sched_getaffinity"):
+    if _JOB_CPUS is not None:
+        ident["usable_cpus"] = len(_JOB_CPUS)
+    elif hasattr(os, "sched_getaffinity"):
         ident["usable_cpus"] = len(os.sched_getaffinity(0))
     return ident
 
@@ -1001,6 +1050,7 @@ def environment() -> dict[str, Any]:
         "amici": amici_identity(),
         "bng3": bng3_identity(),
         "nfsim": nfsim_identity(),
+        "scipy": scipy_identity(),
         "loader": glibc_identity(),
         "harness": harness_identity(),
         "harness_source": harness_source(),

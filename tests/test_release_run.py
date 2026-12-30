@@ -5,6 +5,8 @@ for real, on a scratch repository)."""
 from __future__ import annotations
 
 import argparse
+import base64
+import hashlib
 import importlib.util
 import json
 import re
@@ -505,6 +507,82 @@ def test_an_old_run_does_not_gain_the_new_artifacts(tmp_path):
     assert run.sharding is False
 
 
+def test_discontinuity_publish_skips_amici_on_a_case_whose_build_did_not_finish(
+        tmp_path, monkeypatch):
+    """0.21.0's discontinuity set was not published: AMICI's build of one case timed
+    out, so AMICI had no points for it and the publisher refused the run. Such a
+    case is left out on AMICI alone -- only a build that ran out of time, in this
+    run, of a case of the run's own suite."""
+    run = rr.Run(tmp_path / "run", manifest={"bench": "fakebench"})
+    cover = run.path / ".cache" / "discontinuity" / "coverage"
+    cover.mkdir(parents=True)
+    rows = run.path / "results" / "standards" / "discontinuity" / "rows" / "amici"
+    rows.mkdir(parents=True)
+    problems = run.path / "problems" / "standards"
+    problems.mkdir(parents=True)
+    timeout = {"in": None, "why": "the build did not finish: {'timeout': 'build x'}"}
+    cases = {
+        "many_switches_3000": timeout,  # skipped
+        "floor_state": {"in": False, "why": "floor"},  # AMICI cannot be given it
+        "abs_pow": {"in": True, "build_seconds": 37.3},
+        # A crashed or erroring build is null too: the publisher should refuse it.
+        "crashed": {"in": None, "why": "the build did not finish: {'crashed': 'SIGSEGV'}"},
+        # Another run's timeout in the shared cache, where this run has AMICI's rows.
+        "built_here": timeout,
+        # A case the run's suite no longer has.
+        "gone": timeout,
+    }
+    for case, entry in cases.items():
+        (cover / f"{case}.json").write_text(json.dumps(entry))
+        if case != "gone":
+            (problems / f"discontinuity_{case}.yaml").write_text("id: x\n")
+    (cover / "torn.json").write_text("{")
+    (rows / "built_here.jsonl").write_text("{}\n")
+    assert rr.discontinuity_unbuilt(run.path, run.path / "results") == ["many_switches_3000"]
+    calls = []
+
+    class Fake:
+        def __init__(self, done):
+            self.done = done
+
+        def run(self, argv, **kw):
+            calls.append(argv)
+            return self.done
+
+    crash = rr.Done(1, "", "WARN pixi\nwarning: something first\n"
+                           "Traceback (most recent call last):\n"
+                           '  File "x", line 1, in <module>\n'
+                           "RuntimeError: the run is incomplete")
+    monkeypatch.setattr(rr, "SHELL", Fake(crash))
+    pub = tmp_path / "pub"
+    pub.mkdir()
+    ok, why = rr._publish_discontinuity(run, pub)
+    argv = calls[0]
+    assert argv[argv.index("--skip") + 1] == "many_switches_3000:amici"
+    assert argv[argv.index("--exclude-reason") + 1] == rr.DISCONTINUITY_UNBUILT_REASON
+    # A crash is reported by its exception, wherever its traceback starts.
+    assert (ok, why) == (False, "RuntimeError: the run is incomplete")
+
+    def wrote(argv, kw):
+        dest = Path(argv[argv.index("--out") + 1]) / "standards" / "discontinuity" / "snap"
+        dest.mkdir(parents=True)
+        return rr.Done(0, "published\n")
+
+    class Publishes:
+        def run(self, argv, **kw):
+            calls.append(argv)
+            return wrote(argv, kw)
+
+    monkeypatch.setattr(rr, "SHELL", Publishes())
+    ok, info = rr._publish_discontinuity(run, pub)
+    assert ok and "AMICI left out of many_switches_3000" in info
+    (cover / "many_switches_3000.json").write_text(json.dumps({"in": True}))
+    calls.clear()
+    monkeypatch.setattr(rr, "SHELL", Fake(crash))
+    rr._publish_discontinuity(run, pub)
+    assert "--skip" not in calls[0] and "--exclude-reason" not in calls[0]
+
+
 def test_extra_results_are_complete_only_with_every_payload(tmp_path):
     run = rr.Run(tmp_path, manifest={})
     for name, files in (("sbml-semantic", ("record.json", "sbml_test_suite_results.json",
@@ -986,6 +1064,67 @@ def test_the_report_tallies_bngsim_and_lists_what_needs_a_human(report_run):
     assert "| ode-net | " in md and "release_run.py publish 0.19.0" in md
 
 
+def test_the_report_judges_findings_by_the_publications_attributions(report_run, shell):
+    """#302: the run worktree stays at the run's commit, so an attribution merged on main
+    after the launch reaches the report the way it reaches the publication: through the
+    commit the publication renders with. Where that commit's attributions cannot be read,
+    publish would fail on them too, or apply none: the report says so, and that stops the
+    release."""
+    run, ode = report_run
+    corr = [j for j in ode if j.kind == jobs.CORRECTNESS]
+    attributed = {d.problem for d in attribution.load(REPO / "published").diffs}
+    diff = next(j for j in corr if j.problem not in attributed)
+    put(run.results, diff, {"outcome": "DIFF",
+                            "environment": {"roadrunner": {"version": "9.9.9"}},
+                            "verdicts": {"roadrunner": {"passed": False, "max_err_over_peak": 0.25},
+                                         "run_network": {"passed": True}}})
+    later = yaml.safe_load((REPO / "published" / attribution.FILE).read_text())
+    later["diffs"].append({"suite": "ode-net", "problem": diff.problem, "setting": diff.setting,
+                           "engine": "roadrunner", "version": "9.9.9", "wrong": "reference",
+                           "reason": "established after the launch",
+                           "evidence": "https://example.org/evidence"})
+    pin, broken, absent = "a" * 40, "b" * 40, "c" * 40
+    tree = {(pin, f"published/{attribution.FILE}"): yaml.safe_dump(later),
+            (broken, f"published/{attribution.FILE}"): "schema: 99\n"}
+
+    def show(a, kw):
+        ref, _, path = a[4].partition(":")
+        text = tree.get((ref, path))
+        return rr.Done(0, text) if text is not None else rr.Done(128, "", f"fatal: {a[4]}")
+
+    shell.on(lambda a: a[:2] == ["git", "-C"] and a[3:4] == ["show"], show)
+
+    rep = rr.build_report(run)
+    assert [x["job"] for x in rep["needs_human"]] == [diff.id]
+    assert rep["attributions"] == "the run's own commit ffffffffffff"
+    assert rep["attributions_problem"] is None
+    # The DIFF blocks its timing.
+    timed = sum(j.kind == jobs.TIMING and j.requires == diff.id for j in ode)
+    assert timed and rep["suites"]["ode-net"]["states"].get("blocked") == timed
+    assert "withheld" not in rep["suites"]["ode-net"]["states"]
+    assert not shell.called(["git", "-C", str(run.path), "show"])
+
+    run.manifest["publish_commit"] = pin
+    rep = rr.build_report(run)
+    assert rep["needs_human"] == [] and rep["attributions_problem"] is None
+    assert rep["attributions"] == "the commit the publication renders with, aaaaaaaaaaaa"
+    assert ("Findings judged by the attributions of the commit the publication renders "
+            "with, aaaaaaaaaaaa.") in rr.report_markdown(rep)
+    # Attributed after the launch, the DIFF's timing never ran: publish withholds it.
+    assert rep["suites"]["ode-net"]["states"].get("withheld") == timed
+    assert "blocked" not in rep["suites"]["ode-net"]["states"]
+
+    for ref, why in ((absent, "is not readable at cccccccccccc"),
+                     (broken, "the attributions of bbbbbbbbbbbb do not parse with this run's "
+                              "harness: AttributionError")):
+        run.manifest["publish_commit"] = ref
+        rep = rr.build_report(run)
+        assert [x["job"] for x in rep["needs_human"]] == [diff.id], ref
+        assert rep["attributions"] == "the run's own commit ffffffffffff, not the publication's"
+        assert why in rep["attributions_problem"], rep["attributions_problem"]
+        assert "publish would fail on them, or apply none" in rr.report_markdown(rep)
+
+
 def test_estimate_and_the_assumed_pass_records_the_chain_dry_run_reads(tmp_path, monkeypatch,
                                                                        capsys):
     monkeypatch.setattr(results, "fingerprints_now", lambda: FPS)
@@ -1077,6 +1216,96 @@ def test_bump_pins_locks_doctors_and_commits_on_a_new_branch(tmp_path, shell, ca
     assert any(f"--constraint={TIMING_CFG['constraint']}" in c for c in nodes)
 
 
+def _bump_with_suites(tmp_path, shell, monkeypatch, *, upstream: bytes, fail: str = ""):
+    """A bump that vendors, in a repository holding the suites' v0.17.0 copies and one
+    adapted grader whose upstream file at the tag is ``upstream``."""
+    repo = make_repo(tmp_path)
+    disc, core = repo / rr.DISCONTINUITY[2], repo / rr.PARITY_CORE[2]
+    grader = repo / rr.GRADERS
+    for path in (disc, grader):
+        path.parent.mkdir(parents=True)
+    core.write_text(json.dumps({"ref": "v0.18.0", "commit": "c" * 40}))
+    disc.write_text(json.dumps({"ref": "v0.17.0", "commit": "a" * 40,
+                                "files": {"_judge.py": "1", "_case.py": "2", "_old.py": "3"}}))
+    grader.write_text(json.dumps({"source": "lanl/bngsim", "ref": "v0.17.0", "files": {
+        "fair.py": {"upstream": "benchmarks/run.py",
+                    "upstream_sha256": hashlib.sha256(b"as copied").hexdigest()}}}))
+    spec = repo / rr.SPECS_DIR / "discontinuity_x.yaml"
+    spec.parent.mkdir(parents=True)
+    spec.write_text("points: 1\n")
+    (repo / "docs").mkdir()
+    (repo / "docs" / "standards.md").write_text("vendored at v0.17.0\n")
+    for argv in (["add", "-A"], ["commit", "-q", "-m", "suites"]):
+        subprocess.run(["git", "-C", str(repo), *argv], check=True)
+    fake_bump_node(shell)
+
+    def tool(argv, kw):
+        assert argv[2:] == ["--ref", "v0.19.0"]
+        if argv[1] == fail:
+            return rr.Done(1, "", "no such tag")
+        if argv[1] == rr.PARITY_CORE[1]:
+            (kw["cwd"] / rr.PARITY_CORE[2]).write_text(json.dumps(
+                {"ref": "v0.19.0", "commit": "d" * 40}))
+        else:
+            (kw["cwd"] / rr.DISCONTINUITY[2]).write_text(json.dumps(
+                {"ref": "v0.19.0", "commit": "b" * 40,
+                 "files": {"_judge.py": "1", "_case.py": "9", "_new.py": "4"}}))
+        return rr.Done(0, "")
+    shell.on(lambda a: a[0] == sys.executable, tool)
+    asked = []
+
+    def fetch(url):
+        asked.append(url)
+        return {"content": base64.b64encode(upstream).decode()}
+    monkeypatch.setattr(rr, "fetch_json", fetch)
+    args = argparse.Namespace(version="0.19.0", repo=str(repo), configs=str(
+        make_configs(tmp_path)), no_fetch=True, remote="origin", base="main",
+        home=str(tmp_path / "home"), no_vendor=False, no_timing_doctor=True)
+    rc = rr.cmd_bump(args, releases=["0.18.0", "0.19.0"])
+    return rc, tmp_path / "home" / "bump-bngsim-0.19.0", asked
+
+
+def test_bump_brings_the_discontinuity_suite_and_its_specs_to_the_release(
+        tmp_path, shell, monkeypatch):
+    # bump re-vendored the comparison core alone, so 0.21.0 was judged on 0.20.0's cases.
+    rc, wt, asked = _bump_with_suites(tmp_path, shell, monkeypatch, upstream=b"changed")
+    assert rc == 0
+    script = (wt / rr.STATE / "bump-node.sh").read_text()
+    # The specs are rebuilt in the new environment, before the index and the tests.
+    order = [script.index(s) for s in ("pixi install", rr.BUILD_SPECS, "publish --index",
+                                       "--frozen test")]
+    assert order == sorted(order)
+    show = subprocess.run(["git", "-C", str(wt), "show", "--name-only", "--format=%b", "HEAD~1"],
+                          capture_output=True, text=True, check=True).stdout
+    assert rr.DISCONTINUITY[2] in show and rr.PARITY_CORE[2] in show
+    # Of the old and new files, one changed, one left and one came.
+    assert "discontinuity suite at v0.19.0 (was v0.17.0): 3 of its 3 files differ." in show
+    # The core's own list does not count the suite's files.
+    assert "No copied file differs." in show
+    # The graders are adapted copies: compared at the tag, and named for a person.
+    assert asked == ["https://api.github.com/repos/lanl/bngsim/contents/benchmarks/run.py"
+                     "?ref=v0.19.0"]
+    assert "changed since: benchmarks/run.py. Not carried over here." in show
+    pr = (wt / rr.STATE / "PR.md").read_text()
+    assert "Still naming v0.17.0" in pr and "- docs/standards.md:1" in pr
+
+
+def test_bump_says_nothing_of_graders_that_did_not_change(tmp_path, shell, monkeypatch):
+    rc, wt, asked = _bump_with_suites(tmp_path, shell, monkeypatch, upstream=b"as copied")
+    assert rc == 0 and asked
+    assert "graders" not in (wt / rr.STATE / "PR.md").read_text()
+
+
+def test_bump_stops_when_a_suite_is_not_at_the_tag(tmp_path, shell, monkeypatch):
+    with pytest.raises(rr.DriverError, match="could not vendor the discontinuity suite"):
+        _bump_with_suites(tmp_path, shell, monkeypatch, upstream=b"", fail=rr.DISCONTINUITY[1])
+
+
+def test_bump_without_vendoring_builds_no_specs():
+    assert rr.BUILD_SPECS not in rr._bump_script("p")
+    assert rr.BUILD_SPECS in rr._bump_script("p", specs=True)
+
+
 def test_bump_says_when_the_environment_is_not_ready(tmp_path, shell, capsys):
     repo = make_repo(tmp_path)
     fake_bump_node(shell, ready=False, tests_rc=1)
@@ -1150,7 +1379,7 @@ def test_publish_commits_the_complete_suites_and_lists_the_rest(tmp_path, shell,
     assert show.startswith("Publish the bngsim 0.19.0 results of 1 suite\n")
     assert "- ode-net" in show and "- ssa-net: suite 'ssa-net' is not complete" in show
     assert "published/ode-net/bngsim-0.19.0-abc/manifest.json" in show
-    assert "ssa-net/" not in show.split("Not published")[0]
+    assert "ssa-net/" not in show.split(rr.LEFT_OUT_HEAD)[0] and rr.LEFT_OUT_HEAD in show
     publishes = shell.called(["fakebench", "publish"])
     assert [c[2] for c in publishes] == ["ode-net", "ssa-net", "--index"]
     out = capsys.readouterr().out
@@ -1351,13 +1580,35 @@ def test_the_newest_measured_peak_memory_plans_a_jobs_neighbors(tmp_path):
     assert est[C.format(2)]["peak_bytes"] == 2.5e9
     write_record(new, C.format(3), 9.0, "2026-12-01T00:00:00+00:00")
     assert "peak_bytes" not in rr.planning_estimates(rr.measured_seconds([new]))[C.format(3)]
-    # A child that runs beside the worker counts too: both, and the scratch.
+    # The largest process and the scratch: the worker's own and its child's are not added.
     write_record(new, C.format(4), 9.0, "2026-12-01T00:00:00+00:00", peak_rss_bytes=3e9,
                  memory={"rss_self_bytes": 3e9, "rss_children_bytes": 2e9,
                          "scratch_bytes": 1e8})
-    assert rr.measured_seconds([new])[C.format(4)]["peak_bytes"] == 5.1e9
+    assert rr.measured_seconds([new])[C.format(4)]["peak_bytes"] == 3.1e9
     # The run report names the jobs a node out of memory broke.
     assert rr.LOG_MARKERS.search("[3/9] HARNESS-FAILED x: harness failure, again when run alone")
+
+
+def test_a_run_that_was_cut_short_plans_high_and_still_reports_what_it_measured(tmp_path):
+    # The bound belongs to the plan; ``measured_peak_bytes`` is the measurement, or the
+    # field published beside a plan would not be one (#279).
+    from bench import memory
+
+    res = tmp_path / "run-0.21.0" / "results"
+    write_record(res, C.format(1), 300.0, "2026-12-01T00:00:00+00:00",
+                 peak_rss_bytes=2e9, outcome="TIMEOUT")
+    got = rr.measured_seconds([res])
+    assert got[C.format(1)]["peak_bytes"] == memory.TRUNCATED_FACTOR * 2e9
+    assert got[C.format(1)]["measured_peak_bytes"] == 2e9
+    est = rr.planning_estimates(got)
+    assert est[C.format(1)]["measured_peak_bytes"] == 2e9
+    assert est[C.format(1)]["peak_bytes"] == round(1.25 * memory.TRUNCATED_FACTOR * 2e9)
+    # A reference engine that ran out of its budget does not make the job's own run
+    # one that was cut short.
+    write_record(res, C.format(2), 300.0, "2026-12-01T00:00:00+00:00", peak_rss_bytes=2e9,
+                 outcome="REFERENCE_FAILED",
+                 copasi_error="TIMEOUT: no result within the 1200 s per-engine budget")
+    assert rr.measured_seconds([res])[C.format(2)]["peak_bytes"] == 2e9
     assert rr.LOG_MARKERS.search("[3/9] HARNESS-FAILURE x (2.0s): MemoryError; it runs again")
 
 
@@ -2281,9 +2532,11 @@ def fake_extra_states(shell):
                               extra_states))
 
 
-def fake_publishers(shell, *, broken=("structure-biomodels",)):
+def fake_publishers(shell, *, broken=("structure-biomodels",), rows=None):
     """bench publish (ode-net complete, ssa-net not) and bench sweep publish (each sweep
-    gets a section with a provenance; ``broken`` refuse); sacct's accounting, nothing."""
+    gets a section with a provenance and its ``rows`` (a dict a test may change; a
+    one-row csv by default); ``broken`` refuse); sacct's accounting, nothing."""
+    rows = {} if rows is None else rows
     shell.on(lambda a: a[0] == "sacct", lambda a, kw: rr.Done(0, ""))
     def publish(argv, kw):
         out = Path(argv[argv.index("--out") + 1])
@@ -2305,8 +2558,10 @@ def fake_publishers(shell, *, broken=("structure-biomodels",)):
             return rr.Done(1, "", f"WARN x\n{name}: results from 2 builds and 1 node types; a "
                                   "published section is one build on one node type")
         sec = Path(argv[argv.index("--out") + 1]) / name / "bngsim-0.19.0-abc"
-        sec.mkdir(parents=True)
-        (sec / "provenance.json").write_text(json.dumps({"rows": 2, "timed": 1, "partial": False}))
+        sec.mkdir(parents=True, exist_ok=True)
+        (sec / "provenance.json").write_text(json.dumps({"rows": 2, "timed": 1, "partial": False,
+                                                         "created": len(shell.calls)}))
+        (sec / "rows.csv").write_text(rows.get(name, "model\nm1\n"))
         return rr.Done(0, f"published {name} -> {sec}\n")
 
     def dsmts_publish(argv, kw):
@@ -2360,6 +2615,114 @@ def log_of(repo: Path, ref: str) -> str:
                           capture_output=True, text=True, check=True).stdout
 
 
+def test_the_status_says_what_the_publication_will_render_with(tmp_path):
+    # A publication is cut at the run's own commit, so a presentation fix that lands
+    # after the launch reaches it only through publish-commit. The line status prints
+    # says so where a person looks, rather than leaving it to whoever remembers
+    # cmd_publish (#280). Built from a bare git repository and a manifest: the line is
+    # about commits, so it needs no launch, no Slurm and no bench.
+    repo = tmp_path / "repo"
+    repo.mkdir()
+
+    def git_in_repo(*argv):
+        return subprocess.run(["git", "-C", str(repo), *argv],
+                              capture_output=True, text=True, check=True).stdout.strip()
+
+    git_in_repo("init", "-q", "-b", "main")
+    git_in_repo("config", "user.email", "t@example.org")
+    git_in_repo("config", "user.name", "t")
+    git_in_repo("commit", "-q", "--allow-empty", "-m", "the run's commit")
+    commit = git_in_repo("rev-parse", "HEAD")
+    (repo / rr.MANIFEST).write_text(json.dumps(
+        {"schema": rr.SCHEMA, "version": "0.19.0", "commit": commit,
+         "worktree": str(repo), "submissions": [], "events": []}), encoding="utf-8")
+    run = rr.Run(repo)
+
+    def lines(**kw):
+        return rr.publication_lines(run.load(), argparse.Namespace(**kw))
+
+    # Nothing pinned and no origin/main: nothing to say.
+    assert lines(remote="origin") == []
+
+    git_in_repo("commit", "-q", "--allow-empty", "-m", "a later presentation fix")
+    git_in_repo("update-ref", "refs/remotes/origin/main", "HEAD")
+    later = git_in_repo("rev-parse", "HEAD")
+
+    [moved] = lines(remote="origin")
+    assert "origin/main is 1 commit(s) past the run's commit" in moved
+    assert f"publish-commit 0.19.0 {later[:12]}" in moved
+    assert "stales the results" in moved
+
+    # `go` prints the status at the end with a Namespace of its own, which carries no
+    # `remote`: the line says what it can there instead of raising (CI caught this).
+    assert lines() == [moved]
+
+    # Pinned: it says what it renders with, and stops naming that commit as one to
+    # consider, because it is already in force.
+    assert rr.main(["publish-commit", "0.19.0", later, "--run", str(repo)]) == 0
+    [pinned] = lines(remote="origin")
+    assert f"rendered with {later[:12]}" in pinned and "publish-commit 0.19.0" in pinned
+    assert "past" not in pinned
+    # Taken back, the advice comes back.
+    assert rr.main(["publish-commit", "0.19.0", "--run", str(repo)]) == 0
+    assert "past the run's commit" in lines(remote="origin")[0]
+
+
+def test_publish_can_render_the_results_with_a_later_commit(tmp_path, shell, capsys):
+    # A presentation fix that landed after the run began: the results stay the run's,
+    # only the code that presents them is newer (bench #280). The publication says so.
+    run, _bench = launch_both(tmp_path, shell)
+    fake_publishers(shell)
+    home = tmp_path / "home"
+    repo = Path(json.loads((run / "RUN.json").read_text())["worktree"])
+    repo = Path(subprocess.run(
+        ["git", "-C", str(repo), "rev-parse", "--path-format=absolute", "--git-common-dir"],
+        capture_output=True, text=True, check=True).stdout.strip()).parent
+    ran_at = json.loads((run / "RUN.json").read_text())["commit"]
+    subprocess.run(["git", "-C", str(repo), "commit", "-q", "--allow-empty",
+                    "-m", "a later presentation fix"], check=True)
+    later = subprocess.run(["git", "-C", str(repo), "rev-parse", "HEAD"],
+                           capture_output=True, text=True, check=True).stdout.strip()
+
+    assert rr.main(["publish", "0.19.0", "--home", str(home), "--here",
+                    "--commit", later]) == 0
+    pub = home / "publish-bngsim-0.19.0"
+    # The branch starts at the later commit, not at the run's.
+    assert later != ran_at
+    assert subprocess.run(["git", "-C", str(pub), "merge-base", "--is-ancestor", later, "HEAD"],
+                          capture_output=True).returncode == 0
+    assert subprocess.run(["git", "-C", str(pub), "merge-base", "--is-ancestor", ran_at, "HEAD"],
+                          capture_output=True).returncode == 0  # it is ran_at's descendant
+    body = (run / rr.STATE / "PUBLISH-PR.md").read_text()
+    assert ran_at[:12] in body and later[:12] in body
+    assert "only how a result is presented differs" in body
+    assert f"measured at {ran_at[:12]} with the code of {later[:12]}" in capsys.readouterr().out
+
+
+def test_the_commit_that_renders_a_publication_is_kept_in_the_manifest(tmp_path, shell, capsys):
+    # The autopilot runs publish with no arguments of its own, so an unattended release
+    # is told through the manifest (bench #280).
+    run, _bench = launch_both(tmp_path, shell)
+    home = tmp_path / "home"
+    args = ["publish-commit", "0.19.0", "--home", str(home)]
+    assert rr.main([*args, "HEAD"]) == 0
+    kept = json.loads((run / "RUN.json").read_text())["publish_commit"]
+    repo = Path(json.loads((run / "RUN.json").read_text())["worktree"])
+    repo = Path(subprocess.run(
+        ["git", "-C", str(repo), "rev-parse", "--path-format=absolute", "--git-common-dir"],
+        capture_output=True, text=True, check=True).stdout.strip()).parent
+    assert kept == subprocess.run(["git", "-C", str(repo), "rev-parse", "HEAD"],
+                                  capture_output=True, text=True, check=True).stdout.strip()
+    # publish with nothing of its own reads it.
+    fake_publishers(shell)
+    assert rr.main(["publish", "0.19.0", "--home", str(home), "--here"]) == 0
+    assert f"with the code of {kept[:12]}" in capsys.readouterr().out
+    # And it can be taken back.
+    assert rr.main(args) == 0
+    assert "publish_commit" not in json.loads((run / "RUN.json").read_text())
+    assert rr.main([*args, "nope"]) == rr.ERROR
+
+
 def test_publish_commits_the_complete_sweeps_after_the_suites(tmp_path, shell, capsys):
     run, bench = launch_both(tmp_path, shell)
     bench.sweep_plan = PLAN
@@ -2390,6 +2753,9 @@ def test_publish_commits_the_complete_sweeps_after_the_suites(tmp_path, shell, c
     assert "- rm-nfsim: 3 of 3 jobs without a current result (missing 2, waiting 1)" in sweeps
     assert "- structure-biomodels: structure-biomodels: results from 2 builds" in sweeps
     assert "rm-nfsim" not in [c[-1] for c in shell.called(["fakebench", "sweep", "publish"])]
+    # The index is regenerated with the suites, and again with the sweeps.
+    assert sum("--index" in c for c in shell.called(["fakebench", "publish"])) == 2
+    assert "then bench publish --index." in sweeps
     out = capsys.readouterr().out
     assert "sweeps not published yet: structure-biomodels, rm-nfsim" in out
     assert "publish 0.19.0 --sweeps-only" in out
@@ -2403,7 +2769,9 @@ def test_publish_commits_the_complete_sweeps_after_the_suites(tmp_path, shell, c
                     "--sweeps", "rm-nfsim"]) == 0
     log = log_of(home / "publish-sweeps-bngsim-0.19.0", "HEAD")
     assert log.startswith("Publish the bngsim 0.19.0 results of 1 sweep\n") and "rm-nfsim" in log
-    assert len(shell.called(["fakebench", "publish"])) == n_suites
+    # No suite is published again; only the index, regenerated with the sweeps.
+    assert [c for c in shell.called(["fakebench", "publish"])[n_suites:]
+            if "--index" not in c] == []
     assert rr.main(["publish", "0.19.0", "--home", str(home), "--here", "--sweeps",
                     "nosuch"]) == rr.ERROR
 
@@ -2509,6 +2877,85 @@ def test_sweeps_already_on_main_are_not_published_again(tmp_path):
     subprocess.run(["git", "-C", str(repo), "commit", "-qm", "published"], check=True)
     assert rr.sweeps_on_main(repo, "main", "0.19.0") == {"rr-sbml"}
     assert rr.sweeps_on_main(repo, "nosuch/main", "0.19.0") == set()
+
+
+def test_a_rerun_publishes_again_only_the_sweeps_it_changed(tmp_path, shell, capsys):
+    # A re-run of a release (bench #318): main has its sweeps' sections at the version
+    # already. One the re-run left as it was is put back; one it changed replaces main's.
+    run, bench = launch_both(tmp_path, shell)
+    bench.sweep_plan = PLAN
+    rows: dict[str, str] = {}
+    fake_publishers(shell, rows=rows, broken=())
+    home, repo = tmp_path / "home", tmp_path / "repo"
+    pub = home / "publish-sweeps-bngsim-0.19.0"
+    argv = ["publish", "0.19.0", "--home", str(home), "--here", "--sweeps-only", "--no-fetch",
+            "--sweeps", "rr-sbml,structure-biomodels"]
+
+    def show(*a):
+        return subprocess.run(["git", "-C", str(pub), "show", *a], capture_output=True,
+                              text=True, check=True).stdout
+
+    def merge():  # main merges the publication; its worktree goes
+        subprocess.run(["git", "-C", str(repo), "update-ref", "refs/remotes/origin/main",
+                        "refs/heads/publish-sweeps-bngsim-0.19.0"], check=True)
+        subprocess.run(["git", "-C", str(repo), "worktree", "remove", "--force", str(pub)],
+                       check=True)
+        return subprocess.run(["git", "-C", str(repo), "rev-parse", "origin/main"],
+                              capture_output=True, text=True, check=True).stdout.strip()
+
+    assert rr.main(argv) == 0
+    # No main to fall behind here: the index is regenerated, in the sweeps' own commit.
+    first = show("--name-only", "--format=%B", "HEAD")
+    assert "then bench publish --index." in first and "published/README.md" in first
+    main = merge()
+    capsys.readouterr()
+    # The same results again: written as main has them (but for the provenance), so
+    # nothing is published.
+    assert rr.main(argv) == 1
+    out = capsys.readouterr().out
+    assert ("already published at bngsim 0.19.0 on origin/main, unchanged, so left out: "
+            "rr-sbml, structure-biomodels") in out
+    assert "nothing is complete and new" in out and not pub.exists()
+    # The re-run changed rr-sbml: published over main's section, from a branch that
+    # holds main's copy; structure-biomodels, unchanged, is put back as main has it.
+    rows["rr-sbml"] = "model\nm1\nm2\n"
+    assert rr.main([*argv, "--commit", main]) == 0
+    log = log_of(pub, "HEAD")
+    assert ("- rr-sbml: 2 models, 1 timed (replaces the bngsim 0.19.0 section origin/main "
+            "has)") in log
+    assert ("Already published at bngsim 0.19.0 on origin/main, and unchanged: "
+            "structure-biomodels") in log
+    assert "then bench publish --index." in log
+    files = show("--name-only", "--format=", "HEAD")
+    assert "published/sweeps/rr-sbml/bngsim-0.19.0-abc/rows.csv" in files
+    assert "structure-biomodels" not in files
+    assert subprocess.run(["git", "-C", str(pub), "status", "--porcelain"], capture_output=True,
+                          text=True, check=True).stdout == ""
+    merge()
+    # Changed again, but the branch starts at the run's commit, before main's copy: a merge
+    # would conflict, so it is put back and listed for a person.
+    rows["rr-sbml"] = "model\nm3\n"
+    capsys.readouterr()
+    assert rr.main(argv) == 1
+    out = capsys.readouterr().out
+    assert ("NOT published sweep rr-sbml: changed, but the branch starts before origin/main's "
+            "copy of it: publish it from origin/main's commit (publish 0.19.0 --sweeps-only "
+            "--sweeps rr-sbml --commit <its sha>)") in out
+
+
+def test_a_sweep_main_has_that_is_not_complete_here_is_listed(tmp_path, shell):
+    run, bench = launch_both(tmp_path, shell)
+    bench.sweep_plan = PLAN
+    fake_publishers(shell)
+    sr = rr._sweeps_run()
+    pub = tmp_path / "pub"
+    subprocess.run(["git", "-C", str(tmp_path / "repo"), "worktree", "add", "-q", "-b", "p",
+                    str(pub)], check=True)
+    body, pending = rr._publish_sweeps(sr.SweepRun(run).load(), sr, pub, "0.19.0",
+                                       ["rr-sbml", "rm-nfsim"], on_main={"rm-nfsim"})
+    assert [n for n, _ in pending] == ["rm-nfsim"]
+    assert pending[0][1].endswith("; origin/main keeps its bngsim 0.19.0 section")
+    assert rr.LEFT_OUT_HEAD in body
 
 
 def test_plans_read_the_runs_of_the_default_home_too(tmp_path, monkeypatch):
@@ -2944,6 +3391,21 @@ def test_status_shows_the_cost_and_records_it_once_every_job_has_ended(tmp_path,
     assert "cost of the suites: not read (sacct failed (1)" in capsys.readouterr().out
 
 
+def test_publish_lists_what_a_half_that_published_nothing_left_out(tmp_path, shell):
+    """No sweep publishes, so the sweeps' own commit, which lists them, is never made:
+    the pull request body lists them, so the autopilot stops on them."""
+    run, bench = launch_both(tmp_path, shell)
+    bench.sweep_plan = PLAN
+    fake_publishers(shell, broken=("structure-biomodels", "rr-sbml"))
+    home = tmp_path / "home"
+    assert rr.main(["publish", "0.19.0", "--home", str(home), "--here"]) == 0
+    body = (run / rr.STATE / "PUBLISH-PR.md").read_text().splitlines()
+    assert body.count(rr.LEFT_OUT_HEAD) == 2  # the suites' list, then the sweeps'
+    tail = body[len(body) - 1 - body[::-1].index(rr.LEFT_OUT_HEAD):]
+    assert {ln.split(": ", 1)[0] for ln in tail[1:]} == {
+        "- structure-biomodels", "- rr-sbml", "- rm-nfsim"}
+
+
 def test_publish_puts_each_sweeps_share_of_the_cost_in_its_provenance(tmp_path, shell):
     run, bench = launch_both(tmp_path, shell)
     bench.sweep_plan = PLAN
@@ -3237,3 +3699,31 @@ def test_pybnfs_bngsim_is_the_environments():
     reqs = (REPO / "fitting" / "pybnf-requirements.txt").read_text()
     pin = re.search(r"^bngsim==(\S+)", reqs, re.M).group(1)
     assert pin == rr.pinned_bngsim((REPO / "pixi.toml").read_text())
+
+
+def test_publish_regenerates_and_commits_the_upstream_plan(tmp_path, monkeypatch):
+    pub = tmp_path / "pub"
+    (pub / "tools").mkdir(parents=True)
+    (pub / "upstream").mkdir()
+    (pub / "tools" / "upstream_kits.py").write_text("")
+    (pub / "upstream" / "PLAN.md").write_text("old\n")
+    for argv in (["init", "-q"], ["add", "-A"], ["commit", "-q", "-m", "x"]):
+        rr.git(pub, *argv)
+    shell = FakeShell()
+
+    def plan(argv, kw):
+        (pub / "upstream" / "PLAN.md").write_text("new\n")
+        return rr.Done(0, "", "")
+    shell.on(lambda a: a[-2:] == [str(pub / "tools" / "upstream_kits.py"), "plan"], plan)
+    monkeypatch.setattr(rr, "SHELL", shell)
+    base = argparse.Namespace(python=["py"], path=tmp_path)
+    rr.plan_upstream(base, pub)
+    assert rr.git(pub, "log", "-1", "--format=%s") == \
+        "Regenerate upstream/PLAN.md for the published results"
+    assert rr.git(pub, "status", "--porcelain") == ""
+    # Unchanged: nothing committed. A plan that fails is said, not fatal.
+    rr.plan_upstream(base, pub)
+    assert rr.git(pub, "rev-list", "--count", "HEAD") == "2"
+    shell.handlers.insert(0, (lambda a: a[-1] == "plan", lambda a, kw: rr.Done(1, "", "bad")))
+    rr.plan_upstream(base, pub)
+    assert rr.git(pub, "rev-list", "--count", "HEAD") == "2"

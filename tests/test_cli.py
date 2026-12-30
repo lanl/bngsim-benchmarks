@@ -208,6 +208,15 @@ def test_copasi_check_passes_when_it_imports():
     assert cli._check_copasi_loads(env) is True
 
 
+def test_scipy_check_fails_when_the_package_is_absent_and_passes_when_it_imports():
+    env = types.SimpleNamespace(
+        scipy_identity=lambda: {"version": None, "error": "PackageNotFoundError"})
+    assert cli._check_scipy_loads(env) is False
+    pytest.importorskip("scipy")
+    env = types.SimpleNamespace(scipy_identity=lambda: {"version": "2.0.0"})
+    assert cli._check_scipy_loads(env) is True
+
+
 def test_amici_check_fails_when_the_package_is_absent():
     # The environment is pinned to install AMICI; a missing package is a broken
     # environment and must FAIL, not warn -- same contract as the other engines.

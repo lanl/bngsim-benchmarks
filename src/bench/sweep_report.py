@@ -29,6 +29,7 @@ import numpy as np
 
 from . import arbitration as attr
 from . import attribution as reviewed
+from .capabilities import _common
 from .jobs import CORRECTNESS, TIMING
 from .results import _changed, freshness_key, key_parts, read_result, unmet_requirement
 
@@ -37,6 +38,8 @@ from .results import _changed, freshness_key, key_parts, read_result, unmet_requ
 TIMED = {
     "ode": lambda sw: ((("bngsim", "bngsim"), (sw.pair, "other")),
                        (("other", "bngsim"),)),
+    "scan": lambda sw: ((("bngsim", "bngsim"), (sw.pair, "other")),
+                        (("other", "bngsim"),)),
     "sens": lambda sw: ((("bngsim", "bngsim"), (sw.pair, "other"), ("bngsim_ode", "bngsim_ode"),
                          (f"{sw.pair}_ode", "other_ode")),
                         (("other", "bngsim"), ("other_ode", "bngsim_ode"))),
@@ -51,6 +54,9 @@ TIMED = {
 }
 # The sweeps whose timed unit is an ensemble, reported per trajectory.
 PER_TRAJECTORY = ("nf", "ssa")
+# The sweeps whose timed unit is a pass over a series of parameter sets, reported per
+# solve (``capabilities.pair_scan``).
+PER_SOLVE = ("scan",)
 # Per timed engine (``<prefix>_<field>``).
 ENGINE_FIELDS = ("version", "presim_s", "codegen_from", "codegen_built_on", "first_solve_s",
                  "solve_s",
@@ -98,6 +104,8 @@ def ratio_label(sw, num: str, den: str) -> str:
     if readers:
         return (f"per {unit}, {' and '.join(readers)} reading the .net in every "
                 "run (input included)")
+    if sw.kind in PER_SOLVE:
+        return "per solve, the parameters changed before each"
     return "warm solve"
 
 
@@ -125,7 +133,7 @@ def ratio_column(num: str, den: str) -> str:
 def columns(sw) -> list[str]:
     """A sweep's row columns, in order."""
     out = ["model", "class", "species", "reactions", *structure_cell_columns(sw),
-           "outcome", "compared", "finding",
+           "outcome", "compared", "reference_result", "finding",
            "worst", "attribution", "attributed_wrong", "refuted_by", "reviewed_attribution",
            "reviewed_reason", "evidence", "issue", "bngsim_issue", "timing", "counted",
            *STOP_COLUMNS]
@@ -207,6 +215,12 @@ def _worst(rec: dict[str, Any]) -> str:
 
 
 def _refuted_by(rec: dict[str, Any] | None) -> list[str]:
+    """The engines that refuted the other engine, where that made the outcome
+    REFERENCE_FAILED. A part refuted beside a DIFF (an AMICI sweep's sensitivities the
+    finite differences refute while its trajectories disagree) refuted nothing: in
+    0.21.0 the summary counted four such DIFFs as REFERENCE_FAILED."""
+    if (rec or {}).get("outcome") != "REFERENCE_FAILED":
+        return []
     out: list[str] = []
     for v in ((rec or {}).get("verdicts") or {}).values():
         for name in v.get("refuted_by") or (v.get("sensitivity") or {}).get("refuted_by") or []:
@@ -252,8 +266,10 @@ def engine_cells(trec: dict[str, Any] | None, engine: str, prefix: str, per_traj
     if trec is None:
         return out
     m = trec.get("measurements") or {}
-    key = "times_per_trajectory" if per_trajectory else "times"
-    t = (m.get(key) or {}).get(engine)
+    # A scan's records hold a pass's times and, beside them, each solve's.
+    times = (m.get("times_per_trajectory") if per_trajectory else
+             m.get("times_per_solve") or m.get("times"))
+    t = (times or {}).get(engine)
     if not t:
         return out
     pre = (m.get("presim") or {}).get(engine) or {}
@@ -287,6 +303,23 @@ def engine_cells(trec: dict[str, Any] | None, engine: str, prefix: str, per_traj
         **{f"{prefix}_{c}": stats.get(c) for c in COUNTERS},
     })
     return out
+
+
+def reference_result(crec: dict[str, Any] | None, pair: str) -> str:
+    """Why the other simulator gave no result: ``too slow`` (a budget ran out -- the
+    per-engine budget, or a build wall inside it), ``declined`` (it says it cannot run
+    the model faithfully) or ``failed``; nothing where it answered.
+
+    A sweep's row carries it so the published pages can say "too slow" where an engine
+    was only slow, instead of counting it among the answers an engine got wrong (#280).
+    The record's own error is the evidence, so no row is re-judged by reading it.
+    """
+    err = str((crec or {}).get(f"{pair}_error") or "")
+    if not err:
+        return ""
+    if _common.budget_expired(err):
+        return "too slow"
+    return "declined" if _common.declined(err) else "failed"
 
 
 def reviewed_cells(sw, problem, crec: dict[str, Any] | None, notes) -> dict[str, Any]:
@@ -442,6 +475,7 @@ def row(sweep, job_c, job_t, results_dir, fps, by_id, problem, notes=None) -> di
         "model": problem.id, "class": problem.verification.get("class"),
         "species": net.get("species"), "reactions": net.get("reactions"),
         "outcome": (crec or {}).get("outcome", "missing"), "compared": compared,
+        "reference_result": reference_result(crec, sweep.pair),
         "finding": _finding(crec, sweep.pair),
         "worst": _worst(crec or {}), "attribution": a.get("status", ""),
         "attributed_wrong": a.get("wrong") or "",
@@ -503,7 +537,7 @@ def outcome_now(sweep, crec: dict[str, Any] | None) -> str | None:
     correctness record from the errors it stores, where those decide it: BNGsim's side
     failed (in rm-nfsim, either side). None where they do not, and for a model the
     harness could not prepare."""
-    if crec is None or sweep.kind not in ("ode", "sens", "nf", "ssa") or "error" in crec:
+    if crec is None or sweep.kind not in ("ode", "scan", "sens", "nf", "ssa") or "error" in crec:
         return None
     from .capabilities import nf, pair_sens
     from .capabilities._common import bngsim_refused, pair_outcome
@@ -517,7 +551,7 @@ def outcome_now(sweep, crec: dict[str, Any] | None) -> str | None:
     # The refusal test of the capability that wrote the record, or this says a current
     # record is stale: pair_sens's own beside the shared refusals, nf's, the shared ones
     # alone for pair_ode (an ODE sweep, and a sens model compared on its trajectories
-    # alone, which ran pair_ode's correctness), and none for pair_ssa, which gives
+    # alone, which ran pair_ode's correctness) and pair_scan, and none for pair_ssa, which gives
     # pair_outcome none.
     traj = (crec.get("sensitivity") or {}).get("applicable") is False
     refused = (pair_sens.bngsim_refused if sweep.kind == "sens" and not traj
@@ -740,7 +774,8 @@ def render(sw, rows: list[dict[str, Any]]) -> list[str]:
         # sensitivity solves, so only the headline pair has a pre-sim of its own.
         if i == 0 or sw.kind in PER_TRAJECTORY:
             out += _presim_line(num, den, counted)
-    unit = "s per trajectory" if sw.kind in PER_TRAJECTORY else "s"
+    unit = ("s per trajectory" if sw.kind in PER_TRAJECTORY else
+            "s per solve" if sw.kind in PER_SOLVE else "s")
     head = " | ".join(f"{p} pre-sim s | {p} solve {unit}" for _, p in pre[:3])
     out += ["", f"| model | species | finding | {head} | timing |",
             "|---|---:|---|" + "---:|---:|" * min(3, len(pre)) + "---|"]

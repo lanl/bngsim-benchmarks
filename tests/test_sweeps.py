@@ -56,6 +56,33 @@ def test_committed_corpora_load_and_every_sweep_names_one():
             assert len(src["commit"]) == 40 and len(src["sha256"]) == 64, m["id"]
 
 
+def test_a_sweeps_row_records_why_the_other_simulator_gave_no_result():
+    # The row carries it so a published page can say "too slow" where an engine only ran
+    # out of the budget this harness gave it, instead of counting it as a failure (#280).
+    from bench.sweep_report import reference_result
+
+    budget = "TIMEOUT: no result within the 1200 s per-engine budget (stopped in: build)"
+    nested = ("CodegenBuildError: Failed to build (CodegenBuildError: Codegen compilation "
+              "timed out after 600 s (56.2 MB C source at -O0))")
+    assert reference_result({"amici_error": budget}, "amici") == "too slow"
+    assert reference_result({"amici_error": nested}, "amici") == "too slow"
+    assert reference_result({"amici_error": "UNSUPPORTED: no faithful form"},
+                            "amici") == "declined"
+    assert reference_result({"amici_error": "RuntimeError: status -1"}, "amici") == "failed"
+    # As a forked engine's error is recorded: the harness's refusal behind the
+    # exception's type is a decline too (856, 1027 in amici-ode-sbml read "failed").
+    harness = ("RuntimeError: UNSUPPORTED: the harness cannot read TM's concentration from "
+               "AMICI's amount: its compartment tV changes size and is no AMICI state")
+    assert reference_result({"amici_error": harness}, "amici") == "declined"
+    for failed in ("SensitivityUnsupportedError: max()", "RuntimeError: unsupported x",
+                   "RuntimeError: a message that says UNSUPPORTED: later"):
+        assert reference_result({"amici_error": failed}, "amici") == "failed", failed
+    assert reference_result({"amici_error": ""}, "amici") == ""
+    assert reference_result(None, "amici") == ""
+    # It is the other simulator's error, never BNGsim's.
+    assert reference_result({"bngsim_error": budget}, "amici") == ""
+
+
 def test_sweep_jobs_are_their_own_and_never_a_suites(tmp_path):
     root = _corpus(tmp_path, "biomodels", [_sbml_entry(1), _sbml_entry(2)])
     probs, js = sweeps.jobs(sweeps.SWEEPS["rr-sbml"], root)
@@ -78,15 +105,18 @@ def test_sweep_jobs_are_their_own_and_never_a_suites(tmp_path):
     assert not set(sweeps.SWEEPS) & set(specs.SUITES)
 
 
-def test_the_copasi_sweep_is_a_one_off_not_a_release_sweep(capsys):
+def test_the_copasi_sweep_is_a_release_sweep(capsys):
+    # A one-off's section is hidden once a newer bngsim is shown, so the COPASI sweep
+    # runs with every release; the SciPy sweeps stay one-off studies.
     from bench import cli
 
     assert "copasi-sbml" in sweeps.SWEEPS
-    assert "copasi-sbml" not in sweeps.release_names()
-    assert "rr-sbml" in sweeps.release_names()
+    assert not sweeps.SWEEPS["copasi-sbml"].once
+    assert {"copasi-sbml", "rr-sbml"} <= set(sweeps.release_names())
+    assert "scipy-net" not in sweeps.release_names()
     assert cli.main(["sweep", "list", "--names", "--release"]) == 0
     names = capsys.readouterr().out.split()
-    assert "copasi-sbml" not in names and "rr-sbml" in names
+    assert "copasi-sbml" in names and "rr-sbml" in names and "scipy-net" not in names
 
 
 def test_the_copasi_sweep_is_the_one_copasi_pair(tmp_path):
@@ -128,6 +158,23 @@ def test_amici_sweeps_key_the_patched_build_not_just_its_version(monkeypatch, tm
 
     _, ode = sweeps.jobs(sweeps.SWEEPS["rr-sbml"], root)
     assert ode[0].definition["arbitration"]["arbiter_versions"]["amici"] == label
+
+
+def test_a_sens_sweeps_correctness_definition_names_copasi_and_its_version(monkeypatch,
+                                                                           tmp_path):
+    # COPASI arbitrates a trajectory disagreement (#308): a record without its check
+    # is of another definition, and a new COPASI restales it.
+    from bench import env
+
+    monkeypatch.setattr(env, "copasi_identity", lambda: {"version": "4.49.313"})
+    root = _corpus(tmp_path, "biomodels", [_sbml_entry(1)])
+    _, sens = sweeps.jobs(sweeps.SWEEPS["amici-sens-sbml"], root)
+    arb = sens[0].definition["arbitration"]
+    assert arb["arbiters"] == ["roadrunner", "copasi", "fd_roadrunner"]
+    assert arb["arbiter_versions"]["copasi"] == "4.49.313"
+    monkeypatch.setattr(env, "copasi_identity", lambda: {"version": "4.50.0"})
+    _, again = sweeps.jobs(sweeps.SWEEPS["amici-sens-sbml"], root)
+    assert again[0].definition != sens[0].definition  # part of the freshness key
 
 
 def test_problem_for_finds_a_sweep_jobs_problem(tmp_path):
@@ -254,7 +301,7 @@ SBML = """<?xml version="1.0" encoding="UTF-8"?>
     <apply><times/><ci>kr</ci><ci>kz</ci><ci>kia</ci></apply></math></assignmentRule>
   </listOfRules>
   <listOfReactions>
-   <reaction id="r" reversible="false">
+   <reaction id="r" reversible="false" fast="false">
     <listOfReactants><speciesReference species="A" stoichiometry="1" constant="true"/>
     </listOfReactants>
     <kineticLaw><math xmlns="http://www.w3.org/1998/Math/MathML">
@@ -422,6 +469,384 @@ def test_sens_arbitration_names_amici_when_finite_differences_and_tight_runs_sid
     assert set(a["basis"]) == {"third engine fd_roadrunner (sensitivities)",
                                "tight tolerance (sensitivities)"}
     assert "arbiter_fd_roadrunner" in arrays and "tight_bngsim" in arrays
+
+
+def test_sens_arbitration_leaves_a_split_between_the_trajectory_engines_unattributed(
+        monkeypatch, tmp_path):
+    # libRoadRunner shares AMICI's convention and COPASI BNGsim's (an event triggered by
+    # equality with a scheduled time, #308): one third engine votes each way, and the
+    # DIFF is "checks disagree", not BNGsim's.
+    from types import SimpleNamespace
+
+    from bench.capabilities import pair_sens
+
+    prep = _sens_prep()
+    good, bad = _packed(prep), _packed(prep, x_scale=2.0)  # AMICI's trajectories off
+
+    def fake(packed):
+        return lambda stage: (packed, {})
+    bn = pair_sens._run(prep, good, {})
+    am = pair_sens._run(prep, bad, {})
+    monkeypatch.setattr(pair_sens, "cold_third_ode",
+                        lambda prep, w, t: lambda stage: (am.x, {"engine": "roadrunner"}))
+    monkeypatch.setattr(pair_sens, "cold_copasi",
+                        lambda prep, w, t: lambda stage: (bn.x, {"engine": "copasi"}))
+    # The tight re-runs disagree as the protocol runs did: they decide nothing.
+    monkeypatch.setattr(pair_sens, "cold_bngsim", lambda prep: fake(good))
+    monkeypatch.setattr(pair_sens, "cold_amici", lambda prep, w: fake(bad))
+    ran = []
+
+    def isolated(name, fn):
+        ran.append(name)
+        traj, config = fn(lambda s: None)
+        return {"trajectory": traj, "config": config, "seconds": 0.0}
+
+    j = pair_sens._Judge(prep)
+    assert not j.agree_x(bn.x, am.x)
+    verdict = {"trajectory": {"passed": False}, "sensitivity": {"passed": True}}
+    a, arrays = pair_sens.arbitrate(prep, bn, am, verdict,
+                                    SimpleNamespace(name="amici-sens-sbml", pair="amici"),
+                                    isolated, tmp_path, 1.0, j)
+    assert a["status"] == "unattributed" and a["wrong"] is None, a
+    votes = {c["check"]: c["votes"] for c in a["checks"]}
+    assert votes["third engine roadrunner (trajectories)"] == ["bngsim"]
+    assert votes["third engine copasi (trajectories)"] == ["amici"]
+    assert votes["tight tolerance (trajectories)"] == []
+    assert a["reason"].startswith("checks disagree: ")
+    assert "refuted_by" not in verdict["trajectory"]  # one third engine each way
+    assert ran[:2] == ["arbiter roadrunner", "arbiter copasi"]
+    assert "arbiter_roadrunner" in arrays and "arbiter_copasi" in arrays
+    copasi = next(c for c in a["checks"] if c["check"].startswith("third engine copasi"))
+    assert copasi["vs_bngsim"]["passed"] and not copasi["vs_amici"]["passed"]
+
+
+def test_a_failed_copasi_casts_no_vote(monkeypatch, tmp_path):
+    from types import SimpleNamespace
+
+    from bench.capabilities import pair_sens
+
+    prep = _sens_prep()
+    good, bad = _packed(prep), _packed(prep, x_scale=2.0)
+    bn = pair_sens._run(prep, good, {})
+    am = pair_sens._run(prep, bad, {})
+    monkeypatch.setattr(pair_sens, "cold_third_ode",
+                        lambda prep, w, t: lambda stage: (am.x, {}))
+    monkeypatch.setattr(pair_sens, "cold_bngsim", lambda prep: lambda stage: (good, {}))
+    monkeypatch.setattr(pair_sens, "cold_amici", lambda prep, w: lambda stage: (bad, {}))
+
+    def isolated(name, fn):
+        if name == "arbiter copasi":
+            return {"error": "RuntimeError: COPASI's time series lacks S1", "seconds": 0.0}
+        traj, config = fn(lambda s: None)
+        return {"trajectory": traj, "config": config, "seconds": 0.0}
+
+    verdict = {"trajectory": {"passed": False}, "sensitivity": {"passed": True}}
+    sweep = SimpleNamespace(name="amici-sens-sbml", pair="amici")
+    j = pair_sens._Judge(prep)
+    a, _ = pair_sens.arbitrate(prep, bn, am, verdict, sweep, isolated, tmp_path, 1.0, j)
+    copasi = next(c for c in a["checks"] if c["check"] == "third engine copasi (trajectories)")
+    assert copasi["votes"] == [] and copasi["evidence"].startswith("copasi failed: Runtime")
+    # libRoadRunner's vote alone stands, as before.
+    assert a["status"] == "attributed" and a["wrong"] == "bngsim"
+
+
+def test_cold_copasi_runs_the_ode_adapter_on_the_sens_grid_in_sbml_units(monkeypatch,
+                                                                       tmp_path):
+    import numpy as np
+
+    from bench.capabilities import pair_sens
+
+    seen = {}
+
+    def cold_reference(name, oprep, out_prefix, timeout):
+        seen.update(name=name, prep=oprep)
+        n_t = int(oprep["proto"]["n_steps"]) + 1
+        return lambda stage: (np.ones((n_t, len(oprep["species_ids"]))), {"output": "amount"})
+
+    monkeypatch.setattr(pair_sens.ode, "_cold_reference", cold_reference)
+    prep = _sens_prep()
+    prep.update(sbml="m.xml", amount_factor=np.array([1.0, 2.5]),
+                proto={"rtol": 1e-9, "atol": 1e-12, "t_end": 10.0, "n_steps": 10,
+                       "max_steps": 10000})
+    x, config = pair_sens.cold_copasi(prep, tmp_path, 1.0)(lambda s: None)
+    assert seen["name"] == "copasi" and seen["prep"]["format"] == "sbml"
+    # By id, in the compared order; the shifted grid from 0; no SED-ML setting, as
+    # libRoadRunner's third-engine run takes none.
+    assert seen["prep"]["species_ids"] == prep["species"]
+    assert seen["prep"]["proto"] == {"t_start": 0.0, "t_end": 10.0, "n_steps": 10,
+                                     "rtol": 1e-9, "atol": 1e-12}
+    # A concentration, times the compartment's size where the SBML means an amount.
+    assert np.array_equal(x, np.tile([1.0, 2.5], (11, 1)))
+    assert config["engine"] == "copasi" and "SBML semantics" in config["output"]
+
+
+@pytest.mark.parametrize("case", ["x refuted, s passed", "x refuted, s refuted",
+                                  "x refuted, s unrefuted", "x not refuted",
+                                  "x passed, s refuted"])
+def test_amicis_diff_is_its_own_failure_only_where_each_part_passed_or_was_refuted(
+        case, monkeypatch, tmp_path):
+    # Trajectories: refuted by the ODE sweeps' rule, both third engines agreeing with
+    # BNGsim and not with AMICI. Sensitivities: by the finite differences. A part that
+    # fails unrefuted keeps the DIFF.
+    from types import SimpleNamespace
+
+    from bench.capabilities import pair_sens, sens
+
+    prep = _sens_prep()
+    prep.update(info={}, proto={**prep["proto"], "t_end": 10.0, "n_steps": 10})
+    good = _packed(prep)
+    S, X = sens.unpack(good, len(prep["params"]))
+    x_bad, s_bad = case != "x passed, s refuted", case != "x refuted, s passed"
+    amici = sens.pack(S[0] * (1.5 if s_bad else 1.0), X * (2.0 if x_bad else 1.0))
+    copasi_fails = case == "x not refuted"
+    fd_fails = case == "x refuted, s unrefuted"
+
+    def fn(out):
+        def run(stage):
+            if isinstance(out, Exception):
+                raise out
+            return out, {}
+        return lambda *a, **k: run
+    monkeypatch.setattr(pair_sens, "prepare", lambda p, ctx: prep)
+    monkeypatch.setattr(pair_sens, "cold_bngsim", fn(good))
+    monkeypatch.setattr(pair_sens, "cold_amici", fn(amici))
+    monkeypatch.setattr(pair_sens, "cold_third_ode", fn(X))
+    monkeypatch.setattr(pair_sens, "cold_copasi",
+                        fn(RuntimeError("COPASI failed") if copasi_fails else X))
+    monkeypatch.setattr(pair_sens, "cold_fd", fn(RuntimeError("FD failed") if fd_fails
+                                                 else sens.pack(S[0], X, S[0])))
+
+    def run_isolated(f, budget, workdir):
+        try:
+            traj, config = f(lambda s: None)
+        except Exception as exc:  # noqa: BLE001 - as the fork reports it
+            return {"error": f"{type(exc).__name__}: {exc}", "seconds": 0.0}
+        return {"trajectory": traj, "config": config, "seconds": 0.0}
+    monkeypatch.setattr(pair_sens, "run_isolated", run_isolated)
+    rec = pair_sens.run_correctness(SimpleNamespace(kind="correctness"), None,
+                                    {"workdir": str(tmp_path), "subprocess_timeout": 10.0},
+                                    sweeps.SWEEPS["amici-sens-sbml"])
+    v = rec["verdicts"]["amici"]
+    x_by = v["trajectory"].get("refuted_by")
+    s_by = v["sensitivity"].get("refuted_by")
+    assert x_by == (None if case in ("x not refuted", "x passed, s refuted")
+                    else ["copasi", "roadrunner"])
+    assert s_by == (None if case in ("x refuted, s passed", "x refuted, s unrefuted")
+                    else ["fd_roadrunner"])
+    if case in ("x refuted, s unrefuted", "x not refuted"):
+        assert rec["outcome"] == "DIFF" and "refuted_by" not in v
+        assert rec["attribution"]["wrong"] == "amici"  # the votes still name it
+    else:
+        assert rec["outcome"] == "REFERENCE_FAILED"
+        assert v["refuted_by"] == rec["attribution"]["refuted_by"] == (x_by or []) + (s_by or [])
+
+
+def test_refuted_outcome_needs_every_part_passed_or_refuted():
+    from bench.capabilities.pair_sens import refuted_outcome
+
+    def v(x, s):
+        return {"trajectory": x, "sensitivity": s}
+    ok, bad = {"passed": True}, {"passed": False}
+    x_ref = {"passed": False, "refuted_by": ["copasi", "roadrunner"]}
+    s_ref = {"passed": False, "refuted_by": ["fd_roadrunner"]}
+    assert refuted_outcome(v(ok, ok)) is None  # nothing refuted: not AMICI's failure
+    assert refuted_outcome(v(x_ref, ok)) == ["copasi", "roadrunner"]
+    assert refuted_outcome(v(ok, s_ref)) == ["fd_roadrunner"]
+    assert refuted_outcome(v(x_ref, s_ref)) == ["copasi", "roadrunner", "fd_roadrunner"]
+    assert refuted_outcome(v(x_ref, bad)) is None
+    assert refuted_outcome(v(bad, s_ref)) is None
+
+
+_GROWING_CELL = """<?xml version="1.0" encoding="UTF-8"?>
+<sbml xmlns="http://www.sbml.org/sbml/level3/version1/core" level="3" version="1">
+  <model id="m">
+    <listOfCompartments>
+      <compartment id="V" size="1.2" spatialDimensions="3" constant="{constant}"/>
+      <compartment id="W" size="2" spatialDimensions="3" constant="true"/>
+    </listOfCompartments>
+    <listOfSpecies>
+      <species id="A" compartment="V" initialAmount="1" hasOnlySubstanceUnits="true"
+               boundaryCondition="false" constant="false"/>
+      <species id="B" compartment="W" initialAmount="1" hasOnlySubstanceUnits="true"
+               boundaryCondition="false" constant="false"/>
+    </listOfSpecies>
+    <listOfParameters>
+      <parameter id="k" value="0.5" constant="true"/>
+      <parameter id="g" value="0.1" constant="true"/>
+    </listOfParameters>
+    {rules}
+    <listOfReactions>
+      <reaction id="r" reversible="false" fast="false">
+        <listOfReactants><speciesReference species="A" stoichiometry="1" constant="true"/>
+        </listOfReactants>
+        <listOfProducts><speciesReference species="B" stoichiometry="1" constant="true"/>
+        </listOfProducts>
+        <kineticLaw><math xmlns="http://www.w3.org/1998/Math/MathML">
+          <apply><times/><ci>k</ci><ci>A</ci></apply></math></kineticLaw>
+      </reaction>
+    </listOfReactions>
+    {events}
+  </model>
+</sbml>
+"""
+_MATHML = '<math xmlns="http://www.w3.org/1998/Math/MathML">{}</math>'
+_GROWTH = ('<listOfRules><rateRule variable="V">'
+           + _MATHML.format("<apply><times/><ci>g</ci><ci>V</ci></apply>")
+           + "</rateRule></listOfRules>")
+
+
+def _cell(constant="true", rules="", events=""):
+    return _GROWING_CELL.format(constant=constant, rules=rules, events=events)
+
+
+def _rule(math):
+    return ('<listOfRules><assignmentRule variable="V">' + _MATHML.format(math)
+            + "</assignmentRule></listOfRules>")
+
+
+def _sens_sbml_prep(tmp_path, text):
+    import hashlib
+
+    from bench import fetch
+    from bench.capabilities import pair_sens
+
+    entry = _sbml_entry(856)
+    entry["source"]["sha256"] = hashlib.sha256(text.encode()).hexdigest()
+    cache = tmp_path / "cache"
+    dest = fetch.model_cache_path(entry["source"], cache)
+    dest.parent.mkdir(parents=True, exist_ok=True)
+    dest.write_text(text, encoding="utf-8")
+    problem = sweeps.problem(sweeps.SWEEPS["amici-sens-sbml"], entry)
+    return problem, pair_sens.prepare(problem, {"cache_dir": cache, "workdir": tmp_path / "w"})
+
+
+def test_an_amount_in_a_compartment_that_changes_size_is_amicis_unsupported_not_a_diff(
+        monkeypatch, tmp_path):
+    # biomd0000000856 (#312): the harness put BNGsim's concentration in amounts by the
+    # cell's SBML volume, a constant, while the volume grew, and blamed BNGsim. As in
+    # amici-ode-sbml, AMICI's side is refused (UNSUPPORTED): REFERENCE_FAILED.
+    import numpy as np
+
+    from bench.capabilities import pair_sens, sens
+
+    problem, prep = _sens_sbml_prep(
+        tmp_path, _cell("false", _GROWTH))
+    assert prep["info"]["amount_in_changing_compartment"] == {"A": "V"}
+    assert prep["amici_refusal"].startswith("UNSUPPORTED: the harness cannot compare A's")
+    with pytest.raises(RuntimeError, match="UNSUPPORTED"):
+        pair_sens._amici(prep, tmp_path / "amici")  # refused before any compile
+
+    n_t, n_x, n_p = len(prep["grid"]), len(prep["species"]), len(prep["params"])
+    packed = sens.pack(np.ones((n_t, n_x, n_p)), np.ones((n_t, n_x)))
+    monkeypatch.setattr(pair_sens, "cold_bngsim", lambda prep: lambda stage: (packed, {}))
+
+    def run_isolated(fn, budget, workdir):
+        try:
+            traj, config = fn(lambda s: None)
+        except Exception as exc:  # noqa: BLE001 - as the fork reports it
+            return {"error": f"{type(exc).__name__}: {exc}", "seconds": 0.0}
+        return {"trajectory": traj, "config": config, "seconds": 0.0}
+    monkeypatch.setattr(pair_sens, "run_isolated", run_isolated)
+    job = sweeps.jobs(sweeps.SWEEPS["amici-sens-sbml"], _corpus(tmp_path, "biomodels", [
+        _sbml_entry(856)]))[1][0]
+    rec = pair_sens.run_correctness(job, problem, {
+        "cache_dir": tmp_path / "cache", "workdir": tmp_path / "w2", "subprocess_timeout": 60},
+        sweeps.SWEEPS["amici-sens-sbml"])
+    assert rec["outcome"] == "REFERENCE_FAILED" and "attribution" not in rec
+    assert rec["amici_error"].startswith("RuntimeError: UNSUPPORTED: the harness cannot")
+
+
+def test_an_amount_in_a_compartment_of_fixed_size_is_compared_by_that_size(tmp_path):
+    _, prep = _sens_sbml_prep(tmp_path, _cell())
+    assert prep["amici_refusal"] is None
+    assert "amount_in_changing_compartment" not in prep["info"]
+    assert list(prep["amount_factor"]) == [1.2, 2.0]
+
+
+_TIMES_30 = "<apply><times/><ci>g</ci><cn>30</cn></apply>"
+_EVENT = ('<listOfEvents><event id="e" useValuesFromTriggerTime="true"><trigger '
+          'initialValue="true" persistent="true">'
+          + _MATHML.format("<apply><gt/><csymbol encoding='text' definitionURL="
+                           "'http://www.sbml.org/sbml/symbols/time'>t</csymbol><cn>5</cn></apply>")
+          + '</trigger><listOfEventAssignments><eventAssignment variable="V">'
+          + _MATHML.format("<cn>2</cn>") + "</eventAssignment></listOfEventAssignments>"
+          "</event></listOfEvents>")
+
+
+@pytest.mark.parametrize("constant, rules, events, want", [
+    # A size constant in time is read at t0, whatever sets it (#311 review: Liver in
+    # biomd0000001027 is ModelValue_57 * 0.0549, and AMICI was refused on it).
+    ("true", "", "", 1.2),
+    ("false", "", "", 1.2),  # declared non-constant, but nothing changes it
+    ("false", _rule(_TIMES_30), "", 3.0),  # an assignment rule of constants
+    ("true", '<listOfInitialAssignments><initialAssignment symbol="V">'
+     + _MATHML.format(_TIMES_30) + "</initialAssignment></listOfInitialAssignments>", "", 3.0),
+    # A size that varies in time is the compartment's id: refused.
+    ("false", _GROWTH, "", "V"),  # a rate rule
+    ("false", _rule("<apply><plus/><cn>1</cn><ci>A</ci></apply>"), "", "V"),  # a state
+    ("false", _rule("<apply><plus/><cn>1</cn><csymbol encoding='text' definitionURL="
+                    "'http://www.sbml.org/sbml/symbols/time'>t</csymbol></apply>"), "", "V"),
+    ("false", "", _EVENT, "V"),  # an event
+    # A reaction's id in math is its flux, which varies with the state.
+    ("false", _rule("<apply><plus/><cn>1</cn><ci>r</ci></apply>"), "", "V"),
+])
+def test_a_compartment_size_is_refused_only_where_it_varies_in_time(
+        constant, rules, events, want, tmp_path):
+    from bench.capabilities import ode
+
+    sbml = tmp_path / "m.xml"
+    sbml.write_text(_cell(constant, rules, events), encoding="utf-8")
+    sizes = ode.amount_sizes(sbml, ["A", "B"])
+    assert sizes == {"A": pytest.approx(want) if isinstance(want, float) else want, "B": 2.0}
+
+
+def test_a_size_that_reads_a_reaction_flux_varies_in_time():
+    # C = 1 + J with J a reaction's id: its flux, so C is not held at its t0 value.
+    import libsbml
+
+    from bench.capabilities import ode
+
+    via = ('<listOfFunctionDefinitions><functionDefinition id="f">'
+           + _MATHML.format("<lambda><bvar><ci>x</ci></bvar><ci>x</ci></lambda>")
+           + "</functionDefinition></listOfFunctionDefinitions>")
+    for rule in ("<apply><plus/><cn>1</cn><ci>r</ci></apply>",
+                 "<apply><ci>f</ci><ci>r</ci></apply>"):  # through a function too
+        text = _cell("false", _rule(rule)).replace("<listOfCompartments>",
+                                                   via + "<listOfCompartments>")
+        model = libsbml.readSBMLFromString(text).getModel()
+        assert {"r", "V"} <= ode.varying_in_time(model), rule
+    model = libsbml.readSBMLFromString(_cell("false", _rule(_TIMES_30))).getModel()
+    assert "V" not in ode.varying_in_time(model)
+
+
+def test_the_sens_path_converts_an_amount_by_the_size_a_constant_rule_gives(tmp_path):
+    _, prep = _sens_sbml_prep(tmp_path, _cell("false", _rule(_TIMES_30)))
+    assert prep["amici_refusal"] is None
+    assert list(prep["amount_factor"]) == pytest.approx([3.0, 2.0])  # not the size, 1.2
+
+
+def test_a_parameter_a_compared_amounts_size_reads_is_left_out_of_the_set(tmp_path):
+    # A's amount is BNGsim's concentration times V, and V = 30 g: AMICI and the finite
+    # differences would differentiate V dc/dg + c dV/dg, the harness gives BNGsim's
+    # V dc/dg alone. The kinetic law reads V, so g reaches it and would be kept.
+    from bench.capabilities import pair_sens
+
+    text = _cell("false", _rule(_TIMES_30)).replace(
+        "<apply><times/><ci>k</ci><ci>A</ci></apply>",
+        "<apply><times/><ci>k</ci><ci>A</ci><ci>V</ci></apply>")
+    sbml = tmp_path / "m.xml"
+    sbml.write_text(text, encoding="utf-8")
+    assert "g" in pair_sens.sbml_rate_parameters(sbml)[0]
+    assert pair_sens.size_parameters(sbml, ["A"]) == {"g": "V"}
+    assert pair_sens.size_parameters(sbml, ["B"]) == {}  # W's size is its own
+    _, prep = _sens_sbml_prep(tmp_path, text)
+    assert prep["params"] == ["k"]
+    why = prep["info"]["parameters"]["excluded"]["g"]
+    assert why.startswith("sets the size of V, which holds a compared amount")
+    assert prep["amici_refusal"] is None  # the rest is still compared
+    job = sweeps.jobs(sweeps.SWEEPS["amici-sens-sbml"],
+                      _corpus(tmp_path, "biomodels", [_sbml_entry(1)]))[1][0]
+    assert job.definition["size_parameters"] == pair_sens.SIZE_PARAMETERS
 
 
 def test_cold_fd_moves_the_promoted_parameter_ids_it_compares(monkeypatch, tmp_path):
@@ -782,6 +1207,111 @@ def test_a_construct_bngsim_will_not_simulate_is_a_refusal_in_every_capability()
     assert not nf.bngsim_refused("SensitivityUnsupportedError: uses max()")
 
 
+class _Coded(Exception):
+    def __init__(self, message, code=None):
+        super().__init__(message)
+        self.code = code
+
+
+@pytest.mark.parametrize("code, refused", [
+    ("held.not_supported", True), ("held.slide", True), ("solver.branch_not_finite", True),
+    ("solver.branch_not_unique", True), ("solver.branches_not_settled", True),
+    ("solver.chattering", True), ("solver.slide_not_unique", True),
+    # Failures, and the harness's own misuse of a call: not refusals of the model.
+    ("solver.failed", False), ("solver.stalled", False), ("usage.not_supported", False),
+    (None, False), (7, False),
+])
+def test_a_refusal_bngsim_names_by_code_is_unsupported_in_every_capability(
+        tmp_path, code, refused):
+    # bngsim 0.22.0's default ODE engine refuses a model whose switches it cannot follow
+    # with a code, in words that differ from case to case. A child's exception comes back
+    # as text cut at 400 characters, so the code goes ahead of the message.
+    from bench.capabilities import nf, pair_sens
+    from bench.capabilities._common import bngsim_refused, run_isolated
+
+    message = "The held engine cannot place every crossing of switch 3: " + "x" * 600
+
+    def refuses(stage):
+        raise _Coded(message, code)
+
+    error = run_isolated(refuses, 60, tmp_path)["error"]
+    assert len(error) == 400
+    assert error.startswith(f"_Coded: UNSUPPORTED: {code}: The held engine" if refused
+                            else "_Coded: The held engine")
+    for test in (bngsim_refused, nf.bngsim_refused, pair_sens.bngsim_refused):
+        assert test(error) is refused
+
+
+def test_a_state_bngsim_will_not_answer_at_is_a_refusal_too(monkeypatch, tmp_path):
+    # Not a construct in the model but a point of its trajectory: bngsim declines and
+    # says why, which is UNSUPPORTED, and the structure census wrote EXCEPTION (#267).
+    from types import SimpleNamespace
+
+    from bench.capabilities import structure
+    from bench.capabilities._common import bngsim_refused
+
+    refusals = (
+        "SimulationError: Model.jacobian() has no value at this state: it sits where a "
+        "rate law changes branch (a comparison, if(), abs(), min() or max() at a point "
+        "where its arguments are equal), so the derivative is not defined there.",
+        "SimulationError: Simulation failed: At t=3.6e+02 the state has come to rest on "
+        "the surface of a state-dependent rate-law switch (residual 'sw' = -1.2e-09, "
+        "tolerance 1e-12).",
+        "ModelError: RuleMonkey cannot honor this BNG XML: RateLaw@totalrate: Rule 'RR1' "
+        "(_R1) uses the TotalRate keyword, and its reactant pattern A(s) can match one "
+        "species more than once.",
+        # Model.jacobian() raises two of these, and the other one reads differently
+        # after the colon: matched by the sentence it opens with, not by that tail.
+        "SimulationError: Model.jacobian() has no value at this state: a rate law "
+        "changes branch here (a comparison, if(), a step of floor() or rint()) and its "
+        "value jumps, so the right-hand side has no derivative across it. A state "
+        "beside the branch point has one.",
+        # The third refusal the same method raises: the step itself decides the
+        # difference quotient, so bngsim will not call it the Jacobian.
+        "SimulationError: Model.jacobian() does not return this difference quotient: "
+        "the entry d(rate of A)/dB is 1.5 with B stepped by 1.5e-08 of the state's "
+        "largest concentration, and 2.5 stepped by 1e-06, more than 1e-4 of itself "
+        "apart.",
+    )
+    for msg in refusals[:2] + refusals[3:]:
+        assert bngsim_refused(msg), msg
+        assert bngsim_refused(msg[:400]), msg
+    # RuleMonkey is BNGsim's own network-free engine: its refusal is nf's (#260).
+    from bench.capabilities import nf
+
+    assert nf.bngsim_refused(refusals[2]) and not bngsim_refused(refusals[2])
+    # What stays a failure: a solver that gave up says nothing about a state it declines.
+    assert not bngsim_refused("SimulationError: Simulation failed: CVODE made no progress")
+
+    # And the structure census says so for the record it writes.
+    monkeypatch.setattr(structure, "prepare_network",
+                        lambda problem, ctx, netgen: {"net": tmp_path / "m.net",
+                                                      "info": {"netgen_seconds": 0.0}})
+    monkeypatch.setattr(structure, "run_isolated",
+                        lambda fn, budget, w: {"error": refusals[0], "seconds": 1.0})
+    job = SimpleNamespace(definition={"protocol": {"t_end": 10.0}})
+    rec = structure.run(job, SimpleNamespace(id="m", source={"format": "net"}, size={}),
+                        {"workdir": str(tmp_path)}, sweeps.SWEEPS["structure-bngl-ode"])
+    assert rec["outcome"] == "UNSUPPORTED"
+
+
+def test_a_jacobian_that_is_not_finite_is_the_censuss_own_limit(monkeypatch, tmp_path):
+    # numpy's eigenvalue call raises LinAlgError on an inf or a NaN rather than
+    # returning one, and that exception was recorded as BNGsim failing on the model.
+    # The census records what the Jacobian held instead (#267).
+    import numpy as np
+
+    from bench.capabilities import structure
+
+    out = structure.stiffness(np.array([[1.0, np.inf], [np.nan, -2.0]]), 1.0)
+    assert out["stiffness_span"] is None and out["stiffness_ratio"] is None
+    assert "2 of 4 Jacobian entries are not finite at t0" in out["stiffness_note"]
+    assert "1 NaN, 1 inf" in out["stiffness_note"]
+    # A finite Jacobian is still measured.
+    finite = structure.stiffness(np.array([[-1.0, 0.0], [0.0, -10.0]]), 1.0)
+    assert finite["stiffness_ratio"] == 10.0
+
+
 def test_an_ode_sweep_reads_bngsims_construct_refusal_as_unsupported(monkeypatch, tmp_path):
     # pair_ode gave pair_outcome no refusal test at all, so every refusal in an ODE
     # sweep came out EXCEPTION -- a BNGsim failure -- or BAD_TEST beside a reference
@@ -841,6 +1371,17 @@ def test_one_other_engine_failing_beside_bngsim_never_puts_bngsims_failure_on_th
     refusal = "SensitivityUnsupportedError: uses unsupported construct: max()"
     assert pair_outcome(refusal, "AMICI simulation failed with status -1", None,
                         refused=bngsim_refused) == "UNSUPPORTED"
+    # A build wall inside bngsim is a budget running out too, not a crash (#267).
+    built_too_slowly = (
+        "CodegenBuildError: Failed to build the compiled right-hand side forward "
+        "sensitivity requires (CodegenBuildError: Codegen compilation timed out after "
+        "600 s (56.2 MB C source at -O0). The RHS, the analytical Jacobian, and the "
+        "output evaluator are all sharded; raise the budget with BNGSIM_CODEGEN_TIMEOUT.)")
+    assert pair_outcome(built_too_slowly, None, None) == "TIMEOUT"
+    # Including beside the other engine's own failure, where it was BAD_TEST: our
+    # budget is not evidence that the model is at fault.
+    assert pair_outcome(built_too_slowly, "SBMLException: features not supported",
+                        None) == "TIMEOUT"
     # A BNGsim error beside the other engine's is still BAD_TEST; alone, EXCEPTION.
     assert pair_outcome("RuntimeError: CVODE failed", "SBMLException: delay", None) == "BAD_TEST"
     assert pair_outcome("RuntimeError: CVODE failed", None, None) == "EXCEPTION"
@@ -936,6 +1477,72 @@ def test_each_mean_counts_the_ratios_it_holds():
     text = "\n".join(sweep_report.render(sw, rows))
     assert "other/bngsim warm solve, geometric mean 4 (95% CI 4-4; 3 models)" in text
     assert "other_ode/bngsim_ode warm solve, geometric mean 2 (95% CI 2-2; 1 models)" in text
+
+
+def test_a_refutation_counts_only_where_it_made_the_outcome_reference_failed():
+    # In 0.21.0 the AMICI sweeps' summaries counted four DIFFs (077, 318, 436 and one
+    # .net) as "amici refuted by other engines (REFERENCE_FAILED)": their sensitivities
+    # were refuted while their trajectories disagreed. The ODE sweeps' counts stand.
+    from bench import sweep_report as sr
+
+    fd = {"passed": False, "refuted_by": ["fd_roadrunner"]}
+    diff = {"outcome": "DIFF", "verdicts": {"amici": {"passed": False, "sensitivity": fd,
+                                                      "trajectory": {"passed": False}}}}
+    assert sr._refuted_by(diff) == [] and sr._finding(diff, "amici") == "DIFF"
+    by_x = {"outcome": "REFERENCE_FAILED", "verdicts": {"amici": {
+        "passed": False, "refuted_by": ["copasi", "roadrunner"], "sensitivity": {"passed": True},
+        "trajectory": {"passed": False, "refuted_by": ["copasi", "roadrunner"]}}}}
+    assert sr._finding(by_x, "amici") == "REFERENCE_FAILED: amici refuted by copasi, roadrunner"
+    # A record that kept the refuters on its sensitivity verdict alone is still read.
+    by_s = {"outcome": "REFERENCE_FAILED", "verdicts": {"amici": {"sensitivity": fd}}}
+    assert sr._refuted_by(by_s) == ["fd_roadrunner"]
+    ode = {"outcome": "REFERENCE_FAILED",
+           "verdicts": {"amici": {"passed": False, "refuted_by": ["copasi", "roadrunner"]}}}
+    assert sr._refuted_by(ode) == ["copasi", "roadrunner"]
+    sw = sweeps.SWEEPS["amici-sens-sbml"]
+    rows = _sens_rows(2)
+    rows[0].update(outcome="DIFF", refuted_by=" ".join(sr._refuted_by(diff)))
+    rows[1].update(outcome="REFERENCE_FAILED", refuted_by=" ".join(sr._refuted_by(by_x)))
+    assert "amici refuted by other engines (REFERENCE_FAILED): 1." in sr.render(sw, rows)
+
+
+def test_cold_copasi_on_a_net_reads_the_exported_sbml_by_its_name_map(monkeypatch, tmp_path):
+    # A slip here would drop COPASI's vote on every amici-sens-net DIFF, silently.
+    import numpy as np
+
+    from bench.capabilities import pair_sens
+
+    seen = {}
+
+    def cold_reference(name, oprep, out_prefix, timeout):
+        seen.update(name=name, prep=oprep)
+        n_t = int(oprep["proto"]["n_steps"]) + 1
+        return lambda stage: (np.full((n_t, len(oprep["species_names"])), 2.0), {})
+
+    monkeypatch.setattr(pair_sens.ode, "_cold_reference", cold_reference)
+    names = ["A(b)", "B(a)"]
+    prep = {"format": "bngl", "sbml": "model.xml", "net": "model.net", "species_names": names,
+            "species": list(names), "name_to_id": {"A(b)": "S1", "B(a)": "S2"},
+            "proto": {"rtol": 1e-8, "atol": 1e-10, "t_end": 50.0, "n_steps": 5}}
+    x, config = pair_sens.cold_copasi(prep, tmp_path, 1.0)(lambda s: None)
+    o = seen["prep"]
+    # The .net path of the ODE capability's adapter (CopasiODE): no SBML format, so
+    # columns by the export's name map, in BNGsim's species order.
+    assert seen["name"] == "copasi" and "format" not in o and o["sbml"] == "model.xml"
+    assert o["species_names"] == names and o["name_to_id"] == prep["name_to_id"]
+    assert o["proto"] == {"t_start": 0.0, "t_end": 50.0, "n_steps": 5, "rtol": 1e-8,
+                          "atol": 1e-10}
+    # An amount on a .net (a unit compartment): no factor, and none asked of the prep.
+    assert np.array_equal(x, np.full((6, 2), 2.0)) and config["engine"] == "copasi"
+    assert "SBML semantics" not in str(config.get("output"))
+    # And it builds CopasiODE itself from that prep.
+    from bench.capabilities import ode
+
+    built = {}
+    monkeypatch.setattr(ode.CopasiODE, "__init__",
+                        lambda self, *a: built.setdefault("args", a) and None)
+    ode._build_reference("copasi", o, sparse=False, out_prefix=tmp_path, timeout=1.0)
+    assert built["args"] == ("model.xml", names, prep["name_to_id"], o["proto"])
 
 
 def _sens_timing(plain_check=None, traj_only=False):
@@ -1241,7 +1848,8 @@ def test_how_bngsims_names_meet_sbml_ids_keys_the_sbml_and_antimony_correctness_
     monkeypatch.setattr(bngsim_settings, "klu_ordering_option", lambda: None)
     roots = {"biomodels": _corpus(tmp_path / "s", "biomodels", [_sbml_entry(1)]),
              "ssys": _corpus(tmp_path / "a", "ssys", [_ant_entry("test_models1/m01.ant")]),
-             "bngl-ode": _corpus(tmp_path / "b", "bngl-ode", [_bngl_entry(1)])}
+             "bngl-ode": _corpus(tmp_path / "b", "bngl-ode",
+                                 [_bngl_entry(1, t_start=0.0, t_end=1.0, n_steps=10)])}
     keyed = set()
     for name, sw in sweeps.SWEEPS.items():
         if sw.corpus not in roots:

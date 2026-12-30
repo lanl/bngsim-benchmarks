@@ -17,6 +17,17 @@ disagreement the run finds that no one has explained yet.
 | 5. review | read the run report, the sweeps' report, `reports/dsmts-correctness.json` and `reports/discontinuity-correctness.json` | each disagreement that stands, each new reference failure |
 | 6. publish | `tools/release_run.py publish 0.19.0` | the results PR (suites, sweeps, standards sets and sharding). Publish runs the SBML semantic and sensitivity-conformance commands on a compute node first when their results are missing or stale. |
 
+A publication is cut at the run's own commit, so it presents the results with the code
+that measured them. When a *presentation* fix lands after the run began -- a column's
+wording, a heading, what a row is called -- `publish 0.19.0 --commit <ref>` renders the
+same results with that commit's code instead, and the pull request's body says which
+commit measured and which presented. For an unattended release, record it in the run
+first (`publish-commit 0.19.0 origin/main`): the autopilot runs `publish` with no
+arguments of its own and reads it from `RUN.json`; `publish-commit 0.19.0` with no
+commit takes it back. It is not a way to re-judge results: code that changes a verdict
+or a job's definition stales them, and `bench publish` then refuses them as not
+current.
+
 `tools/release_run.py go 0.19.0` does steps 2 and 3 in one command: it bumps, pushes the
 branch, opens the bump PR, and once the PR is merged launches the run (the suites and
 standards sets), then the sweeps (with `--merge-on-green`, it waits for the PR's CI and merges it
@@ -45,17 +56,29 @@ and SWEEPS.json, Slurm's accounting and the run's report.
 |---|---|---|
 | `RUN: <step>` | 0 | runs it: `go VERSION --merge-on-green` (bump, pull request, merge on green CI, launch, sweeps), `collect`, `launch --resume` and the sweeps' `--resume` (up to 4 rounds), `publish`, push and open the results pull request, merge it on green CI |
 | `WAIT: <why>` | 10 | nothing: jobs or CI are still running |
-| `PERSON: <what>` | 20 | mails you once, then looks again every 2 hours; it goes on once what the line names is settled (for a finding in a core suite: attribute or file it, then `tools/release_run.py report --run <run>`) |
+| `PERSON: <what>` | 20 | mails you once, then looks again every 2 hours; it goes on once what the line names is settled (for a finding in a core suite: attribute it on main and pin that commit with `publish-commit`, or file it, then `tools/release_run.py report --run <run>`) |
 | `DONE: <what>` | 30 | mails you the sweeps' report and stops ticking |
 
-It stops for a person only for what a person must decide: a bump that is not clean, CI
+It stops for a person only for what a person must decide: a reference engine behind its
+newest release before the launch (a release is measured against the newest engines, so
+bump the engine on main first, and the autopilot goes on at its next tick; or write
+`<home>/autopilot-bngsim-VERSION/ENGINES-OK` to run on the pins as they are; AMICI counts
+as behind only by `check`'s backport rule; an engine whose newest release cannot be looked
+up is not known to be current, so the tick waits and looks again; a run worktree made but
+never launched is judged by its own pins, since go resumes it at its commit), a bump that
+is not clean, CI
 that fails, a pull request closed by hand, a disagreement that stands in a core suite
 (`needs_human` in the run report), BNGsim wrong there otherwise, jobs still without a
-result after 4 rounds, a launch that keeps submitting nothing, and any step or check that
-errs (each mailed once). A sweep's findings do not stop it: each sweep is published with
-them (its row on the results page says how many models were left out, and why), and the
-mail at DONE lists them, with any units that fit no allocation and what publish left
-out. New reference failures do not stop it either; they are results
+result after 4 rounds, a launch that keeps submitting nothing, a results pull request
+that leaves out a suite, standards set or sweep, and any step or check that errs (each
+mailed once). Publish lists what it could not include under "Not published" in the pull
+request's body; the pages show only the shown release, so a section left out would drop
+off them. Publish it into the pull request and take its line out of the body (the tick
+then merges on green), or merge the pull request by hand as it is. This covers a sweep
+still without a result after 4 rounds. A sweep's findings do not stop it: each sweep is
+published with them (its row on the results page says how many models were left out, and
+why), and the mail at DONE lists them, with any units that fit no allocation. New
+reference failures do not stop it either; they are results
 (published/reference-failures.md).
 
 The tick job is small (2 CPUs, never requeued, one at a time by a lock in its
@@ -70,6 +93,90 @@ tick job's output), `mailed.json` (the PERSON lines already mailed), and `STOP` 
 `DONE` markers. It needs, on the compute nodes, access to GitHub (`gh` logged in) and
 PyPI, and `mail`; the tick job runs on the correctness config's partition, account and
 QOS. Slurm's `scrontab` is not used, since some clusters disable it.
+
+### The watch: start the autopilot when a release comes out
+
+```
+tools/release_run.py watch                  # start it; safe to run again
+tools/release_run.py watch-tick --dry-run   # what it would do now, in one line
+tools/release_run.py watch --stop           # stop it
+```
+
+The autopilot takes a release once someone starts it. The watch starts it. `watch`
+submits one small Slurm job that queues its successor (6 hours later, whatever becomes
+of it) and then looks once, as `check` does (step 1):
+
+| it sees | it does |
+|---|---|
+| a bngsim release on PyPI newer than main's pin, not skipped on purpose | starts that release's autopilot (`autopilot VERSION`) and mails you once |
+| main pins a release no published suite has measured | the same |
+| that release's autopilot already ticking | nothing |
+| another release's autopilot ticking | mails you once and waits: one release at a time (a second `go` would bump the same pin and launch a second run) |
+| that release's autopilot stopped by hand (its `STOP` file) or DONE | mails you once and leaves it |
+| a bump or run of that release under `<home>` that no autopilot made (a person's) | mails you once and leaves it; `autopilot VERSION` hands it over |
+| no release waiting, but the staleness workflow's issue is open (a change merged since left published suites out of date) | runs `refresh` for the pinned release (below), unless any release's autopilot is ticking |
+| a reference engine behind its newest release | mails you once for each engine release, beside whatever it does about bngsim |
+| nothing waiting | nothing |
+
+Run the watch from a checkout of its own, which the autopilots it starts then run from
+too: a linked worktree, with your checkout's `.cache` (its BioNetGen: the fingerprint
+reads BioNetGen from the checkout's `.cache`, and bump and run worktrees link theirs to
+it):
+
+```
+git -C <your checkout> worktree add --detach <home>/driver origin/main
+ln -s <your checkout>/.cache <home>/driver/.cache
+python3 <home>/driver/tools/release_run.py watch --repo <home>/driver \
+  --configs <your checkout> --home <home>      # the slurm configs are local files
+```
+ Each look first fast-forwards that
+checkout to `origin/main` (never a main checkout: only a linked worktree), so a driver fix merged there takes effect with no one pulling:
+only when it is `main` or a detached HEAD that `origin/main` is ahead of, with no local
+changes to tracked files, and no release's autopilot is ticking (a release in flight
+keeps the driver it started with). Never run anything else from it: a checkout that test
+jobs or worktree environments run from must not move under them, and a `pixi.lock` that
+changes reinstalls its environment. A checkout it cannot move (another branch, local
+changes) is mailed once; `watch-tick --dry-run` only says what it would move.
+
+A release whose autopilot chain died (no tick queued, no `DONE`, no `STOP`) is started
+again at the next look. The watch sees only runs under its own `<home>`: a run made by
+hand elsewhere (another `--home`, a `--run` outside it) looks like none, so stop the
+watch while you run a release that way. An error is mailed once, and again after a look
+that goes all the way through; a look job that never got as far as reporting (no python,
+an import or syntax error, an option the checkout no longer has) is mailed each time. The look job is as small as a tick (2 CPUs, an hour's limit,
+never requeued, one at a time by a lock) and runs on the correctness config's partition,
+account and QOS. Its files are in `<home>/watch/`: `log.jsonl` (every look), `mailed.json`,
+`tick-<job>.log`, `watch.sbatch` and `STOP`. It needs what the autopilot needs on the
+compute nodes: `gh` logged in, PyPI, and `mail`.
+
+### Refresh: a published release after a change that only re-scores it
+
+```
+tools/release_run.py refresh 0.21.0             # one step per call; the watch calls it
+tools/release_run.py refresh 0.21.0 --no-push   # commit it, look before it is pushed
+```
+
+A release's autopilot ends when its results merge. A change merged after that can leave
+the published suites out of date without anything having been measured differently: a
+new verdict version (`ode.VERDICT_VERSION`) or new vendored verdict code. Their stored
+trajectories only need scoring again. `refresh` does it, one step per call:
+
+1. A refresh pull request (branch `refresh-bngsim-VERSION`) already open: it waits up to
+   45 minutes for CI and merges it on green (at the head CI passed). A failure, or one
+   closed by hand, is an error for a person.
+2. A refresh committed but not pushed: it pushes it and opens the pull request.
+3. Otherwise, on a compute node, `bench staleness --offline --json` in the driver
+   checkout (which must be `origin/main`, clean: the watch keeps it there) says which suites are out of date and
+   why. If every reason is `verdict changed` or `vendored verdict code is now ...`, and
+   every snapshot is of VERSION, it runs `bench rescore` on those suites in the run's
+   results (`<home>/run-bngsim-VERSION/results`, or `--results`), publishes them into a
+   new worktree `<home>/refresh-bngsim-VERSION` at main, keeps each manifest's
+   `release_run_cost` (re-scoring costs the run nothing), regenerates `upstream/PLAN.md`,
+   commits, and pushes. Any other reason (a model, a protocol, an engine, a member) needs
+   the suite measured again: `refresh` stops and names it, and the watch mails it once.
+
+The sweeps are not refreshed: they cannot be re-scored (docs/DESIGN.md 6.2), and the
+staleness check does not look at them, so they keep their verdicts until the next run.
 
 The sections below are the steps it takes, for a person who wants to take one by hand.
 
@@ -267,7 +374,8 @@ a newer release carries them all. A lookup that fails is printed and does not co
 
 The weekly staleness workflow (`.github/workflows/staleness.yml`) already opens an issue
 when a published suite goes out of date, a new release included; `check` is the local,
-daily version. To run it daily under Slurm's cron and be mailed when there is
+daily version, and the watch (above) runs it every 6 hours and acts on it. Without the
+watch, to run it daily under Slurm's cron and be mailed when there is
 something to do (a non-zero exit fails the job, and Slurm mails on failure; add
 `--no-engines` to be mailed about bngsim only),
 `scrontab -e` and add:
@@ -307,17 +415,22 @@ same name, from `origin/main`, it
 1. sets the `bngsim = "==VERSION"` line of `pixi.toml`, and no other;
 2. re-vendors the parity comparison core at the release tag (`tools/vendor_parity_core.py
    --ref vVERSION`, docs/DESIGN.md section 10), since the verdict code moves with the
-   release (`--no-vendor` skips it);
+   release, and the discontinuity suite (`tools/vendor_discontinuity.py`), whose cases and
+   known failures do too (`--no-vendor` skips both). It compares the SBML semantic set's
+   graders with the tag as well: those are adapted copies, so a change upstream is named
+   in the commit for a person to carry over;
 3. on a correctness node: `pixi lock`, `pixi install --locked`, `bench precompile`,
-   `bench fetch-bionetgen`, `bench doctor`, the unit tests, and `bench publish --index`,
-   which records the PyPI lookup that finds the release as the newest (falling back to
-   `--offline`);
+   `bench fetch-bionetgen`, the discontinuity suite's problem specs
+   (`tools/build_discontinuity_specs.py`), `bench doctor`, the unit tests, and
+   `bench publish --index`, which records the PyPI lookup that finds the release as the
+   newest (falling back to `--offline`);
 4. on a timing node: `bench doctor` again (`--no-timing-doctor` skips it when that
    partition has no node free soon; the commit then says it was not run);
-5. commits `pixi.toml`, `pixi.lock` and the vendored core ("Move to bngsim VERSION"), then
-   the regenerated index ("Record bngsim VERSION as the newest release in the published
-   index"), each with a body that says what changed in the lock (by package file), which
-   vendored files differ, and what doctor and the tests said;
+5. commits `pixi.toml`, `pixi.lock`, the vendored core and suite and the regenerated
+   specs ("Move to bngsim VERSION"), then the regenerated index ("Record bngsim VERSION as
+   the newest release in the published index"), each with a body that says what changed in
+   the lock (by package file), which vendored files differ, and what doctor and the tests
+   said;
 6. writes the PR body (`release-run/PR.md` in the worktree), which also lists the
    tracked files that still name the old version, for the reviewer to update where they
    describe the pin.
@@ -329,8 +442,11 @@ the PR shows what happened.
 
 The reviewer checks: that the lock changes only bngsim (any other package that moved is
 named in the commit), what the vendored verdict code changed (a change makes every
-correctness result stale, as a new build does anyway), doctor READY on both node types,
-and the tests.
+correctness result stale, as a new build does anyway), any grader the commit names as
+changed upstream, doctor READY on both node types, and the tests. A test fails when the
+discontinuity suite gains or loses a case: the set is published as 102 cases, so change
+`N_CASES` (`src/bench/discontinuity/specs.py`) and the docs that say so. Its number of
+points moves without failing a test: docs/standards.md gives that too.
 
 The pixi that writes the lock must be at least `requires-pixi` in `pixi.toml`; CI uses the
 latest pixi, which reads an older pixi's lock (not the other way round).
@@ -582,6 +698,20 @@ Timing uses little of what it holds by design: one timing job per node.
   peak, which check failed, and the record. Each needs BNGsim-independent evidence
   (docs/DESIGN.md section 4.1), then either an attribution (a PR to
   `published/attributions.yaml`) or a lanl/bngsim issue.
+  The attributions are the publication's: those of the commit it renders with
+  (`publish-commit`) when one is pinned, else the run's own commit's, and the report's
+  first lines say which. The run worktree stays at the run's commit, so an attribution
+  merged after the launch reaches the report the way it reaches the publication: pin a
+  commit that has it (`tools/release_run.py publish-commit VERSION <sha>`), then run
+  `report --run`. Do not edit the run worktree's copy: a modified tracked file marks every
+  record written meanwhile as dirty. If the pinned commit's attributions cannot be read
+  with the run's harness (`bench publish` parses them with it too, so it would fail on them,
+  or apply none if the file is missing), the report says so at the top and the autopilot
+  stops for a person. A DIFF attributed after
+  the launch does not get its timing run (the run's own `bench submit` never saw the
+  attribution): the publication withholds that timing, and the report counts it so. This
+  holds for runs launched with this driver; a run's collect uses the driver of the run's
+  own commit.
 - BNGsim's errors and timeouts, and what it declines (UNSUPPORTED), with its message.
 - **New reference failures**: a reference that crashed, timed out, returned no output or
   was refuted, on a model where `published/reference-failures.json` lists no such failure.
@@ -611,7 +741,9 @@ pending; a stale result still refuses it). When the run includes the standards
 conformance sets (`RUN.json`'s `standards`), it also runs `bench standards dsmts
 publish` and `bench discontinuity publish` into the same worktree before the index,
 so `published/index.json` carries the standards array; a missing or incomplete set is
-listed and does not hold up the suites. For `RUN.json`'s `extra_standards`, publish
+listed and does not hold up the suites. A discontinuity case whose AMICI build did not
+finish (its AMICI coverage entry is `"in": null`) is left out on AMICI alone (`--skip
+case:amici`, named on the page), so bngsim's points for it still publish. For `RUN.json`'s `extra_standards`, publish
 asks the frozen run's `suites` command whether each artifact is complete and current
 (a full default selection, its payloads, and its record's key for this bngsim/AMICI),
 and on the compute node runs `bench standards run`/`score` (SBML semantic) and `bench
@@ -631,7 +763,17 @@ Then the sweeps, in a second commit: each sweep the run launched that is complet
 one build or node type. A sweep not complete, or refused, is listed with why, in the
 commit, the PR body and what publish prints; so is a sweeps run that was a pilot
 (`--sample`) or a dry run, which publish never publishes. A sweep `origin/main` already
-holds a section of VERSION for is left out. Then publish prints the push and PR lines.
+holds a section of VERSION for is published again and compared with main's: written
+just as main has it (every file but `provenance.json`, whose creation time and cost
+differ on every publish), it is put back and named unchanged; changed, as by a re-run
+of the release, it replaces main's section and the body says so, when the branch
+started with main's copy of that sweep (else the merge would conflict, or keep both
+builds' sections: it is put back and listed, to publish again with `--commit` at
+main's commit). One not
+complete here is listed like any other, main keeping its section. The same commit carries `bench publish --index`, run
+again after the sweeps so the pages show them, unless the branch starts before
+`origin/main` (the index would then leave main's publication out; the body says to
+rebase and regenerate). Then publish prints the push and PR lines.
 If nothing was complete, it commits nothing and removes the branch it made.
 
 The sweeps usually finish after the suites, and not all at once. Publish the suites

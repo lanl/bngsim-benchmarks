@@ -60,13 +60,51 @@ def netgen_bngl(text: str, netgen_call: str) -> str:
         text = text[: ends[-1].end()]
     # Join backslash continuations so a multi-line action is removed whole. As
     # BNG2.pl joins them: the next line appended as it is, with no space put in
-    # (a species graph continued after its "." must not be split by one).
-    text = re.sub(r"\\\s*\n", "", text)
+    # (a species graph continued after its "." must not be split by one), and
+    # *one* line, never the blank line after it and whatever follows that. A
+    # trailing backslash on a block's last statement is common ("...\", blank
+    # line, "end functions"), and swallowing both newlines glued `end functions`
+    # onto the statement -- BNG2.pl then said "begin block before end of previous
+    # block functions", which we recorded as its network generation failing
+    # (bench #283).
+    text = re.sub(r"\\[^\S\n]*\n", "", text)
     kept = [
         ln for ln in text.splitlines()
         if not _ACTION_LINE_RE.match(ln.strip()) or _KEEP_SETOPTION_RE.match(ln)
     ]
     return "\n".join(kept).rstrip() + "\n" + netgen_call.strip() + "\n"
+
+
+def bng2_failure(stderr: str, stdout: str) -> str:
+    """What BNG2.pl said when it gave up, in its own words.
+
+    BNG2.pl says why on an ``ABORT:`` or ``ERROR:`` line and *then* where, on a
+    line of its own ("  at line 49"), so the last line alone -- which is what we
+    kept -- is the location and never the reason (bench #270). The reason and
+    everything after it is kept instead; with neither marker, the last two lines,
+    which hold a location and whatever came before it."""
+    lines = [ln.strip() for ln in (stderr.strip() or stdout.strip()).splitlines() if ln.strip()]
+    said = [i for i, ln in enumerate(lines) if ln.startswith(("ABORT:", "ERROR:"))]
+    kept = lines[said[-1]:] if said else lines[-2:]
+    return " ".join(kept)
+
+
+def run_tree(argv: list[str], *, timeout: float, **kw: Any) -> subprocess.CompletedProcess:
+    """``subprocess.run(argv, capture_output=True, text=True, timeout=timeout, **kw)``,
+    except that a timeout kills ``argv[0]``'s children too: BNG2.pl runs NFsim (and
+    run_network) as children of its own, and ``subprocess.run`` would leave them running
+    after it killed BNG2.pl (bench #329). The child stays in the caller's process group,
+    so a worker killed as a group (bench.runner) still takes it with it. Raises
+    ``subprocess.TimeoutExpired`` as ``subprocess.run`` does."""
+    proc = subprocess.Popen(argv, stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True,
+                            **kw)
+    try:
+        out, err = proc.communicate(timeout=timeout)
+    except subprocess.TimeoutExpired:
+        _kill_tree(proc.pid)  # stopped first, so nothing forks between collecting and killing
+        out, err = proc.communicate()
+        raise subprocess.TimeoutExpired(argv, timeout, output=out, stderr=err) from None
+    return subprocess.CompletedProcess(argv, proc.returncode, out, err)
 
 
 def generate_network(
@@ -78,14 +116,11 @@ def generate_network(
     net.unlink(missing_ok=True)
     bngl.write_text(netgen_bngl(bngl_text, netgen_call), encoding="utf-8")
     t0 = time.perf_counter()
-    proc = subprocess.run(
-        ["perl", str(env.bng2_pl()), str(bngl)],
-        capture_output=True, text=True, timeout=timeout, cwd=workdir, check=False,
-    )
+    proc = run_tree(["perl", str(env.bng2_pl()), str(bngl)], timeout=timeout, cwd=workdir)
     seconds = time.perf_counter() - t0
     if proc.returncode != 0 or not net.exists():
-        tail = (proc.stderr.strip() or proc.stdout.strip()).splitlines()
-        raise RuntimeError(f"BNG2.pl network generation failed: {(tail[-1] if tail else '')[:300]}")
+        raise RuntimeError("BNG2.pl network generation failed: "
+                           f"{bng2_failure(proc.stderr, proc.stdout)[:400]}")
     return net, seconds
 
 
@@ -388,13 +423,16 @@ def run_isolated(fn, budget: float, workdir: Path, *, poll: float = 0.2) -> dict
             from .. import amici_cache
 
             os.environ[amici_cache.STAGE_ENV_VAR] = str(stage_file)
+            # This budget is the wall now: an engine's own compile wall inside it
+            # would stop a build this one allows (env.codegen_timeout_env, #278).
+            os.environ.update(env.codegen_timeout_env(budget))
 
             trajectory, config = fn(stage)
             np.save(traj_file, np.asarray(trajectory))
             rec_file.write_text(json.dumps({"config": config}, default=str), encoding="utf-8")
         except BaseException as exc:  # noqa: BLE001 - every failure is reported
             try:
-                rec_file.write_text(json.dumps({"error": f"{type(exc).__name__}: {exc}"[:400]}),
+                rec_file.write_text(json.dumps({"error": exception_text(exc)}),
                                     encoding="utf-8")
             except BaseException:  # noqa: BLE001
                 code = 1
@@ -742,8 +780,9 @@ def first_solves(explicit: dict[str, float], reps: dict[str, Any], roles: dict[s
 
 
 # BNGsim's Result.solver_stats keys that are not counters: kept from the last solve
-# when several are summed (``solver_stats``).
-_NOT_COUNTERS = ("linear_solver", "steady_state_reached")
+# when several are summed (``solver_stats``). ``klu_ordering`` (bngsim 0.22.0) is a code:
+# 0 AMD, 1 COLAMD, 2 natural, -1 where KLU did not run.
+_NOT_COUNTERS = ("linear_solver", "klu_ordering", "steady_state_reached")
 
 
 def solver_stats(results) -> dict[str, Any] | None:
@@ -1002,7 +1041,11 @@ def copasi_settings(dm, task: str = "Time-Course") -> dict[str, Any]:
 # before they call ``outcome``, so it does not change how they score.
 # 2: a disagreement is DIFF even when another reference failed (it was
 #    REFERENCE_FAILED, so a wrong answer could be timed).
-OUTCOME_RULE = 2
+# 3: a budget running out is TIMEOUT wherever the budget is (``budget_expired``):
+#    an engine's own build wall counts as one, not as a crash. A state BNGsim
+#    declines (``BNGSIM_STATE_REFUSALS``) is UNSUPPORTED, as a construct it
+#    declines already was (#267).
+OUTCOME_RULE = 3
 
 # BNGsim refusing a model or a protocol in its own words is its result,
 # UNSUPPORTED, never EXCEPTION: it declined and said why, which is not a failure
@@ -1022,18 +1065,108 @@ BNGSIM_CONSTRUCT_REFUSALS = (
     "Model contains an empty AlgebraicRule",
 )
 
+# The same refusal about a *state* rather than a construct: the model loaded, and at
+# this point of the trajectory bngsim says it has no faithful answer -- a rate law at
+# a branch point, where the Jacobian has no value (a comparison, ``if()``, ``abs()``,
+# ``min()`` or ``max()``), a difference quotient the step itself decides, or a state
+# that came to rest on such a switch's surface. Kept apart from the constructs because
+# what is refused is where the model is, not what is in it; both are UNSUPPORTED,
+# never EXCEPTION (#267).
+#
+# Matched by the sentence bngsim opens the refusal with, not by the branch it names
+# after it: ``Model.jacobian()`` raises two of these ("a rate law changes branch here"
+# on a one-sided evaluation, "it sits where a rate law changes branch" on a tie), and
+# a tail match would read one of them as a crash.
+BNGSIM_STATE_REFUSALS = (
+    "Model.jacobian() has no value at this state",
+    "Model.jacobian() does not return this difference quotient",
+    "come to rest on the surface of a state-dependent rate-law switch",
+)
+
+
+# BNGsim's refusals by error code: what its ODE engine says of a model whose rate laws or
+# events switch, where it has no answer it can stand behind. That engine is the default
+# from bngsim 0.22.0 (lanl/bngsim#2060); 0.21.0 runs it only for ``switches="held"``. The
+# codes are the ones bngsim's own checks count as refusals and not as crashes (its
+# parity_checks/differential/_held_check.py). The messages name the model's own switches
+# and are worded case by case, so ``exception_text`` marks the error with its code while
+# the exception is at hand, and ``bngsim_refused`` reads the mark.
+BNGSIM_REFUSAL_CODES = frozenset({
+    "held.not_supported",
+    "held.slide",
+    "solver.branch_not_finite",
+    "solver.branch_not_unique",
+    "solver.branches_not_settled",
+    "solver.chattering",
+    "solver.slide_not_unique",
+})
+
+
+def exception_text(exc: BaseException, limit: int = 400) -> str:
+    """An exception as a record keeps it: its type and message, cut at ``limit``. One of
+    BNGsim's refusals by code (``BNGSIM_REFUSAL_CODES``) is marked as an adapter marks its
+    own, ``NotSupportedError: UNSUPPORTED: held.slide: ...``, ahead of the message, so the
+    cut cannot drop it."""
+    code = getattr(exc, "code", None)
+    mark = (f"UNSUPPORTED: {code}: " if isinstance(code, str) and code in BNGSIM_REFUSAL_CODES
+            else "")
+    return f"{type(exc).__name__}: {mark}{exc}"[:limit]
+
 
 def bngsim_refused(error: str | None, extra: tuple[str, ...] = ()) -> bool:
     """Whether BNGsim's error is its own refusal of the model or the protocol --
-    a construct it will not simulate (``BNGSIM_CONSTRUCT_REFUSALS``), one of
-    ``extra`` (the capability's own), or an error its adapter marked
-    UNSUPPORTED -- rather than a failure."""
+    a construct it will not simulate (``BNGSIM_CONSTRUCT_REFUSALS``), a state it
+    will not answer at (``BNGSIM_STATE_REFUSALS``), one of ``extra`` (the
+    capability's own), or an error marked UNSUPPORTED (by its adapter, or by
+    ``exception_text`` for its code) -- rather than a failure."""
     text = str(error or "")
     if not text:
         return False
     return (any(part.strip() == "UNSUPPORTED" for part in text.split(":")[:2])
             or any(s in text for s in BNGSIM_CONSTRUCT_REFUSALS)
+            or any(s in text for s in BNGSIM_STATE_REFUSALS)
             or any(s in text for s in extra))
+
+
+# A budget running out, in the words of whoever ran out of it. Two write it: the
+# harness's own per-engine budget, which ``run_isolated`` reports as ``TIMEOUT: no
+# result within the 1200 s per-engine budget (stopped in: ...)``, and a build wall
+# inside an engine -- bngsim's codegen compile wall, which raises
+# ``CodegenBuildError: ... (CodegenBuildError: Codegen compilation timed out after
+# 600 s (56.2 MB C source at -O0) ...)``, nested, so neither its opening words nor
+# its type says "timeout". Both mean the same thing: it did not finish in the time
+# allowed, which is TIMEOUT -- "too slow" -- and never EXCEPTION, a crash (#267).
+# ``TIMEOUT`` opening the message or a part of it (an adapter that re-raises one says
+# ``RuntimeError: TIMEOUT: ...``), and the compile wall's words wherever they are
+# nested. A third writer is Python itself: an adapter that lets ``subprocess.run``'s
+# ``timeout`` raise records ``TimeoutExpired: Command '[...]' timed out after 24320.0
+# seconds`` (BNG2.pl driving NFsim, run_network), which is the same budget running
+# out; its opening words are enough, since a sweep row's finding can cut the long
+# command short before "timed out". That is rule 3 as written, not a new rule: in the bngsim 0.21.0 run only
+# references said it (5 of 24,469 records), and a reference's failure scores
+# REFERENCE_FAILED whether it was a crash or a timeout, so no outcome moved; what
+# moved is the pages calling those references' time limits crashes.
+_BUDGET_EXPIRED = re.compile(r"(?:\A|:\s*)TIMEOUT\b|\bcompilation timed out after\b"
+                             r"|\bTimeoutExpired: Command '")
+
+
+def budget_expired(error: str | None) -> bool:
+    """Whether ``error`` is a budget running out rather than a failure."""
+    return bool(_BUDGET_EXPIRED.search(str(error or "")))
+
+
+# An engine, or the harness's code for running it, saying it cannot run the model
+# faithfully: "UNSUPPORTED: ..." as an adapter raises it, bare or behind the exception's
+# type, as a forked engine's error is recorded ("RuntimeError: UNSUPPORTED: ...").
+_DECLINED = re.compile(r"\A(?:[A-Za-z_]\w*: )?UNSUPPORTED\b")
+
+
+def declined(error: str | None) -> bool:
+    """Whether ``error`` is a refusal to run the model faithfully (README: the
+    simulator, or our code for running it, cannot), not a failure. BNGsim's own
+    refusals (``SensitivityUnsupportedError: ...``) are read by each capability's
+    ``bngsim_refused``."""
+    return bool(_DECLINED.match(str(error or "")))
 
 
 def all_passed(verdicts: dict[str, Any]) -> bool | None:
@@ -1089,7 +1222,7 @@ def pair_outcome(bn_error: str | None, other_error: str | None, passed: bool | N
     if errors:
         if refused is not None and any(refused(e) for e in errors):
             return "UNSUPPORTED"
-        if any(str(e).startswith("TIMEOUT") for e in errors):
+        if any(budget_expired(e) for e in errors):
             return "TIMEOUT"
         if other_is_bngsim:
             return "EXCEPTION"
@@ -1109,7 +1242,7 @@ def correctness_timeouts(job: Job, ctx: dict[str, Any], names) -> dict[str, str]
     except (OSError, ValueError):
         return {}
     return {name: str(rec[f"{name}_error"]) for name in names
-            if str(rec.get(f"{name}_error") or "").startswith("TIMEOUT")}
+            if budget_expired(rec.get(f"{name}_error"))}
 
 
 def correctness_failures(job: Job, ctx: dict[str, Any], names) -> dict[str, str]:

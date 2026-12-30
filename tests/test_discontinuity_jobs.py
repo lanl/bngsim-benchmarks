@@ -13,26 +13,33 @@ from bench import discontinuity as D
 from bench import jobs as jobs_mod
 from bench import specs
 from bench.capabilities import discontinuity as cap
+from bench.discontinuity.specs import N_CASES
 
 REPO = Path(__file__).resolve().parents[1]
 PROBLEMS = REPO / "problems"
+REF = D.suite_record()["ref"]
+# What the committed specs promise: each case's points, and the set's.
+SPEC_POINTS = {p.protocol["discontinuity"]["case"]: p.size["points"]
+               for p in specs.load_all(PROBLEMS) if "discontinuity" in p.capabilities}
+POINTS = sum(SPEC_POINTS.values())
+WITH_POINTS = sum(n > 0 for n in SPEC_POINTS.values())
+# The set without the case the selection tests leave out of it.
+LESS = POINTS - SPEC_POINTS["many_switches_3000"]
 
 
 def test_generated_specs_are_the_committed_ones(tmp_path):
     from bench.discontinuity.specs import generate_specs
 
     paths = generate_specs(tmp_path)
-    assert len(paths) == 102
+    assert len(paths) == N_CASES
     for path in paths:
         committed = PROBLEMS / "standards" / path.name
         assert committed.read_text(encoding="utf-8") == path.read_text(encoding="utf-8")
 
 
 def test_specs_cover_every_case():
-    from bench.discontinuity.specs import N_CASES
-
     problems = [p for p in specs.load_all(PROBLEMS) if "discontinuity" in p.capabilities]
-    assert len(problems) == N_CASES == 102
+    assert len(problems) == N_CASES
     assert {p.protocol["discontinuity"]["case"] for p in problems} == set(D.by_name())
     for p in problems:
         assert p.layer == "standards"
@@ -45,12 +52,12 @@ def test_specs_cover_every_case():
 def test_discontinuity_jobs_are_opt_in():
     problems = specs.load_all(PROBLEMS)
     jobs = [j for j in jobs_mod.jobs_for(problems) if j.capability == "discontinuity"]
-    assert len(jobs) == 102
+    assert len(jobs) == N_CASES
     assert all(j.opt_in == "discontinuity" for j in jobs)
     assert jobs_mod.select(jobs, []) == []
-    assert len(jobs_mod.select(jobs, ["discontinuity/"])) == 102
+    assert len(jobs_mod.select(jobs, ["discontinuity/"])) == N_CASES
     for j in jobs:
-        assert j.definition["suite"]["ref"] == "v0.20.0"
+        assert j.definition["suite"]["ref"] == REF
         assert j.definition["amici"]
         assert j.definition["case"] in D.by_name()
 
@@ -96,7 +103,9 @@ def test_capability_runs_a_case_and_classes_both_engines(tmp_path, monkeypatch):
 
 def test_capability_marks_known_wrong_and_left_out(tmp_path, monkeypatch):
     case = D.by_name()["step_state"]
-    known_key = next(iter(case.known))
+    # Marked here: which points bngsim gets wrong is its own list, which a release empties.
+    known_key = case.key(D.points(case)[0])
+    monkeypatch.setitem(case.known, known_key, types.SimpleNamespace(issue=1))
     problem = next(p for p in specs.load_all(PROBLEMS)
                    if p.id == "discontinuity_step_state")
     job = next(j for j in jobs_mod.jobs_for([problem]) if j.capability == "discontinuity")
@@ -177,7 +186,7 @@ def test_gather_reports_discontinuity_cases(tmp_path):
         jobs, tmp_path / "results", tmp_path / "reports", {"correctness": fp, "timing": fp}
     )
     rows = reports["discontinuity-correctness"]
-    assert len(rows) == 102
+    assert len(rows) == N_CASES
     assert rows[0]["discontinuity"]["counts"]["amici"] == {"right": 10}
     text = (tmp_path / "reports" / "summary.md").read_text()
     assert "## discontinuity-correctness" in text
@@ -248,12 +257,12 @@ def test_publish_writes_snapshot_and_index(tmp_path):
     assert sorted(p.name for p in dest.iterdir()) == [
         "README.md", "amici_coverage.json", "manifest.json", "record.json", "runs.csv"]
     manifest = json.loads((dest / "manifest.json").read_text())
-    assert manifest["counts"]["cases"] == 102
-    assert manifest["counts"]["cases_with_points"] == 93
-    assert manifest["counts"]["points_per_engine"] == 15326
-    assert manifest["counts"]["runs"] == {"bngsim": 15326, "amici": 15326}
-    assert manifest["counts"]["outcomes"] == {"PASS": 102}
-    assert manifest["standard"]["ref"] == "v0.20.0"
+    assert manifest["counts"]["cases"] == N_CASES
+    assert manifest["counts"]["cases_with_points"] == WITH_POINTS
+    assert manifest["counts"]["points_per_engine"] == POINTS
+    assert manifest["counts"]["runs"] == {"bngsim": POINTS, "amici": POINTS}
+    assert manifest["counts"]["outcomes"] == {"PASS": N_CASES}
+    assert manifest["standard"]["ref"] == REF
     assert "runs.csv" in manifest["files"] and "manifest.json" not in manifest["files"]
     text = (dest / "README.md").read_text()
     assert "not written neutrally" in text
@@ -328,14 +337,15 @@ def test_publish_names_a_selection_that_leaves_a_case_out(tmp_path):
     assert manifest["selection"] == {
         "kind": "named", "excluded": ["many_switches_3000"], "skipped": [],
         "reason": "AMICI's build did not finish within the 4-hour budget"}
-    assert manifest["counts"]["cases"] == 101
-    assert manifest["counts"]["set_cases"] == 102
-    assert manifest["counts"]["points_per_engine"] == 15324
-    assert manifest["counts"]["set_points_per_engine"] == 15326
-    assert manifest["counts"]["runs"] == {"bngsim": 15324, "amici": 15324}
+    assert manifest["counts"]["cases"] == N_CASES - 1
+    assert manifest["counts"]["set_cases"] == N_CASES
+    assert manifest["counts"]["points_per_engine"] == LESS
+    assert manifest["counts"]["set_points_per_engine"] == POINTS
+    assert manifest["counts"]["runs"] == {"bngsim": LESS, "amici": LESS}
     text = (dest / "README.md").read_text()
     assert "Named selection" in text and "many_switches_3000" in text
-    assert "101 cases on bngsim (15324 points) and 101 cases on amici (15324 points)" in text
+    assert (f"{N_CASES - 1} cases on bngsim ({LESS} points) and "
+            f"{N_CASES - 1} cases on amici ({LESS} points)") in text
     assert "many_switches_3000" not in (dest / "runs.csv").read_text()
     # The excluded case's build state stays visible in the coverage file.
     cover = json.loads((dest / "amici_coverage.json").read_text())
@@ -362,16 +372,17 @@ def test_publish_can_leave_one_engine_out_of_a_case(tmp_path):
         "kind": "named", "excluded": [],
         "skipped": [{"case": "many_switches_3000", "engine": "amici"}],
         "reason": "AMICI's build did not finish within the 4-hour budget"}
-    assert manifest["counts"]["cases_by_engine"] == {"bngsim": 102, "amici": 101}
-    assert manifest["counts"]["points_by_engine"] == {"bngsim": 15326, "amici": 15324}
-    assert manifest["counts"]["cases_with_points_by_engine"] == {"bngsim": 93, "amici": 92}
-    assert manifest["counts"]["runs"] == {"bngsim": 15326, "amici": 15324}
+    assert manifest["counts"]["cases_by_engine"] == {"bngsim": N_CASES, "amici": N_CASES - 1}
+    assert manifest["counts"]["points_by_engine"] == {"bngsim": POINTS, "amici": LESS}
+    assert manifest["counts"]["cases_with_points_by_engine"] == {"bngsim": WITH_POINTS, "amici": WITH_POINTS - 1}
+    assert manifest["counts"]["runs"] == {"bngsim": POINTS, "amici": LESS}
     with (dest / "runs.csv").open() as fh:
         rows = list(csv.DictReader(fh))
     assert {r["engine"] for r in rows if r["case"] == "many_switches_3000"} == {"bngsim"}
     text = (dest / "README.md").read_text()
     assert "amici: every case except many_switches_3000" in text
-    assert "102 cases on bngsim (15326 points) and 101 cases on amici (15324 points)" in text
+    assert (f"{N_CASES} cases on bngsim ({POINTS} points) and "
+            f"{N_CASES - 1} cases on amici ({LESS} points)") in text
     record = json.loads((dest / "record.json").read_text())
-    assert record["coverage"]["bngsim"]["cases"] == 93
-    assert record["coverage"]["amici"]["cases"] == 92
+    assert record["coverage"]["bngsim"]["cases"] == WITH_POINTS
+    assert record["coverage"]["amici"]["cases"] == WITH_POINTS - 1

@@ -75,7 +75,9 @@ Its gradient-cost study (`gradient-time-course`) is the time-course arm of #67: 
 problem's auto correctness job, the six `course-np=` points and the 81
 `course-shard-np=` jobs, 88 in all. Its page reports each method's cost against N_p,
 the N_p from which AMICI's adjoint is the cheaper one, and BNGsim's gradient split over
-2 to 1,024 cores. The five points below 4,088 are optional: with the correctness job,
+2 to 1,024 cores. A time on several nodes is the slowest node's, so where one node took
+more than 1.2 times the median node's time, the page names it and gives the time of the
+others. The five points below 4,088 are optional: with the correctness job,
 the 4,088 point (the 1-core time) and the sharded jobs alone, 83 jobs, the page reports
 the cost at N_p = 4,088 and the split over the cores. To publish it, run every job of the study with one bngsim build and
 one version of each reference engine, whichever you choose, the timings on one node type

@@ -1,0 +1,1963 @@
+{
+ "capability": "psa",
+ "engines": "bngsim-vs-run_network",
+ "environment": {
+  "amici": {
+   "version": "1.3.0"
+  },
+  "bionetgen": {
+   "fetched": true,
+   "sha256": "a3085ad30df037b1b117b8a82a7ff568c6b7112f281783755c4a0e29720bb648",
+   "version": "2.9.6"
+  },
+  "bng3": {
+   "version": "3.0.0a1"
+  },
+  "bngsim": {
+   "build_commit": "9396728b2e36",
+   "codegen_compiler": {
+    "command": "x86_64-conda-linux-gnu-gcc",
+    "version": "x86_64-conda-linux-gnu-gcc (conda-forge gcc 15.3.0-7) 15.3.0"
+   },
+   "features": {
+    "antimony": true,
+    "antimony_import": true,
+    "bngl": true,
+    "codegen": true,
+    "cross_compartment_sensitivities": true,
+    "effective_ic_sensitivity": true,
+    "event_sensitivities": true,
+    "klu": true,
+    "lapack_dense": false,
+    "libsbml": true,
+    "mir": true,
+    "nfsim": true,
+    "output_sensitivities": true,
+    "per_species_atol": true,
+    "rulemonkey": true,
+    "sbml_import": true,
+    "sbml_psa": true,
+    "sbml_ssa": true,
+    "tracking_atol": true,
+    "vivarium": false
+   },
+   "stale": false,
+   "version": "0.21.0"
+  },
+  "copasi": {
+   "basico": "0.93",
+   "version": "4.49.313"
+  },
+  "harness": {
+   "bench": "0.1.0",
+   "forced_env": {
+    "BNGSIM_CODEGEN_JIT": "cc",
+    "BNGSIM_CODEGEN_STRICT": "1"
+   },
+   "parity_core": {
+    "commit": "9396728b2e3627d69e3d81224da89728d740ee16",
+    "ref": "v0.21.0",
+    "upstream": "lanl/bngsim"
+   }
+  },
+  "harness_source": {
+   "commit": "de8bcaa9fd09ebe2bdbdd99d6e9ddd8def9fbfd7",
+   "dirty": false,
+   "source_sha256": "e957e1a9dc18aa91f32999d56ed49372b09cbe61747bf6ced1d0c1b5db1a18de"
+  },
+  "host": {
+   "boost": null,
+   "cpu_model": "Intel(R) Xeon(R) CPU E5-2695 v4 @ 2.10GHz",
+   "governor": "performance",
+   "logical_cpus": 72,
+   "machine": "x86_64",
+   "microcode": "0xb000038",
+   "no_turbo": "0",
+   "release": "4.18.0-553.184.1.el8_10.x86_64",
+   "system": "Linux",
+   "usable_cpus": 1
+  },
+  "loader": {
+   "glibc_version": "2.34",
+   "libstdcxx_version": "3.4.29",
+   "rpms": [
+    "9049801a0f9865ffbdb16835c2345c46c00b671582377ae7f7cf1a9a8798bfb5",
+    "c2396f89268ca7d21f0571bfd38ad33657b4a845e446d8662d41c432f1c194de"
+   ],
+   "swapped": true,
+   "tag": "rocky-9.5"
+  },
+  "nfsim": {
+   "bundled_with": "BioNetGen 2.9.6",
+   "path": "./.cache/bionetgen/BioNetGen-2.9.6/bin/NFsim",
+   "sha256": "156d4f7d581bf43c9cb2403ca9884776bf08f3babc2203c37c5d536b854e4a7e",
+   "version": "2.0.2"
+  },
+  "node_type": "Intel(R) Xeon(R) CPU E5-2695 v4 @ 2.10GHz | x86_64 | Linux",
+  "python": "3.12.16",
+  "python_bytecode": {
+   "packages": {
+    "COPASI": {
+     "compiled": 1,
+     "modules": 1
+    },
+    "amici": {
+     "compiled": 79,
+     "modules": 79
+    },
+    "basico": {
+     "compiled": 25,
+     "modules": 25
+    },
+    "bngsim": {
+     "compiled": 106,
+     "modules": 106
+    },
+    "numpy": {
+     "compiled": 407,
+     "modules": 407
+    },
+    "roadrunner": {
+     "compiled": 31,
+     "modules": 31
+    },
+    "scipy": {
+     "compiled": 988,
+     "modules": 988
+    },
+    "sympy": {
+     "compiled": 1532,
+     "modules": 1532
+    }
+   },
+   "pycache_prefix": null,
+   "writes": true
+  },
+  "roadrunner": {
+   "version": "2.12.0"
+  },
+  "text_encoding": "utf-8"
+ },
+ "job_id": "psa/noise_induced_bistable_futile_cycle_samoilov2005_unordered_pair/bngsim-vs-run_network/auto/correctness",
+ "key": "82d1a6c8ebdcb79a7d5acb0250b68dcf83ed2cc4cb60db810359520cac05708e",
+ "key_parts": {
+  "environment": {
+   "bionetgen": {
+    "sha256": "a3085ad30df037b1b117b8a82a7ff568c6b7112f281783755c4a0e29720bb648",
+    "version": "2.9.6"
+   },
+   "bngsim": {
+    "build_commit": "9396728b2e36",
+    "version": "0.21.0"
+   },
+   "harness": {
+    "bench": "0.1.0",
+    "forced_env": {
+     "BNGSIM_CODEGEN_JIT": "cc",
+     "BNGSIM_CODEGEN_STRICT": "1"
+    },
+    "parity_core": {
+     "commit": "9396728b2e3627d69e3d81224da89728d740ee16",
+     "ref": "v0.21.0",
+     "upstream": "lanl/bngsim"
+    }
+   }
+  },
+  "job": {
+   "definition": {
+    "accuracy": {
+     "flag_from_poplevel": 100,
+     "means": "permutation max-T on means/1"
+    },
+    "harness": "psa/bngsim-vs-run_network/2",
+    "model_preparation": "every non-integer initial count rounded half up to a whole number, for every engine/2",
+    "protocol": {
+     "n_steps": 200,
+     "netgen": "generate_network({overwrite=>1})",
+     "poplevels": [
+      10,
+      30,
+      100,
+      300,
+      1000
+     ],
+     "replicates": 100,
+     "seed": 1,
+     "t_end": 10,
+     "timing_replicates": 1
+    },
+    "setting": {
+     "exact": "ssa",
+     "method": "psa",
+     "propensities": "auto"
+    },
+    "source_sha256": "5fe2850742b261bca0e4595d3acf59b70b334cd072f6c77f8b9efa7c5522e621",
+    "verdict": {
+     "alpha": 0.001,
+     "outcome_rule": 3,
+     "permutations": 1999,
+     "stop_exceedances": 20,
+     "two_sample": "permutation max-T on means and variances/1"
+    }
+   },
+   "id": "psa/noise_induced_bistable_futile_cycle_samoilov2005_unordered_pair/bngsim-vs-run_network/auto/correctness"
+  }
+ },
+ "kind": "correctness",
+ "measurements": {
+  "engine_budget_seconds": 5599.999999999999,
+  "engines": {
+   "bngsim": {
+    "codegen_seconds": 0.19739613198908046,
+    "cold_seconds": 189.27502589998767,
+    "diagnostics": {
+     "n_negative_crossings": 0,
+     "n_reverse_fires": 0,
+     "n_rounded_populations": 0,
+     "propensity_backend": "cc"
+    },
+    "ensemble_seconds": 189.070712094981,
+    "events_per_trajectory": {
+     "max": 13752072.0,
+     "mean": 13196536.0,
+     "median": 13191918.5
+    },
+    "first_seed": 1,
+    "load_seconds": 0.00628878700081259,
+    "method": "ssa",
+    "propensity_backend": "cc"
+   },
+   "bngsim@nc=10": {
+    "codegen_seconds": 0.001072090002708137,
+    "cold_seconds": 710.3388467429904,
+    "diagnostics": {
+     "n_negative_crossings": 0,
+     "n_reverse_fires": 0,
+     "n_rounded_populations": 0,
+     "propensity_backend": "interpreted"
+    },
+    "ensemble_seconds": 710.3320806139964,
+    "events_per_trajectory": {
+     "max": 13624448.0,
+     "mean": 13168223.79,
+     "median": 13173802.0
+    },
+    "first_seed": 20000001,
+    "load_seconds": 0.005170891992747784,
+    "method": "psa",
+    "poplevel": 10.0,
+    "propensity_backend": "interpreted",
+    "psa": {
+     "crossed_fraction": 1.0,
+     "mbar_max": {
+      "reaction": 2,
+      "value": 1.0111679456583595
+     },
+     "peak_population": 2000.0,
+     "regime": "scaled",
+     "scaled_fraction": 1.0,
+     "scaled_reactions": [
+      2,
+      9,
+      10
+     ],
+     "speedup": {
+      "max": 1.001756431753929,
+      "mean": 1.0008713110474199,
+      "median": 1.0008358884188824,
+      "min": 1.0001135564351293
+     },
+     "trajectories": 100
+    }
+   },
+   "bngsim@nc=100": {
+    "codegen_seconds": 0.0012678150087594986,
+    "cold_seconds": 695.6482445360161,
+    "diagnostics": {
+     "n_negative_crossings": 0,
+     "n_reverse_fires": 0,
+     "n_rounded_populations": 0,
+     "propensity_backend": "interpreted"
+    },
+    "ensemble_seconds": 695.6402878399822,
+    "events_per_trajectory": {
+     "max": 13623152.0,
+     "mean": 13180582.17,
+     "median": 13203646.5
+    },
+    "first_seed": 60000001,
+    "load_seconds": 0.00602695596171543,
+    "method": "psa",
+    "poplevel": 100.0,
+    "propensity_backend": "interpreted",
+    "psa": {
+     "crossed_fraction": 1.0,
+     "mbar_max": {
+      "reaction": null,
+      "value": 1.0
+     },
+     "peak_population": 2000.0,
+     "regime": "exact",
+     "scaled_fraction": 0.0,
+     "scaled_reactions": [],
+     "speedup": {
+      "max": 1.0,
+      "mean": 1.0,
+      "median": 1.0,
+      "min": 1.0
+     },
+     "trajectories": 100
+    }
+   },
+   "bngsim@nc=1000": {
+    "codegen_seconds": 0.000796860025729984,
+    "cold_seconds": 669.1197747020051,
+    "diagnostics": {
+     "n_negative_crossings": 0,
+     "n_reverse_fires": 0,
+     "n_rounded_populations": 0,
+     "propensity_backend": "interpreted"
+    },
+    "ensemble_seconds": 669.1151509699994,
+    "events_per_trajectory": {
+     "max": 13598110.0,
+     "mean": 13187105.51,
+     "median": 13209019.5
+    },
+    "first_seed": 100000001,
+    "load_seconds": 0.003502400009892881,
+    "method": "psa",
+    "poplevel": 1000.0,
+    "propensity_backend": "interpreted",
+    "psa": {
+     "crossed_fraction": 1.0,
+     "mbar_max": {
+      "reaction": null,
+      "value": 1.0
+     },
+     "peak_population": 2000.0,
+     "regime": "exact",
+     "scaled_fraction": 0.0,
+     "scaled_reactions": [],
+     "speedup": {
+      "max": 1.0,
+      "mean": 1.0,
+      "median": 1.0,
+      "min": 1.0
+     },
+     "trajectories": 100
+    }
+   },
+   "bngsim@nc=30": {
+    "codegen_seconds": 0.0011768669937737286,
+    "cold_seconds": 707.9554706409981,
+    "diagnostics": {
+     "n_negative_crossings": 0,
+     "n_reverse_fires": 0,
+     "n_rounded_populations": 0,
+     "propensity_backend": "interpreted"
+    },
+    "ensemble_seconds": 707.9481020489766,
+    "events_per_trajectory": {
+     "max": 13680223.0,
+     "mean": 13172171.4,
+     "median": 13170768.5
+    },
+    "first_seed": 40000001,
+    "load_seconds": 0.0056394769926555455,
+    "method": "psa",
+    "poplevel": 30.0,
+    "propensity_backend": "interpreted",
+    "psa": {
+     "crossed_fraction": 1.0,
+     "mbar_max": {
+      "reaction": null,
+      "value": 1.0
+     },
+     "peak_population": 2000.0,
+     "regime": "exact",
+     "scaled_fraction": 0.0,
+     "scaled_reactions": [],
+     "speedup": {
+      "max": 1.0,
+      "mean": 1.0,
+      "median": 1.0,
+      "min": 1.0
+     },
+     "trajectories": 100
+    }
+   },
+   "bngsim@nc=300": {
+    "codegen_seconds": 0.0013280840357765555,
+    "cold_seconds": 678.4620567549719,
+    "diagnostics": {
+     "n_negative_crossings": 0,
+     "n_reverse_fires": 0,
+     "n_rounded_populations": 0,
+     "propensity_backend": "interpreted"
+    },
+    "ensemble_seconds": 678.4539717340376,
+    "events_per_trajectory": {
+     "max": 13640096.0,
+     "mean": 13151543.76,
+     "median": 13170860.0
+    },
+    "first_seed": 80000001,
+    "load_seconds": 0.006103488965891302,
+    "method": "psa",
+    "poplevel": 300.0,
+    "propensity_backend": "interpreted",
+    "psa": {
+     "crossed_fraction": 1.0,
+     "mbar_max": {
+      "reaction": null,
+      "value": 1.0
+     },
+     "peak_population": 2000.0,
+     "regime": "exact",
+     "scaled_fraction": 0.0,
+     "scaled_reactions": [],
+     "speedup": {
+      "max": 1.0,
+      "mean": 1.0,
+      "median": 1.0,
+      "min": 1.0
+     },
+     "trajectories": 100
+    }
+   },
+   "run_network": {
+    "cold_seconds": 471.2410457310034,
+    "command": [
+     "-o",
+     "<out>",
+     "-p",
+     "ssa",
+     "-h",
+     "<seed>",
+     "--cdat",
+     "1",
+     "--fdat",
+     "0",
+     "-g",
+     "model.net",
+     "model.net",
+     "0.05",
+     "200"
+    ],
+    "ensemble_seconds": 471.2400497829949,
+    "first_seed": 10000001,
+    "method": "ssa (direct method)",
+    "seeds": "first_seed + i for trajectory i"
+   },
+   "run_network@nc=10": {
+    "cold_seconds": 623.0746045789856,
+    "command": [
+     "-o",
+     "<out>",
+     "-p",
+     "psa",
+     "--poplevel",
+     "10",
+     "-h",
+     "<seed>",
+     "--cdat",
+     "1",
+     "--fdat",
+     "0",
+     "-g",
+     "model.net",
+     "model.net",
+     "0.05",
+     "200"
+    ],
+    "ensemble_seconds": 623.0741105850029,
+    "first_seed": 30000001,
+    "method": "psa (heterogeneous adaptive scaling)",
+    "poplevel": 10.0,
+    "seeds": "first_seed + i for trajectory i"
+   },
+   "run_network@nc=100": {
+    "cold_seconds": 583.370149941009,
+    "command": [
+     "-o",
+     "<out>",
+     "-p",
+     "psa",
+     "--poplevel",
+     "100",
+     "-h",
+     "<seed>",
+     "--cdat",
+     "1",
+     "--fdat",
+     "0",
+     "-g",
+     "model.net",
+     "model.net",
+     "0.05",
+     "200"
+    ],
+    "ensemble_seconds": 583.3690618200344,
+    "first_seed": 70000001,
+    "method": "psa (heterogeneous adaptive scaling)",
+    "poplevel": 100.0,
+    "seeds": "first_seed + i for trajectory i"
+   },
+   "run_network@nc=1000": {
+    "cold_seconds": 554.6048956359737,
+    "command": [
+     "-o",
+     "<out>",
+     "-p",
+     "psa",
+     "--poplevel",
+     "1000",
+     "-h",
+     "<seed>",
+     "--cdat",
+     "1",
+     "--fdat",
+     "0",
+     "-g",
+     "model.net",
+     "model.net",
+     "0.05",
+     "200"
+    ],
+    "ensemble_seconds": 554.6038279630011,
+    "first_seed": 110000001,
+    "method": "psa (heterogeneous adaptive scaling)",
+    "poplevel": 1000.0,
+    "seeds": "first_seed + i for trajectory i"
+   },
+   "run_network@nc=30": {
+    "cold_seconds": 602.6717658729758,
+    "command": [
+     "-o",
+     "<out>",
+     "-p",
+     "psa",
+     "--poplevel",
+     "30",
+     "-h",
+     "<seed>",
+     "--cdat",
+     "1",
+     "--fdat",
+     "0",
+     "-g",
+     "model.net",
+     "model.net",
+     "0.05",
+     "200"
+    ],
+    "ensemble_seconds": 602.6711692189856,
+    "first_seed": 50000001,
+    "method": "psa (heterogeneous adaptive scaling)",
+    "poplevel": 30.0,
+    "seeds": "first_seed + i for trajectory i"
+   },
+   "run_network@nc=300": {
+    "cold_seconds": 575.5396443530335,
+    "command": [
+     "-o",
+     "<out>",
+     "-p",
+     "psa",
+     "--poplevel",
+     "300",
+     "-h",
+     "<seed>",
+     "--cdat",
+     "1",
+     "--fdat",
+     "0",
+     "-g",
+     "model.net",
+     "model.net",
+     "0.05",
+     "200"
+    ],
+    "ensemble_seconds": 575.5385987189948,
+    "first_seed": 90000001,
+    "method": "psa (heterogeneous adaptive scaling)",
+    "poplevel": 300.0,
+    "seeds": "first_seed + i for trajectory i"
+   }
+  },
+  "ensembles": {
+   "bngsim": {
+    "final_mean": {
+     "Eminus(s!1).S(e!1,mod~P)": 43.28,
+     "Eminus(s)": 6.72,
+     "Eplus(s!1).S(e!1,mod~U)": 21.95,
+     "Eplus(s)": 6.14,
+     "N()": 1.91,
+     "S(e,mod~P)": 208.16,
+     "S(e,mod~U)": 1726.61
+    },
+    "final_variance": {
+     "Eminus(s!1).S(e!1,mod~P)": 16.163232323232332,
+     "Eminus(s)": 16.163232323232332,
+     "Eplus(s!1).S(e!1,mod~U)": 7.785353535353533,
+     "Eplus(s)": 5.475151515151514,
+     "N()": 4.123131313131316,
+     "S(e,mod~P)": 7799.671111111111,
+     "S(e,mod~U)": 8549.816060606063
+    },
+    "replicates": 100
+   },
+   "bngsim@nc=10": {
+    "final_mean": {
+     "Eminus(s!1).S(e!1,mod~P)": 44.28,
+     "Eminus(s)": 5.72,
+     "Eplus(s!1).S(e!1,mod~U)": 21.87,
+     "Eplus(s)": 6.64,
+     "N()": 1.49,
+     "S(e,mod~P)": 227.75,
+     "S(e,mod~U)": 1706.1
+    },
+    "final_variance": {
+     "Eminus(s!1).S(e!1,mod~P)": 11.79959595959596,
+     "Eminus(s)": 11.79959595959596,
+     "Eplus(s!1).S(e!1,mod~U)": 7.427373737373728,
+     "Eplus(s)": 5.5862626262626245,
+     "N()": 4.535252525252524,
+     "S(e,mod~P)": 6956.169191919192,
+     "S(e,mod~U)": 7603.525252525252
+    },
+    "replicates": 100
+   },
+   "bngsim@nc=100": {
+    "final_mean": {
+     "Eminus(s!1).S(e!1,mod~P)": 44.07,
+     "Eminus(s)": 5.93,
+     "Eplus(s!1).S(e!1,mod~U)": 22.19,
+     "Eplus(s)": 6.26,
+     "N()": 1.55,
+     "S(e,mod~P)": 234.09,
+     "S(e,mod~U)": 1699.65
+    },
+    "final_variance": {
+     "Eminus(s!1).S(e!1,mod~P)": 16.247575757575756,
+     "Eminus(s)": 16.247575757575756,
+     "Eplus(s!1).S(e!1,mod~U)": 6.034242424242425,
+     "Eplus(s)": 3.9115151515151534,
+     "N()": 5.280303030303028,
+     "S(e,mod~P)": 9237.032222222222,
+     "S(e,mod~U)": 10149.603535353532
+    },
+    "replicates": 100
+   },
+   "bngsim@nc=1000": {
+    "final_mean": {
+     "Eminus(s!1).S(e!1,mod~P)": 44.14,
+     "Eminus(s)": 5.86,
+     "Eplus(s!1).S(e!1,mod~U)": 22.22,
+     "Eplus(s)": 6.15,
+     "N()": 1.63,
+     "S(e,mod~P)": 220.3,
+     "S(e,mod~U)": 1713.34
+    },
+    "final_variance": {
+     "Eminus(s!1).S(e!1,mod~P)": 12.040808080808095,
+     "Eminus(s)": 12.04080808080809,
+     "Eplus(s!1).S(e!1,mod~U)": 7.547070707070707,
+     "Eplus(s)": 6.815656565656561,
+     "N()": 4.1748484848484875,
+     "S(e,mod~P)": 7931.9292929292915,
+     "S(e,mod~U)": 8565.378181818181
+    },
+    "replicates": 100
+   },
+   "bngsim@nc=30": {
+    "final_mean": {
+     "Eminus(s!1).S(e!1,mod~P)": 43.87,
+     "Eminus(s)": 6.13,
+     "Eplus(s!1).S(e!1,mod~U)": 22.44,
+     "Eplus(s)": 5.93,
+     "N()": 1.63,
+     "S(e,mod~P)": 223.57,
+     "S(e,mod~U)": 1710.12
+    },
+    "final_variance": {
+     "Eminus(s!1).S(e!1,mod~P)": 10.275858585858582,
+     "Eminus(s)": 10.27585858585858,
+     "Eplus(s!1).S(e!1,mod~U)": 7.178181818181816,
+     "Eplus(s)": 4.793030303030304,
+     "N()": 4.902121212121215,
+     "S(e,mod~P)": 7878.772828282832,
+     "S(e,mod~U)": 8590.833939393937
+    },
+    "replicates": 100
+   },
+   "bngsim@nc=300": {
+    "final_mean": {
+     "Eminus(s!1).S(e!1,mod~P)": 43.35,
+     "Eminus(s)": 6.65,
+     "Eplus(s!1).S(e!1,mod~U)": 21.7,
+     "Eplus(s)": 6.53,
+     "N()": 1.77,
+     "S(e,mod~P)": 219.26,
+     "S(e,mod~U)": 1715.69
+    },
+    "final_variance": {
+     "Eminus(s!1).S(e!1,mod~P)": 21.21969696969696,
+     "Eminus(s)": 21.21969696969696,
+     "Eplus(s!1).S(e!1,mod~U)": 6.232323232323233,
+     "Eplus(s)": 4.6152525252525205,
+     "N()": 6.300101010101006,
+     "S(e,mod~P)": 9077.487272727272,
+     "S(e,mod~U)": 10070.6403030303
+    },
+    "replicates": 100
+   },
+   "run_network": {
+    "final_mean": {
+     "Eminus(s!1).S(e!1,mod~P)": 44.66,
+     "Eminus(s)": 5.34,
+     "Eplus(s!1).S(e!1,mod~U)": 22.46,
+     "Eplus(s)": 6.33,
+     "N()": 1.21,
+     "S(e,mod~P)": 230.63,
+     "S(e,mod~U)": 1702.25
+    },
+    "final_variance": {
+     "Eminus(s!1).S(e!1,mod~P)": 8.570101010101018,
+     "Eminus(s)": 8.570101010101009,
+     "Eplus(s!1).S(e!1,mod~U)": 4.574141414141413,
+     "Eplus(s)": 4.566767676767676,
+     "N()": 2.6322222222222216,
+     "S(e,mod~P)": 6309.164747474742,
+     "S(e,mod~U)": 6697.502525252526
+    },
+    "replicates": 100
+   },
+   "run_network@nc=10": {
+    "final_mean": {
+     "Eminus(s!1).S(e!1,mod~P)": 43.73,
+     "Eminus(s)": 6.27,
+     "Eplus(s!1).S(e!1,mod~U)": 21.68,
+     "Eplus(s)": 6.54,
+     "N()": 1.78,
+     "S(e,mod~P)": 217.51,
+     "S(e,mod~U)": 1717.08
+    },
+    "final_variance": {
+     "Eminus(s!1).S(e!1,mod~P)": 13.00717171717171,
+     "Eminus(s)": 13.00717171717172,
+     "Eplus(s!1).S(e!1,mod~U)": 6.866262626262624,
+     "Eplus(s)": 4.978181818181818,
+     "N()": 4.738989898989905,
+     "S(e,mod~P)": 8432.212020202023,
+     "S(e,mod~U)": 9241.932929292925
+    },
+    "replicates": 100
+   },
+   "run_network@nc=100": {
+    "final_mean": {
+     "Eminus(s!1).S(e!1,mod~P)": 44.2,
+     "Eminus(s)": 5.8,
+     "Eplus(s!1).S(e!1,mod~U)": 22.34,
+     "Eplus(s)": 6.64,
+     "N()": 1.02,
+     "S(e,mod~P)": 242.83,
+     "S(e,mod~U)": 1690.63
+    },
+    "final_variance": {
+     "Eminus(s!1).S(e!1,mod~P)": 11.636363636363646,
+     "Eminus(s)": 11.636363636363644,
+     "Eplus(s!1).S(e!1,mod~U)": 6.933737373737372,
+     "Eplus(s)": 6.717575757575756,
+     "N()": 3.2925252525252504,
+     "S(e,mod~P)": 6875.496060606063,
+     "S(e,mod~U)": 7359.063737373738
+    },
+    "replicates": 100
+   },
+   "run_network@nc=1000": {
+    "final_mean": {
+     "Eminus(s!1).S(e!1,mod~P)": 43.46,
+     "Eminus(s)": 6.54,
+     "Eplus(s!1).S(e!1,mod~U)": 21.5,
+     "Eplus(s)": 6.61,
+     "N()": 1.89,
+     "S(e,mod~P)": 221.41,
+     "S(e,mod~U)": 1713.63
+    },
+    "final_variance": {
+     "Eminus(s!1).S(e!1,mod~P)": 20.089292929292938,
+     "Eminus(s)": 20.089292929292945,
+     "Eplus(s!1).S(e!1,mod~U)": 6.5353535353535355,
+     "Eplus(s)": 5.614040404040405,
+     "N()": 6.098888888888883,
+     "S(e,mod~P)": 10637.840303030298,
+     "S(e,mod~U)": 11661.730404040401
+    },
+    "replicates": 100
+   },
+   "run_network@nc=30": {
+    "final_mean": {
+     "Eminus(s!1).S(e!1,mod~P)": 43.81,
+     "Eminus(s)": 6.19,
+     "Eplus(s!1).S(e!1,mod~U)": 21.98,
+     "Eplus(s)": 6.51,
+     "N()": 1.51,
+     "S(e,mod~P)": 230.7,
+     "S(e,mod~U)": 1703.51
+    },
+    "final_variance": {
+     "Eminus(s!1).S(e!1,mod~P)": 15.771616161616166,
+     "Eminus(s)": 15.771616161616162,
+     "Eplus(s!1).S(e!1,mod~U)": 6.666262626262628,
+     "Eplus(s)": 4.878686868686871,
+     "N()": 4.676666666666669,
+     "S(e,mod~P)": 8850.89898989899,
+     "S(e,mod~U)": 9681.848383838385
+    },
+    "replicates": 100
+   },
+   "run_network@nc=300": {
+    "final_mean": {
+     "Eminus(s!1).S(e!1,mod~P)": 43.94,
+     "Eminus(s)": 6.06,
+     "Eplus(s!1).S(e!1,mod~U)": 22.07,
+     "Eplus(s)": 6.3,
+     "N()": 1.63,
+     "S(e,mod~P)": 228.04,
+     "S(e,mod~U)": 1705.95
+    },
+    "final_variance": {
+     "Eminus(s!1).S(e!1,mod~P)": 14.400404040404034,
+     "Eminus(s)": 14.400404040404045,
+     "Eplus(s!1).S(e!1,mod~U)": 6.813232323232325,
+     "Eplus(s)": 6.050505050505052,
+     "N()": 5.568787878787879,
+     "S(e,mod~P)": 8415.695353535355,
+     "S(e,mod~U)": 9209.94696969697
+    },
+    "replicates": 100
+   }
+  },
+  "model_preparation": {
+   "rounded": [],
+   "rule": "every non-integer initial count rounded half up to a whole number, for every engine/2"
+  },
+  "netgen_seconds": 1.1380582730052993,
+  "network": {
+   "reactions": 10,
+   "species": 7
+  },
+  "psa": {
+   "accuracy": {
+    "nc=10": {
+     "bngsim": {
+      "mean_error_over_peak": {
+       "at": {
+        "species": "N()",
+        "species_index": 4,
+        "time": 1.85,
+        "time_index": 37
+       },
+       "max": 0.09299999999999997,
+       "se": 0.033033652874337446
+      },
+      "mean_shift_sd": {
+       "at": {
+        "species": "Eminus(s)",
+        "species_index": 3,
+        "time": 1.7000000000000002,
+        "time_index": 34
+       },
+       "max": 0.5198339957624217,
+       "se": 0.19629994956000302
+      },
+      "means": {
+       "alpha": 0.001,
+       "p_value": 0.4444444444444444,
+       "passed": true,
+       "permutations": 45,
+       "replicates": [
+        100,
+        100
+       ],
+       "stopped_early": true,
+       "test": "permutation max-T on per-cell means (Westfall-Young)",
+       "worst": {
+        "species": "Eplus(s!1).S(e!1,mod~U)",
+        "species_index": 5,
+        "statistic": "mean",
+        "time": 3.4000000000000004,
+        "time_index": 68,
+        "z": 3.335422214600824
+       },
+       "z_max": 3.335422214600824
+      },
+      "variance_ratio": {
+       "at_max": {
+        "species": "Eminus(s)",
+        "species_index": 3,
+        "time": 1.7000000000000002,
+        "time_index": 34
+       },
+       "at_min": {
+        "species": "N()",
+        "species_index": 4,
+        "time": 3.25,
+        "time_index": 65
+       },
+       "max": 2.853367019725974,
+       "median": 1.004788342530252,
+       "min": 0.507876588021779,
+       "n_cells": 1400
+      }
+     },
+     "bngsim_psa": {
+      "crossed_fraction": 1.0,
+      "mbar_max": {
+       "reaction": 2,
+       "value": 1.0111679456583595
+      },
+      "peak_population": 2000.0,
+      "regime": "scaled",
+      "scaled_fraction": 1.0,
+      "scaled_reactions": [
+       2,
+       9,
+       10
+      ],
+      "speedup": {
+       "max": 1.001756431753929,
+       "mean": 1.0008713110474199,
+       "median": 1.0008358884188824,
+       "min": 1.0001135564351293
+      },
+      "trajectories": 100
+     },
+     "poplevel": 10,
+     "regime": "scaled",
+     "run_network": {
+      "mean_error_over_peak": {
+       "at": {
+        "species": "N()",
+        "species_index": 4,
+        "time": 6.9,
+        "time_index": 138
+       },
+       "max": 0.101,
+       "se": 0.03322695145556244
+      },
+      "mean_shift_sd": {
+       "at": {
+        "species": "Eminus(s!1).S(e!1,mod~P)",
+        "species_index": 6,
+        "time": 7.9,
+        "time_index": 158
+       },
+       "max": 0.5165665517215212,
+       "se": 0.18306349330623534
+      },
+      "means": {
+       "alpha": 0.001,
+       "p_value": 0.18181818181818182,
+       "passed": true,
+       "permutations": 110,
+       "replicates": [
+        100,
+        100
+       ],
+       "stopped_early": true,
+       "test": "permutation max-T on per-cell means (Westfall-Young)",
+       "worst": {
+        "species": "Eminus(s)",
+        "species_index": 3,
+        "statistic": "mean",
+        "time": 6.9,
+        "time_index": 138,
+        "z": 3.5990518656877084
+       },
+       "z_max": 3.5990518656877084
+      },
+      "variance_ratio": {
+       "at_max": {
+        "species": "Eminus(s)",
+        "species_index": 3,
+        "time": 7.9,
+        "time_index": 158
+       },
+       "at_min": {
+        "species": "N()",
+        "species_index": 4,
+        "time": 6.3500000000000005,
+        "time_index": 127
+       },
+       "max": 2.3512242581482092,
+       "median": 0.9959714579109509,
+       "min": 0.4514479872898029,
+       "n_cells": 1400
+      }
+     }
+    },
+    "nc=100": {
+     "bngsim": {
+      "mean_error_over_peak": {
+       "at": {
+        "species": "N()",
+        "species_index": 4,
+        "time": 2.6,
+        "time_index": 52
+       },
+       "max": 0.08299999999999999,
+       "se": 0.031219490156896634
+      },
+      "mean_shift_sd": {
+       "at": {
+        "species": "N()",
+        "species_index": 4,
+        "time": 2.6,
+        "time_index": 52
+       },
+       "max": 0.47056576889648793,
+       "se": 0.17699787217152294
+      },
+      "means": {
+       "alpha": 0.001,
+       "p_value": 0.5714285714285714,
+       "passed": true,
+       "permutations": 35,
+       "replicates": [
+        100,
+        100
+       ],
+       "stopped_early": true,
+       "test": "permutation max-T on per-cell means (Westfall-Young)",
+       "worst": {
+        "species": "Eminus(s)",
+        "species_index": 3,
+        "statistic": "mean",
+        "time": 5.25,
+        "time_index": 105,
+        "z": 3.224284835186355
+       },
+       "z_max": 3.224284835186355
+      },
+      "variance_ratio": {
+       "at_max": {
+        "species": "Eminus(s)",
+        "species_index": 3,
+        "time": 8.85,
+        "time_index": 177
+       },
+       "at_min": {
+        "species": "Eminus(s)",
+        "species_index": 3,
+        "time": 6.300000000000001,
+        "time_index": 126
+       },
+       "max": 2.271194699899431,
+       "median": 1.009883357769017,
+       "min": 0.5182360671276843,
+       "n_cells": 1400
+      }
+     },
+     "bngsim_psa": {
+      "crossed_fraction": 1.0,
+      "mbar_max": {
+       "reaction": null,
+       "value": 1.0
+      },
+      "peak_population": 2000.0,
+      "regime": "exact",
+      "scaled_fraction": 0.0,
+      "scaled_reactions": [],
+      "speedup": {
+       "max": 1.0,
+       "mean": 1.0,
+       "median": 1.0,
+       "min": 1.0
+      },
+      "trajectories": 100
+     },
+     "poplevel": 100,
+     "regime": "exact",
+     "run_network": {
+      "mean_error_over_peak": {
+       "at": {
+        "species": "N()",
+        "species_index": 4,
+        "time": 6.9,
+        "time_index": 138
+       },
+       "max": 0.10300000000000001,
+       "se": 0.03272027141721416
+      },
+      "mean_shift_sd": {
+       "at": {
+        "species": "Eminus(s!1).S(e!1,mod~P)",
+        "species_index": 6,
+        "time": 7.9,
+        "time_index": 158
+       },
+       "max": 0.5235946680714725,
+       "se": 0.17924758790849726
+      },
+      "means": {
+       "alpha": 0.001,
+       "p_value": 0.8,
+       "passed": true,
+       "permutations": 25,
+       "replicates": [
+        100,
+        100
+       ],
+       "stopped_early": true,
+       "test": "permutation max-T on per-cell means (Westfall-Young)",
+       "worst": {
+        "species": "N()",
+        "species_index": 4,
+        "statistic": "mean",
+        "time": 6.9,
+        "time_index": 138,
+        "z": 3.0797109886295977
+       },
+       "z_max": 3.0797109886295977
+      },
+      "variance_ratio": {
+       "at_max": {
+        "species": "Eminus(s)",
+        "species_index": 3,
+        "time": 7.9,
+        "time_index": 158
+       },
+       "at_min": {
+        "species": "N()",
+        "species_index": 4,
+        "time": 6.3500000000000005,
+        "time_index": 127
+       },
+       "max": 2.2129697771014465,
+       "median": 0.9950242183485413,
+       "min": 0.503374180050652,
+       "n_cells": 1400
+      }
+     }
+    },
+    "nc=1000": {
+     "bngsim": {
+      "mean_error_over_peak": {
+       "at": {
+        "species": "N()",
+        "species_index": 4,
+        "time": 0.8500000000000001,
+        "time_index": 17
+       },
+       "max": 0.071,
+       "se": 0.03527081375628159
+      },
+      "mean_shift_sd": {
+       "at": {
+        "species": "Eminus(s)",
+        "species_index": 3,
+        "time": 7.8500000000000005,
+        "time_index": 157
+       },
+       "max": 0.5694634490053369,
+       "se": 0.19047050910935626
+      },
+      "means": {
+       "alpha": 0.001,
+       "p_value": 0.7692307692307693,
+       "passed": true,
+       "permutations": 26,
+       "replicates": [
+        100,
+        100
+       ],
+       "stopped_early": true,
+       "test": "permutation max-T on per-cell means (Westfall-Young)",
+       "worst": {
+        "species": "Eplus(s)",
+        "species_index": 2,
+        "statistic": "mean",
+        "time": 0.65,
+        "time_index": 13,
+        "z": 3.0478751634900907
+       },
+       "z_max": 3.0478751634900907
+      },
+      "variance_ratio": {
+       "at_max": {
+        "species": "Eminus(s)",
+        "species_index": 3,
+        "time": 7.8500000000000005,
+        "time_index": 157
+       },
+       "at_min": {
+        "species": "Eminus(s)",
+        "species_index": 3,
+        "time": 9.65,
+        "time_index": 193
+       },
+       "max": 2.6279014840377366,
+       "median": 1.0035926676425717,
+       "min": 0.489221002512895,
+       "n_cells": 1400
+      }
+     },
+     "bngsim_psa": {
+      "crossed_fraction": 1.0,
+      "mbar_max": {
+       "reaction": null,
+       "value": 1.0
+      },
+      "peak_population": 2000.0,
+      "regime": "exact",
+      "scaled_fraction": 0.0,
+      "scaled_reactions": [],
+      "speedup": {
+       "max": 1.0,
+       "mean": 1.0,
+       "median": 1.0,
+       "min": 1.0
+      },
+      "trajectories": 100
+     },
+     "poplevel": 1000,
+     "regime": "exact",
+     "run_network": {
+      "mean_error_over_peak": {
+       "at": {
+        "species": "N()",
+        "species_index": 4,
+        "time": 9.0,
+        "time_index": 180
+       },
+       "max": 0.07200000000000002,
+       "se": 0.03159209720896361
+      },
+      "mean_shift_sd": {
+       "at": {
+        "species": "Eplus(s)",
+        "species_index": 2,
+        "time": 3.5,
+        "time_index": 70
+       },
+       "max": 0.5315545509058641,
+       "se": 0.14878505992216762
+      },
+      "means": {
+       "alpha": 0.001,
+       "p_value": 0.20202020202020202,
+       "passed": true,
+       "permutations": 99,
+       "replicates": [
+        100,
+        100
+       ],
+       "stopped_early": true,
+       "test": "permutation max-T on per-cell means (Westfall-Young)",
+       "worst": {
+        "species": "Eplus(s)",
+        "species_index": 2,
+        "statistic": "mean",
+        "time": 3.5,
+        "time_index": 70,
+        "z": 3.471499716848381
+       },
+       "z_max": 3.471499716848381
+      },
+      "variance_ratio": {
+       "at_max": {
+        "species": "Eminus(s)",
+        "species_index": 3,
+        "time": 10.0,
+        "time_index": 200
+       },
+       "at_min": {
+        "species": "Eminus(s!1).S(e!1,mod~P)",
+        "species_index": 6,
+        "time": 7.800000000000001,
+        "time_index": 156
+       },
+       "max": 2.3441139031634552,
+       "median": 1.0121549799105622,
+       "min": 0.47868945282339015,
+       "n_cells": 1400
+      }
+     }
+    },
+    "nc=30": {
+     "bngsim": {
+      "mean_error_over_peak": {
+       "at": {
+        "species": "N()",
+        "species_index": 4,
+        "time": 2.9000000000000004,
+        "time_index": 58
+       },
+       "max": 0.09100000000000001,
+       "se": 0.030816989935535048
+      },
+      "mean_shift_sd": {
+       "at": {
+        "species": "N()",
+        "species_index": 4,
+        "time": 2.9000000000000004,
+        "time_index": 58
+       },
+       "max": 0.4993742091462638,
+       "se": 0.16911219755303497
+      },
+      "means": {
+       "alpha": 0.001,
+       "p_value": 0.8695652173913043,
+       "passed": true,
+       "permutations": 23,
+       "replicates": [
+        100,
+        100
+       ],
+       "stopped_early": true,
+       "test": "permutation max-T on per-cell means (Westfall-Young)",
+       "worst": {
+        "species": "N()",
+        "species_index": 4,
+        "statistic": "mean",
+        "time": 2.9000000000000004,
+        "time_index": 58,
+        "z": 2.8972552861623684
+       },
+       "z_max": 2.8972552861623684
+      },
+      "variance_ratio": {
+       "at_max": {
+        "species": "Eplus(s)",
+        "species_index": 2,
+        "time": 6.9,
+        "time_index": 138
+       },
+       "at_min": {
+        "species": "Eminus(s)",
+        "species_index": 3,
+        "time": 0.2,
+        "time_index": 4
+       },
+       "max": 1.956957366322462,
+       "median": 1.0170519477098616,
+       "min": 0.5088645965213203,
+       "n_cells": 1400
+      }
+     },
+     "bngsim_psa": {
+      "crossed_fraction": 1.0,
+      "mbar_max": {
+       "reaction": null,
+       "value": 1.0
+      },
+      "peak_population": 2000.0,
+      "regime": "exact",
+      "scaled_fraction": 0.0,
+      "scaled_reactions": [],
+      "speedup": {
+       "max": 1.0,
+       "mean": 1.0,
+       "median": 1.0,
+       "min": 1.0
+      },
+      "trajectories": 100
+     },
+     "poplevel": 30,
+     "regime": "exact",
+     "run_network": {
+      "mean_error_over_peak": {
+       "at": {
+        "species": "N()",
+        "species_index": 4,
+        "time": 4.55,
+        "time_index": 91
+       },
+       "max": 0.084,
+       "se": 0.03055447197344046
+      },
+      "mean_shift_sd": {
+       "at": {
+        "species": "Eminus(s)",
+        "species_index": 3,
+        "time": 1.5,
+        "time_index": 30
+       },
+       "max": 0.47535652320131566,
+       "se": 0.1349222616635128
+      },
+      "means": {
+       "alpha": 0.001,
+       "p_value": 0.31746031746031744,
+       "passed": true,
+       "permutations": 63,
+       "replicates": [
+        100,
+        100
+       ],
+       "stopped_early": true,
+       "test": "permutation max-T on per-cell means (Westfall-Young)",
+       "worst": {
+        "species": "Eminus(s)",
+        "species_index": 3,
+        "statistic": "mean",
+        "time": 1.5,
+        "time_index": 30,
+        "z": 3.426306805256907
+       },
+       "z_max": 3.426306805256907
+      },
+      "variance_ratio": {
+       "at_max": {
+        "species": "Eminus(s!1).S(e!1,mod~P)",
+        "species_index": 6,
+        "time": 7.050000000000001,
+        "time_index": 141
+       },
+       "at_min": {
+        "species": "Eplus(s!1).S(e!1,mod~U)",
+        "species_index": 5,
+        "time": 1.55,
+        "time_index": 31
+       },
+       "max": 2.10825670579262,
+       "median": 1.019001089694092,
+       "min": 0.4571503108830814,
+       "n_cells": 1400
+      }
+     }
+    },
+    "nc=300": {
+     "bngsim": {
+      "mean_error_over_peak": {
+       "at": {
+        "species": "N()",
+        "species_index": 4,
+        "time": 9.8,
+        "time_index": 196
+       },
+       "max": 0.088,
+       "se": 0.03198452908845308
+      },
+      "mean_shift_sd": {
+       "at": {
+        "species": "Eminus(s)",
+        "species_index": 3,
+        "time": 1.6500000000000001,
+        "time_index": 33
+       },
+       "max": 0.4760523569725596,
+       "se": 0.15194568556374824
+      },
+      "means": {
+       "alpha": 0.001,
+       "p_value": 0.6666666666666666,
+       "passed": true,
+       "permutations": 30,
+       "replicates": [
+        100,
+        100
+       ],
+       "stopped_early": true,
+       "test": "permutation max-T on per-cell means (Westfall-Young)",
+       "worst": {
+        "species": "Eminus(s)",
+        "species_index": 3,
+        "statistic": "mean",
+        "time": 1.6500000000000001,
+        "time_index": 33,
+        "z": 3.0658678984079
+       },
+       "z_max": 3.0658678984079
+      },
+      "variance_ratio": {
+       "at_max": {
+        "species": "Eminus(s!1).S(e!1,mod~P)",
+        "species_index": 6,
+        "time": 7.8500000000000005,
+        "time_index": 157
+       },
+       "at_min": {
+        "species": "Eminus(s)",
+        "species_index": 3,
+        "time": 7.45,
+        "time_index": 149
+       },
+       "max": 2.44493577042684,
+       "median": 1.0169226299303042,
+       "min": 0.5051724893700964,
+       "n_cells": 1400
+      }
+     },
+     "bngsim_psa": {
+      "crossed_fraction": 1.0,
+      "mbar_max": {
+       "reaction": null,
+       "value": 1.0
+      },
+      "peak_population": 2000.0,
+      "regime": "exact",
+      "scaled_fraction": 0.0,
+      "scaled_reactions": [],
+      "speedup": {
+       "max": 1.0,
+       "mean": 1.0,
+       "median": 1.0,
+       "min": 1.0
+      },
+      "trajectories": 100
+     },
+     "poplevel": 300,
+     "regime": "exact",
+     "run_network": {
+      "mean_error_over_peak": {
+       "at": {
+        "species": "N()",
+        "species_index": 4,
+        "time": 4.45,
+        "time_index": 89
+       },
+       "max": 0.07999999999999999,
+       "se": 0.030430911981739965
+      },
+      "mean_shift_sd": {
+       "at": {
+        "species": "S(e,mod~U)",
+        "species_index": 0,
+        "time": 4.45,
+        "time_index": 89
+       },
+       "max": 0.41034414802915126,
+       "se": 0.14478909877420923
+      },
+      "means": {
+       "alpha": 0.001,
+       "p_value": 0.9523809523809523,
+       "passed": true,
+       "permutations": 21,
+       "replicates": [
+        100,
+        100
+       ],
+       "stopped_early": true,
+       "test": "permutation max-T on per-cell means (Westfall-Young)",
+       "worst": {
+        "species": "S(e,mod~P)",
+        "species_index": 1,
+        "statistic": "mean",
+        "time": 4.45,
+        "time_index": 89,
+        "z": 2.801725598232866
+       },
+       "z_max": 2.801725598232866
+      },
+      "variance_ratio": {
+       "at_max": {
+        "species": "N()",
+        "species_index": 4,
+        "time": 10.0,
+        "time_index": 200
+       },
+       "at_min": {
+        "species": "Eminus(s!1).S(e!1,mod~P)",
+        "species_index": 6,
+        "time": 6.3500000000000005,
+        "time_index": 127
+       },
+       "max": 2.1156222418358346,
+       "median": 1.018398284559211,
+       "min": 0.5314399251986908,
+       "n_cells": 1400
+      }
+     }
+    }
+   },
+   "flag_from_poplevel": 100,
+   "flags": [],
+   "poplevels": [
+    10,
+    30,
+    100,
+    300,
+    1000
+   ]
+  },
+  "trajectory_timeout_seconds": 694.9999999999999,
+  "zeroth_order_reactions": 0
+ },
+ "memory": {
+  "rss_children_bytes": 215044096,
+  "rss_self_bytes": 218312704,
+  "scratch_bytes": 13881344
+ },
+ "outcome": "PASS",
+ "peak_rss_bytes": 218312704,
+ "pinned_cpu": 5,
+ "problem": "noise_induced_bistable_futile_cycle_samoilov2005_unordered_pair",
+ "schema": 1,
+ "setting": "auto",
+ "started": "2026-12-22T02:14:00.942201+00:00",
+ "verdicts": {
+  "exact@nc=100": {
+   "alpha": 0.001,
+   "n_cells": 1407,
+   "n_tested": {
+    "mean": 1400,
+    "variance": 1400
+   },
+   "p_value": 0.7692307692307693,
+   "parity_core": {
+    "frac_pass": 1.0,
+    "k": 9.486832980505138,
+    "max_z": 3.303623606753409,
+    "passed": true
+   },
+   "passed": true,
+   "permutations": 26,
+   "replicates": [
+    100,
+    100
+   ],
+   "seed": 4245214700,
+   "stopped_early": true,
+   "test": "permutation max-T on per-cell means and variances (Westfall-Young)",
+   "worst": {
+    "species": "Eminus(s)",
+    "species_index": 3,
+    "statistic": "mean",
+    "time": 5.25,
+    "time_index": 105,
+    "z": 3.224284835186355
+   },
+   "z_max": 3.224284835186355,
+   "z_max_mean": 3.224284835186355,
+   "z_max_variance": 3.0939231491519625
+  },
+  "exact@nc=1000": {
+   "alpha": 0.001,
+   "n_cells": 1407,
+   "n_tested": {
+    "mean": 1400,
+    "variance": 1400
+   },
+   "p_value": 0.5,
+   "parity_core": {
+    "frac_pass": 1.0,
+    "k": 9.486832980505138,
+    "max_z": 3.113752828095554,
+    "passed": true
+   },
+   "passed": true,
+   "permutations": 40,
+   "replicates": [
+    100,
+    100
+   ],
+   "seed": 3509411736,
+   "stopped_early": true,
+   "test": "permutation max-T on per-cell means and variances (Westfall-Young)",
+   "worst": {
+    "species": "Eplus(s!1).S(e!1,mod~U)",
+    "species_index": 5,
+    "statistic": "variance",
+    "time": 2.2,
+    "time_index": 44,
+    "z": 3.4274015922719725
+   },
+   "z_max": 3.4274015922719725,
+   "z_max_mean": 3.0478751634900907,
+   "z_max_variance": 3.4274015922719725
+  },
+  "exact@nc=30": {
+   "alpha": 0.001,
+   "n_cells": 1407,
+   "n_tested": {
+    "mean": 1400,
+    "variance": 1400
+   },
+   "p_value": 0.7142857142857143,
+   "parity_core": {
+    "frac_pass": 1.0,
+    "k": 9.486832980505138,
+    "max_z": 2.952916562920637,
+    "passed": true
+   },
+   "passed": true,
+   "permutations": 28,
+   "replicates": [
+    100,
+    100
+   ],
+   "seed": 3025039489,
+   "stopped_early": true,
+   "test": "permutation max-T on per-cell means and variances (Westfall-Young)",
+   "worst": {
+    "species": "Eplus(s)",
+    "species_index": 2,
+    "statistic": "variance",
+    "time": 5.2,
+    "time_index": 104,
+    "z": 3.176014514874345
+   },
+   "z_max": 3.176014514874345,
+   "z_max_mean": 2.8972552861623684,
+   "z_max_variance": 3.176014514874345
+  },
+  "exact@nc=300": {
+   "alpha": 0.001,
+   "critical_z": 4.928600928548615,
+   "n_cells": 1407,
+   "n_flagged": {
+    "mean": 0,
+    "variance": 0
+   },
+   "n_tested": {
+    "mean": 1400,
+    "variance": 1400
+   },
+   "p_value": 0.009,
+   "parity_core": {
+    "frac_pass": 1.0,
+    "k": 9.486832980505138,
+    "max_z": 3.1330429370620965,
+    "passed": true
+   },
+   "passed": true,
+   "permutations": 1999,
+   "replicates": [
+    100,
+    100
+   ],
+   "seed": 408484264,
+   "stopped_early": false,
+   "test": "permutation max-T on per-cell means and variances (Westfall-Young)",
+   "worst": {
+    "species": "S(e,mod~U)",
+    "species_index": 0,
+    "statistic": "variance",
+    "time": 4.65,
+    "time_index": 93,
+    "z": 4.4111816495971885
+   },
+   "z_max": 4.4111816495971885,
+   "z_max_mean": 3.0658678984079,
+   "z_max_variance": 4.4111816495971885
+  },
+  "run_network": {
+   "alpha": 0.001,
+   "n_cells": 1407,
+   "n_tested": {
+    "mean": 1400,
+    "variance": 1400
+   },
+   "p_value": 1.0,
+   "parity_core": {
+    "frac_pass": 1.0,
+    "k": 9.486832980505138,
+    "max_z": 2.9235062828285314,
+    "passed": true
+   },
+   "passed": true,
+   "permutations": 20,
+   "replicates": [
+    100,
+    100
+   ],
+   "seed": 1835504127,
+   "stopped_early": true,
+   "test": "permutation max-T on per-cell means and variances (Westfall-Young)",
+   "worst": {
+    "species": "Eplus(s)",
+    "species_index": 2,
+    "statistic": "variance",
+    "time": 3.3000000000000003,
+    "time_index": 66,
+    "z": 2.928768614721943
+   },
+   "z_max": 2.928768614721943,
+   "z_max_mean": 2.869599187528249,
+   "z_max_variance": 2.928768614721943
+  },
+  "run_network@nc=10": {
+   "alpha": 0.001,
+   "n_cells": 1407,
+   "n_tested": {
+    "mean": 1400,
+    "variance": 1400
+   },
+   "p_value": 0.1941747572815534,
+   "parity_core": {
+    "frac_pass": 1.0,
+    "k": 9.486832980505138,
+    "max_z": 3.837182531879994,
+    "passed": true
+   },
+   "passed": true,
+   "permutations": 103,
+   "replicates": [
+    100,
+    100
+   ],
+   "seed": 1596810411,
+   "stopped_early": true,
+   "test": "permutation max-T on per-cell means and variances (Westfall-Young)",
+   "worst": {
+    "species": "Eplus(s)",
+    "species_index": 2,
+    "statistic": "mean",
+    "time": 6.4,
+    "time_index": 128,
+    "z": 3.711340342287873
+   },
+   "z_max": 3.711340342287873,
+   "z_max_mean": 3.711340342287873,
+   "z_max_variance": 2.922451151661827
+  },
+  "run_network@nc=100": {
+   "alpha": 0.001,
+   "n_cells": 1407,
+   "n_tested": {
+    "mean": 1400,
+    "variance": 1400
+   },
+   "p_value": 0.6666666666666666,
+   "parity_core": {
+    "frac_pass": 1.0,
+    "k": 9.486832980505138,
+    "max_z": 2.9997689182159575,
+    "passed": true
+   },
+   "passed": true,
+   "permutations": 30,
+   "replicates": [
+    100,
+    100
+   ],
+   "seed": 1563021450,
+   "stopped_early": true,
+   "test": "permutation max-T on per-cell means and variances (Westfall-Young)",
+   "worst": {
+    "species": "S(e,mod~P)",
+    "species_index": 1,
+    "statistic": "variance",
+    "time": 9.35,
+    "time_index": 187,
+    "z": 3.2877495253869906
+   },
+   "z_max": 3.2877495253869906,
+   "z_max_mean": 2.9412410645070537,
+   "z_max_variance": 3.2877495253869906
+  },
+  "run_network@nc=1000": {
+   "alpha": 0.001,
+   "n_cells": 1407,
+   "n_tested": {
+    "mean": 1400,
+    "variance": 1400
+   },
+   "p_value": 0.3389830508474576,
+   "parity_core": {
+    "frac_pass": 1.0,
+    "k": 9.486832980505138,
+    "max_z": 3.6326957835279883,
+    "passed": true
+   },
+   "passed": true,
+   "permutations": 59,
+   "replicates": [
+    100,
+    100
+   ],
+   "seed": 3151767335,
+   "stopped_early": true,
+   "test": "permutation max-T on per-cell means and variances (Westfall-Young)",
+   "worst": {
+    "species": "S(e,mod~U)",
+    "species_index": 0,
+    "statistic": "mean",
+    "time": 7.95,
+    "time_index": 159,
+    "z": 3.5262429561251314
+   },
+   "z_max": 3.5262429561251314,
+   "z_max_mean": 3.5262429561251314,
+   "z_max_variance": 3.317449879816066
+  },
+  "run_network@nc=30": {
+   "alpha": 0.001,
+   "n_cells": 1407,
+   "n_tested": {
+    "mean": 1400,
+    "variance": 1400
+   },
+   "p_value": 0.8695652173913043,
+   "parity_core": {
+    "frac_pass": 1.0,
+    "k": 9.486832980505138,
+    "max_z": 3.206072902554749,
+    "passed": true
+   },
+   "passed": true,
+   "permutations": 23,
+   "replicates": [
+    100,
+    100
+   ],
+   "seed": 3549136632,
+   "stopped_early": true,
+   "test": "permutation max-T on per-cell means and variances (Westfall-Young)",
+   "worst": {
+    "species": "Eplus(s)",
+    "species_index": 2,
+    "statistic": "variance",
+    "time": 2.95,
+    "time_index": 59,
+    "z": 3.2236952419546565
+   },
+   "z_max": 3.2236952419546565,
+   "z_max_mean": 3.133843397954929,
+   "z_max_variance": 3.2236952419546565
+  },
+  "run_network@nc=300": {
+   "alpha": 0.001,
+   "n_cells": 1407,
+   "n_tested": {
+    "mean": 1400,
+    "variance": 1400
+   },
+   "p_value": 0.19607843137254902,
+   "parity_core": {
+    "frac_pass": 1.0,
+    "k": 9.486832980505138,
+    "max_z": 2.81748227443543,
+    "passed": true
+   },
+   "passed": true,
+   "permutations": 102,
+   "replicates": [
+    100,
+    100
+   ],
+   "seed": 2579376181,
+   "stopped_early": true,
+   "test": "permutation max-T on per-cell means and variances (Westfall-Young)",
+   "worst": {
+    "species": "S(e,mod~U)",
+    "species_index": 0,
+    "statistic": "variance",
+    "time": 1.4500000000000002,
+    "time_index": 29,
+    "z": 3.730876656822482
+   },
+   "z_max": 3.730876656822482,
+   "z_max_mean": 2.769614139530084,
+   "z_max_variance": 3.730876656822482
+  }
+ },
+ "wall_seconds": 7068.643655925029,
+ "whole_node": false
+}

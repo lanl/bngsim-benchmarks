@@ -1,0 +1,586 @@
+{
+ "capability": "ssa",
+ "engines": "bngsim-vs-run_network-roadrunner-copasi",
+ "environment": {
+  "amici": {
+   "version": "1.3.0"
+  },
+  "bionetgen": {
+   "fetched": true,
+   "sha256": "a3085ad30df037b1b117b8a82a7ff568c6b7112f281783755c4a0e29720bb648",
+   "version": "2.9.6"
+  },
+  "bng3": {
+   "version": "3.0.0a1"
+  },
+  "bngsim": {
+   "build_commit": "9396728b2e36",
+   "codegen_compiler": {
+    "command": "x86_64-conda-linux-gnu-gcc",
+    "version": "x86_64-conda-linux-gnu-gcc (conda-forge gcc 15.3.0-7) 15.3.0"
+   },
+   "features": {
+    "antimony": true,
+    "antimony_import": true,
+    "bngl": true,
+    "codegen": true,
+    "cross_compartment_sensitivities": true,
+    "effective_ic_sensitivity": true,
+    "event_sensitivities": true,
+    "klu": true,
+    "lapack_dense": false,
+    "libsbml": true,
+    "mir": true,
+    "nfsim": true,
+    "output_sensitivities": true,
+    "per_species_atol": true,
+    "rulemonkey": true,
+    "sbml_import": true,
+    "sbml_psa": true,
+    "sbml_ssa": true,
+    "tracking_atol": true,
+    "vivarium": false
+   },
+   "stale": false,
+   "version": "0.21.0"
+  },
+  "copasi": {
+   "basico": "0.93",
+   "version": "4.49.313"
+  },
+  "harness": {
+   "bench": "0.1.0",
+   "forced_env": {
+    "BNGSIM_CODEGEN_JIT": "cc",
+    "BNGSIM_CODEGEN_STRICT": "1"
+   },
+   "parity_core": {
+    "commit": "9396728b2e3627d69e3d81224da89728d740ee16",
+    "ref": "v0.21.0",
+    "upstream": "lanl/bngsim"
+   }
+  },
+  "harness_source": {
+   "commit": "de8bcaa9fd09ebe2bdbdd99d6e9ddd8def9fbfd7",
+   "dirty": false,
+   "source_sha256": "e957e1a9dc18aa91f32999d56ed49372b09cbe61747bf6ced1d0c1b5db1a18de"
+  },
+  "host": {
+   "boost": null,
+   "cpu_model": "Intel(R) Xeon(R) CPU E5-2695 v4 @ 2.10GHz",
+   "governor": "performance",
+   "logical_cpus": 72,
+   "machine": "x86_64",
+   "microcode": "0xb000038",
+   "no_turbo": "0",
+   "release": "4.18.0-553.184.1.el8_10.x86_64",
+   "system": "Linux",
+   "usable_cpus": 1
+  },
+  "loader": {
+   "glibc_version": "2.34",
+   "libstdcxx_version": "3.4.29",
+   "rpms": [
+    "9049801a0f9865ffbdb16835c2345c46c00b671582377ae7f7cf1a9a8798bfb5",
+    "c2396f89268ca7d21f0571bfd38ad33657b4a845e446d8662d41c432f1c194de"
+   ],
+   "swapped": true,
+   "tag": "rocky-9.5"
+  },
+  "nfsim": {
+   "bundled_with": "BioNetGen 2.9.6",
+   "path": "./.cache/bionetgen/BioNetGen-2.9.6/bin/NFsim",
+   "sha256": "156d4f7d581bf43c9cb2403ca9884776bf08f3babc2203c37c5d536b854e4a7e",
+   "version": "2.0.2"
+  },
+  "node_type": "Intel(R) Xeon(R) CPU E5-2695 v4 @ 2.10GHz | x86_64 | Linux",
+  "python": "3.12.16",
+  "python_bytecode": {
+   "packages": {
+    "COPASI": {
+     "compiled": 1,
+     "modules": 1
+    },
+    "amici": {
+     "compiled": 79,
+     "modules": 79
+    },
+    "basico": {
+     "compiled": 25,
+     "modules": 25
+    },
+    "bngsim": {
+     "compiled": 106,
+     "modules": 106
+    },
+    "numpy": {
+     "compiled": 407,
+     "modules": 407
+    },
+    "roadrunner": {
+     "compiled": 31,
+     "modules": 31
+    },
+    "scipy": {
+     "compiled": 988,
+     "modules": 988
+    },
+    "sympy": {
+     "compiled": 1532,
+     "modules": 1532
+    }
+   },
+   "pycache_prefix": null,
+   "writes": true
+  },
+  "roadrunner": {
+   "version": "2.12.0"
+  },
+  "text_encoding": "utf-8"
+ },
+ "job_id": "ssa/demographic_noise_predator_prey_cycles_mckane2005/bngsim-vs-run_network-roadrunner-copasi/auto/timing",
+ "key": "502988d3ab8b290c2d8aedee63fded989c5331dc1ad5a4a4a66d61fea6d0adb0",
+ "key_parts": {
+  "environment": {
+   "bionetgen": {
+    "sha256": "a3085ad30df037b1b117b8a82a7ff568c6b7112f281783755c4a0e29720bb648",
+    "version": "2.9.6"
+   },
+   "bngsim": {
+    "build_commit": "9396728b2e36",
+    "version": "0.21.0"
+   },
+   "harness": {
+    "bench": "0.1.0",
+    "forced_env": {
+     "BNGSIM_CODEGEN_JIT": "cc",
+     "BNGSIM_CODEGEN_STRICT": "1"
+    },
+    "parity_core": {
+     "commit": "9396728b2e3627d69e3d81224da89728d740ee16",
+     "ref": "v0.21.0",
+     "upstream": "lanl/bngsim"
+    }
+   },
+   "loader": {
+    "glibc_version": "2.34",
+    "libstdcxx_version": "3.4.29",
+    "tag": "rocky-9.5"
+   },
+   "node_type": "Intel(R) Xeon(R) CPU E5-2695 v4 @ 2.10GHz | x86_64 | Linux"
+  },
+  "job": {
+   "definition": {
+    "harness": "ssa/bngsim-vs-run_network-roadrunner-copasi/3",
+    "model_preparation": "every non-integer initial count rounded half up to a whole number, for every engine/2",
+    "protocol": {
+     "n_steps": 1200,
+     "netgen": "generate_network({overwrite=>1})",
+     "replicates": 1000,
+     "seed": 1,
+     "t_end": 1200,
+     "timing_replicates": 10
+    },
+    "reference_versions": {
+     "copasi": "4.49.313",
+     "roadrunner": "2.12.0"
+    },
+    "setting": {
+     "method": "ssa",
+     "propensities": "auto"
+    },
+    "source_sha256": "420d61909ec5f6addf12c5bc0472e5a75edf6ed6b7b484bd6bf66e70b5d30a35",
+    "timing": {
+     "budget_seconds": 120.0,
+     "max_rounds": 20,
+     "min_rounds": 5,
+     "warmup_rounds": 1
+    },
+    "timing_check": 3
+   },
+   "id": "ssa/demographic_noise_predator_prey_cycles_mckane2005/bngsim-vs-run_network-roadrunner-copasi/auto/timing"
+  }
+ },
+ "kind": "timing",
+ "measurements": {
+  "bngsim": {
+   "codegen_seconds": 0.1597748429630883,
+   "load_seconds": 0.001302930002566427,
+   "method": "ssa",
+   "propensity_backend": "cc"
+  },
+  "bngsim_cold_seconds": 0.6852644779719412,
+  "engine_roles": {
+   "bngsim": "warm, in-process (system under test)",
+   "copasi": "warm, in-process",
+   "roadrunner": "warm, in-process",
+   "run_network": "fresh subprocess"
+  },
+  "first_solve": {
+   "bngsim": {
+    "seconds": 0.5241709210094996,
+    "source": "after build",
+    "warmup_round": false
+   },
+   "copasi": {
+    "seconds": 0.5130473840399645,
+    "source": "after trial",
+    "warmup_round": true
+   },
+   "roadrunner": {
+    "seconds": 0.4337629069923423,
+    "source": "after trial",
+    "warmup_round": true
+   },
+   "run_network": {
+    "seconds": 1.467318549985066,
+    "source": "fresh subprocess",
+    "warmup_round": true
+   }
+  },
+  "model_preparation": {
+   "rounded": [],
+   "rule": "every non-integer initial count rounded half up to a whole number, for every engine/2"
+  },
+  "netgen_seconds": 0.5184536500019021,
+  "network": {
+   "reactions": 5,
+   "species": 3
+  },
+  "references": {
+   "copasi": {
+    "load_seconds": 0.0612648919923231,
+    "method": "direct method (Gillespie)",
+    "output": "particle number",
+    "quantity_unit": "# (imported as mol)",
+    "start_seconds": 0.0003511920222081244,
+    "version": "4.49.313"
+   },
+   "roadrunner": {
+    "integrator": "gillespie (fixed output steps)",
+    "load_seconds": 0.024081162991933525,
+    "output": "amount",
+    "version": "2.12.0"
+   },
+   "run_network": {
+    "command": [
+     "-o",
+     "<out>",
+     "-p",
+     "ssa",
+     "-h",
+     "<seed>",
+     "--cdat",
+     "1",
+     "--fdat",
+     "0",
+     "-g",
+     "model.net",
+     "model.net",
+     "1.0",
+     "1200"
+    ],
+    "method": "ssa (direct method)",
+    "seeds": "first_seed + i for trajectory i"
+   }
+  },
+  "repetitions": {
+   "engines": {
+    "bngsim": {
+     "seconds": [
+      0.27260811696760356,
+      0.27153080800781026,
+      0.2684185089892708,
+      0.2675668639712967,
+      0.269401244004257,
+      0.27091234404360875,
+      0.2668073149980046,
+      0.2681616710033268,
+      0.2701743070501834,
+      0.27453002997208387,
+      0.26605738303624094,
+      0.265270694042556,
+      0.2750113789807074,
+      0.2695610859664157,
+      0.26550499902805313,
+      0.2673416430479847,
+      0.2729412640328519,
+      0.33513317501638085,
+      0.2663141080411151,
+      0.26626699697226286
+     ],
+     "warmup_seconds": [
+      0.42160680500091985
+     ]
+    },
+    "copasi": {
+     "seconds": [
+      0.5536499739973806,
+      0.5139929659781046,
+      0.5139450259739533,
+      0.5146082069841214,
+      0.5205756899667904,
+      0.5136859460035339,
+      0.5132437820429914,
+      0.51369066699408,
+      0.5142575349891558,
+      0.5305250730016269,
+      0.5138531950069591,
+      0.5138557400205173,
+      0.5215790949878283,
+      0.5136485109687783,
+      0.5135964740184136,
+      0.5125493449741043,
+      0.5128236229647882,
+      0.512518618023023,
+      0.5124955030041747,
+      0.5105301750008948
+     ],
+     "warmup_seconds": [
+      0.5130473840399645
+     ]
+    },
+    "roadrunner": {
+     "seconds": [
+      0.4342376610147767,
+      0.43500041303923354,
+      0.5032186949974857,
+      0.44145492900861427,
+      0.49242531100753695,
+      0.43424805300310254,
+      0.43550368899013847,
+      0.43423106998670846,
+      0.43416288297157735,
+      0.4339820039458573,
+      0.4345050959964283,
+      0.4321235939860344,
+      0.43204597500152886,
+      0.43159704201389104,
+      0.43198783200932667,
+      0.4448540849843994,
+      0.42957802599994466,
+      0.4296043429640122,
+      0.4314952759887092,
+      0.4290546589763835
+     ],
+     "warmup_seconds": [
+      0.4337629069923423
+     ]
+    },
+    "run_network": {
+     "seconds": [
+      1.2497534159920178,
+      1.2523270509555005,
+      1.2574589370051399,
+      1.2596987319993787,
+      1.248585433990229,
+      1.2489234000095166,
+      1.258288896002341,
+      1.25112326501403,
+      1.2481444510049187,
+      1.2445790469646454,
+      1.2540829049539752,
+      1.2509802000131458,
+      1.2517145500169136,
+      1.2464598420192488,
+      1.250267515948508,
+      1.2494086929946207,
+      1.249265237012878,
+      1.2486561569967307,
+      1.2553112669847906,
+      1.2518717710045166
+     ],
+     "warmup_seconds": [
+      1.467318549985066
+     ]
+    }
+   },
+   "order": "bngsim run_network roadrunner copasi",
+   "rounds": 20,
+   "warmup_rounds": 1
+  },
+  "reproducibility": {
+   "bngsim": {
+    "max_err_over_peak": 0.0,
+    "n_reps": 20,
+    "passed": true,
+    "per_rep": [
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0
+    ],
+    "tol": 1e-09,
+    "worst_rep": 0
+   },
+   "copasi": {
+    "max_err_over_peak": 0.0,
+    "n_reps": 19,
+    "passed": true,
+    "per_rep": [
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0
+    ],
+    "tol": 1e-09,
+    "worst_rep": 0
+   },
+   "roadrunner": {
+    "max_err_over_peak": 0.0,
+    "n_reps": 19,
+    "passed": true,
+    "per_rep": [
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0
+    ],
+    "tol": 1e-09,
+    "worst_rep": 0
+   },
+   "run_network": {
+    "max_err_over_peak": 0.0,
+    "n_reps": 19,
+    "passed": true,
+    "per_rep": [
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0
+    ],
+    "tol": 1e-09,
+    "worst_rep": 0
+   }
+  },
+  "times": {
+   "bngsim": {
+    "ci_high": 0.2712258169252891,
+    "ci_low": 0.26707447902299464,
+    "confidence": 0.95,
+    "median_seconds": 0.2689098764967639,
+    "rounds": 20
+   },
+   "copasi": {
+    "ci_high": 0.5141252504836302,
+    "ci_low": 0.5134201280307025,
+    "confidence": 0.95,
+    "median_seconds": 0.5137719310005195,
+    "rounds": 20
+   },
+   "roadrunner": {
+    "ci_high": 0.4347527545178309,
+    "ci_low": 0.43201690350542776,
+    "confidence": 0.95,
+    "median_seconds": 0.4341969764791429,
+    "rounds": 20
+   },
+   "run_network": {
+    "ci_high": 1.2520994109800085,
+    "ci_low": 1.2490943185111973,
+    "confidence": 0.95,
+    "median_seconds": 1.2506238579808269,
+    "rounds": 20
+   }
+  },
+  "times_per_trajectory": {
+   "bngsim": {
+    "ci_high": 0.02712258169252891,
+    "ci_low": 0.026707447902299463,
+    "median_seconds": 0.02689098764967639
+   },
+   "copasi": {
+    "ci_high": 0.05141252504836302,
+    "ci_low": 0.05134201280307025,
+    "median_seconds": 0.051377193100051954
+   },
+   "roadrunner": {
+    "ci_high": 0.04347527545178309,
+    "ci_low": 0.043201690350542776,
+    "median_seconds": 0.04341969764791429
+   },
+   "run_network": {
+    "ci_high": 0.12520994109800085,
+    "ci_low": 0.12490943185111973,
+    "median_seconds": 0.12506238579808268
+   }
+  },
+  "timing_replicates": 10
+ },
+ "memory": {
+  "ran_alone": true,
+  "rss_children_bytes": 306143232,
+  "rss_self_bytes": 308846592,
+  "scratch_bytes": 139264
+ },
+ "outcome": "PASS",
+ "peak_rss_bytes": 308846592,
+ "pinned_cpu": 0,
+ "problem": "demographic_noise_predator_prey_cycles_mckane2005",
+ "schema": 1,
+ "setting": "auto",
+ "started": "2026-12-22T17:36:30.677013+00:00",
+ "wall_seconds": 57.1787012880086,
+ "whole_node": false
+}

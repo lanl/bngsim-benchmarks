@@ -36,7 +36,9 @@ The correctness job records a verdict of BNGsim against *each* reference and
 passes only when BNGsim agrees with every one -- a genuine cross-engine check. A
 reference agrees only when bngsim's own deterministic verdict (``parity_core.differ``,
 vendored unmodified) passes AND a per-species check does, which judges every compared
-species against its own peak, with a floor tied to the protocol's atol (see
+species with signal against its own peak, with a floor tied to the protocol's atol and
+no verdict on a species whose whole range sits at that floor -- unless no species clears
+it, when every species is judged, and a non-finite value is always judged (see
 ``species_check`` and the constants beside ``VERDICT_VERSION``). The job stores the
 trajectories it compared, so a verdict change is re-scored (``rescore``) rather than
 re-simulated. The timing job
@@ -158,6 +160,8 @@ from ._common import (  # noqa: F401 - re-exported under their ode names
     amici_solver_settings,
     amici_solver_stats,
     bngsim_names,
+    bngsim_refused,
+    budget_expired,
     copasi_settings,
     correctness_failures,
     correctness_timeouts,
@@ -429,9 +433,12 @@ def _copasi_check_steps(dm, proto: dict[str, Any]) -> None:
 # never judged: of the ode-sbml suite it judged 1 of Nishio 2008's 59 compared
 # species and 16 of Smith 2013's 105, and passed AMICI on Smith although AMICI never
 # gave the first of its two insulin doses. The per-species check judges every species
-# on its own scale: its worst disagreement over the run against the larger of
-# SPECIES_TOL of its own peak (over both engines) and SPECIES_ATOL_FACTOR times the
-# protocol's atol.
+# with signal on its own scale: its worst disagreement over the run against the larger
+# of SPECIES_TOL of its own peak (over both engines) and SPECIES_ATOL_FACTOR times the
+# protocol's atol. A species whose peak does not clear SPECIES_FLOOR_SIGNAL floors has
+# no signal to judge and is left out (``n_judged``) when another species clears it;
+# when none does, every species is judged. A non-finite value is judged whatever its
+# peak, since it has no magnitude to be at the floor with.
 #
 # Calibrated on the ode-net and ode-sbml suites (docs/DESIGN.md §6.4):
 # - SPECIES_TOL = 1e-2, the vendored movement gate's own ceiling, now on every
@@ -459,12 +466,37 @@ def _copasi_check_steps(dm, proto: dict[str, Any]) -> None:
 # 3: a disagreement two other references refute (``refute``) is the reference's own:
 #    REFERENCE_FAILED, its verdict marked ``refuted_by``, as in the sens and nf
 #    capabilities. Any other disagreement is still DIFF.
-VERDICT_VERSION = 3
+# 4: outcome rule 3 -- a budget running out is TIMEOUT wherever the budget is, and a
+#    state BNGsim declines is UNSUPPORTED (``_common.OUTCOME_RULE``). ``_score`` read
+#    only the first half until bngsim 0.22.0, whose default engine refuses models by
+#    name. No version for that: no published ODE suite has a BNGsim failure to re-score.
+# 5: a species with no signal above the floor is not judged (``SPECIES_FLOOR_SIGNAL``).
+VERDICT_VERSION = 5
 # How many other references must agree with BNGsim and disagree with a reference for
 # its disagreement to be refuted: two independent engines against one.
 REFUTE_MIN = 2
 SPECIES_TOL = 1e-2
 SPECIES_ATOL_FACTOR = 10.0
+# - SPECIES_FLOOR_SIGNAL = 3. A species whose largest value over the whole run is within a
+#   few multiples of the floor has no signal above the magnitude the floor declares
+#   untrustworthy: one engine holding zero where the other holds noise is then a
+#   full-amplitude error, and the check fails a species it has itself classified as sitting
+#   at the floor. Such a species is not judged. Calibrated over the 5,283 comparisons of the
+#   0.21.0 run that carry this check: of the 98 that fail, 96 do so on a species above ten
+#   floors and 94 above a hundred. 109 comparisons have their worst species inside ten
+#   floors; 107 of them pass already and the 2 that fail are the artifact (biomd0000000480's
+#   s6 at 0.98 floors, err 1.662e-11 against a peak of 1.663e-11, where the vendored verdict
+#   passes; and biomd0000000608's x_52 at 2.02), so the rule costs no detection we make
+#   today. The nearest real failure is biomd0000000951's VIIIa at 49.6 floors, a 16x margin
+#   (bench #293).
+# When no species clears the floor every species is judged, and a comparison in which
+# neither engine returned a number does not pass: review of #293 found that the floor
+# alone let a model whose every species sits at it pass vacuously (and that judging only
+# its largest species let a full-amplitude error on a smaller one through). Both guards
+# live in species_check rather than in a second threshold -- a relative one (1e-3 of the
+# model's largest species, say) stops skipping anything at all once that largest species
+# is under about 3000 floors, which is common.
+SPECIES_FLOOR_SIGNAL = 3.0
 
 
 def protocol(problem: Problem) -> dict[str, Any]:
@@ -628,7 +660,8 @@ class BngsimODE:
         # float as a per-species ceiling, so the comparison passes it exactly.
         self.atol = bngsim.ExactAtol(float(proto["atol"]))
 
-    def run(self):
+    def run(self, **options):
+        """One solve; ``options`` are further keywords of ``Simulator.run``."""
         p = self.proto
         return self.sim.run(
             t_span=(float(p["t_start"]), float(p["t_end"])),
@@ -637,6 +670,7 @@ class BngsimODE:
             atol=self.atol,
             **_bngsim_steps(p),
             **_bngsim_record_kw(self.sim),
+            **options,
         )
 
     def warm(self):
@@ -1445,36 +1479,130 @@ class CopasiSBML(CopasiODE):
         return np.asarray(df.index, dtype=float)
 
 
+# How a compartment's size is read for an amount-only species (``amount_sizes``): a
+# key of the correctness definitions whose recorded results it changed
+# (``amount_sizes_key``). 1: only a size that varies in time (a rate rule, an event,
+# or an assignment rule reading the time, a state or a reaction's flux) is the
+# compartment's id; any
+# other is its value at t0, an assignment rule's or initial assignment's evaluated
+# (libsbml). Before, any compartment a rule or initial assignment set was read as
+# changing: AMICI was refused on biomd0000001027's Liver, ModelValue_57 x 0.0549.
+AMOUNT_SIZES = "a size that varies in time, else its value at t0/1"
+
+
+def amount_sizes_key(fmt: str) -> dict[str, Any]:
+    """An SBML or Antimony correctness job's key of how a compartment's size is read
+    for an amount-only species (``AMOUNT_SIZES``), where AMICI is the other engine (the
+    amici-ode and amici-sens sweeps). It changes a result only where the reader had
+    refused a size (AMICI's UNSUPPORTED): of 0.21.0's records, six amici-ode-sbml rows
+    and none of a core suite or of a sweep where AMICI arbitrates. A .net reads no
+    SBML size."""
+    return {"amount_sizes": AMOUNT_SIZES} if fmt in ("sbml", "antimony") else {}
+
+
+_CLOCK = "<time>"  # the clock, under a name no SBML id can have
+
+
+def _ast_names(ast) -> set[str]:
+    """Every identifier an SBML math expression reads, and ``_CLOCK`` for the clock."""
+    import libsbml
+
+    out: set[str] = set()
+    stack = [ast] if ast is not None else []
+    while stack:
+        node = stack.pop()
+        if node.getType() == libsbml.AST_NAME_TIME:
+            out.add(_CLOCK)
+        elif node.isName() or node.getType() == libsbml.AST_FUNCTION:
+            if node.getName():
+                out.add(node.getName())
+        stack.extend(node.getChild(i) for i in range(node.getNumChildren()))
+    return out
+
+
+def varying_in_time(model) -> set[str]:
+    """The SBML ids whose value can change during a run: every species neither
+    constant nor a boundary species (reactions move it), every reaction (its id in
+    math is its flux), the target of a rate rule or an event assignment, every id an
+    algebraic rule reads, and an assignment rule's target whose formula reads the
+    clock or any of these, directly or through other assignment rules and function
+    definitions."""
+    species = [model.getSpecies(i) for i in range(model.getNumSpecies())]
+    out = {_CLOCK} | {sp.getId() for sp in species
+                      if not sp.getConstant() and not sp.getBoundaryCondition()}
+    out |= {model.getReaction(i).getId() for i in range(model.getNumReactions())}
+    functions = {f.getId(): _ast_names(f.getMath())
+                 for f in (model.getFunctionDefinition(i)
+                           for i in range(model.getNumFunctionDefinitions()))}
+    assigned: dict[str, set[str]] = {}
+    for rule in (model.getRule(i) for i in range(model.getNumRules())):
+        if rule.isRate():
+            out.add(rule.getVariable())
+        elif rule.isAlgebraic():
+            out |= _ast_names(rule.getMath())
+        else:
+            names, todo = set(), list(_ast_names(rule.getMath()))
+            while todo:  # through function definitions
+                n = todo.pop()
+                if n not in names:
+                    names.add(n)
+                    todo.extend(functions.get(n, ()))
+            assigned[rule.getVariable()] = names
+    for event in (model.getEvent(i) for i in range(model.getNumEvents())):
+        out |= {event.getEventAssignment(j).getVariable()
+                for j in range(event.getNumEventAssignments())}
+    grew = True
+    while grew:
+        grew = False
+        for var, names in assigned.items():
+            if var not in out and names & out:
+                out.add(var)
+                grew = True
+    return out
+
+
+def compartment_size_at_t0(model, cid: str) -> float:
+    """A compartment's size at the start: its assignment rule's or initial
+    assignment's value (libsbml's evaluator, which follows the model's other rules,
+    initial assignments and function definitions), else its ``size``; NaN where none
+    gives one."""
+    import libsbml
+
+    rule = model.getAssignmentRuleByVariable(cid)
+    ia = model.getInitialAssignmentBySymbol(cid)
+    math = rule.getMath() if rule is not None else ia.getMath() if ia is not None else None
+    if math is not None:
+        return float(libsbml.SBMLTransforms.evaluateASTNode(math, model))
+    comp = model.getCompartment(cid)
+    return float(comp.getSize()) if comp is not None and comp.isSetSize() else float("nan")
+
+
 def amount_sizes(sbml: Path, species_ids: list[str]) -> dict[str, float | str]:
     """The compared species AMICI holds as an amount: those with only substance
     units (``hasOnlySubstanceUnits``) in a compartment whose size is not 1, each with
-    its compartment's size (a number for a size the SBML fixes, else the
-    compartment's id). AMICI's state for such a species is its amount, where every
-    other engine here reports, and the SBML path compares, its concentration: the
-    harness divides by the size. Winter 2017's 60 compared species are all such."""
+    its compartment's size: a number where the size is constant in time (its value
+    at t0, ``compartment_size_at_t0``), else the compartment's id (a size that varies,
+    ``varying_in_time``, or one the SBML gives no value). AMICI's state for such a
+    species is its amount, where every other engine here reports, and the SBML path
+    compares, its concentration: the harness divides by the size. Winter 2017's 60
+    compared species are all such."""
     import libsbml
 
     model = libsbml.readSBMLFromFile(str(sbml)).getModel()
     if model is None:
         return {}
-    targets = {model.getRule(i).getVariable() for i in range(model.getNumRules())}
-    targets |= {model.getInitialAssignment(i).getSymbol()
-                for i in range(model.getNumInitialAssignments())}
-    targets |= {e.getEventAssignment(j).getVariable()
-                for e in (model.getEvent(i) for i in range(model.getNumEvents()))
-                for j in range(e.getNumEventAssignments())}
+    varying = varying_in_time(model)
     out: dict[str, float | str] = {}
     for sid in species_ids:
         sp = model.getSpecies(sid)
         if sp is None or not sp.getHasOnlySubstanceUnits():
             continue
-        comp = model.getCompartment(sp.getCompartment())
         cid = sp.getCompartment()
-        if comp is not None and comp.getConstant() and comp.isSetSize() and cid not in targets:
-            if comp.getSize() != 1.0:
-                out[sid] = float(comp.getSize())
-        else:
+        size = float("nan") if cid in varying else compartment_size_at_t0(model, cid)
+        if not np.isfinite(size):
             out[sid] = cid
+        elif size != 1.0:
+            out[sid] = size
     return out
 
 
@@ -2426,6 +2554,15 @@ def run_cross_format(job: Job, problem: Problem, ctx: dict[str, Any]) -> dict[st
     return rec
 
 
+def pair_engines() -> dict[str, type]:
+    """The engines a sweep pairs with BNGsim on a ``.net`` and no suite compares it
+    with (SciPy). Apart from ``REFERENCE_ENGINES``, whose names are every ODE suite
+    job's id (``engines_id``): a new one there reruns every suite's jobs."""
+    from .scipy_ode import ENGINES
+
+    return ENGINES
+
+
 def _build_reference(name: str, prep: dict[str, Any], *, sparse: bool,
                      out_prefix: Path, timeout: float):
     """Construct one reference engine from the prepared artifacts."""
@@ -2437,7 +2574,7 @@ def _build_reference(name: str, prep: dict[str, Any], *, sparse: bool,
         if cls.INPUT == "derived":
             return cls(prep["derived"], prep["proto"], out_prefix, timeout=timeout)
         return cls(prep["sbml"], prep["species_ids"], prep["proto"])
-    cls = REFERENCE_ENGINES[name]
+    cls = REFERENCE_ENGINES.get(name) or pair_engines()[name]
     if cls.INPUT == "net":
         return cls(prep["net"], prep["proto"], out_prefix, sparse=sparse, timeout=timeout)
     return cls(prep["sbml"], prep["species_names"], prep["name_to_id"], prep["proto"])
@@ -2454,6 +2591,8 @@ BUILD_STAGE = {
     "copasi": "SBML load",
     "amici": "SBML import + C++ compile",
     "bng3": "read .net + solve (in-process)",
+    "scipy": "read .net + write its equations in NumPy",
+    "scipy_bngsim_rhs": "BNGsim load + first Jacobian",
 }
 
 
@@ -2624,11 +2763,21 @@ def species_check(a: np.ndarray, b: np.ndarray, atol: float, *,
     peak, floor)``, where ``peak`` is its largest magnitude over time on either
     side (so an engine that moves a species the other holds at zero is judged
     against what it moved it to) and ``floor = atol_factor * atol``. A
-    non-finite value against a finite one always fails. Reports the worst species
-    by ``err / allowed`` (its name, error, peak, the floor, and the time of its
-    worst cell), how many species fail and which, and how many sit at the floor
-    (their peak is so small that the floor, not their peak, sets what they may
-    be off by)."""
+    non-finite value against a finite one always fails.
+
+    A species whose ``peak`` is within ``SPECIES_FLOOR_SIGNAL`` floors is **not judged**
+    when another species clears that: its whole range sits at the magnitude the floor
+    declares untrustworthy, so one engine holding zero where the other holds noise would
+    otherwise read as a full-amplitude error. When no species clears it, every species is
+    judged, so that a model the protocol does not resolve cannot pass for want of anything
+    to judge. A non-finite value is judged regardless: it has no magnitude to be at the
+    floor with. A comparison in which neither engine returned a number anywhere does not
+    pass at all (``reason``).
+
+    Reports the worst judged species by ``err / allowed`` (its name, error, peak, the
+    floor, and the time of its worst cell), how many species fail and which, how many sit
+    at the floor (their peak is so small that the floor, not their peak, sets what they may
+    be off by) and how many were judged at all."""
     a = np.asarray(a, dtype=float)
     b = np.asarray(b, dtype=float)
     if a.shape != b.shape:
@@ -2649,8 +2798,30 @@ def species_check(a: np.ndarray, b: np.ndarray, atol: float, *,
     with np.errstate(divide="ignore", invalid="ignore"):
         score = np.where(err > 0, err / np.where(allowed > 0, allowed, np.inf), 0.0)
     score = np.where(np.isnan(score), np.inf, score)
-    fails = score > 1.0
-    j = int(np.argmax(score))
+    # A species with no signal above the floor is not judged (``SPECIES_FLOOR_SIGNAL``):
+    # there is nothing there to compare, and the worst cell is taken among the species that
+    # are judged, so it names one the check actually decided. A non-finite value is judged
+    # whatever its peak -- ``peak`` is built from the finite values alone, so a species the
+    # reference reports as nan contributes nothing to its own peak and would otherwise look
+    # negligible; it has no magnitude to be at the floor with, and the rule above is that it
+    # always fails.
+    signal = peak > SPECIES_FLOOR_SIGNAL * floor
+    # When no species clears the floor, every species is judged, as before the floor had a
+    # signal threshold. A model whose every species sits at the floor is one whose protocol
+    # does not resolve it, not one where the engines agree, so "nothing cleared the floor"
+    # must never be the reason a disagreement passes. (Judging only its largest species
+    # would let a full-amplitude error on a smaller one through.) Otherwise the floor is
+    # absolute: beyond whether any species clears it, which are skipped does not depend on
+    # how large the others are, which a relative floor does not give (one of 1e-3 of the
+    # model's largest species silently stops skipping anything once that species is under
+    # about 3000 floors).
+    judged = (signal if signal.any() else np.ones_like(signal)) | ~np.isfinite(err)
+    # Two engines that both returned no number at all have not agreed: nan against nan is a
+    # zero difference and contributes no peak, so without this the comparison would pass on
+    # an empty judgment (as ``sens.Comparison.passed`` guards with ``judged.any()``).
+    comparable = bool(np.isfinite(a).any() or np.isfinite(b).any())
+    fails = (score > 1.0) & judged
+    j = int(np.argmax(np.where(judged, score, -np.inf)) if judged.any() else np.argmax(score))
     names = list(species) if species is not None else [f"#{k}" for k in range(a.shape[1])]
 
     def name(k: int) -> str:
@@ -2664,9 +2835,14 @@ def species_check(a: np.ndarray, b: np.ndarray, atol: float, *,
     if times is not None and len(times) == a.shape[0]:
         worst["t"] = float(np.asarray(times)[int(np.argmax(diff[:, j]))])
     failing = [name(int(k)) for k in np.argsort(-score) if fails[k]]
-    return {**out, "passed": not bool(fails.any()), "n_fail": int(fails.sum()),
-            "failing": failing[:10], "n_at_floor": int(np.sum(tol * peak < floor)),
-            "worst": worst}
+    result = {**out, "passed": comparable and not bool(fails.any()),
+              "n_fail": int(fails.sum()), "failing": failing[:10],
+              "n_at_floor": int(np.sum(tol * peak < floor)),
+              "floor_signal": float(SPECIES_FLOOR_SIGNAL),
+              "n_judged": int(judged.sum()), "worst": worst}
+    if not comparable:
+        result["reason"] = "neither engine returned a number for any species"
+    return result
 
 
 def sparse_check(net: Path, proto: dict[str, Any], workdir: Path, dense: np.ndarray,
@@ -2862,7 +3038,9 @@ def _score(bn: np.ndarray | None, refs: dict[str, np.ndarray], configs: dict[str
     refuted = {name: "refuted" for name, v in verdicts.items() if v.get("refuted_by")}
     outcome = _outcome(bn_error, {**ref_errors, **refuted}, len(registry) - len(not_applicable),
                        all_passed({n: v for n, v in verdicts.items() if n not in refuted}))
-    if bn_error and bn_error.startswith("TIMEOUT") and outcome == "EXCEPTION":
+    if bngsim_refused(bn_error):
+        outcome = "UNSUPPORTED"  # it declined the model and said why, whatever else failed
+    elif bn_error and budget_expired(bn_error) and outcome == "EXCEPTION":
         outcome = "TIMEOUT"  # BNGsim, not a reference, ran out of time
     return verdicts, outcome
 
@@ -2906,7 +3084,8 @@ def refute(verdicts: dict[str, Any], refs: dict[str, np.ndarray], configs: dict[
 def _check_summary(check: dict[str, Any]) -> dict[str, Any]:
     """A per-species check as an informational field beside a decision it does
     not take part in (the faithfulness and sparse checks)."""
-    return {k: check.get(k) for k in ("passed", "n_fail", "floor", "tol", "worst")}
+    return {k: check.get(k) for k in ("passed", "n_fail", "floor", "tol", "n_judged",
+                                      "n_species", "worst")}
 
 
 def _sparse_species_check(sparse: np.ndarray, dense: np.ndarray, proto: dict[str, Any],

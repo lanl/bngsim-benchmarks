@@ -5,6 +5,7 @@ from __future__ import annotations
 
 import csv
 import json
+import re
 import shutil
 from pathlib import Path
 
@@ -75,7 +76,7 @@ def test_the_index_lists_every_published_sweep():
         assert e["outcomes"]
     rr = next(e for e in idx["sweeps"] if e["sweep"] == "rr-sbml")
     assert rr["corpus"]["name"] == "biomodels" and rr["corpus"]["n_models"] == 992
-    assert rr["outcomes"]["PASS"] == 926 and rr["timed"] == 926
+    assert 0 < rr["timed"] <= rr["outcomes"]["PASS"]
     assert all(e["figure"] for e in idx["sweeps"])
 
 
@@ -118,20 +119,45 @@ def test_every_shown_suite_has_its_tables_on_the_correctness_and_timing_pages():
     # linking to its file, the id the link's title.
     assert ("| model | BNGsim | BioNetGen 2 (run_network) | libRoadRunner | COPASI | AMICI | "
             "BioNetGen 3 |") in timing
-    assert "| **3.14 ms** | 27.7 ms | 4.78 ms | 53.4 ms | 10.2 ms | 203 ms |" in timing
+    from test_present import _seconds, assert_fastest_in_bold
+
+    rows = [r for r in timing.split("\n## Sweeps", 1)[0].splitlines() if r.startswith("| [")]
+    for row in rows:
+        assert_fastest_in_bold(row)
+    assert any(_seconds(c) for r in rows for c in r.split(" | "))
     assert "[Kirsch 2020 (binding)](https://raw.githubusercontent.com/" in correctness
-    # A whole fit that BioNetGen did not finish within the job's limit says so.
-    assert "| 13.4 min | too slow |" in timing
+    # A time with no number says why in a word (a whole fit BioNetGen did not finish
+    # within the job's limit: too slow), never a blank.
+    for row in rows:
+        for cell in row.strip().strip("|").split(" | ")[1:]:
+            assert cell.strip(), row
     # fit-net's best objectives are on the correctness page.
-    assert "| Kirsch 2020 (binding) | 17.1718 | 14.2364 |" in correctness
-    # A reference with no time says why: here, how it failed.
-    assert "| ✓ | ✓ | wrong answer | wrong answer |" in correctness
+    assert re.search(r"\| Kirsch 2020 \(binding\) \| [0-9.]+ \| [0-9.]+ \|", correctness)
+    # A reference with no answer says how it failed (pinned on made-up rows in
+    # test_each_simulators_result_on_a_job); here only that the table has answers.
+    assert "| ✓ |" in correctness
     # The model's id does not take a column of its own.
     assert "| fit_p38atf2_binding_kirsch2020 |" not in timing + correctness
     # A synthetic index has no snapshots to read and stays self-contained.
     assert "## Suites" not in pages_text(
         {"bngsim_release": {}, "skipped_releases": {}, "provisional_releases": {},
          "suites": [], "standards": [], "sweeps": []})
+
+
+def test_a_figures_caption_names_its_sweeps_in_the_order_of_its_panels():
+    # plots.PANELS is what a caption follows (present.figure_sweeps); each committed
+    # figure's panel titles, "(a) rr-net: ...", say the order its maker drew them in.
+    from bench import present
+
+    for path in sorted((PUBLISHED / "sweeps" / plots.FIGURE_DIR).glob("*.svg")):
+        titles = re.findall(r"<!-- \([a-z]\) ([a-z0-9_-]+)", path.read_text(encoding="utf-8"))
+        drawn = list(dict.fromkeys(titles))
+        if drawn:
+            assert drawn == list(plots.PANELS[path.name]), path.name
+    entries = [{"sweep": s, "figure": "settings.svg"}
+               for s in sorted(plots.PANELS["settings.svg"]) + ["settings-new"]]
+    assert present.figure_sweeps("settings.svg", entries) == [
+        *plots.PANELS["settings.svg"], "settings-new"]
 
 
 def test_the_amici_figure_distinguishes_plain_ode_from_sensitivity_sweeps():
@@ -208,6 +234,38 @@ def test_the_copasi_sweep_has_its_own_figure(tmp_path):
     assert set(files) == {path}
     assert "copasi-sbml" in files[path]
     assert "COPASI warm solve (s)" in files[path]
+
+
+def test_the_scipy_sweeps_share_a_figure(tmp_path):
+    ok = {"outcome": "PASS", "timing": "PASS",
+          "other_solve_s": "0.2", "bngsim_solve_s": "0.1"}
+    _sweep_rows(tmp_path, "scipy-net", [ok])
+    _sweep_rows(tmp_path, "scipy-bngsim-rhs-net", [ok])
+    files = plots.generated(tmp_path)
+    path = tmp_path / "sweeps" / plots.FIGURE_DIR / "scipy-parity.svg"
+    assert set(files) == {path}
+    # One panel each, named by whose equations SciPy solves and with which of its solvers.
+    for text in ("scipy-net: equations in NumPy", "scipy-bngsim-rhs-net: BNGsim's equations",
+                 "SciPy solve_ivp warm solve (s)", "SciPy odeint warm solve (s)"):
+        assert text in files[path]
+    assert "scan" not in files[path]
+    # The scan sweeps get a second row of panels once one of them is published.
+    _sweep_rows(tmp_path, "scipy-scan-net", [ok])
+    text = plots.generated(tmp_path)[path]
+    assert "scipy-scan-net: equations in NumPy" in text and "scipy-net: equations" in text
+    assert "SciPy solve_ivp solve, new parameters each (s)" in text
+
+
+def test_the_scipy_sweeps_are_told_apart_in_the_results_table(tmp_path):
+    from bench import present
+
+    pairs = {sweep: (column, what) for sweep, column, _, _, what in present.SWEEP_PAIRS}
+    assert pairs["scipy-net"][0] == pairs["scipy-bngsim-rhs-net"][0] == "scipy"
+    assert "NumPy" in pairs["scipy-net"][1]
+    assert "BNGsim's equations" in pairs["scipy-bngsim-rhs-net"][1]
+    for scan in ("scipy-scan-net", "scipy-bngsim-rhs-scan-net"):
+        assert pairs[scan][0] == "scipy" and "new parameters" in pairs[scan][1]
+    assert present.COLUMNS["scipy"] == "SciPy" and "SciPy" in present.KEY
 
 
 def test_the_amici_figure_plots_plain_ode_from_the_sensitivity_sweeps_until_its_own(
@@ -289,13 +347,17 @@ def test_the_sweep_figures_are_generated_and_embedded():
     assert "reference warm solve (s)" not in files[rr] + files[amici]
     idx = json.loads((PUBLISHED / summary.INDEX_JSON).read_text())
     readme = pages_text(idx)
-    # The sweeps section leads with the figures, then the table they plot.
-    shown = {e["figure"] for e in idx["sweeps"] if e.get("figure") and not e.get("partial")}
+    # sweeps.md shows the figures, then the table of the sweeps they plot. Only the
+    # shown release's sweeps are drawn: a sweep of an older bngsim is named on the
+    # front page as not yet run with it, not plotted.
+    version = (idx.get("shown_release") or {}).get("version")
+    shown = {e["figure"] for e in idx["sweeps"] if e.get("figure") and not e.get("partial")
+             and (e.get("bngsim") or {}).get("version") == version}
     assert shown
     for name in shown:
         assert f"![{plots.FIGURES[name]}](sweeps/{plots.FIGURE_DIR}/{name})" in readme
-    sweeps = readme[readme.index("## Sweeps"):]
-    assert sweeps.index("![") < sweeps.index("<details>") < sweeps.index("| sweep |")
+    page = summary.pages(idx)["sweeps.md"]
+    assert page.index("## Figures") < page.index("![") < page.index("| sweep | corpus")
 
 def test_every_committed_csv_row_names_its_setting():
     for paths in summary.snapshots(PUBLISHED).values():
@@ -415,7 +477,9 @@ def test_the_index_says_why_a_snapshot_is_out_of_date(spec_data, write_spec, tmp
     assert ("- BNGsim was correct in 10 of 10 tests. In 10 of these tests, every reference "
             "simulator agreed with BNGsim.") in text
     assert entry["bngsim_result"]["correct"] == 10 and entry["bngsim_result"]["wrong"] == 0
-    assert entry["reference_failures"] == {"failures": 10, "not_filed": 10}
+    # Every reference row of this fixture is a budget running out, and the index used to
+    # call all ten of them failures. They are counted apart now (#280).
+    assert entry["reference_failures"] == {"failures": 0, "too_slow": 10, "not_filed": 10}
     md = summary.staleness_markdown(idx, shown=False, link_base="https://x/published")
     assert f"[{BNGSIM.snapshot}](https://x/published/ode-net/" in md
     assert "does not show this yet" in md
@@ -1259,11 +1323,18 @@ def test_the_standards_section_says_which_set_runs_in_the_suite_conventions():
         [{**entry, "name": "dsmts"}]))
 
 
+def _shown_snapshot(suite: str) -> Path:
+    """The suite's snapshot the committed index shows, so a new publication does not
+    leave a test reading a path it removed."""
+    idx = json.loads((PUBLISHED / summary.INDEX_JSON).read_text())
+    return PUBLISHED / next(e["snapshot"] for e in idx["suites"]
+                            if e["suite"] == suite and e.get("shown"))
+
+
 def test_psa_exact_anchor_is_both_engines_under_the_psa_protocol():
     """The ∞ row is each engine's exact SSA under the PSA suite's own protocol and
     horizons, timed in the same interleave, not the ssa-net exact row."""
-    with (PUBLISHED / "psa-net" / "bngsim-0.20.0-ffa0ddc5ec43" /
-          "timing.csv").open(newline="", encoding="utf-8") as fh:
+    with (_shown_snapshot("psa-net") / "timing.csv").open(newline="", encoding="utf-8") as fh:
         rows = list(csv.DictReader(fh))
     by_problem = {}
     for r in rows:
@@ -1282,15 +1353,15 @@ def test_psa_exact_anchor_is_both_engines_under_the_psa_protocol():
 
 
 def test_the_psa_table_compares_bngsim_with_run_network_per_trajectory():
-    snap = summary.read_snapshot(PUBLISHED / "psa-net" / "bngsim-0.20.0-ffa0ddc5ec43")
+    snap = summary.read_snapshot(_shown_snapshot("psa-net"))
     text = summary.snapshot_readme(snap)
     assert ("| model | N_c | BNGsim (s/traj) | run_network (s/traj) | "
             "BNGsim vs run_network | vs own exact | vs run_network |") in text
     assert "| model | N_c | regime | scaled | max m̄ | events |" in text
     assert ("| model | N_c | engine | means vs exact | mean shift d | variance ratio | flag |"
             ) in text
-    assert ("| #1 Lin 2016 | ∞ (exact SSA) | 0.00360 | 0.0178 | 4.9× | 1× | agrees |"
-            ) in text
+    # Its first row is the exact SSA's (N_c = ∞), whatever the times and verdicts are.
+    assert re.search(r"\| #1 Lin 2016 \| ∞ \(exact SSA\) \|(?: [^|\n]+ \|){5}\n", text)
     assert "mean shift d" in text and "per trajectory" in text
 
 

@@ -31,6 +31,10 @@ When the code disagrees with this note, one of the two is wrong and gets fixed.
 | `bngsim-run_network-ssa` | BNGsim vs run_network, exact SSA | `bngl-ssa` (425) | the `.net`, whole counts | the same `.net` | ensembles of the species | time per trajectory |
 | `bngsim-bng3-net` | BNGsim vs BioNetGen 3 | `bngl-ode` (585) | the BNG-generated `.net` | the same `.net`, through BNG3's BNGL actions | ODE trajectories | BNGsim's warm solve against BNG3 re-reading the `.net` in every solve, first solve, pre-sim (BNGsim's; BNG3's read is inside every solve) |
 | `bngsim-bng3-sbml` | BNGsim vs BioNetGen 3 | `biomodels` (992) | the SBML | the network derived from the SBML for run_network, through BNG3's BNGL actions | ODE trajectories | as `bngsim-bng3-net`; a model with no faithful derived network is `NOT_APPLICABLE`, and, as in every pairwise sweep, timing is on the models where the two engines agree |
+| `scipy-net` | BNGsim vs SciPy | `bngl-ode` (585) | the BNG-generated `.net` | the same `.net`, its equations written in NumPy by the harness | ODE trajectories | warm solve, first solve, pre-sim; a network the harness does not write is `NOT_APPLICABLE` |
+| `scipy-bngsim-rhs-net` | BNGsim vs SciPy | `bngl-ode` (585) | the BNG-generated `.net` | BNGsim's own right-hand side and Jacobian of the same `.net` | ODE trajectories (of the two integrators: the equations are the same code) | warm solve, first solve, pre-sim |
+| `scipy-scan-net` | BNGsim vs SciPy, new parameters before every solve | `bngl-ode` (585) | the BNG-generated `.net` | as `scipy-net` | ODE trajectories at each of 21 parameter sets | time per solve in a pass over the sets, first solve, pre-sim; a network with no parameter to vary, or one the harness does not write, is `NOT_APPLICABLE` |
+| `scipy-bngsim-rhs-scan-net` | BNGsim vs SciPy, new parameters before every solve | `bngl-ode` (585) | the BNG-generated `.net` | as `scipy-bngsim-rhs-net` | ODE trajectories at each of 21 parameter sets (of the two integrators) | time per solve in a pass over the sets, first solve, pre-sim |
 | `bngsim-nfsim` | BNGsim's NFsim (`nf_reject`) vs standalone NFsim 2.0.2 (driven by BNG2.pl) | `bngl-nf` (227) | BNG-XML | BNG-XML (through BNG2.pl) | ensembles of the observables | time per trajectory of `nf_reject` and NFsim |
 
 The harness now pins BioNetGen 2.9.6 / NFsim 2.0.2. Published snapshots made before
@@ -61,9 +65,10 @@ Why each:
   a DIFF. There are no COPASI sweeps on the BNGL corpora, for SSA, sensitivities or
   steady state. COPASI gets the sweep's per-engine wall budget (20 min), and a timing
   stops at the usual cap (5 rounds minimum, 20 at most, 120 s of measuring), so a slow
-  model is a recorded timeout rather than a run that never ends. It is a one-off
-  study (`once` in `bench.sweeps`): `bench sweep` runs it on demand, but
-  `tools/sweeps_run.py` leaves it out of later releases' sweep runs. On bngsim
+  model is a recorded timeout rather than a run that never ends. It was first a
+  one-off study (`once` in `bench.sweeps`), but the pages show only the newest
+  release's sweeps, so it vanished from them when 0.21.0 was published; it is now a
+  release sweep, run with every release. On bngsim
   0.20.0 the two engines agreed on 939 of the 992 models (all 939 timed); COPASI's
   warm solve was 6.47× BNGsim's geometric mean (95% CI 6.13–6.83), and its
   pre-simulation cost 0.179× (0.172–0.186). The other 53: 28 BAD_TEST, 9 DIFF, 5
@@ -137,6 +142,35 @@ Why each:
   ([sbml_success.md](sbml_success.md), `tests/test_sbml_success.py`) measures
   BNG3's own SBML conversion (`from_sbml` + `write_net`) beside BNGsim's, and
   every simulator's success with its own denominator.
+- **scipy-net, scipy-bngsim-rhs-net.** SciPy is what a Python user without a simulator
+  solves ODEs with. It has solvers and no models, so what it is given decides both what
+  the comparison means and most of what it costs. The two sweeps are the two ends of
+  that range:
+  - `scipy-net` is SciPy without BNGsim. The harness writes the network's equations in
+    NumPy from the `.net` (`bench.numpy_rhs`, which has no BNGsim code in it), and
+    `scipy.integrate.solve_ivp` integrates them with `method="LSODA"` and no Jacobian.
+    It is an independent check of BNGsim. The harness does not write a network with a
+    `Sat` or `MM` rate law or the function `mratio`; that is 5 of the 585, and each is
+    `NOT_APPLICABLE`, not a SciPy failure.
+  - `scipy-bngsim-rhs-net` is the fastest of the ways of using SciPy tried in
+    [#292](https://github.com/lanl/bngsim-benchmarks/issues/292): BNGsim's C++
+    right-hand side and Jacobian (`Model.rhs`, `Model.jacobian`), given to
+    `scipy.integrate.odeint`, whose loop over the steps is compiled where `solve_ivp`'s
+    is Python. It compares the integrators and the cost of calling through Python. It
+    does **not** check BNGsim's reading of a network, which both sides share.
+
+  Both integrate with LSODA, a method from the same family COPASI uses, at the sweeps'
+  tolerances. SciPy reports success for a solution that is not a finite number, so the
+  harness refuses one. `solve_ivp` returns only LSODA's count of right-hand-side
+  evaluations; `odeint` returns its steps and Jacobians too. Both sweeps are one-off
+  studies (`once`) of the SciPy release that `pixi.toml` pins, run on demand
+  ([#292](https://github.com/lanl/bngsim-benchmarks/issues/292)).
+- **scipy-scan-net, scipy-bngsim-rhs-scan-net.** The other sweeps time the same solve
+  again and again. A fit or a parameter scan sets new parameter values before every
+  solve. These two sweeps time that, for the same two ways of using SciPy, as one-off
+  studies too. Each engine loads the model once. The harness's NumPy equations take the
+  parameters as inputs, so SciPy pays for new values, not for new equations. The
+  parameter sets, and what a set that fails does to the result, are in §3.
 
 For **every model** a sweep records one **parity finding** and, where the two engines
 agree, each timed engine's absolute times: its one-time *pre-simulation* cost (load,
@@ -241,7 +275,13 @@ so that a pass is the agreement of two converged solutions. bngsim's per-model
 adjudications in `ode_jobs.json` (a tolerance override, "RoadRunner steps over a
 pulse", ...) are carried in each entry as `bngsim_adjudication`, for triage, and **not
 applied**: every model runs the sweep's one protocol, and a DIFF is attributed by the
-sweep's own checks.
+sweep's own checks. In the sensitivity sweeps (amici-sens-*, settings-sens-*), BNGsim
+takes `atol` as a plain float, its own per-species ceiling, in the sensitivity solve,
+its plain partner and the tight re-runs alike. The other engines take it as a scalar, so
+BNGsim's tolerance is the same or tighter: conservative for its times. On a `.net`, the
+ODE sweeps' BNGsim holds `atol` exactly instead, as run_network holds its `-a` (DESIGN
+§5.6); so does an amici-sens-net model with no parameter to differentiate, which is
+compared on its trajectories alone through the ODE pair.
 
 ## 3. Jobs, results and reports
 
@@ -269,7 +309,13 @@ unchanged:
   reference: a BNGsim that ran out of its budget is TIMEOUT whatever the other engine
   did (one other engine failing beside it is no evidence that the model is at fault;
   BAD_TEST is left for a BNGsim error beside the other engine's, and for a model the
-  harness cannot prepare). In the AMICI sensitivity and network-free sweeps BNGsim's
+  harness cannot prepare). A budget is a budget wherever it is: bngsim's own codegen
+  compile wall (`Codegen compilation timed out after 600 s (56.2 MB C source at -O0)`,
+  raised as a `CodegenBuildError`) is a TIMEOUT too, not an EXCEPTION
+  (`_common.budget_expired`, DESIGN §6.1). A settings sweep that has no sensitivity to
+  compare -- a model with no parameter to differentiate, where the AMICI sweeps fall
+  back to comparing trajectories against AMICI but two settings of BNGsim have nothing
+  to fall back to -- is `NOT_APPLICABLE`, not BAD_TEST. In the AMICI sensitivity and network-free sweeps BNGsim's
   refusal of a protocol in its own words is UNSUPPORTED, also whatever the other
   engine did, as in the nf suites (a model an AMICI sensitivity sweep compares on its
   trajectories alone takes the ODE sweeps' rule, which has no such refusal). In
@@ -279,13 +325,32 @@ unchanged:
   (TIMEOUT, UNSUPPORTED or EXCEPTION, never BAD_TEST or REFERENCE_FAILED). Where the
   other engine is a derived-network reader and the SBML has no faithful BNGL form
   (BNG3 on BioModels), the model is `NOT_APPLICABLE`: no comparison exists, so it
-  is not a BNGsim result, not a BNG3 failure, and its timing is withheld. A record
+  is not a BNGsim result, not a BNG3 failure, and its timing is withheld. The same holds
+  where the harness does not write a network's equations for SciPy (`scipy-net`). A record
   written before this rule (2026-12-06) can carry another label for the same stored
   errors: `bench sweep gather` lists such correctness jobs in `relabel.txt` beside its
   reports (re-run them with `bench sweep run --jobs-from <reports>/relabel.txt
   --correctness-only --force`), and publish counts them as not current.
   The trajectories (ensembles, tensors) are stored beside the record, arbiters'
   included.
+
+  The **scan sweeps** (`capabilities.pair_scan`) compare the two engines at 21 parameter
+  sets a model: the network as written, then 20 seeded draws (`sweeps.SCAN_SERIES`). A
+  draw multiplies each parameter by its own factor between 1/2 and 2, uniform on a log
+  scale. The parameters that vary are those written in the `.net` as a number other than
+  zero that a reaction rate or an initial amount depends on. A compartment's size is not
+  one of them: BNG2.pl writes it into the rates as a number. Output is at most 100
+  intervals. Each set has its own ODE verdict and its own time limit, an equal share of
+  the engine's budget. A set that only BNGsim fails at makes the model BNGsim's failure;
+  one where the two disagree makes it a DIFF, arbitrated at the worst set with that set's
+  values written into the network; one that only SciPy fails at makes it
+  REFERENCE_FAILED. A set neither engine can solve is counted and left out: a model need
+  not have a solution at values its author did not choose. The parameter values are
+  stored beside the record. One timed repetition is a pass over the sets both engines
+  solved: for each, set the parameters, reset to the initial amounts they imply, solve
+  and keep the species. The rows give the pass's time divided by its number of solves.
+  On a model where a pass would take the slower engine more than 20 s, it is over the
+  first sets only, at least 3.
 - **timing** is the sweep's agreement subset. Every pairwise sweep, whatever its
   engines or corpus, times only the models whose two simulators agree: a current
   correctness PASS. A model where they disagree, where the other engine failed or
@@ -343,7 +408,11 @@ kinetic law, a rate rule or a species' initial assignment reads, directly or thr
 assignment rules and function definitions (both engines seed the sensitivities of an
 initial state a parameter sets), and every reaction-local parameter with a non-zero
 value (158 of the 992 BioModels have no global rate parameter, 148 of them keep their
-constants local); on an Antimony model, the SBML rule on libantimony's SBML of the text
+constants local), but not a parameter the size of a compartment holding a compared
+amount-only species reads, directly or through rules and initial assignments: the
+harness converts BNGsim's concentration to an amount by the size, not by its
+sensitivity, so AMICI's dV/dp term would blame BNGsim (no BioModels or ssys model has
+one); on an Antimony model, the SBML rule on libantimony's SBML of the text
 the engines are handed. A
 local parameter is `_lp_<reaction>_<parameter>` to BNGsim and `<reaction>_<parameter>`
 to AMICI (libsbml's local-parameter converter, which AMICI's importer runs);
@@ -353,7 +422,16 @@ with why. A model with no parameter to differentiate is compared on its trajecto
 alone, BNGsim against AMICI through the ODE pair, and its record says why its
 sensitivities were not. Outputs are the state species (in SBML units on the SBML
 path; on an Antimony model every variable it integrates, §2) and, on a `.net`, its
-observables. The time course runs from t = 0: an SBML
+observables. AMICI's state for a `hasOnlySubstanceUnits` species is its amount, BNGsim
+reports its concentration, and the harness multiplies BNGsim's by the compartment's
+size at t0 (an assignment rule's or initial assignment's value where one sets it). Where
+the size varies in time (a rate rule, an event, or an assignment rule that reads the
+time or a state), no constant converts one into the other, so AMICI's side is refused
+(UNSUPPORTED, so REFERENCE_FAILED), as amici-ode-sbml refuses it where AMICI does not
+integrate the size. On biomd0000000856, whose cell volume grows, the amounts had
+differed by V(t)/V(0), and BNGsim was blamed (#312). A size an assignment rule holds
+constant is not refused: biomd0000001027's Liver is `ModelValue_57 * 0.0549`. The time
+course runs from t = 0: an SBML
 output start is not used (every output time from the start is compared), and a
 `t_start` other than 0 shifts the course to start at 0, which a model that reads the
 clock cannot take: such a model is not run here (BAD_TEST, the harness's limit, not
@@ -440,17 +518,27 @@ engine is wrong**, by checks that each may name a side (`bench.arbitration`):
 
 | Check | ODE sweeps (including the plain AMICI sweeps) | AMICI sensitivity sweeps | rm-nfsim | bngsim-nfsim | bngsim-run_network-ssa |
 |---|---|---|---|---|---|
-| a **third engine** at the protocol's settings, compared with each side | SBML: AMICI and COPASI; `.net`: run_network on the same `.net` (libRoadRunner in `bngsim-run_network`) and COPASI on the exported SBML | trajectories: run_network (`.net`) or libRoadRunner (SBML); sensitivities: central finite differences from run_network (`.net`) or libRoadRunner (SBML), each column judged only where its own two-step error estimate resolves it | standalone NFsim 2.0.2 (the tiebreaker), exact SSA by run_network where the network is finite (independent of both) | exact SSA by run_network where the network is finite (independent of the network-free engines); BNGsim's `nf_exact` beside it, recorded without a vote | COPASI's and libRoadRunner's exact SSA on the exported SBML (each where it simulates the jump process exactly), and the exact moments where every propensity is at most linear |
+| a **third engine** at the protocol's settings, compared with each side | SBML: AMICI and COPASI; `.net`: run_network on the same `.net` (libRoadRunner in `bngsim-run_network`) and COPASI on the exported SBML | trajectories: run_network (`.net`) or libRoadRunner (SBML), and COPASI (on the SBML; on a `.net`, the SBML exported from it), each its own check; sensitivities: central finite differences from run_network (`.net`) or libRoadRunner (SBML), each column judged only where its own two-step error estimate resolves it | standalone NFsim 2.0.2 (the tiebreaker), exact SSA by run_network where the network is finite (independent of both) | exact SSA by run_network where the network is finite (independent of the network-free engines); BNGsim's `nf_exact` beside it, recorded without a vote | COPASI's and libRoadRunner's exact SSA on the exported SBML (each where it simulates the jump process exactly), and the exact moments where every propensity is at most linear |
 | a **tight-tolerance re-run** of both sides (rtol a thousandth, at least 1e-12; atol a thousandth) | yes | yes | -- | -- | -- |
 | a **capped-step re-run** of both sides, the step at most a tenth of the output interval (or the SED-ML's cap, if smaller; engines that cannot cap their step, run_network and COPASI, are not asked to) | yes (not in `bngsim-run_network`: run_network cannot cap its step) | -- | -- | -- | -- |
 | a **fresh draw** of both ensembles from new seeds | -- | -- | yes | yes | yes |
 
 The plain AMICI sweeps use the ODE column with their own third engines: libRoadRunner
-and COPASI on SBML and Antimony, run_network and COPASI on a `.net`. The COPASI
-sweep, `copasi-sbml`, uses libRoadRunner and AMICI. The BNG3 sweeps
+and COPASI on SBML and Antimony, run_network and COPASI on a `.net`. The AMICI
+sensitivity sweeps check a trajectory disagreement against the same two, on the
+sensitivity protocol's grid and in its units (SBML units: COPASI's concentration of a
+`hasOnlySubstanceUnits` species is multiplied by its compartment's size, as BNGsim's
+is), so a split between them comes out unattributed, as it does in the ODE sweeps.
+On BioModels with an event triggered by equality with a scheduled time, BNGsim and
+COPASI fire it and libRoadRunner and AMICI do not; with libRoadRunner as its only
+trajectory arbiter (and its finite differences as the sensitivity one), amici-sens-sbml
+put six of those DIFFs on BNGsim in 0.21.0 (#308).
+
+The COPASI sweep, `copasi-sbml`, uses libRoadRunner and AMICI. The BNG3 sweeps
 use libRoadRunner and COPASI on either corpus (on `.net`, both read the SBML exported
 from it), so a disagreement is checked against engines independent of both BNG3 and
-BioNetGen 2. BNG3 can cap its step, so the capped-step re-run applies to it.
+BioNetGen 2. BNG3 can cap its step, so the capped-step re-run applies to it. The SciPy
+sweeps use run_network and COPASI, and SciPy can cap its step.
 
 A third engine agreeing with one side and not the other votes against the other. A
 re-run whose two sides agree gives the converged answer; a side whose protocol run is
@@ -468,9 +556,11 @@ none agrees with it (`ode.refute`), the other engine's verdict records `refuted_
 and the outcome is REFERENCE_FAILED, as for a crash. In the AMICI sensitivity sweeps,
 a sensitivity disagreement the finite differences refute -- on every column AMICI
 fails, they agree with BNGsim and disagree with AMICI, two independent engines against
-one (`sensitivity.refuted`) -- is AMICI's, and REFERENCE_FAILED when the trajectories
-agree; a trajectory disagreement has one third engine there, short of the two the ODE
-rule needs, so it stays DIFF with its attribution. In `rm-nfsim` both sides are
+one (`sensitivity.refuted`) -- is AMICI's, and so is a trajectory disagreement its two
+third engines refute by the ODE rule; each part's verdict records `refuted_by`. The
+outcome is REFERENCE_FAILED only where each part passed or was refuted: AMICI's
+trajectories refuted beside sensitivities that fail unrefuted stay DIFF, with their
+attribution. In `rm-nfsim` both sides are
 BNGsim's, so a disagreement is never a reference's failure: it stays DIFF, with the
 side the tiebreaker puts it on.
 The stochastic suites refute no reference, so neither do `bngsim-nfsim` and
@@ -517,8 +607,9 @@ one node type the run's timing uses (DESIGN §7.4), one timing worker per node.
 `tools/sweeps_run.py` does all of that for every release sweep, and
 `tools/release_run.py go VERSION` runs it right after the suites, in the same run
 worktree; its `status` and `publish` cover the sweeps ([release_run.md](release_run.md)).
-A one-off study (`copasi-sbml`) is launched on demand with `bench sweep`, not queued
-by every release.
+A one-off study (the four SciPy sweeps) is launched on demand with `bench sweep`, not
+queued by every release. The pages show only the newest release's sweeps, so a one-off
+study's section stays in `published/sweeps/` but is not shown once a newer release is.
 
 ## 6. Pilot and cost
 

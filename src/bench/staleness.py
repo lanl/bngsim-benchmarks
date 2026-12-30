@@ -58,6 +58,7 @@ PIXI_PACKAGES = {
     "copasi": "python-copasi",
     "amici": "amici",
     "bng3": "bionetgen",
+    "scipy": "scipy",
     "petab": "petab",
     "antimony": "antimony",
 }

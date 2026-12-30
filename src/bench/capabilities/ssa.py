@@ -88,6 +88,7 @@ from ._common import (
     COUNT_ROUNDING,
     OUTCOME_RULE,
     all_passed,
+    budget_expired,
     correctness_timeouts,
     engine_role,
     first_solves,
@@ -1150,7 +1151,7 @@ def _score(bn: np.ndarray | None, ensembles: dict[str, np.ndarray],
                    if k in ("passed", "p_value", "p_min", "z_max", "worst", "n_rejected")}
             for name, stack in ensembles.items()}
     result = outcome(bn_error, ref_errors, n_refs, passed)
-    if bn_error and bn_error.startswith("TIMEOUT") and result == "EXCEPTION":
+    if bn_error and budget_expired(bn_error) and result == "EXCEPTION":
         result = "TIMEOUT"
     return verdicts, result, vs_analytic
 

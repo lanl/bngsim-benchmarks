@@ -177,6 +177,57 @@ def test_correctness_names_an_alternative_that_changes_the_answer(monkeypatch, t
     assert rec["outcome"] == "TIMEOUT"
 
 
+def test_nothing_to_compare_is_not_applicable_not_a_bad_test(monkeypatch, tmp_path):
+    # The settings under test are sensitivity settings and this model has no parameter
+    # to differentiate: the AMICI sens sweeps fall back to comparing trajectories
+    # against AMICI, two settings of BNGsim have nothing to fall back to. That is "no
+    # comparison exists", not "the model could not be prepared" (#267).
+    from types import SimpleNamespace
+
+    from bench.capabilities import pair_sens
+
+    job = SimpleNamespace(definition={"variants": {"default": {"setting": None}}})
+
+    def raises(exc):
+        def prepare(kind, problem, ctx):
+            raise exc
+        monkeypatch.setattr(bs, "prepare", prepare)
+
+    raises(pair_sens.NoParameters("no rate parameter to differentiate (left out: {})"))
+    rec = bs.run_correctness(job, None, {"workdir": tmp_path}, SimpleNamespace(pair="sens"))
+    assert rec["outcome"] == "NOT_APPLICABLE" and "differentiate" in rec["error"]
+
+    # The harness's own hold-back on a shifted clock, likewise ours and not the model's.
+    raises(ValueError(pair_sens.HARNESS_T0.format(what="the model reads the clock")))
+    rec = bs.run_correctness(job, None, {"workdir": tmp_path}, SimpleNamespace(pair="sens"))
+    assert rec["outcome"] == "NOT_APPLICABLE"
+
+    # A model that genuinely could not be prepared is still BAD_TEST.
+    raises(RuntimeError("BNG2.pl network generation failed"))
+    rec = bs.run_correctness(job, None, {"workdir": tmp_path}, SimpleNamespace(pair="sens"))
+    assert rec["outcome"] == "BAD_TEST"
+
+
+def test_a_build_wall_inside_bngsim_is_a_timeout_for_the_settings_sweeps(monkeypatch,
+                                                                         tmp_path):
+    # The default's codegen hitting bngsim's own compile wall is a budget running out,
+    # which the sweeps publish as "BNGsim too slow", not as "BNGsim error" (#267).
+    from types import SimpleNamespace
+
+    monkeypatch.setattr(bs, "prepare", lambda kind, problem, ctx: {
+        "format": "sbml", "species_ids": ["A"], "info": {},
+        "proto": {"t_start": 0.0, "output_start": 0.0, "t_end": 10.0, "n_steps": 10,
+                  "rtol": 1e-9, "atol": 1e-12}})
+    monkeypatch.setattr(bs, "run_isolated", lambda fn, budget, w: {
+        "error": "CodegenBuildError: Failed to build the compiled right-hand side "
+                 "forward sensitivity requires (CodegenBuildError: Codegen compilation "
+                 "timed out after 600 s (81.8 MB C source at -O0).)",
+        "seconds": 600.0})
+    job = SimpleNamespace(definition={"variants": {"default": {"setting": None}}})
+    rec = bs.run_correctness(job, None, {"workdir": tmp_path}, SimpleNamespace(pair="sens"))
+    assert rec["outcome"] == "TIMEOUT"
+
+
 def test_a_setting_summary_counts_where_the_default_is_right():
     from bench import settings_report as sr
 

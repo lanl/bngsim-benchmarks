@@ -1,0 +1,667 @@
+{
+ "capability": "nf",
+ "engines": "bngsim-vs-nfsim-run_network-bngsim_ssa",
+ "environment": {
+  "amici": {
+   "version": "1.3.0"
+  },
+  "bionetgen": {
+   "fetched": true,
+   "sha256": "a3085ad30df037b1b117b8a82a7ff568c6b7112f281783755c4a0e29720bb648",
+   "version": "2.9.6"
+  },
+  "bng3": {
+   "version": "3.0.0a1"
+  },
+  "bngsim": {
+   "build_commit": "9396728b2e36",
+   "codegen_compiler": {
+    "command": "x86_64-conda-linux-gnu-gcc",
+    "version": "x86_64-conda-linux-gnu-gcc (conda-forge gcc 15.3.0-7) 15.3.0"
+   },
+   "features": {
+    "antimony": true,
+    "antimony_import": true,
+    "bngl": true,
+    "codegen": true,
+    "cross_compartment_sensitivities": true,
+    "effective_ic_sensitivity": true,
+    "event_sensitivities": true,
+    "klu": true,
+    "lapack_dense": false,
+    "libsbml": true,
+    "mir": true,
+    "nfsim": true,
+    "output_sensitivities": true,
+    "per_species_atol": true,
+    "rulemonkey": true,
+    "sbml_import": true,
+    "sbml_psa": true,
+    "sbml_ssa": true,
+    "tracking_atol": true,
+    "vivarium": false
+   },
+   "stale": false,
+   "version": "0.21.0"
+  },
+  "copasi": {
+   "basico": "0.93",
+   "version": "4.49.313"
+  },
+  "harness": {
+   "bench": "0.1.0",
+   "forced_env": {
+    "BNGSIM_CODEGEN_JIT": "cc",
+    "BNGSIM_CODEGEN_STRICT": "1"
+   },
+   "parity_core": {
+    "commit": "9396728b2e3627d69e3d81224da89728d740ee16",
+    "ref": "v0.21.0",
+    "upstream": "lanl/bngsim"
+   }
+  },
+  "harness_source": {
+   "commit": "de8bcaa9fd09ebe2bdbdd99d6e9ddd8def9fbfd7",
+   "dirty": false,
+   "source_sha256": "e957e1a9dc18aa91f32999d56ed49372b09cbe61747bf6ced1d0c1b5db1a18de"
+  },
+  "host": {
+   "boost": null,
+   "cpu_model": "Intel(R) Xeon(R) CPU E5-2695 v4 @ 2.10GHz",
+   "governor": "performance",
+   "logical_cpus": 72,
+   "machine": "x86_64",
+   "microcode": "0xb000038",
+   "no_turbo": "0",
+   "release": "4.18.0-553.184.1.el8_10.x86_64",
+   "system": "Linux",
+   "usable_cpus": 1
+  },
+  "loader": {
+   "glibc_version": "2.34",
+   "libstdcxx_version": "3.4.29",
+   "rpms": [
+    "9049801a0f9865ffbdb16835c2345c46c00b671582377ae7f7cf1a9a8798bfb5",
+    "c2396f89268ca7d21f0571bfd38ad33657b4a845e446d8662d41c432f1c194de"
+   ],
+   "swapped": true,
+   "tag": "rocky-9.5"
+  },
+  "nfsim": {
+   "bundled_with": "BioNetGen 2.9.6",
+   "path": "./.cache/bionetgen/BioNetGen-2.9.6/bin/NFsim",
+   "sha256": "156d4f7d581bf43c9cb2403ca9884776bf08f3babc2203c37c5d536b854e4a7e",
+   "version": "2.0.2"
+  },
+  "node_type": "Intel(R) Xeon(R) CPU E5-2695 v4 @ 2.10GHz | x86_64 | Linux",
+  "python": "3.12.16",
+  "python_bytecode": {
+   "packages": {
+    "COPASI": {
+     "compiled": 1,
+     "modules": 1
+    },
+    "amici": {
+     "compiled": 79,
+     "modules": 79
+    },
+    "basico": {
+     "compiled": 25,
+     "modules": 25
+    },
+    "bngsim": {
+     "compiled": 106,
+     "modules": 106
+    },
+    "numpy": {
+     "compiled": 407,
+     "modules": 407
+    },
+    "roadrunner": {
+     "compiled": 31,
+     "modules": 31
+    },
+    "scipy": {
+     "compiled": 988,
+     "modules": 988
+    },
+    "sympy": {
+     "compiled": 1532,
+     "modules": 1532
+    }
+   },
+   "pycache_prefix": null,
+   "writes": true
+  },
+  "roadrunner": {
+   "version": "2.12.0"
+  },
+  "text_encoding": "utf-8"
+ },
+ "job_id": "nf/lambda_switch_cortes2017_pergenome/bngsim-vs-nfsim-run_network-bngsim_ssa/nf_reject/correctness",
+ "key": "36aa5cd4583187d0bad6a187efa27c2c04a60b161170e5a8c4a6068a8b1eab1a",
+ "key_parts": {
+  "environment": {
+   "bionetgen": {
+    "sha256": "a3085ad30df037b1b117b8a82a7ff568c6b7112f281783755c4a0e29720bb648",
+    "version": "2.9.6"
+   },
+   "bngsim": {
+    "build_commit": "9396728b2e36",
+    "version": "0.21.0"
+   },
+   "harness": {
+    "bench": "0.1.0",
+    "forced_env": {
+     "BNGSIM_CODEGEN_JIT": "cc",
+     "BNGSIM_CODEGEN_STRICT": "1"
+    },
+    "parity_core": {
+     "commit": "9396728b2e3627d69e3d81224da89728d740ee16",
+     "ref": "v0.21.0",
+     "upstream": "lanl/bngsim"
+    }
+   }
+  },
+  "job": {
+   "definition": {
+    "harness": "nf/bngsim-vs-nfsim-run_network-bngsim_ssa/4",
+    "model_preparation": "every non-integer initial count rounded half up to a whole number, for every engine/2",
+    "protocol": {
+     "actions": "setParameter(\"MOI\",3)\nsimulate_nf({suffix=>\"nf\",t_start=>0,t_end=>60,n_steps=>120,gml=>2147483647})\n",
+     "netgen": "generate_network({overwrite=>1})",
+     "replicates": 1000,
+     "seed": 1,
+     "timing_replicates": 20
+    },
+    "setting": {
+     "method": "nf_reject",
+     "session": "NfsimSession"
+    },
+    "source_sha256": "0358ed485c75f3b98777d6febe0c1e738daccb6012d49ff8f746a25cf0b93cd5",
+    "verdict": {
+     "alpha": 0.001,
+     "analytic": "Bonferroni z on means and log-variances/1",
+     "bngsim_refusal_rule": 2,
+     "outcome_rule": 3,
+     "permutations": 1999,
+     "stop_exceedances": 20,
+     "two_sample": "permutation max-T on means and variances/1"
+    }
+   },
+   "id": "nf/lambda_switch_cortes2017_pergenome/bngsim-vs-nfsim-run_network-bngsim_ssa/nf_reject/correctness"
+  }
+ },
+ "kind": "correctness",
+ "measurements": {
+  "bngsim": {
+   "cold_seconds": 944.8466453300207,
+   "ensemble_seconds": 944.802094476996,
+   "first_seed": 1,
+   "initialize_seconds": 23.74792314838851,
+   "load_seconds": 0.043862748018000275,
+   "method": "nf_reject",
+   "options": {
+    "block_same_complex_binding": true,
+    "molecule_limit": 2147483647
+   },
+   "session": "NfsimSession",
+   "simulate_seconds": 920.92744885711
+  },
+  "cross_setting": {
+   "config": {
+    "cold_seconds": 1372.8841403619736,
+    "ensemble_seconds": 1372.8349320290145,
+    "first_seed": 10000001,
+    "initialize_seconds": 1.9530660107266158,
+    "load_seconds": 0.04843015701044351,
+    "method": "nf_exact",
+    "options": {
+     "block_same_complex_binding": true,
+     "molecule_limit": 2147483647
+    },
+    "session": "RuleMonkeySession",
+    "simulate_seconds": 1370.7542392493924
+   },
+   "setting": "nf_exact",
+   "verdict": {
+    "alpha": 0.001,
+    "n_cells": 1573,
+    "n_tested": {
+     "mean": 1550,
+     "variance": 1542
+    },
+    "p_value": 1.0,
+    "parity_core": {
+     "frac_pass": 1.0,
+     "k": 30.0,
+     "max_z": 2.6336867187431574,
+     "passed": true
+    },
+    "passed": true,
+    "permutations": 20,
+    "replicates": [
+     1000,
+     1000
+    ],
+    "seed": 1355455352,
+    "stopped_early": true,
+    "test": "permutation max-T on per-cell means and variances (Westfall-Young)",
+    "worst": {
+     "species": "Obs_paQ_CII",
+     "species_index": 10,
+     "statistic": "mean",
+     "time": 2.0,
+     "time_index": 4,
+     "z": 2.629784859262178
+    },
+    "z_max": 2.629784859262178,
+    "z_max_mean": 2.629784859262178,
+    "z_max_variance": 2.558279646592581
+   }
+  },
+  "engine_budget_seconds": 11200.0,
+  "ensembles": {
+   "bngsim": {
+    "final_mean": {
+     "Obs_CI": 241.155,
+     "Obs_CII": 0.849,
+     "Obs_Cro": 235.866,
+     "Obs_DNA": 62.346,
+     "Obs_Q": 141.689,
+     "Obs_Vol": 1516.015,
+     "Obs_mRNA_Q": 1.909,
+     "Obs_mRNA_antiQ": 29.295,
+     "Obs_pRE_CII": 0.036,
+     "Obs_pRMR_CI": 33.461,
+     "Obs_pRMR_Cro": 28.319,
+     "Obs_pRMR_free": 0.566,
+     "Obs_paQ_CII": 0.461
+    },
+    "final_variance": {
+     "Obs_CI": 27502.56554054064,
+     "Obs_CII": 3.5757747747747466,
+     "Obs_Cro": 5061.397441441439,
+     "Obs_DNA": 1110.897181181184,
+     "Obs_Q": 5928.186465465469,
+     "Obs_Vol": 783.6864614614627,
+     "Obs_mRNA_Q": 11.033752752752815,
+     "Obs_mRNA_antiQ": 1699.8998748748622,
+     "Obs_pRE_CII": 0.0487527527527537,
+     "Obs_pRMR_CI": 590.0665455455445,
+     "Obs_pRMR_Cro": 2176.8080470470636,
+     "Obs_pRMR_free": 1.4090530530530339,
+     "Obs_paQ_CII": 3.439918918918851
+    },
+    "replicates": 1000
+   },
+   "bngsim_ssa": {
+    "final_mean": {
+     "Obs_CI": 232.124,
+     "Obs_CII": 1.008,
+     "Obs_Cro": 239.581,
+     "Obs_DNA": 64.66,
+     "Obs_Q": 145.133,
+     "Obs_Vol": 1515.797,
+     "Obs_mRNA_Q": 2.155,
+     "Obs_mRNA_antiQ": 28.209,
+     "Obs_pRE_CII": 0.059,
+     "Obs_pRMR_CI": 32.075,
+     "Obs_pRMR_Cro": 31.918,
+     "Obs_pRMR_free": 0.667,
+     "Obs_paQ_CII": 0.556
+    },
+    "final_variance": {
+     "Obs_CI": 28850.961585585643,
+     "Obs_CII": 4.310246246246232,
+     "Obs_Cro": 5212.640079079081,
+     "Obs_DNA": 1139.3337337337334,
+     "Obs_Q": 5872.469780780778,
+     "Obs_Vol": 809.4372282282278,
+     "Obs_mRNA_Q": 11.970945945945807,
+     "Obs_mRNA_antiQ": 1880.3536726726775,
+     "Obs_pRE_CII": 0.11963863863863662,
+     "Obs_pRMR_CI": 573.3647397397399,
+     "Obs_pRMR_Cro": 2355.130406406407,
+     "Obs_pRMR_free": 1.5856966966967194,
+     "Obs_paQ_CII": 4.8597237237236675
+    },
+    "replicates": 1000
+   },
+   "nf_exact": {
+    "final_mean": {
+     "Obs_CI": 230.69,
+     "Obs_CII": 0.915,
+     "Obs_Cro": 235.215,
+     "Obs_DNA": 61.828,
+     "Obs_Q": 143.709,
+     "Obs_Vol": 1515.461,
+     "Obs_mRNA_Q": 1.986,
+     "Obs_mRNA_antiQ": 29.414,
+     "Obs_pRE_CII": 0.04,
+     "Obs_pRMR_CI": 31.94,
+     "Obs_pRMR_Cro": 29.337,
+     "Obs_pRMR_free": 0.551,
+     "Obs_paQ_CII": 0.46
+    },
+    "final_variance": {
+     "Obs_CI": 27010.49439439439,
+     "Obs_CII": 3.6854604604605217,
+     "Obs_Cro": 5147.730505505498,
+     "Obs_DNA": 1130.0524684684683,
+     "Obs_Q": 5761.191510510504,
+     "Obs_Vol": 728.7532322322324,
+     "Obs_mRNA_Q": 11.643447447447633,
+     "Obs_mRNA_antiQ": 1899.3299339339283,
+     "Obs_pRE_CII": 0.04844844844844992,
+     "Obs_pRMR_CI": 571.7581581581613,
+     "Obs_pRMR_Cro": 2206.1555865865635,
+     "Obs_pRMR_free": 1.1265255255255147,
+     "Obs_paQ_CII": 3.233633633633685
+    },
+    "replicates": 1000
+   },
+   "nfsim": {
+    "final_mean": {
+     "Obs_CI": 225.404,
+     "Obs_CII": 1.006,
+     "Obs_Cro": 239.937,
+     "Obs_DNA": 64.336,
+     "Obs_Q": 146.48,
+     "Obs_Vol": 1514.57,
+     "Obs_mRNA_Q": 2.043,
+     "Obs_mRNA_antiQ": 27.654,
+     "Obs_pRE_CII": 0.044,
+     "Obs_pRMR_CI": 31.596,
+     "Obs_pRMR_Cro": 32.121,
+     "Obs_pRMR_free": 0.619,
+     "Obs_paQ_CII": 0.579
+    },
+    "final_variance": {
+     "Obs_CI": 27314.895679679626,
+     "Obs_CII": 4.216180180180219,
+     "Obs_Cro": 5567.298329329325,
+     "Obs_DNA": 1288.9640680680684,
+     "Obs_Q": 6061.9375375375375,
+     "Obs_Vol": 782.9420420420416,
+     "Obs_mRNA_Q": 11.430581581581635,
+     "Obs_mRNA_antiQ": 1636.6929769769868,
+     "Obs_pRE_CII": 0.11618018018018084,
+     "Obs_pRMR_CI": 606.2210050050038,
+     "Obs_pRMR_Cro": 2438.044403403386,
+     "Obs_pRMR_free": 1.3672062062061896,
+     "Obs_paQ_CII": 6.812571571571509
+    },
+    "replicates": 1000
+   },
+   "run_network": {
+    "final_mean": {
+     "Obs_CI": 231.871,
+     "Obs_CII": 1.015,
+     "Obs_Cro": 238.277,
+     "Obs_DNA": 62.676,
+     "Obs_Q": 144.91,
+     "Obs_Vol": 1515.054,
+     "Obs_mRNA_Q": 2.004,
+     "Obs_mRNA_antiQ": 28.58,
+     "Obs_pRE_CII": 0.051,
+     "Obs_pRMR_CI": 31.938,
+     "Obs_pRMR_Cro": 30.109,
+     "Obs_pRMR_free": 0.629,
+     "Obs_paQ_CII": 0.475
+    },
+    "final_variance": {
+     "Obs_CI": 27616.951310310265,
+     "Obs_CII": 4.136911911911885,
+     "Obs_Cro": 5049.007278278277,
+     "Obs_DNA": 1104.061085085084,
+     "Obs_Q": 5831.8757757757685,
+     "Obs_Vol": 774.2092932932948,
+     "Obs_mRNA_Q": 11.587571571571416,
+     "Obs_mRNA_antiQ": 1684.2078078077943,
+     "Obs_pRE_CII": 0.07847747747747633,
+     "Obs_pRMR_CI": 570.5507067067076,
+     "Obs_pRMR_Cro": 2228.0812002001985,
+     "Obs_pRMR_free": 1.4608198198198246,
+     "Obs_paQ_CII": 2.5659409409409633
+    },
+    "replicates": 1000
+   }
+  },
+  "model_preparation": {
+   "rounded": [],
+   "rule": "every non-integer initial count rounded half up to a whole number, for every engine/2"
+  },
+  "network": {
+   "reactions": 82,
+   "species": 22
+  },
+  "observables": [
+   "Obs_CI",
+   "Obs_Cro",
+   "Obs_CII",
+   "Obs_Q",
+   "Obs_DNA",
+   "Obs_Vol",
+   "Obs_pRMR_free",
+   "Obs_pRMR_CI",
+   "Obs_pRMR_Cro",
+   "Obs_pRE_CII",
+   "Obs_paQ_CII",
+   "Obs_mRNA_Q",
+   "Obs_mRNA_antiQ"
+  ],
+  "protocol": {
+   "complex": true,
+   "dropped": [],
+   "gml": 2147483647,
+   "phases": [
+    {
+     "duration": 60.0,
+     "get_final_state": true,
+     "n_steps": 120,
+     "sets": [
+      [
+       "MOI",
+       "3"
+      ]
+     ]
+    }
+   ],
+   "utl": null
+  },
+  "references": {
+   "bngsim_ssa": {
+    "cold_seconds": 125.40845401200932,
+    "ensemble_seconds": 125.00946360599482,
+    "first_seed": 50000001,
+    "load_seconds": 0.3983463439508341,
+    "method": "ssa, on the generated network",
+    "propensity_backend": "cc"
+   },
+   "nfsim": {
+    "cold_seconds": 1264.3775248859893,
+    "driver": "BNG2.pl, running the protocol's actions",
+    "ensemble_seconds": 1264.3727557540406,
+    "first_seed": 20000001,
+    "nfsim_command": "NFsim -xml model_nfp0.xml -o model_nfp0.gdat -sim 60 -oSteps 120 -seed <seed> -gml 2147483647 -cb",
+    "nfsim_simulate_cpu_seconds": 881.1813529999998,
+    "nfsim_total_cpu_seconds": 886.7552310000013,
+    "reactions": 302413102,
+    "seeds": "first_seed + i for trajectory i (+ 10**6 per later step)",
+    "version": "2.0.2",
+    "xml_matches_harness": true
+   },
+   "run_network": {
+    "cold_seconds": 335.69650745601393,
+    "command": [
+     "-o",
+     "<out>",
+     "-p",
+     "ssa",
+     "-h",
+     "<seed>",
+     "--cdat",
+     "0",
+     "--fdat",
+     "0",
+     "-g",
+     "model.net",
+     "model.net",
+     "0.5",
+     "120"
+    ],
+    "ensemble_seconds": 335.69547121500364,
+    "first_seed": 40000001,
+    "method": "ssa (direct method), on the generated network"
+   }
+  },
+  "same_seed": {
+   "engine": "nfsim",
+   "identical": 5,
+   "max_abs_difference": 0.0,
+   "trajectories": 5,
+   "v1143_compat": false
+  },
+  "ssa_netgen_seconds": 0.8377738380222581,
+  "xml_seconds": 0.5032074759947136,
+  "xml_sha256": "41ff02a9dd47ab4618a7eaadf414fdb6402ff62210215cf35756a884588a44e4"
+ },
+ "memory": {
+  "rss_children_bytes": 367083520,
+  "rss_self_bytes": 367083520,
+  "scratch_bytes": 63263520
+ },
+ "outcome": "PASS",
+ "peak_rss_bytes": 367083520,
+ "pinned_cpu": 24,
+ "problem": "lambda_switch_cortes2017_pergenome",
+ "schema": 1,
+ "setting": "nf_reject",
+ "started": "2026-12-22T02:31:43.479812+00:00",
+ "trajectories": {
+  "arrays": [
+   "bngsim",
+   "bngsim_ssa",
+   "cross_setting",
+   "nfsim",
+   "observables",
+   "run_network",
+   "times"
+  ],
+  "bytes": 8119517,
+  "file": "correctness.npz",
+  "in_snapshot": false,
+  "note": "not in this snapshot: the suite's stored trajectories total 65366306 bytes, over the 5000000-byte limit; bytes and sha256 identify the file",
+  "sha256": "e010a94f1f47acab219e958e93b48d36f31fc93de0c03d9fd07ba58699328a25"
+ },
+ "verdicts": {
+  "bngsim_ssa": {
+   "alpha": 0.001,
+   "n_cells": 1573,
+   "n_tested": {
+    "mean": 1551,
+    "variance": 1544
+   },
+   "p_value": 0.7142857142857143,
+   "parity_core": {
+    "frac_pass": 1.0,
+    "k": 30.0,
+    "max_z": 2.849186193985353,
+    "passed": true
+   },
+   "passed": true,
+   "permutations": 28,
+   "replicates": [
+    1000,
+    1000
+   ],
+   "seed": 880097667,
+   "stopped_early": true,
+   "test": "permutation max-T on per-cell means and variances (Westfall-Young)",
+   "worst": {
+    "species": "Obs_Cro",
+    "species_index": 1,
+    "statistic": "variance",
+    "time": 2.0,
+    "time_index": 4,
+    "z": 2.9800074265533874
+   },
+   "z_max": 2.9800074265533874,
+   "z_max_mean": 2.8441271355737143,
+   "z_max_variance": 2.9800074265533874
+  },
+  "nfsim": {
+   "alpha": 0.001,
+   "n_cells": 1573,
+   "n_tested": {
+    "mean": 1551,
+    "variance": 1543
+   },
+   "p_value": 0.5714285714285714,
+   "parity_core": {
+    "frac_pass": 1.0,
+    "k": 30.0,
+    "max_z": 2.9421272271905803,
+    "passed": true
+   },
+   "passed": true,
+   "permutations": 35,
+   "replicates": [
+    1000,
+    1000
+   ],
+   "seed": 1468060454,
+   "stopped_early": true,
+   "test": "permutation max-T on per-cell means and variances (Westfall-Young)",
+   "worst": {
+    "species": "Obs_mRNA_Q",
+    "species_index": 11,
+    "statistic": "variance",
+    "time": 47.5,
+    "time_index": 95,
+    "z": 3.155320248037901
+   },
+   "z_max": 3.155320248037901,
+   "z_max_mean": 2.936509228216129,
+   "z_max_variance": 3.155320248037901
+  },
+  "run_network": {
+   "alpha": 0.001,
+   "n_cells": 1573,
+   "n_tested": {
+    "mean": 1551,
+    "variance": 1542
+   },
+   "p_value": 0.7407407407407407,
+   "parity_core": {
+    "frac_pass": 1.0,
+    "k": 30.0,
+    "max_z": 2.6641020120130445,
+    "passed": true
+   },
+   "passed": true,
+   "permutations": 27,
+   "replicates": [
+    1000,
+    1000
+   ],
+   "seed": 4090694230,
+   "stopped_early": true,
+   "test": "permutation max-T on per-cell means and variances (Westfall-Young)",
+   "worst": {
+    "species": "Obs_Q",
+    "species_index": 3,
+    "statistic": "variance",
+    "time": 11.5,
+    "time_index": 23,
+    "z": 2.90839448783781
+   },
+   "z_max": 2.90839448783781,
+   "z_max_mean": 2.66004820172379,
+   "z_max_variance": 2.90839448783781
+  }
+ },
+ "wall_seconds": 4057.141769526992,
+ "whole_node": false
+}

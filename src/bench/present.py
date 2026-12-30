@@ -4,10 +4,12 @@
 (``summary.generated``):
 
     published/README.md            the front page: correctness in one table; speed in
-                                   two (repeat runs, one run from scratch) and the
-                                   sweeps in one; a summary figure; status in a sentence
+                                   two (repeat runs, one run from scratch) and a summary
+                                   figure; the sweeps in one table and their figures;
+                                   status in a sentence
     published/correctness.md       every suite's verdicts, model by model; the standards
-    published/timing.md            every suite's times, model by model; sweeps, sharding
+    published/timing.md            every suite's times, model by model; sharding
+    published/sweeps.md            every sweep: its figure, its data, how many agreed
     published/status.md            every snapshot's status, and why one is out of date
     published/glossary.md          the words the pages use
     published/figures/speedups.svg the summary figure (``figures.forest``)
@@ -37,6 +39,7 @@ Every page follows the same rules, so that no table can be misread
 from __future__ import annotations
 
 import math
+import re
 from collections import Counter
 from dataclasses import dataclass, field
 from pathlib import Path
@@ -54,6 +57,9 @@ MEASURES = {
                                    "and run it once"),
 }
 CORRECTNESS_PAGE, TIMING_PAGE, STATUS_PAGE = "correctness.md", "timing.md", "status.md"
+SWEEPS_PAGE = "sweeps.md"
+# The heading of the sweeps on the front page, sweeps.md and the HTML report.
+SWEEPS_HEADING = "Sweeps: large collections of models"
 GLOSSARY_PAGE, HTML_PAGE = "glossary.md", "results.html"
 # Where GitHub Pages serves published/ (the repository's main branch, from its root).
 SITE = "https://lanl.github.io/bngsim-benchmarks/published/"
@@ -63,7 +69,7 @@ FIGURE_DIR, FOREST = "figures", "speedups.svg"
 # engine is a column by its family (``attribution.family``); PyBioNetFit's legacy
 # backend runs BioNetGen's run_network, so fit-net's comparison is in that column.
 COLUMNS = {c: S.SIMULATORS[c] for c in ("run_network", "roadrunner", "copasi", "amici",
-                                          "nfsim", "bng3")}
+                                          "nfsim", "bng3", "scipy")}
 COLUMN_OF = {"bionetgen": "run_network"}
 # Any simulator can be the one compared against (the HTML report's "compare against"):
 # BNGsim, or a reference by its column.
@@ -704,6 +710,14 @@ SWEEP_PAIRS = (
      "forward sensitivities"),
     ("bngsim-bng3-net", "bng3", "other_solve_s", "bngsim_solve_s", "ODE"),
     ("bngsim-bng3-sbml", "bng3", "other_solve_s", "bngsim_solve_s", "ODE"),
+    ("scipy-net", "scipy", "other_solve_s", "bngsim_solve_s",
+     "ODE, SciPy's equations in NumPy"),
+    ("scipy-bngsim-rhs-net", "scipy", "other_solve_s", "bngsim_solve_s",
+     "ODE, both on BNGsim's equations"),
+    ("scipy-scan-net", "scipy", "other_solve_s", "bngsim_solve_s",
+     "ODE, new parameters every solve, SciPy's equations in NumPy"),
+    ("scipy-bngsim-rhs-scan-net", "scipy", "other_solve_s", "bngsim_solve_s",
+     "ODE, new parameters every solve, both on BNGsim's equations"),
 )
 CORPORA = {"biomodels": "BioModels (SBML)", "bngl-ode": "BNGL models (.net)",
            "bngl-ssa": "BNGL models (.net)", "bngl-nf": "BNGL models (BNG-XML)",
@@ -714,6 +728,48 @@ SWEEP_EXCLUDED = {"TIMEOUT": "BNGsim too slow", "EXCEPTION": "BNGsim error",
                   "UNSUPPORTED": "BNGsim declined", "DIFF": "disagreed",
                   "REFERENCE_FAILED": "other simulator failed",
                   "BAD_TEST": "could not be prepared", "NOT_APPLICABLE": "does not apply"}
+# A reference that produced no result inside the budget our harness gave it got nothing
+# wrong, so the row says that rather than counting it as the engine failing: the row's
+# own ``reference_result`` (sweep_report) is what tells them apart (#280).
+SWEEP_TOO_SLOW = "other simulator too slow"
+# And one that said it cannot run the model faithfully, or our code for running it
+# cannot (an UNSUPPORTED error): it declined, as a suite's reference row says.
+SWEEP_DECLINED = "other simulator declined"
+# A row published before that column existed (the bngsim 0.21.0 sweeps ran at a commit
+# without it) still carries the evidence: its ``finding`` is ``REFERENCE_FAILED
+# (amici: TIMEOUT: no result within ...)``, the error of the engines it names, as the
+# record holds it (sweep_report._finding). It is read only where the one engine named
+# is the sweep's other one, so the error is the one ``reference_result`` would have
+# judged; anything else keeps "other simulator failed".
+_FINDING_ERROR = re.compile(r"\AREFERENCE_FAILED \((?P<names>[^:()]+): (?P<error>.*)\)\Z",
+                            re.S)
+
+
+def _result_from_finding(finding: str, pair: str) -> str | None:
+    """``reference_result``'s "too slow" or "declined" from an older row's finding, or
+    None."""
+    from .capabilities._common import budget_expired, declined
+
+    m = _FINDING_ERROR.match(finding)
+    if not m or [n.strip() for n in m["names"].split(",")] != [pair]:
+        return None
+    return ("too slow" if budget_expired(m["error"]) else
+            "declined" if declined(m["error"]) else None)
+
+
+def sweep_excluded_label(row: dict, pair: str | None = None) -> str:
+    """Why a sweep row is not in the comparison, in the words its column uses. ``pair``
+    is the sweep's other engine, for a row older than its ``reference_result``."""
+    outcome = row.get("outcome") or ""
+    if outcome == "REFERENCE_FAILED":
+        result = row.get("reference_result")
+        if result is None and pair:
+            result = _result_from_finding(row.get("finding") or "", pair)
+        if result == "too slow":
+            return SWEEP_TOO_SLOW
+        if result == "declined":
+            return SWEEP_DECLINED
+    return SWEEP_EXCLUDED.get(outcome, outcome.lower() or "no outcome")
 # Sweeps whose other simulator is started as a new process for every run.
 FRESH_PROCESS = frozenset({"bngsim-run_network", "bngsim-run_network-ssa", "bngsim-nfsim",
                            "rm-nfsim"})
@@ -739,7 +795,7 @@ class SweepComparison:
     def excluded_text(self) -> str:
         """``18 BNGsim too slow, 1 BNGsim error``: the models left out and why, in
         SWEEP_EXCLUDED's order."""
-        order = [*SWEEP_EXCLUDED.values(), "not timed"]
+        order = [*SWEEP_EXCLUDED.values(), SWEEP_TOO_SLOW, SWEEP_DECLINED, "not timed"]
         keys = sorted(self.excluded, key=lambda k: (order.index(k) if k in order
                                                     else len(order), k))
         return ", ".join(f"{self.excluded[k]} {k}" for k in keys) or "none"
@@ -778,6 +834,8 @@ def sweep_comparisons(sweeps: list[dict[str, Any]],
     timed (the points of its figure), in SWEEP_PAIRS' order."""
     if published is None:
         return []
+    from .sweeps import SWEEPS
+
     by = {e["sweep"]: e for e in sweeps}
     out = []
     for sweep, column, xkey, ykey, what in SWEEP_PAIRS:
@@ -789,7 +847,8 @@ def sweep_comparisons(sweeps: list[dict[str, Any]],
         for row in rows:
             outcome = row.get("outcome") or ""
             if outcome != "PASS":
-                excluded[SWEEP_EXCLUDED.get(outcome, outcome.lower() or "no outcome")] += 1
+                excluded[sweep_excluded_label(
+                    row, SWEEPS[sweep].pair if sweep in SWEEPS else None)] += 1
                 continue
             x, y = S._number(row.get(xkey)), S._number(row.get(ykey))
             if row.get("timing") == "PASS" and x and y and x > 0 and y > 0 \
@@ -867,6 +926,8 @@ KEY = {
                IN_PROCESS),
     "AMICI": ("amici", "an SBML simulator that compiles each model to C++ (ODE, "
                        "sensitivities, steady state)", IN_PROCESS),
+    "SciPy": ("scipy", "Python's general ODE solvers (LSODA), which read no model: given "
+                       "each network's equations in NumPy, or BNGsim's own", IN_PROCESS),
     "PyBioNetFit + BNGsim": (BNGSIM, "the PyBioNetFit fitting program, with BNGsim "
                                      "simulating the model", "PyBioNetFit's own runs"),
     "PyBioNetFit + BioNetGen 2": ("bionetgen", "the PyBioNetFit fitting program, with "
@@ -968,6 +1029,31 @@ def sweep_table(comps: list[SweepComparison], *, link_base: str = "") -> list[st
                      "not compared, and why"], "llrcrl", rows)
 
 
+def figure_sweeps(name: str, entries: list[dict[str, Any]]) -> list[str]:
+    """The sweeps a sweep figure plots (``entries`` of index.json's ``sweeps``), in the
+    order of its panels (``plots.PANELS``), any other by name after them."""
+    from . import plots
+
+    order = {s: i for i, s in enumerate(plots.PANELS.get(name, ()))}
+    return sorted((e["sweep"] for e in entries if e.get("figure") == name),
+                  key=lambda s: (order.get(s, len(order)), s))
+
+
+def sweeps_pointer(comps: list[SweepComparison], anchor: str) -> str:
+    """The line near the top of the front page (and the HTML report) that says the sweeps
+    are there and where: ``anchor`` is their section on the same page. With sweeps but
+    none compared with another simulator (``comps`` empty), only where sweeps.md is."""
+    if not comps:
+        return (f"**Large collections of models:** [{SWEEPS_PAGE}]({SWEEPS_PAGE}) has the "
+                "sweeps, each with its figure and data.")
+    biggest = max(comps, key=lambda c: c.models)
+    return (f"**Large collections of models:** {len(comps)} sweep"
+            f"{'s run' if len(comps) != 1 else ' runs'} BNGsim and one other simulator on "
+            f"every model of a large collection, such as {biggest.corpus}, "
+            f"{biggest.models} models: [their speedups and figures]({anchor}). "
+            f"[{SWEEPS_PAGE}]({SWEEPS_PAGE}) has every sweep, with its data.")
+
+
 def status_sentence(idx: dict[str, Any], version: str | None) -> str:
     """The front page's status: which release, what is newer, where the details are."""
     rel = idx.get("bngsim_release") or {}
@@ -1036,10 +1122,28 @@ SIMULATOR_HEADER = ["simulator", "version", "tests it ran in", "correct", "wrong
                     "failed to finish", "unsupported"]
 
 
+# What a sweep is and how its row reads (README.md, sweeps.md, results.html).
+SWEEPS_LEAD = ("A sweep runs BNGsim and one other simulator on every model of a large "
+               "collection, such as BioModels. With hundreds of models, the brackets give "
+               "the 10th and 90th percentiles of the ratios instead of the lowest and "
+               "highest: 80% of the models lie between them. A model is compared only where "
+               "both simulators finished and agreed; the last column says how many were "
+               "not, and why, BNGsim's own failures first.")
+SWEEP_FIGURES_LEAD = ("In each timing figure, a point is one model on which the two "
+                      "answers agreed, and the axes are logarithmic.")
+# Said under it where a figure has a simulator started as a new process for every run.
+START_UP = ("Where an axis label says start-up included, the simulator was started as a "
+            "new process for each run, and its time includes that start-up.")
+
+
 def landing(idx: dict[str, Any], groups_: list[Group], sweeps: list[SweepComparison],
             version: str | None,
-            hidden: list[str], has_figure: bool, showcases_lines: list[str] = ()) -> str:
-    """The front page: about one screen, every number on it paired with BNGsim's."""
+            hidden: list[str], has_figure: bool, showcases_lines: list[str] = (),
+            sweep_figures: list[str] = (), sweeps_page: bool = False) -> str:
+    """The front page: every number on it paired with BNGsim's. ``sweep_figures`` are
+    the lines that show the figures of the sweeps compared (``summary``), put under
+    their table in a section of its own, so that a reader finds them without looking;
+    ``sweeps_page`` says there are sweeps at all, so that sweeps.md is linked."""
     shown_release = idx.get("shown_release") or {}
     suites = [e for e in idx.get("suites") or [] if e.get("shown")]
     builds = ", ".join(f"`{b}`" for b in shown_release.get("builds") or [])
@@ -1065,10 +1169,13 @@ def landing(idx: dict[str, Any], groups_: list[Group], sweeps: list[SweepCompari
               "with tables you can sort and details when you point at a number. The page is "
               f"the file [{HTML_PAGE}]({HTML_PAGE}): downloaded, it works without a network "
               "connection.", "",
+              *([sweeps_pointer(sweeps, f"#{_anchor(SWEEPS_HEADING)}"), ""]
+                if sweeps or sweeps_page else []),
               "More: " + " · ".join(f"[{t}]({p})" for t, p in (
                   ("Correctness, model by model", CORRECTNESS_PAGE),
                   ("Times, model by model", TIMING_PAGE),
-                  ("What the other simulators got wrong", S.REFERENCE_FAILURES),
+                  *([("Every sweep", SWEEPS_PAGE)] if sweeps or sweeps_page else []),
+                  (S.REFERENCE_SECTION, S.REFERENCE_FAILURES),
                   ("Status", STATUS_PAGE), ("Glossary", GLOSSARY_PAGE),
                   ("All results as JSON", S.INDEX_JSON))), ""]
     key = key_table(idx, groups_)
@@ -1124,16 +1231,11 @@ def landing(idx: dict[str, Any], groups_: list[Group], sweeps: list[SweepCompari
                   f"[{TIMING_PAGE}]({TIMING_PAGE}) say how each simulator is run, for "
                   "example which ones start a new process for every run.", ""]
     if sweeps:
-        lines += ["### Large collections of models (sweeps)", "",
-                  "A sweep runs BNGsim and one other simulator on every model of a large "
-                  "collection, such as BioModels. With hundreds of models, the brackets "
-                  "give the 10th and 90th percentiles of the ratios instead of the lowest "
-                  "and highest: 80% of the models lie between them. A model is compared only "
-                  "where both simulators finished and agreed; the last column says how many "
-                  "were not, and why, BNGsim's own failures first. Sweeps are not counted "
-                  "in the correctness totals above. Figures: "
-                  f"[{TIMING_PAGE}#sweeps]({TIMING_PAGE}#sweeps).", "",
-                  *sweep_table(sweeps), ""]
+        lines += [f"## {SWEEPS_HEADING}", "", SWEEPS_LEAD + " Sweeps are not counted in "
+                  "the correctness totals above.", "", *sweep_table(sweeps), ""]
+        lines += [*sweep_figures]
+        lines += [f"[{SWEEPS_PAGE}]({SWEEPS_PAGE}) has every sweep, each with its figure, "
+                  "how many of its models agreed, and its data.", ""]
     lines += [*showcases_lines[1:], *([""] if showcases_lines else []),
               "## Status", "", status_sentence(idx, version), "",
               "This page and the others in this directory are generated by `bench publish "
@@ -1211,7 +1313,7 @@ def timing_page(groups_: list[Group], version: str | None, sweeps_lines: list[st
         lines += ["Contents: " + " · ".join(
                       f"[{g.title}{_qualifier(g)}](#{_anchor(_group_heading(g))})"
                       for g in groups_)
-                  + (" · [Sweeps](#sweeps)" if sweeps_lines else "")
+                  + (f" · [Sweeps]({SWEEPS_PAGE})" if sweeps_lines else "")
                   + (" · [Parameter sharding](#parameter-sharding)" if sharding_lines else ""),
                   "", "## Suites"]
     for g in groups_:

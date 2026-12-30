@@ -841,13 +841,24 @@ sensitivities task.
 
 | Field | Meaning |
 |---|---|
-| `netgen`, `rtol`, `atol` | as for ODE; every engine runs at these tolerances |
+| `netgen`, `rtol`, `atol` | as for ODE; every engine runs at these tolerances, BNGsim taking `atol` as a plain float (below) |
 | `t_end`, `n_steps` | one measured phase from the network's initial state (or `phases`) |
 | `parameters` | the problem's convention: `independent` (every number in the `.net` that reaches a rate or an initial amount), `rate_constants`, `fitted`, or a list |
 | `fitted` | the problem's fitted set; beside another convention it is a job setting of its own (`.../fitted`) |
 | `parameter_scales` | a scale for a parameter whose value is zero (a dose not given, a switch off) |
 | `phases` | an ordered list of finite phases run back to back, each a `duration`, an `n_steps` grid when it is measured, and, as it starts, the parameter values it `set`s and the species it `reset`s (to a number or an expression of the parameters); t = 0 is the start of the first measured phase |
 | `fd_step`, `fd_rtol`, `fd_atol` | the finite differences' step (relative to each parameter's scale) and their tighter tolerances |
+
+**BNGsim's atol.** BNGsim is given `atol` as a plain float, which it reads as a
+per-species ceiling (the smaller of `atol` and `rtol` times the species' scale), on the
+`.net` and the PEtab path, in the sensitivity solve, its plain partner and (in the
+AMICI sweeps) the tight-tolerance re-runs alike: its default, as an SBML user passes
+it. This differs from the ODE `.net` path, which holds `atol` exactly
+(`bngsim.ExactAtol`) to match run_network. Held exactly at 1e-12 in the
+amici-sens-sbml sweep, BNGsim took 31 steps on BIOMD0000000362 and was 1.03% of its
+peak off on a species that peaks at 1.4e-9; given the float, it took 208 and agreed
+with AMICI. The sharding study (`sens_shard`) still holds `atol` exactly,
+on its sharded, serial and plain solves alike.
 
 **The verdict.** Columns -- one output's sensitivity to one parameter over time -- are
 compared on the semi-scaled sensitivity `s_p dy/dp` (`s_p` the parameter's value, or
@@ -911,6 +922,22 @@ file holds:
   reference failed where BNGsim ran, and every reference that ran agrees; one that
   disagrees makes it DIFF, §5.2), BAD_TEST (both failed, or the model could not be
   prepared), TIMEOUT, UNSUPPORTED, SKIP;
+
+  Two of those are decided on what the failure says, so the words matter.
+  **TIMEOUT** is a budget running out, wherever the budget is: the harness's
+  per-engine wall (`TIMEOUT: no result within the 1200 s per-engine budget`) and a
+  build wall inside an engine (bngsim's codegen reports `Codegen compilation timed
+  out after 600 s (56.2 MB C source at -O0)` as a `CodegenBuildError`, so neither its
+  type nor its opening words say "timeout"). A budget we set is not a crash:
+  `_common.budget_expired` is the one test, and every capability asks it.
+  **UNSUPPORTED** is BNGsim declining in its own words -- a construct it will not
+  simulate faithfully (`_common.BNGSIM_CONSTRUCT_REFUSALS`) or a state it will not
+  answer at, such as a rate law at a branch point where the Jacobian has no value
+  (`BNGSIM_STATE_REFUSALS`) -- beside each capability's own refusals. The ODE engine that
+  is the default from bngsim 0.22.0 refuses a model whose switches it cannot follow with
+  an error code (`BNGSIM_REFUSAL_CODES`); the record marks such an error with its code
+  (`NotSupportedError: UNSUPPORTED: held.not_supported: ...`). What is left for
+  **EXCEPTION** is BNGsim failing: a crash, or a solver that gave up.
 - the measured values, and every timing repetition rather than only the summary;
 - provenance:
   - the BNGsim version and compiled build commit;
@@ -973,6 +1000,15 @@ re-run. `bench rescore` recomputes its verdicts and outcome from its stored
 trajectories (ode) or ensembles (ssa, nf) and rewrites it with the current key,
 keeping a history of the outcomes it replaced. A result that is stale for any other
 reason, or that stored no trajectories, is left to re-run.
+
+**The sweeps are the exception, and it is a large one.** `rescore.rescore_one` re-scores
+only a capability that defines a `rescore` function, and **no sweep capability does** —
+not `pair_ode`, `bngsim_settings` or `pair_sens` — while all three embed
+`ode.VERDICT_VERSION` in their job definitions. So a change to the ODE verdict stales
+every sweep job (tens of thousands of them) and `bench rescore` declines each one,
+reporting "correctness results are not re-scored": they can only be **re-simulated**.
+Plan a verdict change for the gap between one release run and the next, where the next
+run re-runs the sweeps anyway, rather than expecting to re-score them.
 
 ### 6.3 Gathering and publishing
 
@@ -1058,17 +1094,31 @@ only when two checks both pass.
    run_network and libRoadRunner report round-off of 1e-26 to 1e-25, against an atol
    of 1e-12. That is 100% of the reference's own peak, but it is not a disagreement.
 
+   A third clause follows from the same reasoning: **a species whose peak does not clear
+   3 floors is not judged at all.** Its whole range sits at the magnitude the floor
+   declares untrustworthy, so one engine holding zero where the other holds noise would
+   read as a full-amplitude error — the floor bounds the *difference*, but nothing bounds
+   it against a peak that is itself at the floor. Calibrated over the 5,283 comparisons of
+   the bngsim 0.21.0 run: 96 of the 98 failures are on a species above ten floors and 94
+   above a hundred, the nearest real failure is at 49.6 floors, and the only two inside
+   three floors are the artifact this clause removes (bench #293). A non-finite value is
+   judged whatever its peak, since the peak is built from the finite values alone and a
+   nan has no magnitude to be at the floor with.
+
 Each reference's verdict records both checks:
 
 - the vendored verdict's counts, and its pass as `vendored_passed`;
 - the per-species check's worst species, with its error, its peak, what it was
   allowed, and the time of its worst cell;
-- how many species failed, and how many sat at the floor.
+- how many species failed, how many sat at the floor, and how many were judged at all
+  (`n_judged`, with the `floor_signal` it used). The `worst` beside it is always a judged
+  species.
 
 `passed` is true only when both checks pass.
 
-**Calibration.** The two constants were set on the trajectories of the ode-net and
-ode-sbml correctness jobs.
+**Calibration.** The first two constants were set on the trajectories of the ode-net and
+ode-sbml correctness jobs; the third, which decides whether a species is judged at all, was
+added later and calibrated on the bngsim 0.21.0 run (bench #293).
 
 - **1e-2 of the peak** is the vendored movement gate's own ceiling, now applied to
   every species. Every comparison that should pass is inside it:
@@ -1087,11 +1137,33 @@ ode-sbml correctness jobs.
   zero. On the suites here, a species of a passing comparison is never further off
   than 1e-2 of its peak unless it is numerically zero: all such species are within
   2e-8 atol.
+- **3 floors (`SPECIES_FLOOR_SIGNAL`)** is how much signal a species needs before it is
+  judged at all. Over the 5,283 comparisons of the 0.21.0 run that carry this check, 96 of
+  the 98 failures are on a species above ten floors and 94 above a hundred; the nearest real
+  failure is at 49.6 floors, a 16× margin. 109 comparisons have their worst species inside
+  ten floors: 107 pass already, and the 2 that fail are the artifacts this rule exists to
+  stop — biomd0000000480's `s6` at 0.98 floors and biomd0000000608's `x_52` at 2.02.
+
+Two guards sit beside them rather than another threshold. **When no species clears the
+floor, every species is judged**, as before the floor had a signal threshold, so "nothing
+cleared the floor" is never the reason a disagreement passes (judging only the largest
+species instead would let a full-amplitude error on a smaller one through); and **a comparison in which neither engine returned a number for any species does not
+pass**, since nan against nan is a zero difference and contributes no peak. A *relative*
+floor was tried instead and does not work: 1e-3 of the model's largest species stops
+excluding anything once that species is under about 3000 floors, which is common, so the
+exclusion silently depends on the model's dynamic range.
 
 **The floor ties the check to the protocol.** A species whose peak sits below the
-protocol's atol is judged only by the floor. The protocol must then resolve the
-model's species, or a disagreement measures the tolerance rather than the engines.
-Nishio 2008 is the one member where it did not:
+protocol's atol is judged only by the floor, and one inside `SPECIES_FLOOR_SIGNAL` floors is
+not judged at all when another species clears it — its whole range is at the magnitude
+the floor calls noise. The floor stays absolute: beyond whether any species clears it, which
+species are excluded does not depend on how large the others are. A model whose every species sits at the floor is one whose
+protocol does not resolve it, and there every species is judged, so the comparison cannot
+pass for want of anything to judge.
+
+The protocol must still resolve the model's species, or a disagreement among the species
+that *are* judged measures the tolerance rather than the engines. Nishio 2008 is the one
+member where it did not:
 - 34 of its 59 compared species peak between 1.5e-11 and 1e-9, under an atol of 1e-9;
 - the engines that hold atol exactly (AMICI and run_network) were 2–6% of a species'
   peak off the converged solution, so it failed the check;
@@ -1122,8 +1194,11 @@ job's definition only (§6.2). Changing the check, its constants, how the two
 checks combine, or how the verdicts become an outcome (§5.2) bumps it. Version 2
 made a disagreement DIFF even when another reference failed; it had been
 REFERENCE_FAILED, so a wrong answer could be timed (Winter 2017, Smith 2013).
-Version 3 added refutation. Every correctness result then goes stale and is re-scored
-with `bench rescore`, from the trajectories it stored (§6.1).
+Version 3 added refutation. Version 4 made a budget running out a TIMEOUT wherever the
+budget is, and a state BNGsim declines UNSUPPORTED. Version 5 stopped judging a species
+with no signal above the floor (bench #293). Every correctness result then goes stale; the
+**suites** are re-scored with `bench rescore` from the trajectories they stored (§6.1),
+and the **sweeps cannot be** — see the exception in §6.2, they re-simulate.
 
 ## 7. Timing protocol
 

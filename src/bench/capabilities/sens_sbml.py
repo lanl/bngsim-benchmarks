@@ -185,7 +185,8 @@ from ..specs import Problem
 from ..timing import absolute_time_stats, round_robin_interleaved
 from . import sens
 from ._common import (amici_solver_settings, amici_solver_stats, amici_steady_stats,
-                      bngsim_names, correctness_failures, correctness_timeouts, engine_role,
+                      bngsim_names, budget_expired, correctness_failures,
+                      correctness_timeouts, engine_role,
                       first_solves, isolated_trial, merge_solver_stats, reproducibility,
                       require_finite_amici, roadrunner_settings, run_isolated, solver_stats,
                       threads)
@@ -734,7 +735,10 @@ class BngsimPetab:
         with _env(SENS_DERIV_BUDGET):
             self.sim = bngsim.Simulator(self.model, method="ode", **kw)
         self.codegen_seconds = time.perf_counter() - t1
-        self.atol = bngsim.ExactAtol(float(self.proto["atol"]))
+        # A plain float, bngsim's per-species ceiling, as the plain SBML path gives it
+        # (``sens.bngsim_atol``): on every solve here, the tight re-runs and the plain
+        # partner (``sensitivity_method=None``) alike.
+        self.atol = sens.bngsim_atol(self.proto)
         self.rtol = float(self.proto["rtol"])
         names = list(self.model.species_names)
         pos = {n: i for i, n in enumerate(names)}
@@ -1024,7 +1028,7 @@ class BngsimPetab:
             "codegen_backend": getattr(self.sim, "codegen_backend", None),
             "load_seconds": self.load_seconds,
             "codegen_seconds": self.codegen_seconds,
-            "atol": "ExactAtol (scalar, held exactly)",
+            "atol": sens.ATOL_FLOAT,
             # The Jacobian, and the counters of the last evaluation: CVODE's summed
             # over its conditions' time courses, and apart from those its solves to a
             # steady state (None without any; a Newton solve's steps as Newton steps).
@@ -2417,8 +2421,7 @@ def run_correctness(job: Job, problem: Problem, ctx: dict[str, Any]) -> dict[str
                                unjudged)
     if result == "PASS" and llh_am.get("refuted_by"):
         result = "REFERENCE_FAILED"
-    if bn_error and result == "EXCEPTION" and \
-            any(part.strip() == "TIMEOUT" for part in bn_error.split(":")[:2]):
+    if bn_error and result == "EXCEPTION" and budget_expired(bn_error):
         result = "TIMEOUT"
     if bn_error and result in ("EXCEPTION", "BAD_TEST") and \
             any(part.strip() == "UNSUPPORTED" for part in bn_error.split(":")[:2]):

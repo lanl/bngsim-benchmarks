@@ -36,6 +36,66 @@ def _group(lines):
                    ["amici"], lines, [P.REPEAT])
 
 
+# The committed pages hold whatever the shown release measured, so the tests that read
+# them check rules that hold for any release, not its numbers (a results pull request
+# must not need a test edit); the wording of a cell is pinned on made-up data above.
+_UNIT = {"µs": 1e-6, "ms": 1e-3, "s": 1.0, "min": 60.0, "h": 3600.0}
+
+
+def _seconds(cell: str) -> float | None:
+    """A time cell's seconds, bold or not; None for anything else (a word, a time
+    marked wrong or not judged)."""
+    m = re.fullmatch(r"(\*\*)?([0-9.]+) (µs|ms|s|min|h)(\*\*)?", cell.strip())
+    if not m or m.group(1) != m.group(4):
+        return None
+    return float(m.group(2)) * _UNIT[m.group(3)]
+
+
+def assert_fastest_in_bold(row: str) -> None:
+    """In a row of times, the fastest correct time is the bold one (ties may both be),
+    and there is one whenever two or more correct times stand side by side."""
+    cells = [c.strip() for c in row.strip().strip("|").split(" | ")][1:]
+    times = [(c.startswith("**"), _seconds(c)) for c in cells if _seconds(c) is not None]
+    bold = [t for b, t in times if b]
+    if len(times) > 1:
+        assert bold, row
+    for t in bold:
+        assert t <= min(x for _, x in times), row
+
+
+SPEED_CELL = re.compile(r"\*\*[0-9.]+×\*\*(?: \[[0-9.]+×, [0-9.]+×\])?<br><sub>faster on "
+                        r"(\d+) of (\d+)(?:; ([^<]+))?</sub>")
+# How a cell says why a model has no time: a count and one of these words (present's
+# missing_text order, and the verdict's results). A new word is a renderer change, and
+# this list changes with it; new data never needs it to.
+MISSING_WORDS = frozenset(["too slow", "crash", "did not converge", "wrong answer",
+                           "unsupported", "declined", "not judged", "withheld", "pending",
+                           "not measured", "ensembles of different sizes", "not timed",
+                           *summary.SIM_RESULTS, *summary.KIND_RESULT.values()])
+
+
+# What a cell may say besides the counts (bench.present.notes).
+CELL_NOTES = ("times not checked for correctness", "time estimated from plain runs")
+
+
+def reasons(text: str) -> list[str]:
+    """Every ``<count> <why>`` after ``faster on N of M`` in the speed cells of ``text``,
+    checking the counts' shape on the way: N <= M, and each piece a count and why or a
+    note (``CELL_NOTES``)."""
+    out = []
+    for m in SPEED_CELL.finditer(text):
+        n, of, why = int(m.group(1)), int(m.group(2)), m.group(3)
+        assert n <= of, m.group(0)
+        for part in (why.split("; ") if why else []):
+            if part in CELL_NOTES:
+                continue
+            # The reference's counts, or BNGsim's after its name: "BNGsim 1 too slow".
+            counts = re.fullmatch(r"(?:[^\d,;]+ )?(\d+ [^,]+(?:, \d+ [^,]+)*)", part)
+            assert counts, m.group(0)
+            out += counts.group(1).split(", ")
+    return out
+
+
 def test_the_median_of_ratios_is_taken_on_a_log_scale():
     assert P.log_median([1.0, 4.0, 2.0]) == 2.0
     # An even count: the geometric mean of the middle two, not their mean.
@@ -45,6 +105,56 @@ def test_the_median_of_ratios_is_taken_on_a_log_scale():
     # slower" are the same statement.
     assert P.log_median([1 / v for v in values]) == pytest.approx(1 / P.log_median(values))
     assert P.log_median([]) is None
+
+
+def test_a_sweep_row_says_too_slow_where_the_other_simulator_only_ran_out_of_time():
+    # "other simulator failed" was every REFERENCE_FAILED row, including the ones where
+    # the engine answered nothing because our budget ran out. Slow is not wrong (#280).
+    from bench.present import SWEEP_TOO_SLOW, sweep_excluded_label
+
+    slow = {"outcome": "REFERENCE_FAILED", "reference_result": "too slow"}
+    assert sweep_excluded_label(slow) == SWEEP_TOO_SLOW
+    assert sweep_excluded_label({"outcome": "REFERENCE_FAILED",
+                                 "reference_result": "failed"}) == "other simulator failed"
+    # A row published before the column existed is judged by its own finding, which
+    # holds the error of the engine it names -- only where that is the sweep's other
+    # engine alone -- and otherwise keeps the old wording rather than claiming to know.
+    assert sweep_excluded_label({"outcome": "REFERENCE_FAILED"}) == "other simulator failed"
+    old = {"outcome": "REFERENCE_FAILED", "finding": "REFERENCE_FAILED (amici: TIMEOUT: "
+           "no result within the 1200 s per-engine budget (stopped in: first solve))"}
+    assert sweep_excluded_label(old, "amici") == SWEEP_TOO_SLOW
+    assert sweep_excluded_label(old) == "other simulator failed"  # no pair: no guess
+    assert sweep_excluded_label(old, "roadrunner") == "other simulator failed"
+    cut = {"outcome": "REFERENCE_FAILED", "finding": "REFERENCE_FAILED (run_network: "
+           "TimeoutExpired: Command '['/vast/projects/antigenaut/users/)"}
+    assert sweep_excluded_label(cut, "run_network") == SWEEP_TOO_SLOW
+    for finding in ("REFERENCE_FAILED (amici, copasi: TIMEOUT: no result within 1200 s)",
+                    "REFERENCE_FAILED (amici: RuntimeError: AMICI simulation failed "
+                    "with status -12)",
+                    "REFERENCE_FAILED: amici refuted by copasi, run_network"):
+        assert sweep_excluded_label({"outcome": "REFERENCE_FAILED", "finding": finding},
+                                    "amici") == "other simulator failed", finding
+    # A row that has the column is never second-guessed from its finding.
+    assert sweep_excluded_label({**old, "reference_result": "failed"},
+                                "amici") == "other simulator failed"
+    assert sweep_excluded_label({"outcome": "DIFF"}) == "disagreed"
+    assert sweep_excluded_label({"outcome": ""}) == "no outcome"
+
+
+def test_a_sweep_row_says_declined_where_the_other_simulator_cannot_run_the_model():
+    # UNSUPPORTED: the simulator, or our code for running it, cannot run the model
+    # faithfully (README). The row's own column, or an older row's finding.
+    from bench.present import SWEEP_DECLINED, sweep_excluded_label
+
+    assert sweep_excluded_label({"outcome": "REFERENCE_FAILED",
+                                 "reference_result": "declined"}) == SWEEP_DECLINED
+    old = {"outcome": "REFERENCE_FAILED", "finding": "REFERENCE_FAILED (amici: RuntimeError: "
+           "UNSUPPORTED: the harness cannot read TM's concentration from AMICI's amount)"}
+    assert sweep_excluded_label(old, "amici") == SWEEP_DECLINED
+    assert sweep_excluded_label(old, "roadrunner") == "other simulator failed"
+    crash = {"outcome": "REFERENCE_FAILED", "finding": "REFERENCE_FAILED (amici: "
+             "RuntimeError: AMICI simulation failed with status -12)"}
+    assert sweep_excluded_label(crash, "amici") == "other simulator failed"
 
 
 def test_every_ratio_is_the_other_simulators_time_over_bngsims():
@@ -102,14 +212,151 @@ def test_the_front_page_is_short_and_every_speed_cell_is_paired(pages):
     assert cells
     for cell in cells:
         assert "faster on " in cell and " s<br>" not in cell, cell
-    # ode-net: AMICI finished 7 of 10 models in time. The 3 it did not are said beside
-    # the median of the 7, so its number cannot read as covering every model.
-    assert "**2.9×** [1.2×, 5.0×]<br><sub>faster on 7 of 7; 3 too slow</sub>" in text
+    # A median covering only some models says the rest beside it, with why (the
+    # wording is pinned on made-up data in test_a_missing_time_is_counted_not_paired).
+    assert SPEED_CELL.search(text)
+    reasons(text)
     assert "Above 1× means BNGsim was faster" in text
     # The figure, the HTML report and the detail pages are linked from the front page.
     for target in (f"{P.FIGURE_DIR}/{P.FOREST}", P.HTML_PAGE, P.TIMING_PAGE,
-                   P.CORRECTNESS_PAGE, P.STATUS_PAGE, P.GLOSSARY_PAGE):
+                   P.CORRECTNESS_PAGE, P.STATUS_PAGE, P.GLOSSARY_PAGE, P.SWEEPS_PAGE):
         assert f"]({target})" in text
+
+
+def _shown_sweeps(idx):
+    """The full sweeps of the release the pages show."""
+    return [e for e in summary._shown(idx["sweeps"], summary.page_release(idx))
+            if not e.get("partial")]
+
+
+def _compared_figures(idx):
+    """The figures of the shown sweeps that compare BNGsim with another simulator on
+    some model (``sweep_comparisons``: a pair with no model compared has no row)."""
+    from bench import plots
+
+    compared = {c.sweep for c in P.sweep_comparisons(_shown_sweeps(idx), PUBLISHED)}
+    return [name for name in plots.FIGURES if any(
+        e.get("figure") == name and e["sweep"] in compared for e in _shown_sweeps(idx))]
+
+
+def test_the_sweeps_are_a_section_of_the_front_page_with_their_figures(pages):
+    """A reader of the front page finds the sweeps without looking for them: a line
+    under the title links to their section, a section of its own (not under Speed),
+    with the figure of every sweep compared with another simulator in it."""
+    idx, files = pages
+    text = files[summary.README]
+    anchor = P._anchor(P.SWEEPS_HEADING)
+    top = text[:text.index("\n## ")]
+    assert f"](#{anchor})" in top and f"]({P.SWEEPS_PAGE})" in top
+    assert f"\n## {P.SWEEPS_HEADING}\n" in text
+    section = text[text.index(f"\n## {P.SWEEPS_HEADING}\n"):]
+    section = section[:section.index("\n## ", 1)]
+    figures = _compared_figures(idx)
+    assert figures
+    for name in figures:
+        assert f"](sweeps/figures/{name})" in section, name
+    # The figures of sweeps that compare nothing with another simulator are on
+    # sweeps.md, which has every figure and every sweep.
+    page = files[P.SWEEPS_PAGE]
+    shown = _shown_sweeps(idx)
+    for e in shown:
+        assert f"[{e['sweep']}]({e['snapshot']}/summary.md)" in page
+    for name in {e["figure"] for e in shown}:
+        assert re.search(rf"!\[[^\]]+\]\(sweeps/figures/{re.escape(name)}\)", page), name
+    # timing.md keeps its Sweeps heading for old links, and sends them there.
+    timing = files[P.TIMING_PAGE]
+    assert f"]({P.SWEEPS_PAGE})" in timing.split("\n## Sweeps", 1)[1]
+
+
+def test_the_html_report_carries_the_sweep_figures(pages):
+    idx, files = pages
+    html = files[P.HTML_PAGE]
+    from bench import plots
+
+    sweeps = html[html.index('<h2 id="sweeps">'):html.index('<h2 id="suites">')]
+    figures = _compared_figures(idx)
+    from html import unescape
+
+    plotted = re.findall(r'<svg id="(f\d+)" class="plot" role="img" aria-label="([^"]+)"',
+                         sweeps)
+    assert [unescape(label) for _, label in plotted] == [plots.FIGURES[n] for n in figures]
+    # A figure's prefix is its place in plots.FIGURES, so adding one renames no other.
+    assert [p for p, _ in plotted] == [f"f{list(plots.FIGURES).index(n)}" for n in figures]
+    assert "<?xml" not in html and "<!DOCTYPE svg" not in html
+    # Several figures on one page: no id twice, every reference to one that is there,
+    # and every rule of a figure's style sheet kept to that figure.
+    ids = re.findall(r'\bid="([^"]+)"', html)
+    assert len(ids) == len(set(ids))
+    refs = set(re.findall(r'href="#([^"]+)"', html)) | set(re.findall(r"url\(#([^)]+)\)", html))
+    assert refs <= set(ids)
+    for prefix, _ in plotted:
+        figure = sweeps[sweeps.index(f'<svg id="{prefix}"'):]
+        figure = figure[:figure.index("</svg>")]
+        sheets = re.findall(r"<style\b[^>]*>(.*?)</style>", figure, flags=re.S)
+        assert sheets
+        for sheet in sheets:
+            sheet = re.sub(r"^\s*<!\[CDATA\[|\]\]>\s*$", "", sheet)
+            for selector in re.findall(r"(?:^|\})\s*([^{}]+?)\s*\{", sheet):
+                assert all(x.strip().startswith(f"#{prefix} ")
+                           for x in re.split(r",(?![^()]*\))", selector)), (prefix, selector)
+    # The line under the title points at them.
+    top = html[:html.index("<nav>")]
+    assert 'href="#sweeps"' in top
+
+
+def test_sweeps_with_no_comparison_are_still_linked_from_the_front_page(pages):
+    """Only settings and structure sweeps for the release (the comparisons not run yet):
+    no comparison section, but sweeps.md, which has them, is linked from the top."""
+    idx, _ = pages
+    only = {**idx, "sweeps": [e for e in idx["sweeps"]
+                              if e["sweep"].startswith(("settings-", "structure-"))]}
+    assert only["sweeps"]
+    files = summary.pages(only, PUBLISHED)
+    front, html, page = files[summary.README], files[P.HTML_PAGE], files[P.SWEEPS_PAGE]
+    assert f"\n## {P.SWEEPS_HEADING}\n" not in front
+    top = front[:front.index("\n## ")]
+    assert f"]({P.SWEEPS_PAGE})" in top
+    assert f"#{P._anchor(P.SWEEPS_HEADING)}" not in front
+    assert 'id="sweeps"' not in html and f"{P.SWEEPS_PAGE}\"" in html
+    assert "## Figures" in page and "also shows the comparisons" not in page
+    assert "## BNGsim compared with another simulator" not in page
+
+
+def test_without_sweeps_no_page_mentions_them():
+    idx = {"bngsim_release": {}, "skipped_releases": {}, "provisional_releases": {},
+           "suites": [], "standards": [], "sweeps": []}
+    files = summary.pages(idx)
+    assert "## Sweeps" not in files[summary.README] + files[P.TIMING_PAGE]
+    assert "No sweeps are published" in files[P.SWEEPS_PAGE]
+    assert "Large collections of models" not in files[P.HTML_PAGE]
+    assert 'id="sweeps"' not in files[P.HTML_PAGE]
+
+
+def test_a_sweep_figure_keeps_its_shape_in_the_html_report():
+    from bench import report_html
+
+    svg = ('<?xml version="1.0"?>\n<!DOCTYPE svg PUBLIC "x"\n  "y">\n'
+           '<svg xmlns:xlink="http://www.w3.org/1999/xlink" width="10pt" viewBox="0 0 10 10">'
+           "<metadata>m</metadata><defs><style type=\"text/css\">*{stroke: red}</style>"
+           '<path id="m1" d="M 0.123456 1.5\nL -2.987654 3"/><clipPath id="c1"/></defs>'
+           '<g clip-path="url(#c1)"><use xlink:href="#m1" x="1.234567" y="2.5"/></g></svg>')
+    out = report_html._plot(svg, "sfig", "A <figure>")
+    assert out.startswith('<svg id="sfig" class="plot" role="img" '
+                          'aria-label="A &lt;figure&gt;" xmlns:xlink=')
+    assert "<metadata>" not in out and "<?xml" not in out and "DOCTYPE" not in out
+    assert 'id="sfig-m1" d="M 0.12 1.5\nL -2.99 3"' in out
+    assert 'clip-path="url(#sfig-c1)"' in out and 'xlink:href="#sfig-m1"' in out
+    assert 'x="1.23" y="2.5"' in out
+    # The viewBox is the figure's own, never rounded.
+    assert 'viewBox="0 0 10 10"' in out and 'width="10pt"' in out
+    assert "#sfig *{stroke: red}" in out
+    # Every selector of every rule, in a CDATA wrapper too; an at-rule cannot be scoped.
+    assert report_html._scoped("<![CDATA[\n*{a: b}\n.x, g > path {c: d}\n]]>", "p") == \
+        "<![CDATA[#p *{a: b}#p .x, #p g > path{c: d}\n]]>"
+    assert report_html._scoped("a:is(.x, .y){c: d}", "p") == "#p a:is(.x, .y){c: d}"
+    for sheet in ("@media print{*{a: b}}", '@import url("x.css");'):
+        with pytest.raises(ValueError, match="at-rule"):
+            report_html._scoped(sheet, "p")
 
 
 def test_the_timing_page_has_one_number_per_cell(pages):
@@ -124,7 +371,8 @@ def test_the_timing_page_has_one_number_per_cell(pages):
             # A time, a time marked wrong, or a word saying why there is none: no
             # ratio, no second time.
             assert "×" not in cell and "<br>" not in cell, row
-    assert "| [Lang 2024](" in text and "| **3.14 ms** | 27.7 ms | 4.78 ms |" in text
+        assert_fastest_in_bold(row)
+    assert any(_seconds(c) for r in rows for c in r.split(" | "))
 
 
 def test_the_html_report_is_self_contained(pages):
@@ -132,7 +380,8 @@ def test_the_html_report_is_self_contained(pages):
     html = files[P.HTML_PAGE]
     assert html.startswith("<!doctype html>")
     assert "<script src" not in html and "<link" not in html
-    assert "@import" not in html and "url(" not in html
+    # A figure's url(#id) points inside the page; any other url() would load something.
+    assert "@import" not in html and not re.search(r"url\((?!#)", html)
     # Every link is to the repository or a model's source, never a resource to load.
     for src in re.findall(r'\bsrc="([^"]+)"', html):
         pytest.fail(f"external resource {src}")
@@ -175,14 +424,23 @@ def test_a_reference_that_failed_its_correctness_job_is_named_by_how_it_failed(p
     _, files = pages
     text = files[summary.README]
     # timing.csv says "crash" for every reference its correctness job failed; the
-    # verdict says what it was (ss-net: libRoadRunner's unstable or wrong steady states).
-    assert "faster on 0 of 5; 1 did not converge, 4 wrong answer" in text
+    # verdict says what it was (did not converge, wrong answer), so each reason in a
+    # speed cell is a count and a word from the verdict's vocabulary.
+    for piece in reasons(text):
+        assert piece.split(" ", 1)[1] in MISSING_WORDS, piece
 
 
 def test_a_sweep_says_which_models_it_left_out_and_why_bngsims_first(pages):
     _, files = pages
-    row = next(r for r in files[summary.README].splitlines() if r.startswith("| [rm-nfsim]"))
-    assert row.endswith("| 18 BNGsim too slow, 1 BNGsim error |")
+    rows = [r for r in files[summary.README].splitlines() if r.startswith("| [rm-")]
+    assert rows
+    for row in rows:
+        left = row.rstrip(" |").rsplit(" | ", 1)[-1].strip()
+        pieces = left.split(", ") if left else []
+        # Each is a count and why; BNGsim's own reasons come first.
+        assert all(re.fullmatch(r"\d+ .+", p) for p in pieces), row
+        own = [" BNGsim " in f" {p} " for p in pieces]
+        assert own == sorted(own, reverse=True), row
 
 
 def test_a_time_no_correctness_test_checked_says_so(pages):
@@ -190,8 +448,9 @@ def test_a_time_no_correctness_test_checked_says_so(pages):
     text = files[summary.README]
     once = text[text.index("### One run from scratch"):]
     # A whole fit runs once, from a fresh start, and has no answer of its own to check.
-    assert "one whole fit)</sub> | **4.7×**" in once
-    assert "1 too slow; times not checked for correctness</sub>" in once
+    assert re.search(r"one whole fit\)</sub> \| \*\*[0-9.]+×\*\*", once)
+    assert re.search(r"(?:; |<sub>faster on \d+ of \d+; )times not checked for correctness</sub>",
+                     once)
     # Central finite differences are 2N plain runs, computed rather than measured.
     assert "time estimated from plain runs" in text
 
@@ -260,3 +519,36 @@ def test_every_simulator_has_one_name_and_its_key_says_how_it_is_timed(pages):
             want = roles.get(r.get("engine") or "")
             if want and r.get("role"):
                 assert r["role"].startswith(want), (path, r["engine"], r["role"])
+
+
+def test_the_rules_the_committed_pages_are_held_to_catch_what_they_should():
+    assert_fastest_in_bold("| [m](u) | **3.17 ms** | 30.2 ms | 1.93 min | too slow |")
+    assert_fastest_in_bold("| [m](u) | 997 ms | **652 ms** | 29.0 s |")
+    assert_fastest_in_bold("| [m](u) | 1.00 s | too slow |")  # one time: no bold needed
+    assert _seconds("3.17 ms") == pytest.approx(0.00317) and _seconds("**1.93 min**") > 115
+    assert _seconds("3.17 ms ✗") is None and _seconds("**3.17 ms") is None
+    for bad in ("| [m](u) | **30.2 ms** | 3.17 ms |",      # bold is not the fastest
+                "| [m](u) | 30.2 ms | 3.17 ms |"):         # two times and no bold
+        with pytest.raises(AssertionError):
+            assert_fastest_in_bold(bad)
+    cell = "**3.0×** [1.1×, 5.0×]<br><sub>faster on 7 of 7; 3 too slow; {}</sub>"
+    assert reasons(cell.format("time estimated from plain runs")) == ["3 too slow"]
+    assert reasons("**2.0×**<br><sub>faster on 1 of 1; BNGsim 1 too slow, 2 crash</sub>") \
+        == ["1 too slow", "2 crash"]
+    with pytest.raises(AssertionError):
+        reasons("**2.0×**<br><sub>faster on 3 of 1</sub>")
+    with pytest.raises(AssertionError):
+        reasons("**2.0×**<br><sub>faster on 1 of 1; too slow</sub>")
+
+
+
+def test_a_reference_that_failed_its_correctness_job_is_shown_by_how_it_failed():
+    """timing.csv says crash for every reference its correctness job failed, whatever it
+    was; the cell takes the correctness result's word instead."""
+    row = {"status": "crash"}
+    assert P._time(row, P.REPEAT, "did not converge", None, 0.0, "ode").state == "did not converge"
+    assert P._time(row, P.REPEAT, "wrong answer", None, 0.0, "ode").state == "wrong answer"
+    assert P._time(row, P.REPEAT, None, None, 0.0, "ode").state == "crash"
+    # A time withheld for an attribution stays withheld whatever the result.
+    assert P._time({"status": "withheld"}, P.REPEAT, "wrong answer", None, 0.0, "ode").state \
+        == P.NOT_TIMED.get("withheld", "withheld")

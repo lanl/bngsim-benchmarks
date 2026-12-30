@@ -210,9 +210,19 @@ def jobs(problem: Problem, sweep) -> list[Job]:
     mod = _pair(kind)
     proto = mod.protocol(problem)
     vs = variants(kind)
+    harness = (f"bngsim_settings/{HARNESS_VERSION}/{mod.__name__.rsplit('.', 1)[-1]}/"
+               f"{mod.HARNESS_VERSION}")
+    # The variants are the engines of ``ode`` or ``sens`` (``pair_ode``'s and
+    # ``pair_sens``'s BNGsim), so that module's version keys these jobs too, as it keys
+    # the pair's own: a change to those engines makes a settings record stale (#314).
+    if kind == "sens":
+        from . import sens
+
+        harness += f"/sens/{sens.HARNESS_VERSION}"
+    else:
+        harness += f"/ode/{ode.HARNESS_VERSION}"
     base = {
-        "harness": f"bngsim_settings/{HARNESS_VERSION}/{mod.__name__.rsplit('.', 1)[-1]}/"
-                   f"{mod.HARNESS_VERSION}",
+        "harness": harness,
         "sweep": {"name": sweep.name, "harness": SWEEP_HARNESS_VERSION},
         "source_sha256": problem.source["sha256"],
         "input": fmt,
@@ -421,7 +431,24 @@ class _Judge:
         sc = v.get("species_check") or {}
         return {"passed": bool(v.get("passed")), "vendored_passed": v.get("vendored_passed"),
                 "max_err_over_peak": v.get("max_err_over_peak"), "worst": sc.get("worst"),
-                "n_fail": sc.get("n_fail")}
+                "n_fail": sc.get("n_fail"), "n_judged": sc.get("n_judged"),
+                "n_species": sc.get("n_species")}
+
+
+def _nothing_to_compare(exc: BaseException, msg: str) -> bool:
+    """Whether preparation stopped because this sweep has no comparison to make on
+    this model, rather than because the model could not be prepared: the sensitivity
+    settings on a model with no parameter to differentiate (``pair_sens.NoParameters``),
+    and a protocol the harness itself holds back (``pair_sens.HARNESS_T0``).
+
+    The sens pair falls back to comparing trajectories (``pair_sens._trajectories_only``)
+    because it has another engine to compare with; two settings of BNGsim have none, so
+    the job does not apply -- NOT_APPLICABLE, never BAD_TEST, which says the model could
+    not be prepared or every simulator failed (#267).
+    """
+    from . import pair_sens
+
+    return isinstance(exc, pair_sens.NoParameters) or "not run here:" in msg
 
 
 def run_correctness(job: Job, problem: Problem, ctx: dict[str, Any], sweep) -> dict[str, Any]:
@@ -430,6 +457,8 @@ def run_correctness(job: Job, problem: Problem, ctx: dict[str, Any], sweep) -> d
         prep = prepare(kind, problem, ctx)
     except Exception as exc:  # noqa: BLE001
         msg = f"{type(exc).__name__}: {exc}"[:1000]
+        if _nothing_to_compare(exc, msg):
+            return {"outcome": "NOT_APPLICABLE", "error": msg}
         return {"outcome": "UNSUPPORTED" if "UNSUPPORTED" in msg else "BAD_TEST", "error": msg}
     info = prep["info"]
     workdir = Path(ctx["workdir"])
@@ -456,11 +485,12 @@ def run_correctness(job: Job, problem: Problem, ctx: dict[str, Any], sweep) -> d
         results[name] = r
     rec: dict[str, Any] = {"measurements": info, "variants": results}
     if DEFAULT not in outputs:
+        from ._common import budget_expired
         from .pair_sens import bngsim_refused
 
         err = results[DEFAULT].get("error", "the default did not run")
         rec["bngsim_error"] = err
-        rec["outcome"] = ("TIMEOUT" if str(err).startswith("TIMEOUT") else
+        rec["outcome"] = ("TIMEOUT" if budget_expired(err) else
                           "UNSUPPORTED" if bngsim_refused(err) else "EXCEPTION")
         return rec
     judge = _Judge(kind, prep)

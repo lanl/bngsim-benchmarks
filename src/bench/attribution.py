@@ -69,7 +69,9 @@ FAMILIES = {"run_network_fd": "run_network", "fd_roadrunner": "roadrunner",
             "run_network_central_fd": "run_network",
             # The steady-state AMICI modes are one engine's configurations, so a
             # failure is AMICI's (collapsed with its other modes), not a new tool's.
-            "amici_newton": "amici", "amici_newton_only": "amici"}
+            "amici_newton": "amici", "amici_newton_only": "amici",
+            # SciPy on BNGsim's equations and SciPy on the harness's: one solver.
+            "scipy_bngsim_rhs": "scipy"}
 BNGSIM_OWN = ("exact", "engine_free")
 # Engines the harness no longer runs. Records written by earlier runs still carry them;
 # the tables built from those records leave them out (``publish.snapshot_tables``).
@@ -89,7 +91,7 @@ VERSION_KEYS = {"run_network": "bionetgen"}
 # through, where there is one).
 LABELS = {"run_network": "run_network (BioNetGen {v})", "roadrunner": "libRoadRunner {v}",
           "copasi": "COPASI {v}", "amici": "AMICI {v}", "bng3": "BNG3 {v}", "nfsim": "NFsim {v}",
-          "bngsim": "BNGsim {v}"}
+          "scipy": "SciPy {v}", "bngsim": "BNGsim {v}"}
 
 
 def family(engine: str | None) -> str:

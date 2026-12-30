@@ -36,7 +36,10 @@ from .specs import Problem
 
 # Bump when what a sweep computes changes in a way its modules' own versions do not
 # capture; part of every sweep job's definition.
-SWEEP_HARNESS_VERSION = "1"
+# 2: outcome rule 3 (``_common.OUTCOME_RULE``) -- a budget running out is TIMEOUT
+#    wherever the budget is, a state BNGsim declines is UNSUPPORTED, and a settings
+#    sweep with no sensitivity to compare is NOT_APPLICABLE (#267).
+SWEEP_HARNESS_VERSION = "2"
 CORPORA_DIR = "corpora"
 LAYER = "breadth"
 
@@ -64,6 +67,12 @@ NF_SEED = 1
 # subset's probe (tools/build_ssa_subset.py); every ensemble starts from this seed's
 # block of each engine (``ssa.seed_for``).
 SSA_SEED = 1
+# The scan sweeps (pair_scan): the parameter sets both engines solve, the network as
+# written and then draws, each parameter varied between 1/factor and factor times its
+# written value; and the most output intervals of a solve (one corpus model asks for
+# 100,000, where data to fit are few).
+SCAN_SERIES = {"version": 1, "sets": 21, "factor": 2.0, "seed": 1}
+SCAN_MAX_INTERVALS = 100
 # The most wall time one engine gets for its cold build and solve in a sweep's
 # correctness job: 20 minutes, so a corpus of a thousand models finishes in hours
 # however many engines stall, and an engine over it is a recorded TIMEOUT.
@@ -104,7 +113,7 @@ class Sweep:
     name: str
     title: str
     corpus: str
-    kind: str  # the pair module: "ode", "sens", "ssa" or "nf"
+    kind: str  # the pair module: "ode", "scan", "sens", "ssa" or "nf"
     pair: str  # the other engine
     # Engines run only to arbitrate a DIFF, in the order tried.
     arbiters: tuple[str, ...] = ()
@@ -117,7 +126,8 @@ class Sweep:
     # sweep the BNGsim method under test (``nf_exact``, ``nf_reject``).
     system: str = "bngsim"
     # A one-off study, not part of every release's sweep run (``sweeps_run``):
-    # it stays a ``bench sweep`` like any other, and its published section stays.
+    # it stays a ``bench sweep`` like any other. Its published section stays in
+    # published/sweeps/, but the pages show it only while its bngsim is the shown one.
     once: bool = False
 
     @property
@@ -128,7 +138,7 @@ class Sweep:
 
     @property
     def solve(self) -> str:
-        """What the sweep's protocol solves: "ode", "sens", "ssa" or "nf"."""
+        """What the sweep's protocol solves: "ode", "scan", "sens", "ssa" or "nf"."""
         return self.pair if self.kind == "settings" else self.kind
 
     @property
@@ -144,8 +154,9 @@ SWEEPS: dict[str, Sweep] = {s.name: s for s in (
           "roadrunner", arbiters=("amici", "copasi")),
     # The one COPASI sweep: the core suites' COPASI comparison over the whole
     # BioModels corpus. COPASI is otherwise an arbiter, not a sweep's other engine.
+    # A release sweep: a one-off's section is hidden once a newer bngsim is shown.
     Sweep("copasi-sbml", "BNGsim vs COPASI: ODE on BioModels SBML", "biomodels", "ode",
-          "copasi", arbiters=("roadrunner", "amici"), once=True),
+          "copasi", arbiters=("roadrunner", "amici")),
     Sweep("rr-net", "BNGsim vs libRoadRunner: ODE on SBML exported from BNG .net",
           "bngl-ode", "ode", "roadrunner", arbiters=("run_network", "copasi")),
     # AMICI is paired twice on each corpus: plain ODE (``amici-ode-*``) and full
@@ -153,20 +164,20 @@ SWEEPS: dict[str, Sweep] = {s.name: s for s in (
     Sweep("amici-ode-sbml", "BNGsim vs AMICI: plain ODE on BioModels SBML",
           "biomodels", "ode", "amici", arbiters=("roadrunner", "copasi")),
     Sweep("amici-sens-sbml", "BNGsim vs AMICI: full forward sensitivities on BioModels SBML",
-          "biomodels", "sens", "amici", arbiters=("roadrunner", "fd_roadrunner")),
+          "biomodels", "sens", "amici", arbiters=("roadrunner", "copasi", "fd_roadrunner")),
     Sweep("amici-ode-net", "BNGsim vs AMICI: plain ODE on BNG .net networks (AMICI reads "
           "the exported SBML)", "bngl-ode", "ode", "amici",
           arbiters=("run_network", "copasi")),
     Sweep("amici-sens-net", "BNGsim vs AMICI: full forward sensitivities on SBML exported "
           "from BNG .net", "bngl-ode", "sens", "amici",
-          arbiters=("run_network", "run_network_fd")),
+          arbiters=("run_network", "copasi", "run_network_fd")),
     Sweep("rr-antimony", "BNGsim vs libRoadRunner: ODE on the Antimony models of lanl/ssys",
           "ssys", "ode", "roadrunner", arbiters=("amici", "copasi")),
     Sweep("amici-ode-antimony", "BNGsim vs AMICI: plain ODE on the Antimony models of "
           "lanl/ssys", "ssys", "ode", "amici", arbiters=("roadrunner", "copasi")),
     Sweep("amici-sens-antimony", "BNGsim vs AMICI: full forward sensitivities on the Antimony "
           "models of lanl/ssys", "ssys", "sens", "amici",
-          arbiters=("roadrunner", "fd_roadrunner")),
+          arbiters=("roadrunner", "copasi", "fd_roadrunner")),
     Sweep("rm-nfsim", "RuleMonkey vs NFsim: BNGsim's two network-free engines (nf_exact vs "
           "nf_reject), standalone NFsim the tiebreaker and timed beside them", "bngl-nf",
           "nf", "nf_reject", arbiters=("nfsim", "run_network"), system="nf_exact"),
@@ -183,6 +194,25 @@ SWEEPS: dict[str, Sweep] = {s.name: s for s in (
     Sweep("bngsim-bng3-sbml", "BNGsim vs BioNetGen 3: ODE on BioModels SBML, through the "
           "network derived from it", "biomodels", "ode", "bng3",
           arbiters=("roadrunner", "copasi")),
+    # SciPy has solvers and no models, so it is paired twice (capabilities/scipy_ode.py):
+    # on the network's equations written in NumPy by the harness, which checks BNGsim
+    # independently, and on BNGsim's own equations and Jacobian, which does not but is the
+    # fastest way of using SciPy that was tried. Studies of one SciPy release, not part
+    # of a BNGsim release.
+    Sweep("scipy-net", "BNGsim vs SciPy: ODE on BNG .net networks, SciPy's LSODA on their "
+          "equations written in NumPy", "bngl-ode", "ode", "scipy",
+          arbiters=("run_network", "copasi"), once=True),
+    Sweep("scipy-bngsim-rhs-net", "BNGsim vs SciPy: ODE on BNG .net networks, SciPy's LSODA "
+          "on BNGsim's own equations and Jacobian", "bngl-ode", "ode", "scipy_bngsim_rhs",
+          arbiters=("run_network", "copasi"), once=True),
+    # The same two pairs as a fit uses them: the parameters change before every solve.
+    Sweep("scipy-scan-net", "BNGsim vs SciPy: ODE over a series of parameter sets on BNG "
+          ".net networks, SciPy's LSODA on their equations written in NumPy", "bngl-ode",
+          "scan", "scipy", arbiters=("run_network", "copasi"), once=True),
+    Sweep("scipy-bngsim-rhs-scan-net", "BNGsim vs SciPy: ODE over a series of parameter sets "
+          "on BNG .net networks, SciPy's LSODA on BNGsim's own equations and Jacobian",
+          "bngl-ode", "scan", "scipy_bngsim_rhs", arbiters=("run_network", "copasi"),
+          once=True),
     Sweep("bngsim-nfsim", "BNGsim's NFsim (nf_reject) vs standalone NFsim, as BioNetGen runs "
           "it: network-free on BNG-XML", "bngl-nf", "nf", "nfsim",
           arbiters=("run_network",), cross_checks=("nf_exact",), system="nf_reject"),
@@ -223,6 +253,8 @@ def module(sweep: Sweep):
     """The capability module that runs ``sweep``'s jobs."""
     if sweep.kind == "ode":
         from .capabilities import pair_ode as mod
+    elif sweep.kind == "scan":
+        from .capabilities import pair_scan as mod
     elif sweep.kind == "sens":
         from .capabilities import pair_sens as mod
     elif sweep.kind == "nf":
@@ -263,6 +295,9 @@ def _protocol(sweep: Sweep, entry: dict[str, Any]) -> dict[str, Any]:
     p = dict(entry["protocol"])
     if sweep.solve == "ode":
         p.update(ODE_TOLERANCES)
+    elif sweep.solve == "scan":
+        p.update(ODE_TOLERANCES)
+        p.update(series=dict(SCAN_SERIES), n_steps=min(int(p["n_steps"]), SCAN_MAX_INTERVALS))
     elif sweep.solve == "sens":
         p.update(SENS_TOLERANCES)
         p["parameters"] = {"rule": "every_parameter", "max": SENS_MAX_PARAMETERS,

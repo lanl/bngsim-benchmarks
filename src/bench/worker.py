@@ -27,6 +27,7 @@ from pathlib import Path
 
 from . import memory
 from .env import HARNESS_ENV, SINGLE_THREAD_ENV
+from .env import codegen_timeout_env as _codegen_timeout_env
 
 
 def _pin_to_cpu() -> int | None:
@@ -84,6 +85,10 @@ def main(argv: list[str] | None = None) -> int:
     for k, v in SINGLE_THREAD_ENV.items():
         os.environ.setdefault(k, v)
     os.environ.update(HARNESS_ENV)
+    # bngsim's own compile wall follows the wall this job runs under, so the two
+    # never disagree (env.codegen_timeout_env); a correctness job's engine tightens
+    # it to its per-engine budget in _common.run_isolated.
+    os.environ.update(_codegen_timeout_env(args.subprocess_timeout))
     # The CPUs this job could use before it pins itself to one: a job that runs alone
     # may spread over them (the N_p sweep's sharded points, sens_np_shard).
     job_cpus = sorted(os.sched_getaffinity(0)) if hasattr(os, "sched_getaffinity") else None
@@ -95,6 +100,9 @@ def main(argv: list[str] | None = None) -> int:
 
     from . import env
 
+    # The record's environment.host.usable_cpus counts the CPUs from before the pin
+    # (job_cpus), not the one the job is pinned to.
+    env.note_job_cpus(job_cpus)
     # The code this job runs: the checkout as it is now, read before the job's
     # code loads and recorded with its result, which is written when the job
     # ends -- hours later for a long one, when the checkout may have moved on.

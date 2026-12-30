@@ -29,11 +29,31 @@ FIGURES = {
     "bng3-parity.svg": "BNGsim compared with BioNetGen 3",
     "rr-parity.svg": "BNGsim compared with libRoadRunner",
     "copasi-parity.svg": "BNGsim compared with COPASI",
+    "scipy-parity.svg": "BNGsim compared with SciPy",
     "amici-parity.svg": "BNGsim compared with AMICI",
     "network-free.svg": "BNGsim (RuleMonkey) compared with BNGsim (NFsim) and BioNetGen 2 (NFsim)",
     "settings.svg": "BNGsim's default settings compared with the alternatives",
     "lapack-routing.svg": "The KLU sparse solver compared with dense solvers",
     "structure.svg": "Size and structure of the models in each corpus",
+}
+# The sweeps of each figure in the order of its panels, (a) first: the order a caption
+# names them in (``present.figure_sweeps``); the summary test checks it against the
+# panel titles of each committed figure.
+PANELS = {
+    "legacy-parity.svg": ("bngsim-run_network", "bngsim-run_network-ssa", "bngsim-nfsim"),
+    "bng3-parity.svg": ("bngsim-bng3-net", "bngsim-bng3-sbml"),
+    "rr-parity.svg": ("rr-net", "rr-sbml", "rr-antimony"),
+    "copasi-parity.svg": ("copasi-sbml",),
+    "scipy-parity.svg": ("scipy-net", "scipy-bngsim-rhs-net", "scipy-scan-net",
+                         "scipy-bngsim-rhs-scan-net"),
+    "amici-parity.svg": ("amici-ode-net", "amici-ode-sbml", "amici-ode-antimony",
+                         "amici-sens-net", "amici-sens-sbml", "amici-sens-antimony"),
+    "network-free.svg": ("rm-nfsim",),
+    "settings.svg": ("settings-ode-sbml", "settings-ode-net", "settings-sens-sbml",
+                     "settings-sens-net"),
+    "lapack-routing.svg": ("settings-ode-sbml", "settings-ode-net"),
+    "structure.svg": ("structure-bngl-ode", "structure-bngl-ssa", "structure-bngl-nf",
+                      "structure-biomodels", "structure-ssys"),
 }
 FIGURE_FOR = {
     "bngsim-run_network": "legacy-parity.svg",
@@ -45,6 +65,10 @@ FIGURE_FOR = {
     "rr-sbml": "rr-parity.svg",
     "rr-antimony": "rr-parity.svg",
     "copasi-sbml": "copasi-parity.svg",
+    "scipy-net": "scipy-parity.svg",
+    "scipy-bngsim-rhs-net": "scipy-parity.svg",
+    "scipy-scan-net": "scipy-parity.svg",
+    "scipy-bngsim-rhs-scan-net": "scipy-parity.svg",
     "amici-ode-net": "amici-parity.svg",
     "amici-ode-sbml": "amici-parity.svg",
     "amici-ode-antimony": "amici-parity.svg",
@@ -253,6 +277,33 @@ def _copasi(published: Path, version: str | None = None) -> str:
         fig, ax = plt.subplots(figsize=(4.4, 3.6), constrained_layout=True)
         _scatter(ax, points, title="copasi-sbml: BioModels SBML",
                  xlabel="COPASI warm solve (s)", ylabel="BNGsim warm solve (s)")
+    return _svg(fig)
+
+
+def _scipy(published: Path, version: str | None = None) -> str:
+    """SciPy against BNGsim on the same ``.net``: on the network's equations written in
+    NumPy, and on BNGsim's own equations and Jacobian; the model as written (warm
+    solves), and, where those sweeps are published, over a series of parameter sets."""
+    rows = [[
+        ("scipy-net", "(a) scipy-net: equations in NumPy", "SciPy solve_ivp"),
+        ("scipy-bngsim-rhs-net", "(b) scipy-bngsim-rhs-net: BNGsim's equations",
+         "SciPy odeint"),
+    ], [
+        ("scipy-scan-net", "(c) scipy-scan-net: equations in NumPy", "SciPy solve_ivp"),
+        ("scipy-bngsim-rhs-scan-net", "(d) scipy-bngsim-rhs-scan-net: BNGsim's equations",
+         "SciPy odeint"),
+    ]]
+    units = ["warm solve (s)", "solve, new parameters each (s)"]
+    if not any(_rows(published, sweep, version) for sweep, _, _ in rows[1]):
+        rows = rows[:1]
+    with plt.rc_context(RC):
+        fig, axes = plt.subplots(len(rows), 2, figsize=(7.2, 3.6 * len(rows)),
+                                 constrained_layout=True, squeeze=False)
+        for line, panels, unit in zip(axes, rows, units):
+            for ax, (sweep, title, solver) in zip(line, panels):
+                _scatter(ax, _points(_rows(published, sweep, version), "other_solve_s",
+                                     "bngsim_solve_s"),
+                         title=title, xlabel=f"{solver} {unit}", ylabel=f"BNGsim {unit}")
     return _svg(fig)
 
 
@@ -854,6 +905,7 @@ def generated(published: Path | str, version: str | None = None) -> dict[Path, s
         "bng3-parity.svg": _bng3,
         "rr-parity.svg": _rr,
         "copasi-parity.svg": _copasi,
+        "scipy-parity.svg": _scipy,
         "amici-parity.svg": _amici,
         "network-free.svg": _network_free,
         "settings.svg": _settings,
