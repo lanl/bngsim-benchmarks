@@ -8,10 +8,9 @@ memory, where TMPDIR is a RAM file system).
 The runner (``bench.runner``) starts a job beside others only when the peaks expected of
 the jobs running and its own fit the node's memory budget (``MEMORY_FRACTION`` of the
 node's memory), and the node has that much available now with ``FLOOR_FRACTION`` to
-spare. A job's expected peak (``expected_peak``: the worker's and its largest child's
-together, and its scratch) is what its own earlier record measured, or what ``--peaks``
-gives (``bench submit`` writes it from the history the release driver reads), else
-``DEFAULT_PEAK_BYTES``. A job that does not fit waits for running jobs to end; the jobs
+spare. A job's expected peak (``expected_peak``: its largest process's, and its scratch)
+is what its own earlier record measured, or what ``--peaks`` gives (``bench submit``
+writes it from the history the release driver reads), else ``DEFAULT_PEAK_BYTES``. A job that does not fit waits for running jobs to end; the jobs
 behind it start where they leave it room, or where they end before it could start
 anyway, so the jobs known to be heavy run with fewer neighbors.
 
@@ -133,7 +132,19 @@ def _bytes(v: Any) -> float:
 # it measured, and never below the default (bench #279). The factor is the one ratio
 # we have measured rather than a round guess; it costs node time only for the few
 # records that were cut short, and the alternative cost is a node out of memory.
+# A solve stopped by its budget is not such a record (``_SOLVING``).
 TRUNCATED_FACTOR = 12.0
+
+# The stages (``_common.run_isolated``) in which an engine is integrating or sampling,
+# its model loaded and its code built. A budget that runs out there stopped a run that
+# already held its memory: more time takes more steps, not more memory. BIOMD0000000496
+# and 497, stopped in their first solve at 18-19 GiB, were planned at 272-480 GiB, more
+# than a node has, so each ran with every other job held back (bench #316). In any other
+# stage (a load, an import, code generation, a compile), and where the record does not
+# say, the run may not have reached its peak.
+_SOLVING = re.compile(
+    r"\bstopped in: (?:first (?:\w+ )?(?:solve|evaluation)\b|solve\b|perturbed solves\b|"
+    r"run_network solve\b|ensemble of\b|parameter set\b|steady state at\b)")
 
 # What a record says about *its own* work being cut short. A reference engine's error
 # copied into the record is not one of these: a timing job carries forward the
@@ -145,30 +156,34 @@ _OWN_ERROR_KEYS = ("bngsim_error", "error")
 
 
 def truncated(record: dict[str, Any]) -> bool:
-    """Whether the run a record describes was stopped before it finished its work: a
-    budget ran out (its outcome, or a budget expiry in an error of its own), or the
-    node ran out of memory under it."""
+    """Whether the run a record describes was stopped before it reached its peak: the
+    node ran out of memory under it, or a budget ran out (its outcome, or a budget expiry
+    in an error of its own) anywhere but in a solve (``_SOLVING``)."""
     from .capabilities._common import budget_expired
 
-    if str(record.get("outcome") or "") == "TIMEOUT":
+    if harness_failure(record) is not None:
         return True
-    if any(budget_expired(record.get(k)) for k in _OWN_ERROR_KEYS
-           if isinstance(record.get(k), str)):
-        return True
-    return harness_failure(record) is not None
+    own = [record[k] for k in _OWN_ERROR_KEYS
+           if isinstance(record.get(k), str) and budget_expired(record[k])]
+    if str(record.get("outcome") or "") == "TIMEOUT" and not own:
+        # Another engine of the job ran out of its budget, or the job out of its wall.
+        own = [v for k, v in record.items() if k.endswith("_error") and isinstance(v, str)
+               and budget_expired(v)] or [""]
+    return any(not _SOLVING.search(e) for e in own)
 
 
 def measured_peak(record: dict[str, Any] | None) -> float | None:
-    """What the run a record describes held at once, as it measured it, or None: the
-    worker's peak and its largest child's together (a compiler or an engine's child can
-    run while the worker holds its own), and its scratch; ``peak_rss_bytes`` and the
-    scratch where the parts are not recorded. A measurement, never read into: what a
-    run that was cut short *would* have held is ``expected_peak``."""
+    """What the run a record describes held at once, as it measured it, or None: its
+    largest process's peak (``peak_rss_bytes``) and its scratch. The worker's own peak and
+    its largest child's are not added: they need not coincide, and a forked child's
+    resident set counts what it inherited from the worker, so the sum came to 122 GiB for
+    a job that held 71 (bench #316), and to the same 115 GiB twice for another (#282). A
+    measurement, never read into: what a run that was cut short *would* have held is
+    ``expected_peak``."""
     if not isinstance(record, dict) or not _bytes(record.get("peak_rss_bytes")):
         return None
     m = record.get("memory") if isinstance(record.get("memory"), dict) else {}
-    both = _bytes(m.get("rss_self_bytes")) + _bytes(m.get("rss_children_bytes"))
-    return (both or _bytes(record.get("peak_rss_bytes"))) + _bytes(m.get("scratch_bytes"))
+    return _bytes(record.get("peak_rss_bytes")) + _bytes(m.get("scratch_bytes"))
 
 
 def expected_peak(record: dict[str, Any] | None) -> float | None:

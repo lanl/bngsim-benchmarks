@@ -1488,11 +1488,11 @@ def test_the_newest_measured_peak_memory_plans_a_jobs_neighbors(tmp_path):
     assert est[C.format(2)]["peak_bytes"] == 2.5e9
     write_record(new, C.format(3), 9.0, "2026-12-01T00:00:00+00:00")
     assert "peak_bytes" not in rr.planning_estimates(rr.measured_seconds([new]))[C.format(3)]
-    # A child that runs beside the worker counts too: both, and the scratch.
+    # The largest process and the scratch: the worker's own and its child's are not added.
     write_record(new, C.format(4), 9.0, "2026-12-01T00:00:00+00:00", peak_rss_bytes=3e9,
                  memory={"rss_self_bytes": 3e9, "rss_children_bytes": 2e9,
                          "scratch_bytes": 1e8})
-    assert rr.measured_seconds([new])[C.format(4)]["peak_bytes"] == 5.1e9
+    assert rr.measured_seconds([new])[C.format(4)]["peak_bytes"] == 3.1e9
     # The run report names the jobs a node out of memory broke.
     assert rr.LOG_MARKERS.search("[3/9] HARNESS-FAILED x: harness failure, again when run alone")
 

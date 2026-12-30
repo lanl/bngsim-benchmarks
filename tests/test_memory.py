@@ -9,6 +9,7 @@ import subprocess
 import sys
 import threading
 import time
+from pathlib import Path
 
 import pytest
 
@@ -75,10 +76,11 @@ def test_peak_memory_counts_the_largest_child():
     assert got["memory"]["scratch_bytes"] == 12345
     rec = {"peak_rss_bytes": 1000, "memory": {"scratch_bytes": 24}}
     assert memory.expected_peak(rec) == 1024.0
-    # A child (a compiler, an engine's) can run while the worker holds its own: both count.
+    # The worker's own peak and its child's are not added: a forked child's counts what it
+    # inherited, and the two need not coincide (#282, #316).
     rec = {"peak_rss_bytes": 600, "memory": {"rss_self_bytes": 600, "rss_children_bytes": 500,
                                              "scratch_bytes": 24}}
-    assert memory.expected_peak(rec) == 1124.0
+    assert memory.expected_peak(rec) == 624.0
     assert memory.expected_peak({"wall_seconds": 3.0}) is None
 
 
@@ -103,6 +105,47 @@ def test_a_run_that_was_cut_short_measured_a_lower_bound(tmp_path):
     # And never below the default, however little the cut-short run had reached.
     small = {"outcome": "TIMEOUT", "peak_rss_bytes": 1000, "memory": {}}
     assert memory.expected_peak(small) == memory.DEFAULT_PEAK_BYTES
+
+
+@pytest.mark.parametrize("stage, solving", [
+    ("first solve", True), ("first sharded solve", True), ("first evaluation (3 condition(s))",
+                                                           True),
+    ("solve", True), ("perturbed solves (3 condition(s))", True),
+    ("run_network solve (subprocess)", True), ("ensemble of 100 (nf_reject)", True),
+    ("parameter set 3 of 10", True), ("steady state at 4 point(s)", True),
+    # A build, a load, or nothing said: the run may not have reached its peak (#279).
+    ("load + codegen (sensitivity RHS)", False), ("build (default)", False),
+    ("SBML import + sensitivity code generation + C++ compile", False),
+    ("build + trial run", False), ("BNG2.pl network generation", False), ("start", False),
+])
+def test_a_budget_that_ran_out_in_a_solve_does_not_multiply_the_memory(stage, solving):
+    # BIOMD0000000496 timed out in its first solve at 19 GiB and was expected at 478 GiB,
+    # so it ran with every other job of its node held back (#316).
+    big = 19 << 30
+    error = f"TIMEOUT: no result within the 1200 s per-engine budget (stopped in: {stage})"
+    for key in ("bngsim_error", "amici_error"):  # the job's own run, or another engine's
+        rec = {"outcome": "TIMEOUT", "peak_rss_bytes": big, key: error,
+               "memory": {"rss_self_bytes": big, "rss_children_bytes": big}}
+        assert memory.truncated(rec) is not solving, key
+        assert memory.expected_peak(rec) == (1 if solving else memory.TRUNCATED_FACTOR) * big
+    # Out of memory in a solve is still a lower bound, whatever the budget did.
+    rec = {"outcome": "TIMEOUT", "peak_rss_bytes": big, "bngsim_error": error,
+           "copasi_error": "MemoryError: std::bad_alloc"}
+    assert memory.truncated(rec)
+
+
+def test_every_stage_an_engine_solves_in_is_one_the_planner_knows():
+    # A stage renamed to something the planner does not read as a solve would bring the
+    # factor back for it, and a build read as a solve would drop it.
+    import re
+
+    caps = Path(memory.__file__).parent / "capabilities"
+    stages = {m for f in caps.glob("*.py")
+              for m in re.findall(r'\bstage\(f?"([^"]+)"', f.read_text(encoding="utf-8"))}
+    assert len(stages) > 20
+    for s in stages:
+        builds = re.search(r"load|import|build|codegen|generation|sbml_to_bngl|check", s)
+        assert bool(memory._SOLVING.search(f"(stopped in: {s})")) is not bool(builds), s
 
 
 def test_a_reference_that_ran_out_of_its_budget_does_not_cut_the_job_short():

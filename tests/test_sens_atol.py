@@ -177,12 +177,20 @@ def test_every_sensitivity_record_made_with_exact_atol_is_stale(spec_data, write
         "settings-sens-sbml", "settings-sens-net"}
 
 
-def test_the_ode_settings_sweeps_keep_their_key(tmp_path, monkeypatch):
-    # sens's version keys only the sensitivity settings sweeps: an ODE one is unchanged.
-    from bench.capabilities import bngsim_settings, pair_ode
+def test_the_ode_settings_sweeps_are_keyed_by_the_ode_engines(tmp_path, monkeypatch):
+    # Their variants run ode's BNGsim engines, so ode's version is in their key, and not
+    # sens's (#314). Without it a change to those engines left their records current.
+    from bench.capabilities import bngsim_settings, ode, pair_ode
 
-    swept = _sweep_jobs(tmp_path, monkeypatch)
-    for name in ("settings-ode-sbml", "settings-ode-net"):
-        assert {j.definition["harness"] for j in swept[name]} == {
+    names = ("settings-ode-sbml", "settings-ode-net")
+    before = _sweep_jobs(tmp_path / "a", monkeypatch)
+    for name in names:
+        assert {j.definition["harness"] for j in before[name]} == {
             f"bngsim_settings/{bngsim_settings.HARNESS_VERSION}/pair_ode/"
-            f"{pair_ode.HARNESS_VERSION}"}
+            f"{pair_ode.HARNESS_VERSION}/ode/{ode.HARNESS_VERSION}"}
+    monkeypatch.setattr(ode, "HARNESS_VERSION", ode.HARNESS_VERSION + "-changed")
+    after = _sweep_jobs(tmp_path / "b", monkeypatch)
+    for name in names:
+        for old, new in zip(before[name], after[name], strict=True):
+            assert old.id == new.id
+            assert results.freshness_key(old, FP) != results.freshness_key(new, FP), old.id

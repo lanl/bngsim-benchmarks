@@ -1667,9 +1667,9 @@ def history_dirs(args: argparse.Namespace, own_results: Path, repo: Path) -> lis
 
 def record_peak(rec: dict[str, Any]) -> float | None:
     """A record's peak memory in bytes, by the one rule the runner plans with
-    (``bench.memory.expected_peak``): the worker's peak resident set and its largest
-    child's together, and what its scratch directory held, with a run that was cut
-    short read as the lower bound it is. None for a record without a peak."""
+    (``bench.memory.expected_peak``): its largest process's peak resident set and what
+    its scratch directory held, with a run that was cut short before it reached its peak
+    read as the lower bound it is. None for a record without a peak."""
     from bench import memory
 
     return memory.expected_peak(rec)
