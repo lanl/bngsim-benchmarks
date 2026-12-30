@@ -406,9 +406,23 @@ def _parse_shard(value) -> tuple[int, int] | None:
     return i, n
 
 
+def bngsim_switches() -> str:
+    """The engine the installed bngsim runs a model's switches on by default
+    (``Simulator(switches=...)``): ``"live"`` through 0.21.0, ``"held"`` from 0.22.0
+    (lanl/bngsim#2060). bngsim lists its default first."""
+    try:
+        from bngsim._held_engine import SWITCHES
+    except ImportError:  # a build from before the choice
+        return "live"
+    return SWITCHES[0]
+
+
 def _fair_argv(args, engines: str, out: Path, suite_mode: bool) -> list[str]:
+    # The runner records the engine it is told, and its own default ("live") is that of
+    # the bngsim it was copied from, so it is told the installed build's.
     argv = ["run.py", "--engines", engines, "--mode", args.mode,
-            "--effort", args.effort, "--results-dir", str(out)]
+            "--effort", args.effort, "--switches", bngsim_switches(),
+            "--results-dir", str(out)]
     if suite_mode:
         argv.append("--sbml-test-suite")
     if getattr(args, "quick", 0):

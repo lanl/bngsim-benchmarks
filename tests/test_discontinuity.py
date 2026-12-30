@@ -12,9 +12,13 @@ import urllib.request
 from pathlib import Path
 
 import pytest
+import yaml
 
 from bench import discontinuity as D
+from bench.discontinuity.specs import N_CASES
 from bench.fetch import sha256_file
+
+STANDARDS = Path(__file__).resolve().parents[1] / "problems" / "standards"
 
 # ── The vendored suite ──────────────────────────────────────────────────────
 
@@ -24,7 +28,7 @@ def test_record_names_the_release_and_a_full_commit():
     assert re.fullmatch(r"[0-9a-f]{40}", rec["commit"])
     assert rec["upstream"] == "lanl/bngsim"
     assert rec["path"] == "parity_checks/discontinuity"
-    assert rec["ref"] == "v0.20.0"
+    assert re.fullmatch(r"v\d+\.\d+\.\d+", rec["ref"])  # a release, never a branch
 
 
 def test_every_vendored_file_matches_its_recorded_sha256():
@@ -53,10 +57,16 @@ def test_vendored_files_match_upstream_at_the_recorded_commit():
 
 def test_the_set_holds_every_case_and_its_ode_time_courses():
     cases = D.cases()
-    assert len(cases) == 102
+    assert len(cases) == N_CASES
     assert len({c.name for c in cases}) == len(cases)
-    total = sum(len(D.points(c)) for c in cases)
-    assert total == 15326
+    # The committed specs say how many points each case has: a suite re-vendored
+    # without them (tools/build_discontinuity_specs.py) fails here.
+    promised = {}
+    for path in STANDARDS.glob("discontinuity_*.yaml"):
+        spec = yaml.safe_load(path.read_text(encoding="utf-8"))
+        promised[spec["protocol"]["discontinuity"]["case"]] = spec["size"]["points"]
+    assert {c.name: len(D.points(c)) for c in cases} == promised
+    assert sum(promised.values()) > 15000
     for c in cases:
         for p in D.points(c):
             assert p.engine == "ode"
@@ -480,7 +490,7 @@ def test_summarize_counts_by_engine_and_family(tmp_path):
     out = D.summarize(types.SimpleNamespace(results=tmp_path))
     assert out["counts"] == {"bngsim": {"right": 1}, "amici": {"wrong_silent": 1}}
     assert out["by_family"]["amici"] == {case.family: {"wrong_silent": 1}}
-    assert out["suite"]["ref"] == "v0.20.0"
+    assert out["suite"]["ref"] == D.suite_record()["ref"]
     assert json.loads((tmp_path / "record.json").read_text())["name"] == "discontinuity"
 
 

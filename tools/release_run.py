@@ -60,10 +60,12 @@ from __future__ import annotations
 
 import argparse
 import ast
+import base64
 import contextlib
 import datetime as dt
 import fcntl
 import getpass
+import hashlib
 import importlib.util
 import json
 import math
@@ -1477,7 +1479,55 @@ def mentions(root: Path, text: str) -> list[str]:
             if ln.count(":") >= 2]
 
 
-def _bump_script(partition: str) -> str:
+# What bump copies from bngsim at the release tag: (what it is, the tool, its record).
+PARITY_CORE = ("parity_core", "tools/vendor_parity_core.py", "src/bench/_vendor/VENDOR.json")
+DISCONTINUITY = ("the discontinuity suite", "tools/vendor_discontinuity.py",
+                 "src/bench/_vendor/discontinuity/VENDOR.json")
+# The suite's problem specs, which name its commit and count its points.
+BUILD_SPECS = "tools/build_discontinuity_specs.py"
+SPECS_DIR = "problems/standards"
+# The SBML semantic set's graders: adapted copies, so no tool can refresh them.
+GRADERS = "src/bench/standards/_vendor/VENDOR.json"
+
+
+def vendor(wt: Path, version: str, what: tuple[str, str, str], log: Path) -> dict[str, Any]:
+    """Copy one of bngsim's suites into the bump worktree at the release tag; return its
+    record (VENDOR.json)."""
+    name, tool, record = what
+    done = SHELL.run([sys.executable, tool, "--ref", f"v{version}"], cwd=wt, env=clean_env(),
+                     log=log, check=False)
+    if done.returncode != 0:
+        raise DriverError(f"could not vendor {name} at v{version} (see {log}); is the tag on "
+                          f"lanl/bngsim? `git worktree remove {wt}`, then retry, or bump with "
+                          "--no-vendor")
+    got = json.loads((wt / record).read_text(encoding="utf-8"))
+    say(f"re-vendored {name} at v{version} ({got.get('commit', '')[:12]})")
+    return got
+
+
+def graders_changed(wt: Path, version: str) -> tuple[str, list[str]] | None:
+    """The ref the SBML graders were copied at, and the upstream files of theirs that
+    differ at the release tag, for a person to carry over; None when there are none here
+    or the tag's could not be read (said)."""
+    path = wt / GRADERS
+    if not path.is_file():
+        return None
+    rec = json.loads(path.read_text(encoding="utf-8"))
+    changed = []
+    try:
+        for f in rec["files"].values():
+            got = fetch_json(f"{GITHUB_API}/repos/{rec['source']}/contents/{f['upstream']}"
+                             f"?ref=v{version}")
+            body = base64.b64decode(got["content"])
+            if hashlib.sha256(body).hexdigest() != f["upstream_sha256"]:
+                changed.append(f["upstream"])
+    except (DriverError, OSError, ValueError, KeyError, TypeError) as exc:
+        say(f"could not compare the SBML graders with v{version}: {exc}")
+        return None
+    return rec["ref"], sorted(changed)
+
+
+def _bump_script(partition: str, *, specs: bool = False) -> str:
     return "\n".join([
         "set -uo pipefail",
         f"S={STATE}",
@@ -1486,6 +1536,9 @@ def _bump_script(partition: str) -> str:
         'echo "== pixi install"; pixi install --locked || exit 4',
         'echo "== precompile"; pixi run --frozen bench precompile > $S/precompile.txt 2>&1',
         'echo "== fetch-bionetgen"; pixi run --frozen bench fetch-bionetgen || exit 5',
+        # The re-vendored suite's specs, before anything reads them.
+        *([f'echo "== discontinuity specs"; pixi run --frozen python {BUILD_SPECS} || exit 6']
+          if specs else []),
         f'echo "== doctor ({partition})"',
         f"pixi run --frozen bench doctor > $S/doctor-{partition}.txt 2>&1",
         # The published index first: the new pin makes every published suite out of
@@ -1547,21 +1600,20 @@ def cmd_bump(args: argparse.Namespace, releases=None) -> int:
                         encoding="utf-8")
         say(f"pinned bngsim {version} in {reqs}")
 
-    vendored = None
+    vendored = suite = graders = None
+    old_suite: dict[str, Any] = {}
     if not args.no_vendor:
-        done = SHELL.run([sys.executable, "tools/vendor_parity_core.py", "--ref", f"v{version}"],
-                         cwd=wt, env=clean_env(), log=state / "logs" / "vendor.txt", check=False)
-        if done.returncode != 0:
-            raise DriverError(f"could not vendor parity_core at v{version} (see "
-                              f"{state / 'logs/vendor.txt'}); is the tag on lanl/bngsim? "
-                              f"`git worktree remove {wt}`, then retry, or bump with --no-vendor")
-        vendored = json.loads((wt / "src/bench/_vendor/VENDOR.json").read_text(encoding="utf-8"))
-        say(f"re-vendored parity_core at v{version} ({vendored.get('commit', '')[:12]})")
+        if (wt / DISCONTINUITY[2]).is_file():
+            old_suite = json.loads((wt / DISCONTINUITY[2]).read_text(encoding="utf-8"))
+        vendored = vendor(wt, version, PARITY_CORE, state / "logs" / "vendor.txt")
+        suite = vendor(wt, version, DISCONTINUITY, state / "logs" / "vendor-discontinuity.txt")
+        graders = graders_changed(wt, version)
 
     # Lock, install, doctor and the unit tests on a correctness node; doctor again on a
     # timing node. The outputs stay in the bump worktree's release-run/ (git-ignored).
     script = state / "bump-node.sh"
-    script.write_text(_bump_script(ccfg.get("partition") or "correctness"), encoding="utf-8")
+    script.write_text(_bump_script(ccfg.get("partition") or "correctness",
+                                   specs=suite is not None), encoding="utf-8")
     SHELL.run(on_node(["bash", str(script)], wt, ccfg, INSTALL_MINUTES), cwd=wt,
               env=clean_env(), log=state / "logs" / "bump-node.txt", check=False)
     doctor = ["pixi", "run", "--frozen", "bench", "doctor"]
@@ -1601,13 +1653,25 @@ def cmd_bump(args: argparse.Namespace, releases=None) -> int:
     paths = ["pixi.toml", "pixi.lock",
              *([str(PYBNF_REQUIREMENTS)] if (wt / PYBNF_REQUIREMENTS).is_file() else [])]
     if vendored is not None:
-        changed = git(wt, "status", "--porcelain", "--", "src/bench/_vendor").splitlines()
+        changed = git(wt, "status", "--porcelain", "--", "src/bench/_vendor",
+                      ":!src/bench/_vendor/discontinuity").splitlines()
         names = sorted({Path(ln[3:]).name for ln in changed} - {"VENDOR.json"})
         body += [f"Re-vendor the parity comparison core at the release tag v{version} (commit",
                  f"{vendored.get('commit', '')[:12]}). " + (
                      "No copied file differs." if not names else
                      "Copied files that differ: " + ", ".join(names) + "."), ""]
         paths.append("src/bench/_vendor")
+    if suite is not None:
+        old, new = old_suite.get("files") or {}, suite.get("files") or {}
+        n = sum(old.get(k) != new.get(k) for k in {*old, *new})
+        body += [f"Re-vendor the discontinuity suite at v{version} (was "
+                 f"{old_suite.get('ref', 'not vendored')}): {n} of its {len(new)} files differ.",
+                 f"Its problem specs are regenerated ({BUILD_SPECS}).", ""]
+        paths.append(SPECS_DIR)
+    if graders is not None and graders[1]:
+        body += [f"The SBML semantic set's graders are adapted copies from {graders[0]}, and "
+                 "upstream",
+                 f"changed since: {', '.join(graders[1])}. Not carried over here.", ""]
     body += [f"bench doctor: {', '.join(f'{v} on a {k} node' for k, v in ready.items())}.",
              f"Unit tests: {tests_tail[0] if tests_tail else '?'} (exit {tests_rc})."]
     git(wt, "add", "--", *paths)
@@ -1622,12 +1686,16 @@ def cmd_bump(args: argparse.Namespace, releases=None) -> int:
             f"gives bngsim {version} as a reason it is out of date, until the release run",
             "publishes it (docs/release_run.md)."])
     review = mentions(wt, pin) if pin else []
+    was = str(old_suite.get("ref") or "")
+    stale_refs = mentions(wt, was) if was and was not in (f"v{pin}", f"v{version}") else []
     pr = state / "PR.md"
     pr.write_text("\n".join([
         f"Move the build under test to bngsim {version}.", "", *body, "",
         "After merge: `tools/release_run.py launch " + version + "` (docs/release_run.md).",
         *(["", f"Still naming {pin} (review; change those that describe the pin):",
-           *[f"- {r}" for r in review]] if review else []), ""]), encoding="utf-8")
+           *[f"- {r}" for r in review]] if review else []),
+        *(["", f"Still naming {was}, the discontinuity suite's old tag (the same):",
+           *[f"- {r}" for r in stale_refs]] if stale_refs else []), ""]), encoding="utf-8")
     say("")
     say(f"bump-bngsim-{version} committed in {wt}. Review, then:")
     say(f"  git -C {wt} push -u origin {branch}")
@@ -5112,7 +5180,8 @@ def main(argv: list[str] | None = None) -> int:
     p.add_argument("version")
     p.add_argument("--base", help="the commit to branch from (default: origin/main)")
     p.add_argument("--no-vendor", action="store_true",
-                   help="do not re-vendor parity_core at the release tag")
+                   help="do not re-vendor parity_core and the discontinuity suite at the "
+                        "release tag")
     p.add_argument("--no-timing-doctor", action="store_true",
                    help="skip bench doctor on a timing node (when that partition has no "
                         "node free soon); the commit and PR body say it was not run")
