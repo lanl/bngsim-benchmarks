@@ -100,6 +100,9 @@ def main(argv: list[str] | None = None) -> int:
 
     from . import env
 
+    # The record's environment.host.usable_cpus counts the CPUs from before the pin
+    # (job_cpus), not the one the job is pinned to.
+    env.note_job_cpus(job_cpus)
     # The code this job runs: the checkout as it is now, read before the job's
     # code loads and recorded with its result, which is written when the job
     # ends -- hours later for a long one, when the checkout may have moved on.

@@ -415,17 +415,22 @@ same name, from `origin/main`, it
 1. sets the `bngsim = "==VERSION"` line of `pixi.toml`, and no other;
 2. re-vendors the parity comparison core at the release tag (`tools/vendor_parity_core.py
    --ref vVERSION`, docs/DESIGN.md section 10), since the verdict code moves with the
-   release (`--no-vendor` skips it);
+   release, and the discontinuity suite (`tools/vendor_discontinuity.py`), whose cases and
+   known failures do too (`--no-vendor` skips both). It compares the SBML semantic set's
+   graders with the tag as well: those are adapted copies, so a change upstream is named
+   in the commit for a person to carry over;
 3. on a correctness node: `pixi lock`, `pixi install --locked`, `bench precompile`,
-   `bench fetch-bionetgen`, `bench doctor`, the unit tests, and `bench publish --index`,
-   which records the PyPI lookup that finds the release as the newest (falling back to
-   `--offline`);
+   `bench fetch-bionetgen`, the discontinuity suite's problem specs
+   (`tools/build_discontinuity_specs.py`), `bench doctor`, the unit tests, and
+   `bench publish --index`, which records the PyPI lookup that finds the release as the
+   newest (falling back to `--offline`);
 4. on a timing node: `bench doctor` again (`--no-timing-doctor` skips it when that
    partition has no node free soon; the commit then says it was not run);
-5. commits `pixi.toml`, `pixi.lock` and the vendored core ("Move to bngsim VERSION"), then
-   the regenerated index ("Record bngsim VERSION as the newest release in the published
-   index"), each with a body that says what changed in the lock (by package file), which
-   vendored files differ, and what doctor and the tests said;
+5. commits `pixi.toml`, `pixi.lock`, the vendored core and suite and the regenerated
+   specs ("Move to bngsim VERSION"), then the regenerated index ("Record bngsim VERSION as
+   the newest release in the published index"), each with a body that says what changed in
+   the lock (by package file), which vendored files differ, and what doctor and the tests
+   said;
 6. writes the PR body (`release-run/PR.md` in the worktree), which also lists the
    tracked files that still name the old version, for the reviewer to update where they
    describe the pin.
@@ -437,8 +442,11 @@ the PR shows what happened.
 
 The reviewer checks: that the lock changes only bngsim (any other package that moved is
 named in the commit), what the vendored verdict code changed (a change makes every
-correctness result stale, as a new build does anyway), doctor READY on both node types,
-and the tests.
+correctness result stale, as a new build does anyway), any grader the commit names as
+changed upstream, doctor READY on both node types, and the tests. A test fails when the
+discontinuity suite gains or loses a case: the set is published as 102 cases, so change
+`N_CASES` (`src/bench/discontinuity/specs.py`) and the docs that say so. Its number of
+points moves without failing a test: docs/standards.md gives that too.
 
 The pixi that writes the lock must be at least `requires-pixi` in `pixi.toml`; CI uses the
 latest pixi, which reads an older pixi's lock (not the other way round).

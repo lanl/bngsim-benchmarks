@@ -941,7 +941,10 @@ file holds:
   **UNSUPPORTED** is BNGsim declining in its own words -- a construct it will not
   simulate faithfully (`_common.BNGSIM_CONSTRUCT_REFUSALS`) or a state it will not
   answer at, such as a rate law at a branch point where the Jacobian has no value
-  (`BNGSIM_STATE_REFUSALS`) -- beside each capability's own refusals. What is left for
+  (`BNGSIM_STATE_REFUSALS`) -- beside each capability's own refusals. The ODE engine that
+  is the default from bngsim 0.22.0 refuses a model whose switches it cannot follow with
+  an error code (`BNGSIM_REFUSAL_CODES`); the record marks such an error with its code
+  (`NotSupportedError: UNSUPPORTED: held.not_supported: ...`). What is left for
   **EXCEPTION** is BNGsim failing: a crash, or a solver that gave up.
 - the measured values, and every timing repetition rather than only the summary;
 - provenance:

@@ -83,7 +83,7 @@ of a different state is labelled as one.
 Failures are attributed as in ``ode``: each engine builds and solves in its own
 forked child under a wall budget (``run_isolated``); a reference that fails or runs
 out of time is ``REFERENCE_FAILED``; a BNGsim failure is ``EXCEPTION`` (``TIMEOUT``
-when it ran out of time).
+when it ran out of time, ``UNSUPPORTED`` when it refused the model in its own words).
 
 Input formats: a BNGL model is built through the generated ``.net``, as above. An
 **SBML model** (the ss-sbml suite) is read as it is -- by BNGsim (``Model.from_sbml``)
@@ -110,6 +110,7 @@ from ._common import (
     AFTER_BUILD,
     OUTCOME_RULE,
     amici_budget_note,
+    bngsim_refused,
     budget_expired,
     engine_role,
     first_solves,
@@ -1624,7 +1625,9 @@ def run_correctness(job: Job, problem: Problem, ctx: dict[str, Any]) -> dict[str
     n_refs = len(registry) - len(not_applicable)
     if bn_error:
         result = outcome(bn_error, ref_errors, n_refs, False)
-        if budget_expired(bn_error) and result == "EXCEPTION":
+        if bngsim_refused(bn_error):
+            result = "UNSUPPORTED"  # it declined and said why, whatever else failed
+        elif budget_expired(bn_error) and result == "EXCEPTION":
             result = "TIMEOUT"
     elif not passed:
         result = "DIFF"  # a wrong answer, whatever else failed

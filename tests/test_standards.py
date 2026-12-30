@@ -8,6 +8,7 @@ from __future__ import annotations
 import json
 import math
 import subprocess
+import sys
 import types
 from pathlib import Path
 
@@ -357,6 +358,23 @@ def test_bngsim_runs_and_is_recorded_in_the_sbml_test_suite_conventions(tmp_path
                     sbml_test_suite=True)["status"] == "pass"
     assert run_case(suite / "00001", "00001", ["bngsim"],
                     sbml_test_suite=False)["status"] == "value_mismatch"
+
+
+@pytest.mark.parametrize("default", ["live", "held"])
+def test_the_runner_is_told_the_engine_the_installed_bngsim_defaults_to(
+        tmp_path, monkeypatch, default):
+    # The copied runner's own default is "live", bngsim's through 0.21.0. Left to it, a run
+    # of 0.22.0, which defaults to "held", would be made on one engine and published as the
+    # other's. bngsim lists its default first.
+    from bngsim import _held_engine
+
+    other = {"live": "held", "held": "live"}[default]
+    monkeypatch.setattr(_held_engine, "SWITCHES", (default, other))
+    args = _args(tmp_path, tmp_path)
+    argv = standards._fair_argv(args, "bngsim", tmp_path / "out", suite_mode=True)
+    assert argv[argv.index("--switches") + 1] == default
+    monkeypatch.setitem(sys.modules, "bngsim._held_engine", None)  # an older build
+    assert standards.bngsim_switches() == "live"
 
 
 def test_bng3_is_an_explicit_probe_not_part_of_the_all_engine_run():

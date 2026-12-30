@@ -144,6 +144,22 @@ def test_every_shown_suite_has_its_tables_on_the_correctness_and_timing_pages():
          "suites": [], "standards": [], "sweeps": []})
 
 
+def test_a_figures_caption_names_its_sweeps_in_the_order_of_its_panels():
+    # plots.PANELS is what a caption follows (present.figure_sweeps); each committed
+    # figure's panel titles, "(a) rr-net: ...", say the order its maker drew them in.
+    from bench import present
+
+    for path in sorted((PUBLISHED / "sweeps" / plots.FIGURE_DIR).glob("*.svg")):
+        titles = re.findall(r"<!-- \([a-z]\) ([a-z0-9_-]+)", path.read_text(encoding="utf-8"))
+        drawn = list(dict.fromkeys(titles))
+        if drawn:
+            assert drawn == list(plots.PANELS[path.name]), path.name
+    entries = [{"sweep": s, "figure": "settings.svg"}
+               for s in sorted(plots.PANELS["settings.svg"]) + ["settings-new"]]
+    assert present.figure_sweeps("settings.svg", entries) == [
+        *plots.PANELS["settings.svg"], "settings-new"]
+
+
 def test_the_amici_figure_distinguishes_plain_ode_from_sensitivity_sweeps():
     files = plots.generated(PUBLISHED)
     text = files[PUBLISHED / "sweeps" / plots.FIGURE_DIR / "amici-parity.svg"]
@@ -331,7 +347,7 @@ def test_the_sweep_figures_are_generated_and_embedded():
     assert "reference warm solve (s)" not in files[rr] + files[amici]
     idx = json.loads((PUBLISHED / summary.INDEX_JSON).read_text())
     readme = pages_text(idx)
-    # The sweeps section leads with the figures, then the table they plot. Only the
+    # sweeps.md shows the figures, then the table of the sweeps they plot. Only the
     # shown release's sweeps are drawn: a sweep of an older bngsim is named on the
     # front page as not yet run with it, not plotted.
     version = (idx.get("shown_release") or {}).get("version")
@@ -340,8 +356,8 @@ def test_the_sweep_figures_are_generated_and_embedded():
     assert shown
     for name in shown:
         assert f"![{plots.FIGURES[name]}](sweeps/{plots.FIGURE_DIR}/{name})" in readme
-    sweeps = readme[readme.index("## Sweeps"):]
-    assert sweeps.index("![") < sweeps.index("<details>") < sweeps.index("| sweep |")
+    page = summary.pages(idx)["sweeps.md"]
+    assert page.index("## Figures") < page.index("![") < page.index("| sweep | corpus")
 
 def test_every_committed_csv_row_names_its_setting():
     for paths in summary.snapshots(PUBLISHED).values():

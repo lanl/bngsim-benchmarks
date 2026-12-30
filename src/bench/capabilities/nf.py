@@ -108,6 +108,7 @@ from ._common import (
     recorded_command,
     reproducibility,
     run_isolated,
+    run_tree,
     threads,
 )
 from .ssa import edgepop_replies, replicate_stack
@@ -304,8 +305,9 @@ def _bng2(text: str, workdir: Path, *, timeout: float, bngpath: Path | None = No
     if root is None:
         raise RuntimeError("BNGPATH is not set; run `pixi run fetch-bionetgen` and use `pixi run`")
     run_env["BNGPATH"] = str(root)
-    return subprocess.run(["perl", str(root / "BNG2.pl"), f"{name}.bngl"], capture_output=True,
-                          text=True, timeout=timeout, cwd=workdir, env=run_env, check=False)
+    # The whole tree on a timeout: BNG2.pl's NFsim must not outlive it (bench #329).
+    return run_tree(["perl", str(root / "BNG2.pl"), f"{name}.bngl"], timeout=timeout,
+                    cwd=workdir, env=run_env)
 
 
 def _tail(proc: subprocess.CompletedProcess) -> str:
