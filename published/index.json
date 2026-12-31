@@ -28,9 +28,9 @@
   "checked": "2026-12-31"
  },
  "shown_release": {
-  "version": "0.21.0",
+  "version": "0.22.0",
   "builds": [
-   "9396728b2e36"
+   "264b78b85774"
   ],
   "node_types": [
    "Intel(R) Xeon(R) CPU E5-2695 v4 @ 2.10GHz | x86_64 | Linux"
@@ -51,12 +51,12 @@
     "bngl"
    ],
    "members": 10,
-   "snapshot": "fit-net/bngsim-0.21.0-9396728b2e36",
+   "snapshot": "fit-net/bngsim-0.22.0-264b78b85774",
    "shown": true,
-   "published": "2026-12-25T09:14:51Z",
+   "published": "2026-12-31T23:22:45Z",
    "bngsim": {
-    "version": "0.21.0",
-    "build_commit": "9396728b2e36",
+    "version": "0.22.0",
+    "build_commit": "264b78b85774",
     "features": {
      "antimony": true,
      "antimony_import": true,
@@ -66,12 +66,14 @@
      "effective_ic_sensitivity": true,
      "event_sensitivities": true,
      "klu": true,
+     "klu_ordering": true,
      "lapack_dense": false,
      "libsbml": true,
      "mir": true,
      "nfsim": true,
      "output_sensitivities": true,
      "per_species_atol": true,
+     "pysb": false,
      "rulemonkey": true,
      "sbml_import": true,
      "sbml_psa": true,
@@ -116,14 +118,8 @@
     "too_slow": 0,
     "not_filed": 0
    },
-   "status": "OUT OF DATE",
-   "reasons": [
-    "bngsim 0.22.0 is on PyPI (snapshot: 0.21.0)",
-    "the environment pins bngsim 0.22.0 (snapshot: 0.21.0)",
-    "PyBNF interpreter changed: all 10 members",
-    "BioNetGen is now 2.9.7 (snapshot: 2.9.6)",
-    "vendored verdict code is now v0.22.0 (264b78b85774) (snapshot: v0.21.0 (9396728b2e36))"
-   ],
+   "status": "CURRENT",
+   "reasons": [],
    "notes": []
   },
   {
@@ -134,12 +130,12 @@
     "bngl"
    ],
    "members": 10,
-   "snapshot": "ode-net/bngsim-0.21.0-9396728b2e36",
+   "snapshot": "ode-net/bngsim-0.22.0-264b78b85774",
    "shown": true,
-   "published": "2026-12-25T22:49:35Z",
+   "published": "2026-12-31T23:23:01Z",
    "bngsim": {
-    "version": "0.21.0",
-    "build_commit": "9396728b2e36",
+    "version": "0.22.0",
+    "build_commit": "264b78b85774",
     "features": {
      "antimony": true,
      "antimony_import": true,
@@ -149,12 +145,14 @@
      "effective_ic_sensitivity": true,
      "event_sensitivities": true,
      "klu": true,
+     "klu_ordering": true,
      "lapack_dense": false,
      "libsbml": true,
      "mir": true,
      "nfsim": true,
      "output_sensitivities": true,
      "per_species_atol": true,
+     "pysb": false,
      "rulemonkey": true,
      "sbml_import": true,
      "sbml_psa": true,
@@ -196,16 +194,12 @@
     "pending": 0
    },
    "reference_failures": {
-    "failures": 2,
-    "too_slow": 3,
-    "not_filed": 3
+    "failures": 5,
+    "too_slow": 4,
+    "not_filed": 7
    },
-   "status": "OUT OF DATE",
-   "reasons": [
-    "bngsim 0.22.0 is on PyPI (snapshot: 0.21.0)",
-    "the environment pins bngsim 0.22.0 (snapshot: 0.21.0)",
-    "jobs changed (engines or settings): new jobs for all 10 members; jobs no longer defined for all 10 members"
-   ],
+   "status": "CURRENT",
+   "reasons": [],
    "notes": []
   },
   {
@@ -216,12 +210,12 @@
     "sbml"
    ],
    "members": 10,
-   "snapshot": "ode-sbml/bngsim-0.21.0-9396728b2e36",
+   "snapshot": "ode-sbml/bngsim-0.22.0-264b78b85774",
    "shown": true,
-   "published": "2026-12-25T22:50:02Z",
+   "published": "2026-12-31T23:23:16Z",
    "bngsim": {
-    "version": "0.21.0",
-    "build_commit": "9396728b2e36",
+    "version": "0.22.0",
+    "build_commit": "264b78b85774",
     "features": {
      "antimony": true,
      "antimony_import": true,
@@ -231,12 +225,14 @@
      "effective_ic_sensitivity": true,
      "event_sensitivities": true,
      "klu": true,
+     "klu_ordering": true,
      "lapack_dense": false,
      "libsbml": true,
      "mir": true,
      "nfsim": true,
      "output_sensitivities": true,
      "per_species_atol": true,
+     "pysb": false,
      "rulemonkey": true,
      "sbml_import": true,
      "sbml_psa": true,
@@ -260,15 +256,17 @@
    "correctness": {
     "jobs": 10,
     "outcomes": {
-     "PASS": 10
+     "DIFF": 1,
+     "PASS": 8,
+     "REFERENCE_FAILED": 1
     }
    },
    "bngsim_result": {
     "jobs": 10,
     "correct": 10,
-    "pass": 10,
-    "reference_failed": 0,
-    "attributed": 0,
+    "pass": 8,
+    "reference_failed": 1,
+    "attributed": 1,
     "harness_agreed": 0,
     "wrong": 0,
     "declines": 0,
@@ -277,16 +275,12 @@
     "pending": 0
    },
    "reference_failures": {
-    "failures": 0,
+    "failures": 2,
     "too_slow": 0,
-    "not_filed": 0
+    "not_filed": 2
    },
-   "status": "OUT OF DATE",
-   "reasons": [
-    "bngsim 0.22.0 is on PyPI (snapshot: 0.21.0)",
-    "the environment pins bngsim 0.22.0 (snapshot: 0.21.0)",
-    "jobs changed (engines or settings): new jobs for all 10 members; jobs no longer defined for all 10 members"
-   ],
+   "status": "CURRENT",
+   "reasons": [],
    "notes": []
   },
   {
@@ -297,12 +291,12 @@
     "sbml"
    ],
    "members": 10,
-   "snapshot": "ssa-sbml/bngsim-0.21.0-9396728b2e36",
+   "snapshot": "ssa-sbml/bngsim-0.22.0-264b78b85774",
    "shown": true,
-   "published": "2026-12-25T09:16:12Z",
+   "published": "2026-12-31T23:23:30Z",
    "bngsim": {
-    "version": "0.21.0",
-    "build_commit": "9396728b2e36",
+    "version": "0.22.0",
+    "build_commit": "264b78b85774",
     "features": {
      "antimony": true,
      "antimony_import": true,
@@ -312,12 +306,14 @@
      "effective_ic_sensitivity": true,
      "event_sensitivities": true,
      "klu": true,
+     "klu_ordering": true,
      "lapack_dense": false,
      "libsbml": true,
      "mir": true,
      "nfsim": true,
      "output_sensitivities": true,
      "per_species_atol": true,
+     "pysb": false,
      "rulemonkey": true,
      "sbml_import": true,
      "sbml_psa": true,
@@ -342,14 +338,15 @@
     "jobs": 10,
     "outcomes": {
      "DIFF": 2,
-     "PASS": 8
+     "PASS": 5,
+     "REFERENCE_FAILED": 3
     }
    },
    "bngsim_result": {
     "jobs": 10,
     "correct": 10,
-    "pass": 8,
-    "reference_failed": 0,
+    "pass": 5,
+    "reference_failed": 3,
     "attributed": 2,
     "harness_agreed": 0,
     "wrong": 0,
@@ -359,16 +356,12 @@
     "pending": 0
    },
    "reference_failures": {
-    "failures": 3,
+    "failures": 7,
     "too_slow": 0,
-    "not_filed": 3
+    "not_filed": 7
    },
-   "status": "OUT OF DATE",
-   "reasons": [
-    "bngsim 0.22.0 is on PyPI (snapshot: 0.21.0)",
-    "the environment pins bngsim 0.22.0 (snapshot: 0.21.0)",
-    "jobs changed (engines or settings): new jobs for all 10 members; jobs no longer defined for all 10 members"
-   ],
+   "status": "CURRENT",
+   "reasons": [],
    "notes": []
   },
   {
@@ -379,12 +372,12 @@
     "bngl"
    ],
    "members": 10,
-   "snapshot": "ss-net/bngsim-0.21.0-9396728b2e36",
+   "snapshot": "ss-net/bngsim-0.22.0-264b78b85774",
    "shown": true,
-   "published": "2026-12-25T09:16:46Z",
+   "published": "2026-12-31T23:23:52Z",
    "bngsim": {
-    "version": "0.21.0",
-    "build_commit": "9396728b2e36",
+    "version": "0.22.0",
+    "build_commit": "264b78b85774",
     "features": {
      "antimony": true,
      "antimony_import": true,
@@ -394,12 +387,14 @@
      "effective_ic_sensitivity": true,
      "event_sensitivities": true,
      "klu": true,
+     "klu_ordering": true,
      "lapack_dense": false,
      "libsbml": true,
      "mir": true,
      "nfsim": true,
      "output_sensitivities": true,
      "per_species_atol": true,
+     "pysb": false,
      "rulemonkey": true,
      "sbml_import": true,
      "sbml_psa": true,
@@ -446,13 +441,8 @@
     "not_filed": 11,
     "extra_modes": 14
    },
-   "status": "OUT OF DATE",
-   "reasons": [
-    "bngsim 0.22.0 is on PyPI (snapshot: 0.21.0)",
-    "the environment pins bngsim 0.22.0 (snapshot: 0.21.0)",
-    "BioNetGen is now 2.9.7 (snapshot: 2.9.6)",
-    "vendored verdict code is now v0.22.0 (264b78b85774) (snapshot: v0.21.0 (9396728b2e36))"
-   ],
+   "status": "CURRENT",
+   "reasons": [],
    "notes": []
   },
   {
@@ -463,12 +453,12 @@
     "sbml"
    ],
    "members": 10,
-   "snapshot": "ss-sbml/bngsim-0.21.0-9396728b2e36",
+   "snapshot": "ss-sbml/bngsim-0.22.0-264b78b85774",
    "shown": true,
-   "published": "2026-12-25T09:17:16Z",
+   "published": "2026-12-31T23:24:08Z",
    "bngsim": {
-    "version": "0.21.0",
-    "build_commit": "9396728b2e36",
+    "version": "0.22.0",
+    "build_commit": "264b78b85774",
     "features": {
      "antimony": true,
      "antimony_import": true,
@@ -478,12 +468,14 @@
      "effective_ic_sensitivity": true,
      "event_sensitivities": true,
      "klu": true,
+     "klu_ordering": true,
      "lapack_dense": false,
      "libsbml": true,
      "mir": true,
      "nfsim": true,
      "output_sensitivities": true,
      "per_species_atol": true,
+     "pysb": false,
      "rulemonkey": true,
      "sbml_import": true,
      "sbml_psa": true,
@@ -530,13 +522,8 @@
     "not_filed": 0,
     "extra_modes": 10
    },
-   "status": "OUT OF DATE",
-   "reasons": [
-    "bngsim 0.22.0 is on PyPI (snapshot: 0.21.0)",
-    "the environment pins bngsim 0.22.0 (snapshot: 0.21.0)",
-    "BioNetGen is now 2.9.7 (snapshot: 2.9.6)",
-    "vendored verdict code is now v0.22.0 (264b78b85774) (snapshot: v0.21.0 (9396728b2e36))"
-   ],
+   "status": "CURRENT",
+   "reasons": [],
    "notes": []
   },
   {
@@ -547,12 +534,12 @@
     "bngl"
    ],
    "members": 10,
-   "snapshot": "ssa-net/bngsim-0.21.0-9396728b2e36",
+   "snapshot": "ssa-net/bngsim-0.22.0-264b78b85774",
    "shown": true,
-   "published": "2026-12-25T09:17:43Z",
+   "published": "2026-12-31T23:24:23Z",
    "bngsim": {
-    "version": "0.21.0",
-    "build_commit": "9396728b2e36",
+    "version": "0.22.0",
+    "build_commit": "264b78b85774",
     "features": {
      "antimony": true,
      "antimony_import": true,
@@ -562,12 +549,14 @@
      "effective_ic_sensitivity": true,
      "event_sensitivities": true,
      "klu": true,
+     "klu_ordering": true,
      "lapack_dense": false,
      "libsbml": true,
      "mir": true,
      "nfsim": true,
      "output_sensitivities": true,
      "per_species_atol": true,
+     "pysb": false,
      "rulemonkey": true,
      "sbml_import": true,
      "sbml_psa": true,
@@ -591,14 +580,15 @@
    "correctness": {
     "jobs": 10,
     "outcomes": {
-     "PASS": 10
+     "PASS": 9,
+     "REFERENCE_FAILED": 1
     }
    },
    "bngsim_result": {
     "jobs": 10,
     "correct": 10,
-    "pass": 10,
-    "reference_failed": 0,
+    "pass": 9,
+    "reference_failed": 1,
     "attributed": 0,
     "harness_agreed": 0,
     "wrong": 0,
@@ -609,15 +599,11 @@
    },
    "reference_failures": {
     "failures": 0,
-    "too_slow": 0,
-    "not_filed": 0
+    "too_slow": 1,
+    "not_filed": 1
    },
-   "status": "OUT OF DATE",
-   "reasons": [
-    "bngsim 0.22.0 is on PyPI (snapshot: 0.21.0)",
-    "the environment pins bngsim 0.22.0 (snapshot: 0.21.0)",
-    "jobs changed (engines or settings): new jobs for all 10 members; jobs no longer defined for all 10 members"
-   ],
+   "status": "CURRENT",
+   "reasons": [],
    "notes": []
   },
   {
@@ -628,12 +614,12 @@
     "bngl"
    ],
    "members": 10,
-   "snapshot": "psa-net/bngsim-0.21.0-9396728b2e36",
+   "snapshot": "psa-net/bngsim-0.22.0-264b78b85774",
    "shown": true,
-   "published": "2026-12-25T09:18:16Z",
+   "published": "2026-12-31T23:24:43Z",
    "bngsim": {
-    "version": "0.21.0",
-    "build_commit": "9396728b2e36",
+    "version": "0.22.0",
+    "build_commit": "264b78b85774",
     "features": {
      "antimony": true,
      "antimony_import": true,
@@ -643,12 +629,14 @@
      "effective_ic_sensitivity": true,
      "event_sensitivities": true,
      "klu": true,
+     "klu_ordering": true,
      "lapack_dense": false,
      "libsbml": true,
      "mir": true,
      "nfsim": true,
      "output_sensitivities": true,
      "per_species_atol": true,
+     "pysb": false,
      "rulemonkey": true,
      "sbml_import": true,
      "sbml_psa": true,
@@ -693,13 +681,8 @@
     "too_slow": 0,
     "not_filed": 0
    },
-   "status": "OUT OF DATE",
-   "reasons": [
-    "bngsim 0.22.0 is on PyPI (snapshot: 0.21.0)",
-    "the environment pins bngsim 0.22.0 (snapshot: 0.21.0)",
-    "BioNetGen is now 2.9.7 (snapshot: 2.9.6)",
-    "vendored verdict code is now v0.22.0 (264b78b85774) (snapshot: v0.21.0 (9396728b2e36))"
-   ],
+   "status": "CURRENT",
+   "reasons": [],
    "notes": []
   },
   {
@@ -710,12 +693,12 @@
     "bngl"
    ],
    "members": 10,
-   "snapshot": "sens-net/bngsim-0.21.0-9396728b2e36",
+   "snapshot": "sens-net/bngsim-0.22.0-264b78b85774",
    "shown": true,
-   "published": "2026-12-25T09:18:43Z",
+   "published": "2026-12-31T23:24:58Z",
    "bngsim": {
-    "version": "0.21.0",
-    "build_commit": "9396728b2e36",
+    "version": "0.22.0",
+    "build_commit": "264b78b85774",
     "features": {
      "antimony": true,
      "antimony_import": true,
@@ -725,12 +708,14 @@
      "effective_ic_sensitivity": true,
      "event_sensitivities": true,
      "klu": true,
+     "klu_ordering": true,
      "lapack_dense": false,
      "libsbml": true,
      "mir": true,
      "nfsim": true,
      "output_sensitivities": true,
      "per_species_atol": true,
+     "pysb": false,
      "rulemonkey": true,
      "sbml_import": true,
      "sbml_psa": true,
@@ -776,13 +761,8 @@
     "too_slow": 4,
     "not_filed": 9
    },
-   "status": "OUT OF DATE",
-   "reasons": [
-    "bngsim 0.22.0 is on PyPI (snapshot: 0.21.0)",
-    "the environment pins bngsim 0.22.0 (snapshot: 0.21.0)",
-    "BioNetGen is now 2.9.7 (snapshot: 2.9.6)",
-    "vendored verdict code is now v0.22.0 (264b78b85774) (snapshot: v0.21.0 (9396728b2e36))"
-   ],
+   "status": "CURRENT",
+   "reasons": [],
    "notes": []
   },
   {
@@ -793,12 +773,12 @@
     "antimony"
    ],
    "members": 10,
-   "snapshot": "ode-antimony/bngsim-0.21.0-9396728b2e36",
+   "snapshot": "ode-antimony/bngsim-0.22.0-264b78b85774",
    "shown": true,
-   "published": "2026-12-25T22:50:28Z",
+   "published": "2026-12-31T23:25:12Z",
    "bngsim": {
-    "version": "0.21.0",
-    "build_commit": "9396728b2e36",
+    "version": "0.22.0",
+    "build_commit": "264b78b85774",
     "features": {
      "antimony": true,
      "antimony_import": true,
@@ -808,12 +788,14 @@
      "effective_ic_sensitivity": true,
      "event_sensitivities": true,
      "klu": true,
+     "klu_ordering": true,
      "lapack_dense": false,
      "libsbml": true,
      "mir": true,
      "nfsim": true,
      "output_sensitivities": true,
      "per_species_atol": true,
+     "pysb": false,
      "rulemonkey": true,
      "sbml_import": true,
      "sbml_psa": true,
@@ -859,13 +841,8 @@
     "too_slow": 1,
     "not_filed": 1
    },
-   "status": "OUT OF DATE",
-   "reasons": [
-    "bngsim 0.22.0 is on PyPI (snapshot: 0.21.0)",
-    "the environment pins bngsim 0.22.0 (snapshot: 0.21.0)",
-    "BioNetGen is now 2.9.7 (snapshot: 2.9.6)",
-    "vendored verdict code is now v0.22.0 (264b78b85774) (snapshot: v0.21.0 (9396728b2e36))"
-   ],
+   "status": "CURRENT",
+   "reasons": [],
    "notes": []
   },
   {
@@ -876,12 +853,12 @@
     "sbml"
    ],
    "members": 10,
-   "snapshot": "sens-sbml/bngsim-0.21.0-9396728b2e36",
+   "snapshot": "sens-sbml/bngsim-0.22.0-264b78b85774",
    "shown": true,
-   "published": "2026-12-25T09:19:35Z",
+   "published": "2026-12-31T23:25:26Z",
    "bngsim": {
-    "version": "0.21.0",
-    "build_commit": "9396728b2e36",
+    "version": "0.22.0",
+    "build_commit": "264b78b85774",
     "features": {
      "antimony": true,
      "antimony_import": true,
@@ -891,12 +868,14 @@
      "effective_ic_sensitivity": true,
      "event_sensitivities": true,
      "klu": true,
+     "klu_ordering": true,
      "lapack_dense": false,
      "libsbml": true,
      "mir": true,
      "nfsim": true,
      "output_sensitivities": true,
      "per_species_atol": true,
+     "pysb": false,
      "rulemonkey": true,
      "sbml_import": true,
      "sbml_psa": true,
@@ -941,13 +920,8 @@
     "too_slow": 0,
     "not_filed": 0
    },
-   "status": "OUT OF DATE",
-   "reasons": [
-    "bngsim 0.22.0 is on PyPI (snapshot: 0.21.0)",
-    "the environment pins bngsim 0.22.0 (snapshot: 0.21.0)",
-    "BioNetGen is now 2.9.7 (snapshot: 2.9.6)",
-    "vendored verdict code is now v0.22.0 (264b78b85774) (snapshot: v0.21.0 (9396728b2e36))"
-   ],
+   "status": "CURRENT",
+   "reasons": [],
    "notes": []
   },
   {
@@ -958,12 +932,12 @@
     "bngl"
    ],
    "members": 10,
-   "snapshot": "nf-xml-aggregation/bngsim-0.21.0-9396728b2e36",
+   "snapshot": "nf-xml-aggregation/bngsim-0.22.0-264b78b85774",
    "shown": true,
-   "published": "2026-12-25T09:20:03Z",
+   "published": "2026-12-31T23:25:41Z",
    "bngsim": {
-    "version": "0.21.0",
-    "build_commit": "9396728b2e36",
+    "version": "0.22.0",
+    "build_commit": "264b78b85774",
     "features": {
      "antimony": true,
      "antimony_import": true,
@@ -973,12 +947,14 @@
      "effective_ic_sensitivity": true,
      "event_sensitivities": true,
      "klu": true,
+     "klu_ordering": true,
      "lapack_dense": false,
      "libsbml": true,
      "mir": true,
      "nfsim": true,
      "output_sensitivities": true,
      "per_species_atol": true,
+     "pysb": false,
      "rulemonkey": true,
      "sbml_import": true,
      "sbml_psa": true,
@@ -1023,13 +999,8 @@
     "too_slow": 0,
     "not_filed": 0
    },
-   "status": "OUT OF DATE",
-   "reasons": [
-    "bngsim 0.22.0 is on PyPI (snapshot: 0.21.0)",
-    "the environment pins bngsim 0.22.0 (snapshot: 0.21.0)",
-    "BioNetGen is now 2.9.7 (snapshot: 2.9.6)",
-    "vendored verdict code is now v0.22.0 (264b78b85774) (snapshot: v0.21.0 (9396728b2e36))"
-   ],
+   "status": "CURRENT",
+   "reasons": [],
    "notes": []
   },
   {
@@ -1040,12 +1011,12 @@
     "bngl"
    ],
    "members": 10,
-   "snapshot": "nf-xml-signaling/bngsim-0.21.0-9396728b2e36",
+   "snapshot": "nf-xml-signaling/bngsim-0.22.0-264b78b85774",
    "shown": true,
-   "published": "2026-12-25T09:20:30Z",
+   "published": "2026-12-31T23:25:56Z",
    "bngsim": {
-    "version": "0.21.0",
-    "build_commit": "9396728b2e36",
+    "version": "0.22.0",
+    "build_commit": "264b78b85774",
     "features": {
      "antimony": true,
      "antimony_import": true,
@@ -1055,12 +1026,14 @@
      "effective_ic_sensitivity": true,
      "event_sensitivities": true,
      "klu": true,
+     "klu_ordering": true,
      "lapack_dense": false,
      "libsbml": true,
      "mir": true,
      "nfsim": true,
      "output_sensitivities": true,
      "per_species_atol": true,
+     "pysb": false,
      "rulemonkey": true,
      "sbml_import": true,
      "sbml_psa": true,
@@ -1084,15 +1057,14 @@
    "correctness": {
     "jobs": 20,
     "outcomes": {
-     "PASS": 18,
-     "REFERENCE_FAILED": 2
+     "PASS": 20
     }
    },
    "bngsim_result": {
     "jobs": 20,
     "correct": 20,
-    "pass": 18,
-    "reference_failed": 2,
+    "pass": 20,
+    "reference_failed": 0,
     "attributed": 0,
     "harness_agreed": 0,
     "wrong": 0,
@@ -1103,16 +1075,11 @@
    },
    "reference_failures": {
     "failures": 0,
-    "too_slow": 1,
-    "not_filed": 1
+    "too_slow": 0,
+    "not_filed": 0
    },
-   "status": "OUT OF DATE",
-   "reasons": [
-    "bngsim 0.22.0 is on PyPI (snapshot: 0.21.0)",
-    "the environment pins bngsim 0.22.0 (snapshot: 0.21.0)",
-    "BioNetGen is now 2.9.7 (snapshot: 2.9.6)",
-    "vendored verdict code is now v0.22.0 (264b78b85774) (snapshot: v0.21.0 (9396728b2e36))"
-   ],
+   "status": "CURRENT",
+   "reasons": [],
    "notes": []
   }
  ],
@@ -1121,7 +1088,7 @@
    "simulator": "bngsim",
    "name": "BNGsim",
    "versions": [
-    "0.21.0"
+    "0.22.0"
    ],
    "jobs": 185,
    "correct": 185,
@@ -1136,7 +1103,7 @@
    "simulator": "run_network",
    "name": "BioNetGen 2 (run_network)",
    "versions": [
-    "2.9.6"
+    "2.9.7"
    ],
    "jobs": 110,
    "correct": 110,
@@ -1169,11 +1136,11 @@
     "4.49.313"
    ],
    "jobs": 98,
-   "correct": 78,
+   "correct": 77,
    "wrong answer": 6,
    "did not converge": 8,
    "crash": 2,
-   "too slow": 4,
+   "too slow": 5,
    "unsupported": 0,
    "not judged": 0
   },
@@ -1196,14 +1163,14 @@
    "simulator": "nfsim",
    "name": "BioNetGen 2 (NFsim)",
    "versions": [
-    "2.0.2"
+    "2.0.3"
    ],
    "jobs": 40,
-   "correct": 38,
+   "correct": 40,
    "wrong answer": 0,
    "did not converge": 0,
    "crash": 0,
-   "too slow": 2,
+   "too slow": 0,
    "unsupported": 0,
    "not judged": 0
   },
@@ -1223,10 +1190,25 @@
    "not judged": 0
   },
   {
+   "simulator": "catalyst",
+   "name": "Catalyst.jl",
+   "versions": [
+    "17.2.1"
+   ],
+   "jobs": 40,
+   "correct": 30,
+   "wrong answer": 1,
+   "did not converge": 0,
+   "crash": 8,
+   "too slow": 1,
+   "unsupported": 0,
+   "not judged": 0
+  },
+  {
    "simulator": "bionetgen",
    "name": "PyBioNetFit + BioNetGen 2",
    "versions": [
-    "2.9.6"
+    "2.9.7"
    ],
    "jobs": 10,
    "correct": 10,
@@ -1352,10 +1334,10 @@
  "standards": [
   {
    "name": "sbml-semantic",
-   "snapshot": "standards/sbml-semantic/bngsim-0.21.0-9396728b2e36-sbml-473e119d",
+   "snapshot": "standards/sbml-semantic/bngsim-0.22.0-264b78b85774-sbml-473e119d",
    "bngsim": {
-    "version": "0.21.0",
-    "build_commit": "9396728b2e36",
+    "version": "0.22.0",
+    "build_commit": "264b78b85774",
     "stale": false
    },
    "standard": {
@@ -1371,8 +1353,8 @@
     "bngsim_default": "bngsim"
    },
    "engine_versions": {
-    "bngsim": "0.21.0",
-    "bngsim_default": "0.21.0",
+    "bngsim": "0.22.0",
+    "bngsim_default": "0.22.0",
     "rr": "2.12.0",
     "amici": "1.3.0",
     "copasi": "4.49.313"
@@ -1399,8 +1381,8 @@
        "var_missing": 0,
        "shape_mismatch": 0,
        "harness_error": 0,
-       "wall_s_passing": 360.02327489783056,
-       "wall_s_total": 362.02303219930036,
+       "wall_s_passing": 420.0615668531973,
+       "wall_s_total": 422.22017941554077,
        "available": true
       },
       "bngsim_default": {
@@ -1412,8 +1394,8 @@
        "var_missing": 0,
        "shape_mismatch": 0,
        "harness_error": 0,
-       "wall_s_passing": 43.292487186787184,
-       "wall_s_total": 45.003930858685635,
+       "wall_s_passing": 73.6054358498659,
+       "wall_s_total": 75.38217145460658,
        "available": true
       },
       "rr": {
@@ -1425,8 +1407,8 @@
        "var_missing": 0,
        "shape_mismatch": 0,
        "harness_error": 0,
-       "wall_s_passing": 58.677709936047904,
-       "wall_s_total": 59.40108036715537,
+       "wall_s_passing": 58.06520785065368,
+       "wall_s_total": 58.77352356375195,
        "available": true
       },
       "amici": {
@@ -1438,21 +1420,21 @@
        "var_missing": 0,
        "shape_mismatch": 0,
        "harness_error": 0,
-       "wall_s_passing": 21747.04934858298,
-       "wall_s_total": 22640.535724155023,
+       "wall_s_passing": 84.37165783508681,
+       "wall_s_total": 118.1570333589334,
        "available": true
       },
       "copasi": {
        "tested": 1789,
-       "pass": 1479,
+       "pass": 1478,
        "load_fail": 0,
        "sim_fail": 10,
-       "value_mismatch": 300,
+       "value_mismatch": 301,
        "var_missing": 0,
        "shape_mismatch": 0,
        "harness_error": 0,
-       "wall_s_passing": 126.81699358456535,
-       "wall_s_total": 151.28866428800393,
+       "wall_s_passing": 127.5936691230163,
+       "wall_s_total": 152.86085830256343,
        "available": true
       }
      },
@@ -1503,10 +1485,10 @@
         "unsupported": 358,
         "declared_unsupported": 358,
         "refusal_unsupported": 0,
-        "pass": 1271,
-        "fail": 37,
+        "pass": 1270,
+        "fail": 38,
         "other": 0,
-        "supported_pass": 0.9717125382262997
+        "supported_pass": 0.9709480122324159
        }
       },
       "comp": {
@@ -1614,14 +1596,14 @@
      "timecourse_match": 1580
     }
    },
-   "published": "2026-12-25T09:21:26.224655+00:00"
+   "published": "2026-12-31T23:26:37.870764+00:00"
   },
   {
    "name": "sens-conformance",
-   "snapshot": "standards/sens-conformance/bngsim-0.21.0-9396728b2e36",
+   "snapshot": "standards/sens-conformance/bngsim-0.22.0-264b78b85774",
    "bngsim": {
-    "version": "0.21.0",
-    "build_commit": "9396728b2e36",
+    "version": "0.22.0",
+    "build_commit": "264b78b85774",
     "stale": false
    },
    "standard": {
@@ -1639,14 +1621,14 @@
      "UNSUPPORTED": 1
     }
    },
-   "published": "2026-12-23T23:46:24.107753+00:00"
+   "published": "2026-12-31T23:26:40.441677+00:00"
   },
   {
    "name": "dsmts",
-   "snapshot": "standards/dsmts/bngsim-0.21.0-9396728b2e36-dsmts-473e119d",
+   "snapshot": "standards/dsmts/bngsim-0.22.0-264b78b85774-dsmts-473e119d",
    "bngsim": {
-    "version": "0.21.0",
-    "build_commit": "9396728b2e36",
+    "version": "0.22.0",
+    "build_commit": "264b78b85774",
     "stale": false
    },
    "standard": {
@@ -1670,22 +1652,22 @@
     "z_failures": 29,
     "y_failures": 3
    },
-   "published": "2026-12-25T09:20:59.995978+00:00"
+   "published": "2026-12-31T23:26:12.902712+00:00"
   },
   {
    "name": "discontinuity",
-   "snapshot": "standards/discontinuity/bngsim-0.21.0-9396728b2e36",
+   "snapshot": "standards/discontinuity/bngsim-0.22.0-264b78b85774",
    "bngsim": {
-    "build_commit": "9396728b2e36",
+    "build_commit": "264b78b85774",
     "stale": false,
-    "version": "0.21.0"
+    "version": "0.22.0"
    },
    "standard": {
-    "commit": "ffa0ddc5ec437847fc1930d5a5e821580dc19a83",
-    "describe": "102 bngsim / 101 AMICI cases, 15326 / 15324 points",
+    "commit": "264b78b857745b780c6c74e037ce900d12062dc4",
+    "describe": "102 bngsim / 101 AMICI cases, 15590 / 15588 points",
     "license": "MIT (same terms and copyright as this repository; see LICENSE)",
     "path": "parity_checks/discontinuity",
-    "ref": "v0.20.0",
+    "ref": "v0.22.0",
     "source": "lanl/bngsim"
    },
    "selection": {
@@ -1717,77 +1699,66 @@
     },
     "classes": {
      "amici": {
-      "answered_where_none_exists": 540,
+      "answered_where_none_exists": 500,
       "cannot_express": 156,
-      "right": 11431,
-      "solver_failure": 1775,
+      "right": 11430,
+      "solver_failure": 2039,
       "timeout": 160,
-      "wrong_silent": 1261,
+      "wrong_silent": 1302,
       "wrong_warned": 1
      },
      "bngsim": {
-      "answered_where_none_exists": 310,
-      "refused": 1358,
-      "refused_as_owed": 200,
-      "right": 11774,
-      "solver_failure": 545,
-      "timeout": 249,
-      "wrong_silent": 746,
-      "wrong_warned": 144
+      "refused": 772,
+      "refused_as_owed": 694,
+      "right": 14115,
+      "wrong_silent": 1,
+      "wrong_warned": 8
      }
     },
     "known": {
-     "marked": 2078,
-     "wrong": 3352,
-     "wrong_marked": 2078
+     "marked": 8,
+     "wrong": 781,
+     "wrong_marked": 8
     },
     "left_out_by_suite": {
      "classes": {
       "amici": {
-       "answered_where_none_exists": 21,
-       "cannot_express": 1,
-       "right": 471,
-       "solver_failure": 180,
-       "timeout": 74,
-       "wrong_silent": 40
+       "right": 4,
+       "solver_failure": 24,
+       "wrong_silent": 2
       },
       "bngsim": {
-       "answered_where_none_exists": 15,
-       "refused": 23,
-       "refused_as_owed": 8,
-       "right": 448,
-       "solver_failure": 114,
-       "timeout": 20,
-       "wrong_silent": 115,
-       "wrong_warned": 44
+       "refused_as_owed": 19,
+       "right": 10,
+       "wrong_silent": 1
       }
      },
-     "points_per_engine": 787,
+     "points_per_engine": 30,
      "runs": {
-      "amici": 787,
-      "bngsim": 787
+      "amici": 30,
+      "bngsim": 30
      }
     },
     "outcomes": {
-     "DIFF": 83,
-     "PASS": 18
+     "DIFF": 52,
+     "PASS": 49
     },
     "owes_refusal": {
      "answered_where_none_exists": {
-      "amici": 540,
-      "bngsim": 310
+      "amici": 500,
+      "bngsim": 0
      },
-     "points_per_engine": 704
+     "points_per_engine": 694
     },
     "points_by_engine": {
-     "amici": 15324,
-     "bngsim": 15326
+     "amici": 15588,
+     "bngsim": 15590
     },
-    "points_per_engine": 15324,
+    "points_per_engine": 15588,
     "refused_split": {
      "bngsim": {
-      "permitted": 946,
-      "unsupported": 412
+      "permitted": 772,
+      "unsupported": 0
      },
      "amici": {
       "permitted": 0,
@@ -1795,13 +1766,13 @@
      }
     },
     "runs": {
-     "amici": 15324,
-     "bngsim": 15326
+     "amici": 15588,
+     "bngsim": 15590
     },
     "set_cases": 102,
-    "set_points_per_engine": 15326
+    "set_points_per_engine": 15590
    },
-   "published": "2026-12-25T09:21:21.810956+00:00"
+   "published": "2026-12-31T23:26:32.813233+00:00"
   }
  ],
  "sweeps": [
@@ -3355,10 +3326,10 @@
  "sharding": [
   {
    "name": "sharding",
-   "snapshot": "sharding/bngsim-0.21.0-9396728b2e36",
+   "snapshot": "sharding/bngsim-0.22.0-264b78b85774",
    "bngsim": {
-    "version": "0.21.0",
-    "build_commit": "9396728b2e36",
+    "version": "0.22.0",
+    "build_commit": "264b78b85774",
     "features": {
      "antimony": true,
      "antimony_import": true,
@@ -3368,12 +3339,14 @@
      "effective_ic_sensitivity": true,
      "event_sensitivities": true,
      "klu": true,
+     "klu_ordering": true,
      "lapack_dense": false,
      "libsbml": true,
      "mir": true,
      "nfsim": true,
      "output_sensitivities": true,
      "per_species_atol": true,
+     "pysb": false,
      "rulemonkey": true,
      "sbml_import": true,
      "sbml_psa": true,
@@ -3387,7 +3360,7 @@
     }
    },
    "node_type": "Intel(R) Xeon(R) CPU E5-2695 v4 @ 2.10GHz | x86_64 | Linux",
-   "published": "2026-12-25T09:21:34Z",
+   "published": "2026-12-31T23:26:46Z",
    "problems": 6,
    "jobs": 16,
    "settings": [
@@ -3408,8 +3381,8 @@
      "n_chunks": 3,
      "chunk_size": 5,
      "n_workers": 3,
-     "wall_s": 0.03262989851646125,
-     "speedup_vs_serial": 1.2536176896239704
+     "wall_s": 0.02102839050348848,
+     "speedup_vs_serial": 1.6467471891644483
     },
     {
      "problem": "igf1r_ligand_binding_erickson2019",
@@ -3417,8 +3390,8 @@
      "n_chunks": 3,
      "chunk_size": 4,
      "n_workers": 3,
-     "wall_s": 0.018777135526761413,
-     "speedup_vs_serial": 1.5534649285270137
+     "wall_s": 0.019312579417601228,
+     "speedup_vs_serial": 1.354321602892511
     },
     {
      "problem": "igf1r_ligand_binding_erickson2019",
@@ -3426,8 +3399,8 @@
      "n_chunks": 2,
      "chunk_size": 4,
      "n_workers": 2,
-     "wall_s": 0.013690338004380465,
-     "speedup_vs_serial": 1.1444072815586321
+     "wall_s": 0.014643368078395724,
+     "speedup_vs_serial": 1.0041717184515928
     },
     {
      "problem": "multisite_egfr_phosphorylation_salazarcavazos2020",
@@ -3435,8 +3408,8 @@
      "n_chunks": 6,
      "chunk_size": 4,
      "n_workers": 6,
-     "wall_s": 0.1640968350111507,
-     "speedup_vs_serial": 1.9960204320052382
+     "wall_s": 0.1621288415044546,
+     "speedup_vs_serial": 1.923289019159073
     },
     {
      "problem": "multisite_egfr_phosphorylation_salazarcavazos2020",
@@ -3444,8 +3417,8 @@
      "n_chunks": 1,
      "chunk_size": 6,
      "n_workers": 1,
-     "wall_s": 0.08962811197852716,
-     "speedup_vs_serial": 1.6863717663520679
+     "wall_s": 0.08811772894114256,
+     "speedup_vs_serial": 1.6539294893486536
     },
     {
      "problem": "shp2_regulation_and_function_barua2007",
@@ -3453,8 +3426,8 @@
      "n_chunks": 6,
      "chunk_size": 4,
      "n_workers": 6,
-     "wall_s": 0.09271175300818868,
-     "speedup_vs_serial": 2.2019408424100364
+     "wall_s": 0.09639520791824907,
+     "speedup_vs_serial": 2.0748660833282324
     },
     {
      "problem": "cell_cycle_oscillator_lang2024",
@@ -3462,8 +3435,8 @@
      "n_chunks": 6,
      "chunk_size": 27,
      "n_workers": 6,
-     "wall_s": 1.9622893019695766,
-     "speedup_vs_serial": 4.391484683889687
+     "wall_s": 1.9457649129908532,
+     "speedup_vs_serial": 4.451767551841719
     },
     {
      "problem": "combinatorial_egfr_signaling_blinov2006",
@@ -3471,13 +3444,13 @@
      "n_chunks": 6,
      "chunk_size": 8,
      "n_workers": 6,
-     "wall_s": 1.7866388830007054,
-     "speedup_vs_serial": 3.230164895040583
+     "wall_s": 1.8834346048533916,
+     "speedup_vs_serial": 3.093993299781837
     }
    ],
-   "best_speedup": 4.391484683889687,
-   "csv": "sharding/bngsim-0.21.0-9396728b2e36/sharding.csv",
-   "readme": "sharding/bngsim-0.21.0-9396728b2e36/README.md"
+   "best_speedup": 4.451767551841719,
+   "csv": "sharding/bngsim-0.22.0-264b78b85774/sharding.csv",
+   "readme": "sharding/bngsim-0.22.0-264b78b85774/README.md"
   }
  ],
  "showcases": [

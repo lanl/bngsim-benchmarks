@@ -1,0 +1,960 @@
+{
+ "capability": "ssa",
+ "engines": "bngsim-vs-run_network-roadrunner-copasi-catalyst",
+ "environment": {
+  "amici": {
+   "version": "1.3.0"
+  },
+  "bionetgen": {
+   "fetched": true,
+   "sha256": "5b9976f2afe842e66f46f24d660f56b49221f479d78a06f5e04c7703afb5d1b4",
+   "version": "2.9.7"
+  },
+  "bng3": {
+   "version": "3.0.0a1"
+  },
+  "bngsim": {
+   "build_commit": "264b78b85774",
+   "codegen_compiler": {
+    "command": "x86_64-conda-linux-gnu-gcc",
+    "version": "x86_64-conda-linux-gnu-gcc (conda-forge gcc 15.3.0-7) 15.3.0"
+   },
+   "features": {
+    "antimony": true,
+    "antimony_import": true,
+    "bngl": true,
+    "codegen": true,
+    "cross_compartment_sensitivities": true,
+    "effective_ic_sensitivity": true,
+    "event_sensitivities": true,
+    "klu": true,
+    "klu_ordering": true,
+    "lapack_dense": false,
+    "libsbml": true,
+    "mir": true,
+    "nfsim": true,
+    "output_sensitivities": true,
+    "per_species_atol": true,
+    "pysb": false,
+    "rulemonkey": true,
+    "sbml_import": true,
+    "sbml_psa": true,
+    "sbml_ssa": true,
+    "tracking_atol": true,
+    "vivarium": false
+   },
+   "stale": false,
+   "version": "0.22.0"
+  },
+  "catalyst": {
+   "environment": "19536152f581",
+   "julia": "1.13.6",
+   "manifest_sha256": "19536152f581c6d38a637356d209bf9b368b4fbc77c5e5365200655a55541146",
+   "packages": {
+    "Catalyst": "17.2.1",
+    "JSON": "1.15.0",
+    "JumpProcesses": "10.3.0",
+    "LinearAlgebra": "1.13.0",
+    "LinearSolve": "5.26.14",
+    "ModelingToolkitBase": "1.86.6",
+    "OrdinaryDiffEqBDF": "2.8.3",
+    "OrdinaryDiffEqDefault": "2.6.4",
+    "Random": "1.11.0",
+    "ReactionNetworkImporters": "1.5.5",
+    "SBMLImporter": "4.4.1",
+    "SciMLBase": "3.64.0",
+    "SparseArrays": "1.13.0"
+   },
+   "version": "17.2.1"
+  },
+  "copasi": {
+   "basico": "0.93",
+   "version": "4.49.313"
+  },
+  "harness": {
+   "bench": "0.1.0",
+   "forced_env": {
+    "BNGSIM_CODEGEN_JIT": "cc",
+    "BNGSIM_CODEGEN_STRICT": "1"
+   },
+   "parity_core": {
+    "commit": "264b78b857745b780c6c74e037ce900d12062dc4",
+    "ref": "v0.22.0",
+    "upstream": "lanl/bngsim"
+   }
+  },
+  "harness_source": {
+   "commit": "f198ac83b0142dca765d633e52814ed6519c8607",
+   "dirty": false,
+   "source_sha256": "42f62b9904ea59d2f3b9e8259260567c496bfd98def72cd65569a6b2d883f2ef"
+  },
+  "host": {
+   "boost": null,
+   "cpu_model": "Intel(R) Xeon(R) CPU E5-2695 v4 @ 2.10GHz",
+   "governor": "performance",
+   "logical_cpus": 72,
+   "machine": "x86_64",
+   "microcode": "0xb000038",
+   "no_turbo": "0",
+   "release": "4.18.0-553.184.1.el8_10.x86_64",
+   "system": "Linux",
+   "usable_cpus": 72
+  },
+  "loader": {
+   "glibc_version": "2.34",
+   "libstdcxx_version": "3.4.29",
+   "rpms": [
+    "9049801a0f9865ffbdb16835c2345c46c00b671582377ae7f7cf1a9a8798bfb5",
+    "c2396f89268ca7d21f0571bfd38ad33657b4a845e446d8662d41c432f1c194de"
+   ],
+   "swapped": true,
+   "tag": "rocky-9.5"
+  },
+  "nfsim": {
+   "bundled_with": "BioNetGen 2.9.7",
+   "path": "./.cache/bionetgen/BioNetGen-2.9.7/bin/NFsim",
+   "sha256": "a2e9b3b9327fcef5b4b708ace42502dc5a18d39b404de18d1a5a43586f310560",
+   "version": "2.0.3"
+  },
+  "node_type": "Intel(R) Xeon(R) CPU E5-2695 v4 @ 2.10GHz | x86_64 | Linux",
+  "python": "3.12.16",
+  "python_bytecode": {
+   "packages": {
+    "COPASI": {
+     "compiled": 1,
+     "modules": 1
+    },
+    "amici": {
+     "compiled": 79,
+     "modules": 79
+    },
+    "basico": {
+     "compiled": 25,
+     "modules": 25
+    },
+    "bngsim": {
+     "compiled": 112,
+     "modules": 112
+    },
+    "numpy": {
+     "compiled": 407,
+     "modules": 407
+    },
+    "roadrunner": {
+     "compiled": 31,
+     "modules": 31
+    },
+    "scipy": {
+     "compiled": 905,
+     "modules": 905
+    },
+    "sympy": {
+     "compiled": 1532,
+     "modules": 1532
+    }
+   },
+   "pycache_prefix": null,
+   "writes": true
+  },
+  "roadrunner": {
+   "version": "2.12.0"
+  },
+  "scipy": {
+   "version": "2.0.0rc1"
+  },
+  "text_encoding": "utf-8"
+ },
+ "job_id": "ssa/tcr_signaling_bistability_lipniacki2008/bngsim-vs-run_network-roadrunner-copasi-catalyst/auto/correctness",
+ "key": "70af16ee2c61a658b29544e62daa9f9c4c5effa4bf2dd214a7164ee332d13e1b",
+ "key_parts": {
+  "environment": {
+   "bionetgen": {
+    "sha256": "5b9976f2afe842e66f46f24d660f56b49221f479d78a06f5e04c7703afb5d1b4",
+    "version": "2.9.7"
+   },
+   "bngsim": {
+    "build_commit": "264b78b85774",
+    "version": "0.22.0"
+   },
+   "harness": {
+    "bench": "0.1.0",
+    "forced_env": {
+     "BNGSIM_CODEGEN_JIT": "cc",
+     "BNGSIM_CODEGEN_STRICT": "1"
+    },
+    "parity_core": {
+     "commit": "264b78b857745b780c6c74e037ce900d12062dc4",
+     "ref": "v0.22.0",
+     "upstream": "lanl/bngsim"
+    }
+   }
+  },
+  "job": {
+   "definition": {
+    "harness": "ssa/bngsim-vs-run_network-roadrunner-copasi-catalyst/3",
+    "model_preparation": "every non-integer initial count rounded half up to a whole number, for every engine/2",
+    "protocol": {
+     "n_steps": 180,
+     "netgen": "generate_network({overwrite=>1})",
+     "replicates": 100,
+     "seed": 1,
+     "t_end": 10800,
+     "timing_replicates": 1
+    },
+    "reference_versions": {
+     "catalyst": "17.2.1",
+     "catalyst_environment": "19536152f581",
+     "copasi": "4.49.313",
+     "roadrunner": "2.12.0"
+    },
+    "setting": {
+     "method": "ssa",
+     "propensities": "auto"
+    },
+    "source_sha256": "82c8d6184c995b38ec82ad19c0ae1e25189b12d3a1dddeeca5b8a7e178436c6d",
+    "verdict": {
+     "alpha": 0.001,
+     "analytic": "Bonferroni z on means and log-variances/1",
+     "outcome_rule": 3,
+     "permutations": 1999,
+     "stop_exceedances": 20,
+     "two_sample": "permutation max-T on means and variances/1"
+    }
+   },
+   "id": "ssa/tcr_signaling_bistability_lipniacki2008/bngsim-vs-run_network-roadrunner-copasi-catalyst/auto/correctness"
+  }
+ },
+ "kind": "correctness",
+ "measurements": {
+  "bngsim": {
+   "codegen_seconds": 0.2872240210417658,
+   "cold_seconds": 6063.401363666169,
+   "diagnostics": {
+    "n_negative_crossings": 0,
+    "n_reverse_fires": 0,
+    "n_rounded_populations": 0,
+    "propensity_backend": "interpreted"
+   },
+   "ensemble_seconds": 6063.104427751154,
+   "events_per_trajectory": {
+    "max": 179138674.0,
+    "mean": 111713653.16,
+    "median": 110529061.5
+   },
+   "load_seconds": 0.009111336898058653,
+   "method": "ssa",
+   "propensity_backend": "interpreted",
+   "seed": 1
+  },
+  "engine_budget_seconds": 28800.0,
+  "ensembles": {
+   "bngsim": {
+    "final_mean": {
+     "ERK(s~p)": 34495.97,
+     "ERK(s~pp)": 44288.69,
+     "ERK(s~u)": 221215.34,
+     "LCK(s~p,tcr!1,y~p).TCR(ab!2,itam~p,lck!1,shp).pMHC(p~ag!2)": 0.12,
+     "LCK(s~p,tcr!1,y~p).TCR(ab!2,itam~p,lck!1,shp).pMHC(p~en!2)": 0.0,
+     "LCK(s~p,tcr!1,y~p).TCR(ab!2,itam~pp,lck!1,shp).pMHC(p~ag!2)": 0.1,
+     "LCK(s~p,tcr!1,y~p).TCR(ab!2,itam~pp,lck!1,shp).pMHC(p~en!2)": 0.0,
+     "LCK(s~p,tcr!1,y~p).TCR(ab!2,itam~u,lck!1,shp).pMHC(p~ag!2)": 0.52,
+     "LCK(s~p,tcr!1,y~p).TCR(ab!2,itam~u,lck!1,shp).pMHC(p~en!2)": 0.0,
+     "LCK(s~p,tcr!1,y~u).TCR(ab!2,itam~u,lck!1,shp).pMHC(p~ag!2)": 0.08,
+     "LCK(s~p,tcr!1,y~u).TCR(ab!2,itam~u,lck!1,shp).pMHC(p~en!2)": 0.0,
+     "LCK(s~u,tcr!1,y~p).TCR(ab!2,itam~p,lck!1,shp).pMHC(p~ag!2)": 0.08,
+     "LCK(s~u,tcr!1,y~p).TCR(ab!2,itam~p,lck!1,shp).pMHC(p~en!2)": 0.0,
+     "LCK(s~u,tcr!1,y~p).TCR(ab!2,itam~pp,lck!1,shp).pMHC(p~ag!2)": 0.03,
+     "LCK(s~u,tcr!1,y~p).TCR(ab!2,itam~pp,lck!1,shp).pMHC(p~en!2)": 0.0,
+     "LCK(s~u,tcr!1,y~p).TCR(ab!2,itam~u,lck!1,shp).pMHC(p~ag!2)": 0.72,
+     "LCK(s~u,tcr!1,y~p).TCR(ab!2,itam~u,lck!1,shp).pMHC(p~en!2)": 0.0,
+     "LCK(s~u,tcr!1,y~u).SHP1(tcr!2,y~p).TCR(ab!3,itam~u,lck!1,shp!2).pMHC(p~ag!3)": 5.51,
+     "LCK(s~u,tcr!1,y~u).SHP1(tcr!2,y~p).TCR(ab!3,itam~u,lck!1,shp!2).pMHC(p~en!3)": 0.0,
+     "LCK(s~u,tcr!1,y~u).TCR(ab!2,itam~u,lck!1,shp).pMHC(p~ag!2)": 0.84,
+     "LCK(s~u,tcr!1,y~u).TCR(ab!2,itam~u,lck!1,shp).pMHC(p~en!2)": 0.0,
+     "LCK(s~u,tcr,y~u)": 99992.0,
+     "MEK(s~p)": 6587.65,
+     "MEK(s~pp)": 1318.27,
+     "MEK(s~u)": 92094.08,
+     "SHP1(tcr!1,y~p).TCR(ab!2,itam~u,lck,shp!1).pMHC(p~ag!2)": 4.22,
+     "SHP1(tcr!1,y~p).TCR(ab!2,itam~u,lck,shp!1).pMHC(p~en!2)": 0.0,
+     "SHP1(tcr!1,y~p).TCR(ab,itam~u,lck,shp!1)": 25605.79,
+     "SHP1(tcr,y~p)": 17770.03,
+     "SHP1(tcr,y~u)": 256614.45,
+     "TCR(ab!1,itam~u,lck,shp).pMHC(p~ag!1)": 1.3,
+     "TCR(ab!1,itam~u,lck,shp).pMHC(p~en!1)": 0.0,
+     "TCR(ab,itam~u,lck,shp)": 4380.69,
+     "ZAP70(y~p)": 42.89,
+     "ZAP70(y~u)": 99957.11,
+     "pMHC(p~ag)": 16.48,
+     "pMHC(p~en)": 0.0
+    },
+    "final_variance": {
+     "ERK(s~p)": 453951991.1203033,
+     "ERK(s~pp)": 5379387869.751414,
+     "ERK(s~u)": 7154882138.408483,
+     "LCK(s~p,tcr!1,y~p).TCR(ab!2,itam~p,lck!1,shp).pMHC(p~ag!2)": 0.126868686868687,
+     "LCK(s~p,tcr!1,y~p).TCR(ab!2,itam~p,lck!1,shp).pMHC(p~en!2)": 0.0,
+     "LCK(s~p,tcr!1,y~p).TCR(ab!2,itam~pp,lck!1,shp).pMHC(p~ag!2)": 0.11111111111111098,
+     "LCK(s~p,tcr!1,y~p).TCR(ab!2,itam~pp,lck!1,shp).pMHC(p~en!2)": 0.0,
+     "LCK(s~p,tcr!1,y~p).TCR(ab!2,itam~u,lck!1,shp).pMHC(p~ag!2)": 1.0400000000000003,
+     "LCK(s~p,tcr!1,y~p).TCR(ab!2,itam~u,lck!1,shp).pMHC(p~en!2)": 0.0,
+     "LCK(s~p,tcr!1,y~u).TCR(ab!2,itam~u,lck!1,shp).pMHC(p~ag!2)": 0.07434343434343442,
+     "LCK(s~p,tcr!1,y~u).TCR(ab!2,itam~u,lck!1,shp).pMHC(p~en!2)": 0.0,
+     "LCK(s~u,tcr!1,y~p).TCR(ab!2,itam~p,lck!1,shp).pMHC(p~ag!2)": 0.07434343434343448,
+     "LCK(s~u,tcr!1,y~p).TCR(ab!2,itam~p,lck!1,shp).pMHC(p~en!2)": 0.0,
+     "LCK(s~u,tcr!1,y~p).TCR(ab!2,itam~pp,lck!1,shp).pMHC(p~ag!2)": 0.02939393939393938,
+     "LCK(s~u,tcr!1,y~p).TCR(ab!2,itam~pp,lck!1,shp).pMHC(p~en!2)": 0.0,
+     "LCK(s~u,tcr!1,y~p).TCR(ab!2,itam~u,lck!1,shp).pMHC(p~ag!2)": 0.6278787878787878,
+     "LCK(s~u,tcr!1,y~p).TCR(ab!2,itam~u,lck!1,shp).pMHC(p~en!2)": 0.0,
+     "LCK(s~u,tcr!1,y~u).SHP1(tcr!2,y~p).TCR(ab!3,itam~u,lck!1,shp!2).pMHC(p~ag!3)": 4.5352525252525275,
+     "LCK(s~u,tcr!1,y~u).SHP1(tcr!2,y~p).TCR(ab!3,itam~u,lck!1,shp!2).pMHC(p~en!3)": 0.0,
+     "LCK(s~u,tcr!1,y~u).TCR(ab!2,itam~u,lck!1,shp).pMHC(p~ag!2)": 0.9438383838383828,
+     "LCK(s~u,tcr!1,y~u).TCR(ab!2,itam~u,lck!1,shp).pMHC(p~en!2)": 0.0,
+     "LCK(s~u,tcr,y~u)": 4.404040404040404,
+     "MEK(s~p)": 37479839.926767685,
+     "MEK(s~pp)": 7786991.148585855,
+     "MEK(s~u)": 76046617.67030303,
+     "SHP1(tcr!1,y~p).TCR(ab!2,itam~u,lck,shp!1).pMHC(p~ag!2)": 3.587474747474753,
+     "SHP1(tcr!1,y~p).TCR(ab!2,itam~u,lck,shp!1).pMHC(p~en!2)": 0.0,
+     "SHP1(tcr!1,y~p).TCR(ab,itam~u,lck,shp!1)": 53189.31909090907,
+     "SHP1(tcr,y~p)": 1027131.0798989903,
+     "SHP1(tcr,y~u)": 1521248.0883838383,
+     "TCR(ab!1,itam~u,lck,shp).pMHC(p~ag!1)": 1.2424242424242422,
+     "TCR(ab!1,itam~u,lck,shp).pMHC(p~en!1)": 0.0,
+     "TCR(ab,itam~u,lck,shp)": 52949.50898989897,
+     "ZAP70(y~p)": 3247.937272727271,
+     "ZAP70(y~u)": 3247.9372727272703,
+     "pMHC(p~ag)": 8.02989898989899,
+     "pMHC(p~en)": 0.0
+    },
+    "replicates": 100
+   },
+   "catalyst": {
+    "final_mean": {
+     "ERK(s~p)": 31540.03,
+     "ERK(s~pp)": 37388.58,
+     "ERK(s~u)": 231071.39,
+     "LCK(s~p,tcr!1,y~p).TCR(ab!2,itam~p,lck!1,shp).pMHC(p~ag!2)": 0.13,
+     "LCK(s~p,tcr!1,y~p).TCR(ab!2,itam~p,lck!1,shp).pMHC(p~en!2)": 0.0,
+     "LCK(s~p,tcr!1,y~p).TCR(ab!2,itam~pp,lck!1,shp).pMHC(p~ag!2)": 0.06,
+     "LCK(s~p,tcr!1,y~p).TCR(ab!2,itam~pp,lck!1,shp).pMHC(p~en!2)": 0.0,
+     "LCK(s~p,tcr!1,y~p).TCR(ab!2,itam~u,lck!1,shp).pMHC(p~ag!2)": 0.5,
+     "LCK(s~p,tcr!1,y~p).TCR(ab!2,itam~u,lck!1,shp).pMHC(p~en!2)": 0.0,
+     "LCK(s~p,tcr!1,y~u).TCR(ab!2,itam~u,lck!1,shp).pMHC(p~ag!2)": 0.09,
+     "LCK(s~p,tcr!1,y~u).TCR(ab!2,itam~u,lck!1,shp).pMHC(p~en!2)": 0.0,
+     "LCK(s~u,tcr!1,y~p).TCR(ab!2,itam~p,lck!1,shp).pMHC(p~ag!2)": 0.06,
+     "LCK(s~u,tcr!1,y~p).TCR(ab!2,itam~p,lck!1,shp).pMHC(p~en!2)": 0.0,
+     "LCK(s~u,tcr!1,y~p).TCR(ab!2,itam~pp,lck!1,shp).pMHC(p~ag!2)": 0.02,
+     "LCK(s~u,tcr!1,y~p).TCR(ab!2,itam~pp,lck!1,shp).pMHC(p~en!2)": 0.0,
+     "LCK(s~u,tcr!1,y~p).TCR(ab!2,itam~u,lck!1,shp).pMHC(p~ag!2)": 0.73,
+     "LCK(s~u,tcr!1,y~p).TCR(ab!2,itam~u,lck!1,shp).pMHC(p~en!2)": 0.0,
+     "LCK(s~u,tcr!1,y~u).SHP1(tcr!2,y~p).TCR(ab!3,itam~u,lck!1,shp!2).pMHC(p~ag!3)": 5.67,
+     "LCK(s~u,tcr!1,y~u).SHP1(tcr!2,y~p).TCR(ab!3,itam~u,lck!1,shp!2).pMHC(p~en!3)": 0.0,
+     "LCK(s~u,tcr!1,y~u).TCR(ab!2,itam~u,lck!1,shp).pMHC(p~ag!2)": 1.07,
+     "LCK(s~u,tcr!1,y~u).TCR(ab!2,itam~u,lck!1,shp).pMHC(p~en!2)": 0.0,
+     "LCK(s~u,tcr,y~u)": 99991.67,
+     "MEK(s~p)": 5683.96,
+     "MEK(s~pp)": 1118.09,
+     "MEK(s~u)": 93197.95,
+     "SHP1(tcr!1,y~p).TCR(ab!2,itam~u,lck,shp!1).pMHC(p~ag!2)": 4.41,
+     "SHP1(tcr!1,y~p).TCR(ab!2,itam~u,lck,shp!1).pMHC(p~en!2)": 0.0,
+     "SHP1(tcr!1,y~p).TCR(ab,itam~u,lck,shp!1)": 25605.83,
+     "SHP1(tcr,y~p)": 17804.37,
+     "SHP1(tcr,y~u)": 256579.72,
+     "TCR(ab!1,itam~u,lck,shp).pMHC(p~ag!1)": 1.25,
+     "TCR(ab!1,itam~u,lck,shp).pMHC(p~en!1)": 0.0,
+     "TCR(ab,itam~u,lck,shp)": 4380.18,
+     "ZAP70(y~p)": 30.69,
+     "ZAP70(y~u)": 99969.31,
+     "pMHC(p~ag)": 16.01,
+     "pMHC(p~en)": 0.0
+    },
+    "final_variance": {
+     "ERK(s~p)": 329711295.26171726,
+     "ERK(s~pp)": 5113936712.650099,
+     "ERK(s~u)": 6398811456.321111,
+     "LCK(s~p,tcr!1,y~p).TCR(ab!2,itam~p,lck!1,shp).pMHC(p~ag!2)": 0.19505050505050486,
+     "LCK(s~p,tcr!1,y~p).TCR(ab!2,itam~p,lck!1,shp).pMHC(p~en!2)": 0.0,
+     "LCK(s~p,tcr!1,y~p).TCR(ab!2,itam~pp,lck!1,shp).pMHC(p~ag!2)": 0.07717171717171713,
+     "LCK(s~p,tcr!1,y~p).TCR(ab!2,itam~pp,lck!1,shp).pMHC(p~en!2)": 0.0,
+     "LCK(s~p,tcr!1,y~p).TCR(ab!2,itam~u,lck!1,shp).pMHC(p~ag!2)": 1.202020202020202,
+     "LCK(s~p,tcr!1,y~p).TCR(ab!2,itam~u,lck!1,shp).pMHC(p~en!2)": 0.0,
+     "LCK(s~p,tcr!1,y~u).TCR(ab!2,itam~u,lck!1,shp).pMHC(p~ag!2)": 0.12313131313131329,
+     "LCK(s~p,tcr!1,y~u).TCR(ab!2,itam~u,lck!1,shp).pMHC(p~en!2)": 0.0,
+     "LCK(s~u,tcr!1,y~p).TCR(ab!2,itam~p,lck!1,shp).pMHC(p~ag!2)": 0.05696969696969697,
+     "LCK(s~u,tcr!1,y~p).TCR(ab!2,itam~p,lck!1,shp).pMHC(p~en!2)": 0.0,
+     "LCK(s~u,tcr!1,y~p).TCR(ab!2,itam~pp,lck!1,shp).pMHC(p~ag!2)": 0.019797979797979755,
+     "LCK(s~u,tcr!1,y~p).TCR(ab!2,itam~pp,lck!1,shp).pMHC(p~en!2)": 0.0,
+     "LCK(s~u,tcr!1,y~p).TCR(ab!2,itam~u,lck!1,shp).pMHC(p~ag!2)": 0.6839393939393937,
+     "LCK(s~u,tcr!1,y~p).TCR(ab!2,itam~u,lck!1,shp).pMHC(p~en!2)": 0.0,
+     "LCK(s~u,tcr!1,y~u).SHP1(tcr!2,y~p).TCR(ab!3,itam~u,lck!1,shp!2).pMHC(p~ag!3)": 5.516262626262624,
+     "LCK(s~u,tcr!1,y~u).SHP1(tcr!2,y~p).TCR(ab!3,itam~u,lck!1,shp!2).pMHC(p~en!3)": 0.0,
+     "LCK(s~u,tcr!1,y~u).TCR(ab!2,itam~u,lck!1,shp).pMHC(p~ag!2)": 1.0152525252525268,
+     "LCK(s~u,tcr!1,y~u).TCR(ab!2,itam~u,lck!1,shp).pMHC(p~en!2)": 0.0,
+     "LCK(s~u,tcr,y~u)": 6.687979797979805,
+     "MEK(s~p)": 27696508.624646477,
+     "MEK(s~pp)": 7511218.911010101,
+     "MEK(s~u)": 61506108.97727271,
+     "SHP1(tcr!1,y~p).TCR(ab!2,itam~u,lck,shp!1).pMHC(p~ag!2)": 4.001919191919188,
+     "SHP1(tcr!1,y~p).TCR(ab!2,itam~u,lck,shp!1).pMHC(p~en!2)": 0.0,
+     "SHP1(tcr!1,y~p).TCR(ab,itam~u,lck,shp!1)": 84261.8596969697,
+     "SHP1(tcr,y~p)": 1571529.1647474745,
+     "SHP1(tcr,y~u)": 2365023.516767677,
+     "TCR(ab!1,itam~u,lck,shp).pMHC(p~ag!1)": 1.0378787878787878,
+     "TCR(ab!1,itam~u,lck,shp).pMHC(p~en!1)": 0.0,
+     "TCR(ab,itam~u,lck,shp)": 84186.67434343431,
+     "ZAP70(y~p)": 2066.781717171717,
+     "ZAP70(y~u)": 2066.781717171715,
+     "pMHC(p~ag)": 7.727171717171715,
+     "pMHC(p~en)": 0.0
+    },
+    "replicates": 100
+   },
+   "copasi": {
+    "final_mean": {
+     "ERK(s~p)": 33892.41,
+     "ERK(s~pp)": 54852.41,
+     "ERK(s~u)": 211255.18,
+     "LCK(s~p,tcr!1,y~p).TCR(ab!2,itam~p,lck!1,shp).pMHC(p~ag!2)": 0.11,
+     "LCK(s~p,tcr!1,y~p).TCR(ab!2,itam~p,lck!1,shp).pMHC(p~en!2)": 0.0,
+     "LCK(s~p,tcr!1,y~p).TCR(ab!2,itam~pp,lck!1,shp).pMHC(p~ag!2)": 0.11,
+     "LCK(s~p,tcr!1,y~p).TCR(ab!2,itam~pp,lck!1,shp).pMHC(p~en!2)": 0.0,
+     "LCK(s~p,tcr!1,y~p).TCR(ab!2,itam~u,lck!1,shp).pMHC(p~ag!2)": 0.36,
+     "LCK(s~p,tcr!1,y~p).TCR(ab!2,itam~u,lck!1,shp).pMHC(p~en!2)": 0.0,
+     "LCK(s~p,tcr!1,y~u).TCR(ab!2,itam~u,lck!1,shp).pMHC(p~ag!2)": 0.19,
+     "LCK(s~p,tcr!1,y~u).TCR(ab!2,itam~u,lck!1,shp).pMHC(p~en!2)": 0.0,
+     "LCK(s~u,tcr!1,y~p).TCR(ab!2,itam~p,lck!1,shp).pMHC(p~ag!2)": 0.19,
+     "LCK(s~u,tcr!1,y~p).TCR(ab!2,itam~p,lck!1,shp).pMHC(p~en!2)": 0.0,
+     "LCK(s~u,tcr!1,y~p).TCR(ab!2,itam~pp,lck!1,shp).pMHC(p~ag!2)": 0.04,
+     "LCK(s~u,tcr!1,y~p).TCR(ab!2,itam~pp,lck!1,shp).pMHC(p~en!2)": 0.0,
+     "LCK(s~u,tcr!1,y~p).TCR(ab!2,itam~u,lck!1,shp).pMHC(p~ag!2)": 0.88,
+     "LCK(s~u,tcr!1,y~p).TCR(ab!2,itam~u,lck!1,shp).pMHC(p~en!2)": 0.0,
+     "LCK(s~u,tcr!1,y~u).SHP1(tcr!2,y~p).TCR(ab!3,itam~u,lck!1,shp!2).pMHC(p~ag!3)": 5.58,
+     "LCK(s~u,tcr!1,y~u).SHP1(tcr!2,y~p).TCR(ab!3,itam~u,lck!1,shp!2).pMHC(p~en!3)": 0.0,
+     "LCK(s~u,tcr!1,y~u).TCR(ab!2,itam~u,lck!1,shp).pMHC(p~ag!2)": 1.13,
+     "LCK(s~u,tcr!1,y~u).TCR(ab!2,itam~u,lck!1,shp).pMHC(p~en!2)": 0.0,
+     "LCK(s~u,tcr,y~u)": 99991.41,
+     "MEK(s~p)": 7163.38,
+     "MEK(s~pp)": 1757.67,
+     "MEK(s~u)": 91078.95,
+     "SHP1(tcr!1,y~p).TCR(ab!2,itam~u,lck,shp!1).pMHC(p~ag!2)": 4.27,
+     "SHP1(tcr!1,y~p).TCR(ab!2,itam~u,lck,shp!1).pMHC(p~en!2)": 0.0,
+     "SHP1(tcr!1,y~p).TCR(ab,itam~u,lck,shp!1)": 25564.43,
+     "SHP1(tcr,y~p)": 17622.48,
+     "SHP1(tcr,y~u)": 256803.24,
+     "TCR(ab!1,itam~u,lck,shp).pMHC(p~ag!1)": 1.38,
+     "TCR(ab!1,itam~u,lck,shp).pMHC(p~en!1)": 0.0,
+     "TCR(ab,itam~u,lck,shp)": 4421.33,
+     "ZAP70(y~p)": 46.11,
+     "ZAP70(y~u)": 99953.89,
+     "pMHC(p~ag)": 15.76,
+     "pMHC(p~en)": 0.0
+    },
+    "final_variance": {
+     "ERK(s~p)": 320448270.72919184,
+     "ERK(s~pp)": 7359137538.587773,
+     "ERK(s~u)": 8545823323.482428,
+     "LCK(s~p,tcr!1,y~p).TCR(ab!2,itam~p,lck!1,shp).pMHC(p~ag!2)": 0.09888888888888898,
+     "LCK(s~p,tcr!1,y~p).TCR(ab!2,itam~p,lck!1,shp).pMHC(p~en!2)": 0.0,
+     "LCK(s~p,tcr!1,y~p).TCR(ab!2,itam~pp,lck!1,shp).pMHC(p~ag!2)": 0.1190909090909092,
+     "LCK(s~p,tcr!1,y~p).TCR(ab!2,itam~pp,lck!1,shp).pMHC(p~en!2)": 0.0,
+     "LCK(s~p,tcr!1,y~p).TCR(ab!2,itam~u,lck!1,shp).pMHC(p~ag!2)": 0.5357575757575767,
+     "LCK(s~p,tcr!1,y~p).TCR(ab!2,itam~u,lck!1,shp).pMHC(p~en!2)": 0.0,
+     "LCK(s~p,tcr!1,y~u).TCR(ab!2,itam~u,lck!1,shp).pMHC(p~ag!2)": 0.21606060606060618,
+     "LCK(s~p,tcr!1,y~u).TCR(ab!2,itam~u,lck!1,shp).pMHC(p~en!2)": 0.0,
+     "LCK(s~u,tcr!1,y~p).TCR(ab!2,itam~p,lck!1,shp).pMHC(p~ag!2)": 0.15545454545454526,
+     "LCK(s~u,tcr!1,y~p).TCR(ab!2,itam~p,lck!1,shp).pMHC(p~en!2)": 0.0,
+     "LCK(s~u,tcr!1,y~p).TCR(ab!2,itam~pp,lck!1,shp).pMHC(p~ag!2)": 0.03878787878787871,
+     "LCK(s~u,tcr!1,y~p).TCR(ab!2,itam~pp,lck!1,shp).pMHC(p~en!2)": 0.0,
+     "LCK(s~u,tcr!1,y~p).TCR(ab!2,itam~u,lck!1,shp).pMHC(p~ag!2)": 0.9753535353535352,
+     "LCK(s~u,tcr!1,y~p).TCR(ab!2,itam~u,lck!1,shp).pMHC(p~en!2)": 0.0,
+     "LCK(s~u,tcr!1,y~u).SHP1(tcr!2,y~p).TCR(ab!3,itam~u,lck!1,shp!2).pMHC(p~ag!3)": 4.225858585858589,
+     "LCK(s~u,tcr!1,y~u).SHP1(tcr!2,y~p).TCR(ab!3,itam~u,lck!1,shp!2).pMHC(p~en!3)": 0.0,
+     "LCK(s~u,tcr!1,y~u).TCR(ab!2,itam~u,lck!1,shp).pMHC(p~ag!2)": 1.225353535353536,
+     "LCK(s~u,tcr!1,y~u).TCR(ab!2,itam~u,lck!1,shp).pMHC(p~en!2)": 0.0,
+     "LCK(s~u,tcr,y~u)": 4.729191919191924,
+     "MEK(s~p)": 45086115.47030304,
+     "MEK(s~pp)": 10817896.91020202,
+     "MEK(s~u)": 97523064.49242425,
+     "SHP1(tcr!1,y~p).TCR(ab!2,itam~u,lck,shp!1).pMHC(p~ag!2)": 3.7950505050505066,
+     "SHP1(tcr!1,y~p).TCR(ab!2,itam~u,lck,shp!1).pMHC(p~en!2)": 0.0,
+     "SHP1(tcr!1,y~p).TCR(ab,itam~u,lck,shp!1)": 72837.62131313131,
+     "SHP1(tcr,y~p)": 1405776.0501010097,
+     "SHP1(tcr,y~u)": 2095807.0731313133,
+     "TCR(ab!1,itam~u,lck,shp).pMHC(p~ag!1)": 1.369292929292929,
+     "TCR(ab!1,itam~u,lck,shp).pMHC(p~en!1)": 0.0,
+     "TCR(ab,itam~u,lck,shp)": 72646.28393939392,
+     "ZAP70(y~p)": 3812.300909090909,
+     "ZAP70(y~u)": 3812.3009090909077,
+     "pMHC(p~ag)": 6.911515151515147,
+     "pMHC(p~en)": 0.0
+    },
+    "replicates": 100
+   },
+   "roadrunner": {
+    "final_mean": {
+     "ERK(s~p)": 31866.3,
+     "ERK(s~pp)": 39742.55,
+     "ERK(s~u)": 228391.15,
+     "LCK(s~p,tcr!1,y~p).TCR(ab!2,itam~p,lck!1,shp).pMHC(p~ag!2)": 0.14,
+     "LCK(s~p,tcr!1,y~p).TCR(ab!2,itam~p,lck!1,shp).pMHC(p~en!2)": 0.0,
+     "LCK(s~p,tcr!1,y~p).TCR(ab!2,itam~pp,lck!1,shp).pMHC(p~ag!2)": 0.03,
+     "LCK(s~p,tcr!1,y~p).TCR(ab!2,itam~pp,lck!1,shp).pMHC(p~en!2)": 0.0,
+     "LCK(s~p,tcr!1,y~p).TCR(ab!2,itam~u,lck!1,shp).pMHC(p~ag!2)": 0.44,
+     "LCK(s~p,tcr!1,y~p).TCR(ab!2,itam~u,lck!1,shp).pMHC(p~en!2)": 0.0,
+     "LCK(s~p,tcr!1,y~u).TCR(ab!2,itam~u,lck!1,shp).pMHC(p~ag!2)": 0.16,
+     "LCK(s~p,tcr!1,y~u).TCR(ab!2,itam~u,lck!1,shp).pMHC(p~en!2)": 0.0,
+     "LCK(s~u,tcr!1,y~p).TCR(ab!2,itam~p,lck!1,shp).pMHC(p~ag!2)": 0.13,
+     "LCK(s~u,tcr!1,y~p).TCR(ab!2,itam~p,lck!1,shp).pMHC(p~en!2)": 0.0,
+     "LCK(s~u,tcr!1,y~p).TCR(ab!2,itam~pp,lck!1,shp).pMHC(p~ag!2)": 0.03,
+     "LCK(s~u,tcr!1,y~p).TCR(ab!2,itam~pp,lck!1,shp).pMHC(p~en!2)": 0.0,
+     "LCK(s~u,tcr!1,y~p).TCR(ab!2,itam~u,lck!1,shp).pMHC(p~ag!2)": 0.85,
+     "LCK(s~u,tcr!1,y~p).TCR(ab!2,itam~u,lck!1,shp).pMHC(p~en!2)": 0.0,
+     "LCK(s~u,tcr!1,y~u).SHP1(tcr!2,y~p).TCR(ab!3,itam~u,lck!1,shp!2).pMHC(p~ag!3)": 5.75,
+     "LCK(s~u,tcr!1,y~u).SHP1(tcr!2,y~p).TCR(ab!3,itam~u,lck!1,shp!2).pMHC(p~en!3)": 0.0,
+     "LCK(s~u,tcr!1,y~u).TCR(ab!2,itam~u,lck!1,shp).pMHC(p~ag!2)": 1.14,
+     "LCK(s~u,tcr!1,y~u).TCR(ab!2,itam~u,lck!1,shp).pMHC(p~en!2)": 0.0,
+     "LCK(s~u,tcr,y~u)": 99991.33,
+     "MEK(s~p)": 6187.48,
+     "MEK(s~pp)": 1300.63,
+     "MEK(s~u)": 92511.89,
+     "SHP1(tcr!1,y~p).TCR(ab!2,itam~u,lck,shp!1).pMHC(p~ag!2)": 3.72,
+     "SHP1(tcr!1,y~p).TCR(ab!2,itam~u,lck,shp!1).pMHC(p~en!2)": 0.0,
+     "SHP1(tcr!1,y~p).TCR(ab,itam~u,lck,shp!1)": 25610.77,
+     "SHP1(tcr,y~p)": 17856.37,
+     "SHP1(tcr,y~u)": 256523.39,
+     "TCR(ab!1,itam~u,lck,shp).pMHC(p~ag!1)": 1.41,
+     "TCR(ab!1,itam~u,lck,shp).pMHC(p~en!1)": 0.0,
+     "TCR(ab,itam~u,lck,shp)": 4375.43,
+     "ZAP70(y~p)": 36.31,
+     "ZAP70(y~u)": 99963.69,
+     "pMHC(p~ag)": 16.2,
+     "pMHC(p~en)": 0.0
+    },
+    "final_variance": {
+     "ERK(s~p)": 355151445.14141434,
+     "ERK(s~pp)": 5567133033.138894,
+     "ERK(s~u)": 6891939486.835858,
+     "LCK(s~p,tcr!1,y~p).TCR(ab!2,itam~p,lck!1,shp).pMHC(p~ag!2)": 0.18222222222222242,
+     "LCK(s~p,tcr!1,y~p).TCR(ab!2,itam~p,lck!1,shp).pMHC(p~en!2)": 0.0,
+     "LCK(s~p,tcr!1,y~p).TCR(ab!2,itam~pp,lck!1,shp).pMHC(p~ag!2)": 0.049595959595959326,
+     "LCK(s~p,tcr!1,y~p).TCR(ab!2,itam~pp,lck!1,shp).pMHC(p~en!2)": 0.0,
+     "LCK(s~p,tcr!1,y~p).TCR(ab!2,itam~u,lck!1,shp).pMHC(p~ag!2)": 1.17818181818182,
+     "LCK(s~p,tcr!1,y~p).TCR(ab!2,itam~u,lck!1,shp).pMHC(p~en!2)": 0.0,
+     "LCK(s~p,tcr!1,y~u).TCR(ab!2,itam~u,lck!1,shp).pMHC(p~ag!2)": 0.2771717171717176,
+     "LCK(s~p,tcr!1,y~u).TCR(ab!2,itam~u,lck!1,shp).pMHC(p~en!2)": 0.0,
+     "LCK(s~u,tcr!1,y~p).TCR(ab!2,itam~p,lck!1,shp).pMHC(p~ag!2)": 0.1142424242424241,
+     "LCK(s~u,tcr!1,y~p).TCR(ab!2,itam~p,lck!1,shp).pMHC(p~en!2)": 0.0,
+     "LCK(s~u,tcr!1,y~p).TCR(ab!2,itam~pp,lck!1,shp).pMHC(p~ag!2)": 0.029393939393939385,
+     "LCK(s~u,tcr!1,y~p).TCR(ab!2,itam~pp,lck!1,shp).pMHC(p~en!2)": 0.0,
+     "LCK(s~u,tcr!1,y~p).TCR(ab!2,itam~u,lck!1,shp).pMHC(p~ag!2)": 0.7550505050505043,
+     "LCK(s~u,tcr!1,y~p).TCR(ab!2,itam~u,lck!1,shp).pMHC(p~en!2)": 0.0,
+     "LCK(s~u,tcr!1,y~u).SHP1(tcr!2,y~p).TCR(ab!3,itam~u,lck!1,shp!2).pMHC(p~ag!3)": 4.512626262626263,
+     "LCK(s~u,tcr!1,y~u).SHP1(tcr!2,y~p).TCR(ab!3,itam~u,lck!1,shp!2).pMHC(p~en!3)": 0.0,
+     "LCK(s~u,tcr!1,y~u).TCR(ab!2,itam~u,lck!1,shp).pMHC(p~ag!2)": 1.2731313131313111,
+     "LCK(s~u,tcr!1,y~u).TCR(ab!2,itam~u,lck!1,shp).pMHC(p~en!2)": 0.0,
+     "LCK(s~u,tcr,y~u)": 5.152626262626255,
+     "MEK(s~p)": 35304738.87838383,
+     "MEK(s~pp)": 9048254.82131313,
+     "MEK(s~u)": 76854381.83626263,
+     "SHP1(tcr!1,y~p).TCR(ab!2,itam~u,lck,shp!1).pMHC(p~ag!2)": 2.910707070707069,
+     "SHP1(tcr!1,y~p).TCR(ab!2,itam~u,lck,shp!1).pMHC(p~en!2)": 0.0,
+     "SHP1(tcr!1,y~p).TCR(ab,itam~u,lck,shp!1)": 61816.057676767676,
+     "SHP1(tcr,y~p)": 1314148.4576767676,
+     "SHP1(tcr,y~u)": 1927048.17969697,
+     "TCR(ab!1,itam~u,lck,shp).pMHC(p~ag!1)": 1.4968686868686862,
+     "TCR(ab!1,itam~u,lck,shp).pMHC(p~en!1)": 0.0,
+     "TCR(ab,itam~u,lck,shp)": 61920.3283838384,
+     "ZAP70(y~p)": 3204.2968686868717,
+     "ZAP70(y~u)": 3204.29686868688,
+     "pMHC(p~ag)": 6.262626262626267,
+     "pMHC(p~en)": 0.0
+    },
+    "replicates": 100
+   },
+   "run_network": {
+    "final_mean": {
+     "ERK(s~p)": 34271.12,
+     "ERK(s~pp)": 43075.81,
+     "ERK(s~u)": 222653.07,
+     "LCK(s~p,tcr!1,y~p).TCR(ab!2,itam~p,lck!1,shp).pMHC(p~ag!2)": 0.18,
+     "LCK(s~p,tcr!1,y~p).TCR(ab!2,itam~p,lck!1,shp).pMHC(p~en!2)": 0.0,
+     "LCK(s~p,tcr!1,y~p).TCR(ab!2,itam~pp,lck!1,shp).pMHC(p~ag!2)": 0.07,
+     "LCK(s~p,tcr!1,y~p).TCR(ab!2,itam~pp,lck!1,shp).pMHC(p~en!2)": 0.0,
+     "LCK(s~p,tcr!1,y~p).TCR(ab!2,itam~u,lck!1,shp).pMHC(p~ag!2)": 0.43,
+     "LCK(s~p,tcr!1,y~p).TCR(ab!2,itam~u,lck!1,shp).pMHC(p~en!2)": 0.0,
+     "LCK(s~p,tcr!1,y~u).TCR(ab!2,itam~u,lck!1,shp).pMHC(p~ag!2)": 0.15,
+     "LCK(s~p,tcr!1,y~u).TCR(ab!2,itam~u,lck!1,shp).pMHC(p~en!2)": 0.0,
+     "LCK(s~u,tcr!1,y~p).TCR(ab!2,itam~p,lck!1,shp).pMHC(p~ag!2)": 0.12,
+     "LCK(s~u,tcr!1,y~p).TCR(ab!2,itam~p,lck!1,shp).pMHC(p~en!2)": 0.0,
+     "LCK(s~u,tcr!1,y~p).TCR(ab!2,itam~pp,lck!1,shp).pMHC(p~ag!2)": 0.03,
+     "LCK(s~u,tcr!1,y~p).TCR(ab!2,itam~pp,lck!1,shp).pMHC(p~en!2)": 0.0,
+     "LCK(s~u,tcr!1,y~p).TCR(ab!2,itam~u,lck!1,shp).pMHC(p~ag!2)": 0.94,
+     "LCK(s~u,tcr!1,y~p).TCR(ab!2,itam~u,lck!1,shp).pMHC(p~en!2)": 0.0,
+     "LCK(s~u,tcr!1,y~u).SHP1(tcr!2,y~p).TCR(ab!3,itam~u,lck!1,shp!2).pMHC(p~ag!3)": 5.93,
+     "LCK(s~u,tcr!1,y~u).SHP1(tcr!2,y~p).TCR(ab!3,itam~u,lck!1,shp!2).pMHC(p~en!3)": 0.0,
+     "LCK(s~u,tcr!1,y~u).TCR(ab!2,itam~u,lck!1,shp).pMHC(p~ag!2)": 0.96,
+     "LCK(s~u,tcr!1,y~u).TCR(ab!2,itam~u,lck!1,shp).pMHC(p~en!2)": 0.0,
+     "LCK(s~u,tcr,y~u)": 99991.19,
+     "MEK(s~p)": 6294.08,
+     "MEK(s~pp)": 1294.23,
+     "MEK(s~u)": 92411.69,
+     "SHP1(tcr!1,y~p).TCR(ab!2,itam~u,lck,shp!1).pMHC(p~ag!2)": 4.1,
+     "SHP1(tcr!1,y~p).TCR(ab!2,itam~u,lck,shp!1).pMHC(p~en!2)": 0.0,
+     "SHP1(tcr!1,y~p).TCR(ab,itam~u,lck,shp!1)": 25636.64,
+     "SHP1(tcr,y~p)": 17908.51,
+     "SHP1(tcr,y~u)": 256444.82,
+     "TCR(ab!1,itam~u,lck,shp).pMHC(p~ag!1)": 1.32,
+     "TCR(ab!1,itam~u,lck,shp).pMHC(p~en!1)": 0.0,
+     "TCR(ab,itam~u,lck,shp)": 4349.13,
+     "ZAP70(y~p)": 35.27,
+     "ZAP70(y~u)": 99964.73,
+     "pMHC(p~ag)": 15.77,
+     "pMHC(p~en)": 0.0
+    },
+    "final_variance": {
+     "ERK(s~p)": 403395764.4905051,
+     "ERK(s~pp)": 5535268132.842325,
+     "ERK(s~u)": 6994321065.237474,
+     "LCK(s~p,tcr!1,y~p).TCR(ab!2,itam~p,lck!1,shp).pMHC(p~ag!2)": 0.2703030303030299,
+     "LCK(s~p,tcr!1,y~p).TCR(ab!2,itam~p,lck!1,shp).pMHC(p~en!2)": 0.0,
+     "LCK(s~p,tcr!1,y~p).TCR(ab!2,itam~pp,lck!1,shp).pMHC(p~ag!2)": 0.0859595959595959,
+     "LCK(s~p,tcr!1,y~p).TCR(ab!2,itam~pp,lck!1,shp).pMHC(p~en!2)": 0.0,
+     "LCK(s~p,tcr!1,y~p).TCR(ab!2,itam~u,lck!1,shp).pMHC(p~ag!2)": 0.7728282828282822,
+     "LCK(s~p,tcr!1,y~p).TCR(ab!2,itam~u,lck!1,shp).pMHC(p~en!2)": 0.0,
+     "LCK(s~p,tcr!1,y~u).TCR(ab!2,itam~u,lck!1,shp).pMHC(p~ag!2)": 0.16919191919191956,
+     "LCK(s~p,tcr!1,y~u).TCR(ab!2,itam~u,lck!1,shp).pMHC(p~en!2)": 0.0,
+     "LCK(s~u,tcr!1,y~p).TCR(ab!2,itam~p,lck!1,shp).pMHC(p~ag!2)": 0.10666666666666678,
+     "LCK(s~u,tcr!1,y~p).TCR(ab!2,itam~p,lck!1,shp).pMHC(p~en!2)": 0.0,
+     "LCK(s~u,tcr!1,y~p).TCR(ab!2,itam~pp,lck!1,shp).pMHC(p~ag!2)": 0.029393939393939368,
+     "LCK(s~u,tcr!1,y~p).TCR(ab!2,itam~pp,lck!1,shp).pMHC(p~en!2)": 0.0,
+     "LCK(s~u,tcr!1,y~p).TCR(ab!2,itam~u,lck!1,shp).pMHC(p~ag!2)": 1.0064646464646476,
+     "LCK(s~u,tcr!1,y~p).TCR(ab!2,itam~u,lck!1,shp).pMHC(p~en!2)": 0.0,
+     "LCK(s~u,tcr!1,y~u).SHP1(tcr!2,y~p).TCR(ab!3,itam~u,lck!1,shp!2).pMHC(p~ag!3)": 6.025353535353536,
+     "LCK(s~u,tcr!1,y~u).SHP1(tcr!2,y~p).TCR(ab!3,itam~u,lck!1,shp!2).pMHC(p~en!3)": 0.0,
+     "LCK(s~u,tcr!1,y~u).TCR(ab!2,itam~u,lck!1,shp).pMHC(p~ag!2)": 1.1094949494949484,
+     "LCK(s~u,tcr!1,y~u).TCR(ab!2,itam~u,lck!1,shp).pMHC(p~en!2)": 0.0,
+     "LCK(s~u,tcr,y~u)": 8.175656565656546,
+     "MEK(s~p)": 33866624.276363626,
+     "MEK(s~pp)": 7507295.269797975,
+     "MEK(s~u)": 70185488.9231313,
+     "SHP1(tcr!1,y~p).TCR(ab!2,itam~u,lck,shp!1).pMHC(p~ag!2)": 3.4040404040404044,
+     "SHP1(tcr!1,y~p).TCR(ab!2,itam~u,lck,shp!1).pMHC(p~en!2)": 0.0,
+     "SHP1(tcr!1,y~p).TCR(ab,itam~u,lck,shp!1)": 63651.909494949476,
+     "SHP1(tcr,y~p)": 1197127.6261616163,
+     "SHP1(tcr,y~u)": 1794781.4218181823,
+     "TCR(ab!1,itam~u,lck,shp).pMHC(p~ag!1)": 1.0884848484848497,
+     "TCR(ab!1,itam~u,lck,shp).pMHC(p~en!1)": 0.0,
+     "TCR(ab,itam~u,lck,shp)": 63461.770808080815,
+     "ZAP70(y~p)": 2023.4718181818178,
+     "ZAP70(y~u)": 2023.4718181818157,
+     "pMHC(p~ag)": 6.704141414141407,
+     "pMHC(p~en)": 0.0
+    },
+    "replicates": 100
+   }
+  },
+  "from_parts": [
+   "bngsim",
+   "run_network",
+   "roadrunner",
+   "copasi",
+   "catalyst"
+  ],
+  "model_preparation": {
+   "rounded": [],
+   "rule": "every non-integer initial count rounded half up to a whole number, for every engine/2"
+  },
+  "netgen_seconds": 1.1974248909391463,
+  "network": {
+   "reactions": 97,
+   "species": 37
+  },
+  "part_sources": {
+   "bngsim": {
+    "commit": "f198ac83b0142dca765d633e52814ed6519c8607",
+    "dirty": false,
+    "source_sha256": "42f62b9904ea59d2f3b9e8259260567c496bfd98def72cd65569a6b2d883f2ef"
+   },
+   "catalyst": {
+    "commit": "f198ac83b0142dca765d633e52814ed6519c8607",
+    "dirty": false,
+    "source_sha256": "42f62b9904ea59d2f3b9e8259260567c496bfd98def72cd65569a6b2d883f2ef"
+   },
+   "copasi": {
+    "commit": "f198ac83b0142dca765d633e52814ed6519c8607",
+    "dirty": false,
+    "source_sha256": "42f62b9904ea59d2f3b9e8259260567c496bfd98def72cd65569a6b2d883f2ef"
+   },
+   "roadrunner": {
+    "commit": "f198ac83b0142dca765d633e52814ed6519c8607",
+    "dirty": false,
+    "source_sha256": "42f62b9904ea59d2f3b9e8259260567c496bfd98def72cd65569a6b2d883f2ef"
+   },
+   "run_network": {
+    "commit": "f198ac83b0142dca765d633e52814ed6519c8607",
+    "dirty": false,
+    "source_sha256": "42f62b9904ea59d2f3b9e8259260567c496bfd98def72cd65569a6b2d883f2ef"
+   }
+  },
+  "references": {
+   "catalyst": {
+    "chunks": [
+     {
+      "first_seed": 40000001,
+      "seconds": 689.6544276569039,
+      "trajectories": 50
+     },
+     {
+      "first_seed": 40000051,
+      "seconds": 718.6198680379894,
+      "trajectories": 50
+     }
+    ],
+    "cold_seconds": 689.5246953340247,
+    "ensemble_seconds": 627.8234781119972,
+    "first_seed": 40000001,
+    "julia": "1.13.6",
+    "load_seconds": 27.388824848,
+    "method": "RSSA (chosen by JumpProcesses.jl)",
+    "network": {
+     "reactions": 97,
+     "species": 37
+    },
+    "output": "amount",
+    "startup_seconds": 20.872945299,
+    "version": "17.2.1"
+   },
+   "copasi": {
+    "cold_seconds": 6440.580920228036,
+    "ensemble_seconds": 6438.876474492019,
+    "first_seed": 30000001,
+    "load_seconds": 0.25441573886200786,
+    "method": "direct method (Gillespie)",
+    "output": "particle number",
+    "quantity_unit": "# (imported as mol)",
+    "start_seconds": 0.021408322034403682,
+    "version": "4.49.313"
+   },
+   "roadrunner": {
+    "chunks": [
+     {
+      "first_seed": 20000001,
+      "seconds": 7250.638989269035,
+      "trajectories": 50
+     },
+     {
+      "first_seed": 20000051,
+      "seconds": 6852.9192304089665,
+      "trajectories": 50
+     }
+    ],
+    "cold_seconds": 7250.578864032868,
+    "ensemble_seconds": 7249.995219967095,
+    "first_seed": 20000001,
+    "integrator": "gillespie (fixed output steps)",
+    "load_seconds": 0.35896064597181976,
+    "output": "amount",
+    "version": "2.12.0"
+   },
+   "run_network": {
+    "cold_seconds": 8432.010320327012,
+    "command": [
+     "-o",
+     "<out>",
+     "-p",
+     "ssa",
+     "--on-the-fly",
+     "-h",
+     "<seed>",
+     "--cdat",
+     "1",
+     "--fdat",
+     "0",
+     "-g",
+     "model.net",
+     "model.net",
+     "60.0",
+     "180"
+    ],
+    "ensemble_seconds": 8432.009421544033,
+    "first_seed": 10000001,
+    "method": "ssa (direct method)",
+    "seeds": "first_seed + i for trajectory i"
+   }
+  }
+ },
+ "memory": {
+  "rss_children_bytes": 287178752,
+  "rss_self_bytes": 287178752,
+  "scratch_bytes": 118784
+ },
+ "outcome": "PASS",
+ "peak_rss_bytes": 287178752,
+ "pinned_cpu": 0,
+ "problem": "tcr_signaling_bistability_lipniacki2008",
+ "schema": 1,
+ "setting": "auto",
+ "started": "2026-12-31T08:37:02.151277+00:00",
+ "trajectories": {
+  "arrays": [
+   "bngsim",
+   "catalyst",
+   "copasi",
+   "keep",
+   "roadrunner",
+   "run_network",
+   "species",
+   "time"
+  ],
+  "bytes": 4580521,
+  "file": "correctness.npz",
+  "in_snapshot": false,
+  "note": "not in this snapshot: the suite's stored trajectories total 341154222 bytes, over the 5000000-byte limit; bytes and sha256 identify the file",
+  "sha256": "f527c4d4ef2eaae51a0f0e73a8d4f10093493f7d495ec23a06e4d64f87f3d7e2"
+ },
+ "verdicts": {
+  "catalyst": {
+   "alpha": 0.001,
+   "n_cells": 6697,
+   "n_tested": {
+    "mean": 4500,
+    "variance": 4311
+   },
+   "p_value": 0.15037593984962405,
+   "parity_core": {
+    "frac_pass": 1.0,
+    "k": 9.486832980505138,
+    "max_z": 4.155048950383996,
+    "passed": true
+   },
+   "passed": true,
+   "permutations": 133,
+   "replicates": [
+    100,
+    100
+   ],
+   "seed": 4010755824,
+   "stopped_early": true,
+   "test": "permutation max-T on per-cell means and variances (Westfall-Young)",
+   "worst": {
+    "species": "LCK(s~p,tcr!1,y~p).TCR(ab!2,itam~p,lck!1,shp).pMHC(p~ag!2)",
+    "species_index": 31,
+    "statistic": "mean",
+    "time": 900.0,
+    "time_index": 15,
+    "z": 3.9949977972868607
+   },
+   "z_max": 3.9949977972868607,
+   "z_max_mean": 3.9949977972868607,
+   "z_max_variance": 3.8289284842876814
+  },
+  "copasi": {
+   "alpha": 0.001,
+   "n_cells": 6697,
+   "n_tested": {
+    "mean": 4500,
+    "variance": 4298
+   },
+   "p_value": 0.022050716648291068,
+   "parity_core": {
+    "frac_pass": 1.0,
+    "k": 9.486832980505138,
+    "max_z": 4.585203017551548,
+    "passed": true
+   },
+   "passed": true,
+   "permutations": 907,
+   "replicates": [
+    100,
+    100
+   ],
+   "seed": 1596810411,
+   "stopped_early": true,
+   "test": "permutation max-T on per-cell means and variances (Westfall-Young)",
+   "worst": {
+    "species": "LCK(s~u,tcr!1,y~p).TCR(ab!2,itam~p,lck!1,shp).pMHC(p~ag!2)",
+    "species_index": 29,
+    "statistic": "mean",
+    "time": 2580.0,
+    "time_index": 43,
+    "z": 4.370580952511563
+   },
+   "z_max": 4.370580952511563,
+   "z_max_mean": 4.370580952511563,
+   "z_max_variance": 3.019179341737505
+  },
+  "roadrunner": {
+   "alpha": 0.001,
+   "n_cells": 6697,
+   "n_tested": {
+    "mean": 4500,
+    "variance": 4304
+   },
+   "p_value": 0.43478260869565216,
+   "parity_core": {
+    "frac_pass": 1.0,
+    "k": 9.486832980505138,
+    "max_z": 3.392645961833567,
+    "passed": true
+   },
+   "passed": true,
+   "permutations": 46,
+   "replicates": [
+    100,
+    100
+   ],
+   "seed": 1189033389,
+   "stopped_early": true,
+   "test": "permutation max-T on per-cell means and variances (Westfall-Young)",
+   "worst": {
+    "species": "pMHC(p~ag)",
+    "species_index": 0,
+    "statistic": "variance",
+    "time": 2820.0,
+    "time_index": 47,
+    "z": 3.6928682334544805
+   },
+   "z_max": 3.6928682334544805,
+   "z_max_mean": 3.3064552771279883,
+   "z_max_variance": 3.6928682334544805
+  },
+  "run_network": {
+   "alpha": 0.001,
+   "n_cells": 6697,
+   "n_tested": {
+    "mean": 4500,
+    "variance": 4314
+   },
+   "p_value": 1.0,
+   "parity_core": {
+    "frac_pass": 1.0,
+    "k": 9.486832980505138,
+    "max_z": 3.3166247903554034,
+    "passed": true
+   },
+   "passed": true,
+   "permutations": 20,
+   "replicates": [
+    100,
+    100
+   ],
+   "seed": 1835504127,
+   "stopped_early": true,
+   "test": "permutation max-T on per-cell means and variances (Westfall-Young)",
+   "worst": {
+    "species": "LCK(s~u,tcr!1,y~p).TCR(ab!2,itam~pp,lck!1,shp).pMHC(p~ag!2)",
+    "species_index": 33,
+    "statistic": "mean",
+    "time": 7080.0,
+    "time_index": 118,
+    "z": 3.2363071872933076
+   },
+   "z_max": 3.2363071872933076,
+   "z_max_mean": 3.2363071872933076,
+   "z_max_variance": 3.0791500737423445
+  }
+ },
+ "wall_seconds": 6.205990137998015,
+ "whole_node": false
+}

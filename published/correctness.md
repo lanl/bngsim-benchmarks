@@ -6,7 +6,7 @@ In the tables, ✓ means correct; a word says what went wrong otherwise; – mea
 
 We checked BNGsim's answers in 185 tests of 130 models in 13 suites. Each test runs one model with BNGsim and with every reference simulator that can run it. Speed is compared only on answers that passed this check, except where a timing table says a time could not be checked.
 
-- BNGsim was correct in 185 of 185 tests. In 142 of these tests, every reference simulator agreed with BNGsim. In 41, a reference simulator failed (it crashed, timed out or was contradicted by two other simulators), and the others agreed with BNGsim. In 2, a review traced every disagreement to a reference simulator or to a difference in conventions ([attributions.yaml](attributions.yaml)).
+- BNGsim was correct in 185 of 185 tests. In 138 of these tests, every reference simulator agreed with BNGsim. In 44, a reference simulator failed (it crashed, timed out or was contradicted by two other simulators), and the others agreed with BNGsim. In 3, a review traced every disagreement to a reference simulator or to a difference in conventions ([attributions.yaml](attributions.yaml)).
 - BNGsim was never wrong. A result counts as wrong if a disagreement stands or if BNGsim fails or runs out of time.
 - BNGsim declined no tests. BNGsim declines a model or protocol that it does not support, and it says why.
 
@@ -14,14 +14,15 @@ The table below gives the results of every simulator in the same tests. A simula
 
 | simulator | version | tests | correct | wrong answer | did not converge | crash | too slow | unsupported |
 |---|---|--:|--:|--:|--:|--:|--:|--:|
-| **BNGsim** | 0.21.0 | 185 | 185 | 0 | 0 | 0 | 0 | 0 |
-| BioNetGen 2 (run_network) | 2.9.6 | 110 | 110 | 0 | 0 | 0 | 0 | 0 |
+| **BNGsim** | 0.22.0 | 185 | 185 | 0 | 0 | 0 | 0 | 0 |
+| BioNetGen 2 (run_network) | 2.9.7 | 110 | 110 | 0 | 0 | 0 | 0 | 0 |
 | libRoadRunner | 2.12.0 | 100 | 88 | 10 | 2 | 0 | 0 | 0 |
-| COPASI | 4.49.313 | 98 | 78 | 6 | 8 | 2 | 4 | 0 |
+| COPASI | 4.49.313 | 98 | 77 | 6 | 8 | 2 | 5 | 0 |
 | AMICI | 1.3.0 | 95 | 88 | 2 | 1 | 0 | 4 | 0 |
-| BioNetGen 2 (NFsim) | 2.0.2 | 40 | 38 | 0 | 0 | 0 | 2 | 0 |
+| BioNetGen 2 (NFsim) | 2.0.3 | 40 | 40 | 0 | 0 | 0 | 0 | 0 |
 | BioNetGen 3 | 3.0.0a1 | 19 | 17 | 0 | 1 | 1 | 0 | 0 |
-| PyBioNetFit + BioNetGen 2 | 2.9.6 | 10 | 10 | 0 | 0 | 0 | 0 | 0 |
+| Catalyst.jl | 17.2.1 | 40 | 30 | 1 | 0 | 8 | 1 | 0 |
+| PyBioNetFit + BioNetGen 2 | 2.9.7 | 10 | 10 | 0 | 0 | 0 | 0 | 0 |
 
 A simulator is run only in the tests to which it applies; for example, an SBML simulator is not run on a BioNetGen XML file. Each reference simulator's answer is compared with BNGsim's. Correct means that the two agreed and the test's answer stands: every simulator that gave an answer agreed, or the one that disagreed was outvoted by two that agreed. Wrong answer means that the simulator was the one outvoted, that a review traced a disagreement to it, that it returned no value for a compared species or time, or that its steady state failed our direct check of the model's rates of change. Did not converge means the solver ran and reported that it could not reach a result; crash means it died or raised an unexpected error; too slow means it returned nothing within its time budget. Unsupported means that the simulator, or our code for running it, cannot run the model or protocol faithfully. Each failure of a reference simulator is listed, with its report to the simulator's developers, in [reference-failures.md](reference-failures.md).
 
@@ -29,7 +30,7 @@ A simulator is run only in the tests to which it applies; for example, an SBML s
 
 ### fit-net
 
-This suite tests parameter fitting with PyBioNetFit (PyBNF), with BNGsim or BioNetGen simulating the model, on curated fitting problems from BNGL-Models. 10 models, 10 tests. BNGsim was correct in 10 of 10. Full record: [bngsim-0.21.0-9396728b2e36](fit-net/bngsim-0.21.0-9396728b2e36/README.md).
+This suite tests parameter fitting with PyBioNetFit (PyBNF), with BNGsim or BioNetGen simulating the model, on curated fitting problems from BNGL-Models. 10 models, 10 tests. BNGsim was correct in 10 of 10. Full record: [bngsim-0.22.0-264b78b85774](fit-net/bngsim-0.22.0-264b78b85774/README.md).
 
 | model | BNGsim | PyBioNetFit + BioNetGen 2 |
 |---|:-:|:-:|
@@ -54,65 +55,65 @@ The best objective value each whole fit found, with the same number of iteration
 | Kirsch 2020 (phosphorylation) | 0.0121369 | 0.0121369 |
 | Lin 2021 | 1020.47 | 1098.16 |
 | Salazar-Cavazos 2019 | 360.472 | 360.472 |
-| Zhang 2023 | 1.86279 | – |
+| Zhang 2023 | 1.86279 | 1.86279 |
 | Rukhlenko 2022 (TrkA) | 2.14670 | 2.14739 |
 | Rukhlenko 2022 (TrkB) | 21.9420 | 21.9420 |
 | Rukhlenko 2022 (SKMEL-133) | 1678.15 | 1678.15 |
 
 ### ode-net
 
-This suite tests simulation with ordinary differential equations (ODEs) of reaction networks (.net files) that BioNetGen generates from published BNGL models. 10 models, 10 tests. BNGsim was correct in 10 of 10. Full record: [bngsim-0.21.0-9396728b2e36](ode-net/bngsim-0.21.0-9396728b2e36/README.md).
+This suite tests simulation with ordinary differential equations (ODEs) of reaction networks (.net files) that BioNetGen generates from published BNGL models. 10 models, 10 tests. BNGsim was correct in 10 of 10. Full record: [bngsim-0.22.0-264b78b85774](ode-net/bngsim-0.22.0-264b78b85774/README.md).
 
-| model | BNGsim | BioNetGen 2 (run_network) | libRoadRunner | COPASI | AMICI | BioNetGen 3 |
-|---|:-:|:-:|:-:|:-:|:-:|:-:|
-| [Lang 2024](https://raw.githubusercontent.com/wshlavacek/BNGL-Models/e1ea38cf2f14aad7d770188a142118ab61c02ace/models/cell_cycle_oscillator_lang2024/cell_cycle_oscillator_lang2024.bngl) | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |
-| [Lipniacki 2008](https://raw.githubusercontent.com/wshlavacek/BNGL-Models/e1ea38cf2f14aad7d770188a142118ab61c02ace/models/tcr_signaling_bistability_lipniacki2008/tcr_signaling_bistability_lipniacki2008.bngl) | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |
-| [Kocieniewski 2012](https://raw.githubusercontent.com/wshlavacek/BNGL-Models/e1ea38cf2f14aad7d770188a142118ab61c02ace/models/scaffolded_mapk_cascade_kocieniewski2012/scaffolded_mapk_cascade_kocieniewski2012.bngl) | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |
-| [Kocieniewski 2013](https://raw.githubusercontent.com/wshlavacek/BNGL-Models/e1ea38cf2f14aad7d770188a142118ab61c02ace/models/mek_isoform_erk_feedback_miller2026/mek_isoform_erk_feedback_miller2026_kocieniewski2013.bngl) | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |
-| [Barua 2007](https://raw.githubusercontent.com/wshlavacek/BNGL-Models/e1ea38cf2f14aad7d770188a142118ab61c02ace/models/shp2_regulation_and_function_barua2007/shp2_regulation_and_function_barua2007.bngl) | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |
-| [Faeder 2003](https://raw.githubusercontent.com/wshlavacek/BNGL-Models/e1ea38cf2f14aad7d770188a142118ab61c02ace/models/early_fceri_signaling_faeder2003/early_fceri_signaling_faeder2003.bngl) | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |
-| [Blinov 2006](https://raw.githubusercontent.com/wshlavacek/BNGL-Models/e1ea38cf2f14aad7d770188a142118ab61c02ace/models/combinatorial_egfr_signaling_blinov2006/combinatorial_egfr_signaling_blinov2006.bngl) | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |
-| [Zhang 2023](https://raw.githubusercontent.com/wshlavacek/BNGL-Models/e1ea38cf2f14aad7d770188a142118ab61c02ace/models/endothelial_vegfr2_and_cd47_signaling_zhang2023/endothelial_vegfr2_and_cd47_signaling_zhang2023.bngl) | ✓ | ✓ | ✓ | ✓ | too slow | ✓ |
-| [Fröhlich 2023](https://raw.githubusercontent.com/wshlavacek/BNGL-Models/e1ea38cf2f14aad7d770188a142118ab61c02ace/models/mapk_adaptive_resistance_frohlich2023/mapk_adaptive_resistance_frohlich2023_preeq.bngl) | ✓ | ✓ | ✓ | ✓ | too slow | crash |
-| [Imoto 2026](https://raw.githubusercontent.com/wshlavacek/BNGL-Models/e1ea38cf2f14aad7d770188a142118ab61c02ace/models/ksr1_raf_mek_inhibitor_response_imoto2026/ksr1_raf_mek_inhibitor_response_imoto2026.bngl) | ✓ | ✓ | ✓ | ✓ | too slow | did not converge |
+| model | BNGsim | BioNetGen 2 (run_network) | libRoadRunner | COPASI | AMICI | BioNetGen 3 | Catalyst.jl |
+|---|:-:|:-:|:-:|:-:|:-:|:-:|:-:|
+| [Lang 2024](https://raw.githubusercontent.com/wshlavacek/BNGL-Models/e1ea38cf2f14aad7d770188a142118ab61c02ace/models/cell_cycle_oscillator_lang2024/cell_cycle_oscillator_lang2024.bngl) | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |
+| [Lipniacki 2008](https://raw.githubusercontent.com/wshlavacek/BNGL-Models/e1ea38cf2f14aad7d770188a142118ab61c02ace/models/tcr_signaling_bistability_lipniacki2008/tcr_signaling_bistability_lipniacki2008.bngl) | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |
+| [Kocieniewski 2012](https://raw.githubusercontent.com/wshlavacek/BNGL-Models/e1ea38cf2f14aad7d770188a142118ab61c02ace/models/scaffolded_mapk_cascade_kocieniewski2012/scaffolded_mapk_cascade_kocieniewski2012.bngl) | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |
+| [Kocieniewski 2013](https://raw.githubusercontent.com/wshlavacek/BNGL-Models/e1ea38cf2f14aad7d770188a142118ab61c02ace/models/mek_isoform_erk_feedback_miller2026/mek_isoform_erk_feedback_miller2026_kocieniewski2013.bngl) | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |
+| [Barua 2007](https://raw.githubusercontent.com/wshlavacek/BNGL-Models/e1ea38cf2f14aad7d770188a142118ab61c02ace/models/shp2_regulation_and_function_barua2007/shp2_regulation_and_function_barua2007.bngl) | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |
+| [Faeder 2003](https://raw.githubusercontent.com/wshlavacek/BNGL-Models/e1ea38cf2f14aad7d770188a142118ab61c02ace/models/early_fceri_signaling_faeder2003/early_fceri_signaling_faeder2003.bngl) | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |
+| [Blinov 2006](https://raw.githubusercontent.com/wshlavacek/BNGL-Models/e1ea38cf2f14aad7d770188a142118ab61c02ace/models/combinatorial_egfr_signaling_blinov2006/combinatorial_egfr_signaling_blinov2006.bngl) | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |
+| [Zhang 2023](https://raw.githubusercontent.com/wshlavacek/BNGL-Models/e1ea38cf2f14aad7d770188a142118ab61c02ace/models/endothelial_vegfr2_and_cd47_signaling_zhang2023/endothelial_vegfr2_and_cd47_signaling_zhang2023.bngl) | ✓ | ✓ | ✓ | ✓ | too slow | ✓ | crash |
+| [Fröhlich 2023](https://raw.githubusercontent.com/wshlavacek/BNGL-Models/e1ea38cf2f14aad7d770188a142118ab61c02ace/models/mapk_adaptive_resistance_frohlich2023/mapk_adaptive_resistance_frohlich2023_preeq.bngl) | ✓ | ✓ | ✓ | ✓ | too slow | crash | crash |
+| [Imoto 2026](https://raw.githubusercontent.com/wshlavacek/BNGL-Models/e1ea38cf2f14aad7d770188a142118ab61c02ace/models/ksr1_raf_mek_inhibitor_response_imoto2026/ksr1_raf_mek_inhibitor_response_imoto2026.bngl) | ✓ | ✓ | ✓ | too slow | too slow | did not converge | crash |
 
 ### ode-sbml
 
-This suite tests ODE simulation of published SBML models, read as they are. 10 models, 10 tests. BNGsim was correct in 10 of 10. Full record: [bngsim-0.21.0-9396728b2e36](ode-sbml/bngsim-0.21.0-9396728b2e36/README.md).
+This suite tests ODE simulation of published SBML models, read as they are. 10 models, 10 tests. BNGsim was correct in 10 of 10. Full record: [bngsim-0.22.0-264b78b85774](ode-sbml/bngsim-0.22.0-264b78b85774/README.md).
 
-| model | BNGsim | BioNetGen 2 (run_network) | libRoadRunner | COPASI | AMICI | BioNetGen 3 |
-|---|:-:|:-:|:-:|:-:|:-:|:-:|
-| [Yuraszeck 2010](https://raw.githubusercontent.com/sys-bio/temp-biomodels/6a09daf46af1bb89e4857436b623a7b8720863ad/final/BIOMD0000000542/BIOMD0000000542_url.xml) | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |
-| [Pappalardo 2016](https://raw.githubusercontent.com/sys-bio/temp-biomodels/6a09daf46af1bb89e4857436b623a7b8720863ad/final/BIOMD0000000666/BIOMD0000000666_url.xml) | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |
-| [Krohn 2011](https://raw.githubusercontent.com/sys-bio/temp-biomodels/6a09daf46af1bb89e4857436b623a7b8720863ad/final/BIOMD0000000618/BIOMD0000000618_url.xml) | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |
-| [Hat 2016](https://raw.githubusercontent.com/sys-bio/temp-biomodels/6a09daf46af1bb89e4857436b623a7b8720863ad/final/BIOMD0000000943/Hat2016.xml) | ✓ | – | ✓ | ✓ | ✓ | – |
-| [Iwamoto 2011](https://raw.githubusercontent.com/sys-bio/temp-biomodels/6a09daf46af1bb89e4857436b623a7b8720863ad/final/BIOMD0000000939/Iwamoto2010.xml) | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |
-| [Gianì 2019](https://raw.githubusercontent.com/sys-bio/temp-biomodels/6a09daf46af1bb89e4857436b623a7b8720863ad/final/BIOMD0000000883/Giani2019.xml) | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |
-| [Sass 2009](https://raw.githubusercontent.com/sys-bio/temp-biomodels/6a09daf46af1bb89e4857436b623a7b8720863ad/final/BIOMD0000000575/BIOMD0000000575_url.xml) | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |
-| [Nishio 2008](https://raw.githubusercontent.com/sys-bio/temp-biomodels/6a09daf46af1bb89e4857436b623a7b8720863ad/final/BIOMD0000000571/BIOMD0000000571_url.xml) | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |
-| [Verma 2016](https://raw.githubusercontent.com/sys-bio/temp-biomodels/6a09daf46af1bb89e4857436b623a7b8720863ad/final/BIOMD0000000834/Verma2016.xml) | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |
-| [Ouzounoglou 2014](https://raw.githubusercontent.com/sys-bio/temp-biomodels/6a09daf46af1bb89e4857436b623a7b8720863ad/final/BIOMD0000000559/BIOMD0000000559_url.xml) | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |
+| model | BNGsim | BioNetGen 2 (run_network) | libRoadRunner | COPASI | AMICI | BioNetGen 3 | Catalyst.jl |
+|---|:-:|:-:|:-:|:-:|:-:|:-:|:-:|
+| [Yuraszeck 2010](https://raw.githubusercontent.com/sys-bio/temp-biomodels/6a09daf46af1bb89e4857436b623a7b8720863ad/final/BIOMD0000000542/BIOMD0000000542_url.xml) | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |
+| [Pappalardo 2016](https://raw.githubusercontent.com/sys-bio/temp-biomodels/6a09daf46af1bb89e4857436b623a7b8720863ad/final/BIOMD0000000666/BIOMD0000000666_url.xml) | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |
+| [Krohn 2011](https://raw.githubusercontent.com/sys-bio/temp-biomodels/6a09daf46af1bb89e4857436b623a7b8720863ad/final/BIOMD0000000618/BIOMD0000000618_url.xml) | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |
+| [Hat 2016](https://raw.githubusercontent.com/sys-bio/temp-biomodels/6a09daf46af1bb89e4857436b623a7b8720863ad/final/BIOMD0000000943/Hat2016.xml) | ✓ | – | ✓ | ✓ | ✓ | – | crash |
+| [Iwamoto 2011](https://raw.githubusercontent.com/sys-bio/temp-biomodels/6a09daf46af1bb89e4857436b623a7b8720863ad/final/BIOMD0000000939/Iwamoto2010.xml) | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |
+| [Gianì 2019](https://raw.githubusercontent.com/sys-bio/temp-biomodels/6a09daf46af1bb89e4857436b623a7b8720863ad/final/BIOMD0000000883/Giani2019.xml) | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |
+| [Sass 2009](https://raw.githubusercontent.com/sys-bio/temp-biomodels/6a09daf46af1bb89e4857436b623a7b8720863ad/final/BIOMD0000000575/BIOMD0000000575_url.xml) | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |
+| [Nishio 2008](https://raw.githubusercontent.com/sys-bio/temp-biomodels/6a09daf46af1bb89e4857436b623a7b8720863ad/final/BIOMD0000000571/BIOMD0000000571_url.xml) | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | wrong answer |
+| [Verma 2016](https://raw.githubusercontent.com/sys-bio/temp-biomodels/6a09daf46af1bb89e4857436b623a7b8720863ad/final/BIOMD0000000834/Verma2016.xml) | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |
+| [Ouzounoglou 2014](https://raw.githubusercontent.com/sys-bio/temp-biomodels/6a09daf46af1bb89e4857436b623a7b8720863ad/final/BIOMD0000000559/BIOMD0000000559_url.xml) | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |
 
 ### ssa-sbml
 
-This suite tests exact stochastic simulation (Gillespie's algorithm) of published SBML models, with amounts taken as molecule counts. 10 models, 10 tests. BNGsim was correct in 10 of 10. Full record: [bngsim-0.21.0-9396728b2e36](ssa-sbml/bngsim-0.21.0-9396728b2e36/README.md).
+This suite tests exact stochastic simulation (Gillespie's algorithm) of published SBML models, with amounts taken as molecule counts. 10 models, 10 tests. BNGsim was correct in 10 of 10. Full record: [bngsim-0.22.0-264b78b85774](ssa-sbml/bngsim-0.22.0-264b78b85774/README.md).
 
-| model | BNGsim | BioNetGen 2 (run_network) | libRoadRunner | COPASI |
-|---|:-:|:-:|:-:|:-:|
-| [Evans 2008](https://raw.githubusercontent.com/sbmlteam/sbml-test-suite/473e119dd57226c3a7a729d598f9007f06f781c3/cases/stochastic/00035/00035-sbml-l3v2.xml) | ✓ | ✓ | ✓ | ✓ |
-| [Proctor 2012](https://raw.githubusercontent.com/sys-bio/temp-biomodels/6a09daf46af1bb89e4857436b623a7b8720863ad/final/BIOMD0000000462/BIOMD0000000462_url.xml) | ✓ | – | ✓ | ✓ |
-| [Elowitz 2000](https://raw.githubusercontent.com/sys-bio/temp-biomodels/6a09daf46af1bb89e4857436b623a7b8720863ad/final/BIOMD0000000012/BIOMD0000000012_url.xml) | ✓ | – | ✓ | ✓ |
-| [Proctor 2017](https://raw.githubusercontent.com/sys-bio/temp-biomodels/6a09daf46af1bb89e4857436b623a7b8720863ad/final/BIOMD0000000862/Proctor2017_model0.xml) | ✓ | – | wrong answer | ✓ |
-| [Vilar 2002](https://raw.githubusercontent.com/sys-bio/temp-biomodels/6a09daf46af1bb89e4857436b623a7b8720863ad/final/BIOMD0000000035/BIOMD0000000035_url.xml) | ✓ | ✓ | ✓ | ✓ |
-| [Passos 2010](https://raw.githubusercontent.com/sys-bio/temp-biomodels/6a09daf46af1bb89e4857436b623a7b8720863ad/final/BIOMD0000000287/BIOMD0000000287_url.xml) | ✓ | – | ✓ | ✓ |
-| [Besozzi 2012](https://raw.githubusercontent.com/sys-bio/temp-biomodels/6a09daf46af1bb89e4857436b623a7b8720863ad/final/BIOMD0000000478/BIOMD0000000478_url.xml) | ✓ | – | ✓ | ✓ |
-| [Proctor 2007 (proteasome)](https://raw.githubusercontent.com/sys-bio/temp-biomodels/6a09daf46af1bb89e4857436b623a7b8720863ad/final/BIOMD0000000105/BIOMD0000000105_url.xml) | ✓ | – | ✓ | ✓ |
-| [Proctor 2007 (telomere)](https://raw.githubusercontent.com/sys-bio/temp-biomodels/6a09daf46af1bb89e4857436b623a7b8720863ad/final/BIOMD0000000087/BIOMD0000000087_url.xml) | ✓ | – | wrong answer | wrong answer |
-| [Proctor 2010](https://raw.githubusercontent.com/sys-bio/temp-biomodels/6a09daf46af1bb89e4857436b623a7b8720863ad/final/BIOMD0000000293/BIOMD0000000293_url.xml) | ✓ | – | ✓ | ✓ |
+| model | BNGsim | BioNetGen 2 (run_network) | libRoadRunner | COPASI | Catalyst.jl |
+|---|:-:|:-:|:-:|:-:|:-:|
+| [Evans 2008](https://raw.githubusercontent.com/sbmlteam/sbml-test-suite/473e119dd57226c3a7a729d598f9007f06f781c3/cases/stochastic/00035/00035-sbml-l3v2.xml) | ✓ | ✓ | ✓ | ✓ | ✓ |
+| [Proctor 2012](https://raw.githubusercontent.com/sys-bio/temp-biomodels/6a09daf46af1bb89e4857436b623a7b8720863ad/final/BIOMD0000000462/BIOMD0000000462_url.xml) | ✓ | – | ✓ | ✓ | ✓ |
+| [Elowitz 2000](https://raw.githubusercontent.com/sys-bio/temp-biomodels/6a09daf46af1bb89e4857436b623a7b8720863ad/final/BIOMD0000000012/BIOMD0000000012_url.xml) | ✓ | – | ✓ | ✓ | crash |
+| [Proctor 2017](https://raw.githubusercontent.com/sys-bio/temp-biomodels/6a09daf46af1bb89e4857436b623a7b8720863ad/final/BIOMD0000000862/Proctor2017_model0.xml) | ✓ | – | wrong answer | ✓ | ✓ |
+| [Vilar 2002](https://raw.githubusercontent.com/sys-bio/temp-biomodels/6a09daf46af1bb89e4857436b623a7b8720863ad/final/BIOMD0000000035/BIOMD0000000035_url.xml) | ✓ | ✓ | ✓ | ✓ | ✓ |
+| [Passos 2010](https://raw.githubusercontent.com/sys-bio/temp-biomodels/6a09daf46af1bb89e4857436b623a7b8720863ad/final/BIOMD0000000287/BIOMD0000000287_url.xml) | ✓ | – | ✓ | ✓ | crash |
+| [Besozzi 2012](https://raw.githubusercontent.com/sys-bio/temp-biomodels/6a09daf46af1bb89e4857436b623a7b8720863ad/final/BIOMD0000000478/BIOMD0000000478_url.xml) | ✓ | – | ✓ | ✓ | ✓ |
+| [Proctor 2007 (proteasome)](https://raw.githubusercontent.com/sys-bio/temp-biomodels/6a09daf46af1bb89e4857436b623a7b8720863ad/final/BIOMD0000000105/BIOMD0000000105_url.xml) | ✓ | – | ✓ | ✓ | ✓ |
+| [Proctor 2007 (telomere)](https://raw.githubusercontent.com/sys-bio/temp-biomodels/6a09daf46af1bb89e4857436b623a7b8720863ad/final/BIOMD0000000087/BIOMD0000000087_url.xml) | ✓ | – | wrong answer | wrong answer | crash |
+| [Proctor 2010](https://raw.githubusercontent.com/sys-bio/temp-biomodels/6a09daf46af1bb89e4857436b623a7b8720863ad/final/BIOMD0000000293/BIOMD0000000293_url.xml) | ✓ | – | ✓ | ✓ | crash |
 
 ### ss-net
 
-This suite tests steady-state calculation for reaction networks (.net files) that BioNetGen generates from published BNGL models. Each model has two tests of the same BNGsim calculation. The amici-direct test adds AMICI's two Newton-solver modes to the reference simulators of the other test. 10 models, 20 tests (10 amici-direct, 10 integration). BNGsim was correct in 20 of 20. Full record: [bngsim-0.21.0-9396728b2e36](ss-net/bngsim-0.21.0-9396728b2e36/README.md).
+This suite tests steady-state calculation for reaction networks (.net files) that BioNetGen generates from published BNGL models. Each model has two tests of the same BNGsim calculation. The amici-direct test adds AMICI's two Newton-solver modes to the reference simulators of the other test. 10 models, 20 tests (10 amici-direct, 10 integration). BNGsim was correct in 20 of 20. Full record: [bngsim-0.22.0-264b78b85774](ss-net/bngsim-0.22.0-264b78b85774/README.md).
 
 | model | setting | BNGsim | BioNetGen 2 (run_network) | libRoadRunner | COPASI | AMICI |
 |---|---|:-:|:-:|:-:|:-:|:-:|
@@ -139,7 +140,7 @@ This suite tests steady-state calculation for reaction networks (.net files) tha
 
 ### ss-sbml
 
-This suite tests steady-state calculation for published SBML models, read as they are. Each model has two tests of the same BNGsim calculation. The amici-direct test adds AMICI's two Newton-solver modes to the reference simulators of the other test. 10 models, 20 tests (10 amici-direct, 10 integration). BNGsim was correct in 20 of 20. Full record: [bngsim-0.21.0-9396728b2e36](ss-sbml/bngsim-0.21.0-9396728b2e36/README.md).
+This suite tests steady-state calculation for published SBML models, read as they are. Each model has two tests of the same BNGsim calculation. The amici-direct test adds AMICI's two Newton-solver modes to the reference simulators of the other test. 10 models, 20 tests (10 amici-direct, 10 integration). BNGsim was correct in 20 of 20. Full record: [bngsim-0.22.0-264b78b85774](ss-sbml/bngsim-0.22.0-264b78b85774/README.md).
 
 | model | setting | BNGsim | BioNetGen 2 (run_network) | libRoadRunner | COPASI | AMICI |
 |---|---|:-:|:-:|:-:|:-:|:-:|
@@ -166,24 +167,24 @@ This suite tests steady-state calculation for published SBML models, read as the
 
 ### ssa-net
 
-This suite tests exact stochastic simulation (Gillespie's algorithm) of reaction networks (.net files) that BioNetGen generates from published BNGL models. 10 models, 10 tests. BNGsim was correct in 10 of 10. Full record: [bngsim-0.21.0-9396728b2e36](ssa-net/bngsim-0.21.0-9396728b2e36/README.md).
+This suite tests exact stochastic simulation (Gillespie's algorithm) of reaction networks (.net files) that BioNetGen generates from published BNGL models. 10 models, 10 tests. BNGsim was correct in 10 of 10. Full record: [bngsim-0.22.0-264b78b85774](ssa-net/bngsim-0.22.0-264b78b85774/README.md).
 
-| model | BNGsim | BioNetGen 2 (run_network) | libRoadRunner | COPASI |
-|---|:-:|:-:|:-:|:-:|
-| [Lin 2016](https://raw.githubusercontent.com/wshlavacek/BNGL-Models/e1ea38cf2f14aad7d770188a142118ab61c02ace/models/bursty_autoregulated_gene_expression_lin2016/bursty_autoregulated_gene_expression_lin2016.bngl) | ✓ | ✓ | ✓ | ✓ |
-| [McKane 2005](https://raw.githubusercontent.com/wshlavacek/BNGL-Models/e1ea38cf2f14aad7d770188a142118ab61c02ace/models/demographic_noise_predator_prey_cycles_mckane2005/demographic_noise_predator_prey_cycles_mckane2005.bngl) | ✓ | ✓ | ✓ | ✓ |
-| [Shahrezaei 2008](https://raw.githubusercontent.com/wshlavacek/BNGL-Models/e1ea38cf2f14aad7d770188a142118ab61c02ace/models/three_stage_stochastic_gene_expression_shahrezaei2008/three_stage_stochastic_gene_expression_shahrezaei2008.bngl) | ✓ | ✓ | ✓ | ✓ |
-| [Hlavacek 2001](https://raw.githubusercontent.com/wshlavacek/BNGL-Models/e1ea38cf2f14aad7d770188a142118ab61c02ace/models/kinetic_proofreading_hlavacek2001/kinetic_proofreading_hlavacek2001.bngl) | ✓ | ✓ | ✓ | ✓ |
-| [Vilar 2002](https://raw.githubusercontent.com/wshlavacek/BNGL-Models/e1ea38cf2f14aad7d770188a142118ab61c02ace/models/noise_resistant_circadian_oscillator_vilar2002/noise_resistant_circadian_oscillator_vilar2002.bngl) | ✓ | ✓ | ✓ | ✓ |
-| [Munsky 2012](https://raw.githubusercontent.com/wshlavacek/BNGL-Models/e1ea38cf2f14aad7d770188a142118ab61c02ace/models/two_state_gene_expression_noise_munsky2012/two_state_gene_expression_noise_munsky2012.bngl) | ✓ | ✓ | ✓ | ✓ |
-| [Lipniacki 2008](https://raw.githubusercontent.com/wshlavacek/BNGL-Models/e1ea38cf2f14aad7d770188a142118ab61c02ace/models/tcr_signaling_bistability_lipniacki2008/tcr_signaling_bistability_lipniacki2008.bngl) | ✓ | ✓ | ✓ | ✓ |
-| [Rubenstein 2007](https://raw.githubusercontent.com/wshlavacek/BNGL-Models/e1ea38cf2f14aad7d770188a142118ab61c02ace/models/prion_nucleated_polymerization_rubenstein2007/prion_nucleated_polymerization_rubenstein2007.bngl) | ✓ | ✓ | ✓ | ✓ |
-| [Dushek 2011](https://raw.githubusercontent.com/wshlavacek/BNGL-Models/e1ea38cf2f14aad7d770188a142118ab61c02ace/models/membrane_anchored_multisite_phosphorylation_dushek2011/membrane_anchored_multisite_phosphorylation_dushek2011.bngl) | ✓ | ✓ | ✓ | ✓ |
-| [Faeder 2003](https://raw.githubusercontent.com/wshlavacek/BNGL-Models/e1ea38cf2f14aad7d770188a142118ab61c02ace/models/early_fceri_signaling_faeder2003/early_fceri_signaling_faeder2003.bngl) | ✓ | ✓ | ✓ | ✓ |
+| model | BNGsim | BioNetGen 2 (run_network) | libRoadRunner | COPASI | Catalyst.jl |
+|---|:-:|:-:|:-:|:-:|:-:|
+| [Lin 2016](https://raw.githubusercontent.com/wshlavacek/BNGL-Models/e1ea38cf2f14aad7d770188a142118ab61c02ace/models/bursty_autoregulated_gene_expression_lin2016/bursty_autoregulated_gene_expression_lin2016.bngl) | ✓ | ✓ | ✓ | ✓ | ✓ |
+| [McKane 2005](https://raw.githubusercontent.com/wshlavacek/BNGL-Models/e1ea38cf2f14aad7d770188a142118ab61c02ace/models/demographic_noise_predator_prey_cycles_mckane2005/demographic_noise_predator_prey_cycles_mckane2005.bngl) | ✓ | ✓ | ✓ | ✓ | ✓ |
+| [Shahrezaei 2008](https://raw.githubusercontent.com/wshlavacek/BNGL-Models/e1ea38cf2f14aad7d770188a142118ab61c02ace/models/three_stage_stochastic_gene_expression_shahrezaei2008/three_stage_stochastic_gene_expression_shahrezaei2008.bngl) | ✓ | ✓ | ✓ | ✓ | ✓ |
+| [Hlavacek 2001](https://raw.githubusercontent.com/wshlavacek/BNGL-Models/e1ea38cf2f14aad7d770188a142118ab61c02ace/models/kinetic_proofreading_hlavacek2001/kinetic_proofreading_hlavacek2001.bngl) | ✓ | ✓ | ✓ | ✓ | ✓ |
+| [Vilar 2002](https://raw.githubusercontent.com/wshlavacek/BNGL-Models/e1ea38cf2f14aad7d770188a142118ab61c02ace/models/noise_resistant_circadian_oscillator_vilar2002/noise_resistant_circadian_oscillator_vilar2002.bngl) | ✓ | ✓ | ✓ | ✓ | ✓ |
+| [Munsky 2012](https://raw.githubusercontent.com/wshlavacek/BNGL-Models/e1ea38cf2f14aad7d770188a142118ab61c02ace/models/two_state_gene_expression_noise_munsky2012/two_state_gene_expression_noise_munsky2012.bngl) | ✓ | ✓ | ✓ | ✓ | too slow |
+| [Lipniacki 2008](https://raw.githubusercontent.com/wshlavacek/BNGL-Models/e1ea38cf2f14aad7d770188a142118ab61c02ace/models/tcr_signaling_bistability_lipniacki2008/tcr_signaling_bistability_lipniacki2008.bngl) | ✓ | ✓ | ✓ | ✓ | ✓ |
+| [Rubenstein 2007](https://raw.githubusercontent.com/wshlavacek/BNGL-Models/e1ea38cf2f14aad7d770188a142118ab61c02ace/models/prion_nucleated_polymerization_rubenstein2007/prion_nucleated_polymerization_rubenstein2007.bngl) | ✓ | ✓ | ✓ | ✓ | ✓ |
+| [Dushek 2011](https://raw.githubusercontent.com/wshlavacek/BNGL-Models/e1ea38cf2f14aad7d770188a142118ab61c02ace/models/membrane_anchored_multisite_phosphorylation_dushek2011/membrane_anchored_multisite_phosphorylation_dushek2011.bngl) | ✓ | ✓ | ✓ | ✓ | ✓ |
+| [Faeder 2003](https://raw.githubusercontent.com/wshlavacek/BNGL-Models/e1ea38cf2f14aad7d770188a142118ab61c02ace/models/early_fceri_signaling_faeder2003/early_fceri_signaling_faeder2003.bngl) | ✓ | ✓ | ✓ | ✓ | ✓ |
 
 ### psa-net
 
-This suite tests partial scaling (PSA), an approximate stochastic method, on reaction networks (.net files) that BioNetGen generates from published BNGL models. 10 models, 10 tests. BNGsim was correct in 10 of 10. Full record: [bngsim-0.21.0-9396728b2e36](psa-net/bngsim-0.21.0-9396728b2e36/README.md).
+This suite tests partial scaling (PSA), an approximate stochastic method, on reaction networks (.net files) that BioNetGen generates from published BNGL models. 10 models, 10 tests. BNGsim was correct in 10 of 10. Full record: [bngsim-0.22.0-264b78b85774](psa-net/bngsim-0.22.0-264b78b85774/README.md).
 
 | model | BNGsim | BioNetGen 2 (run_network) |
 |---|:-:|:-:|
@@ -200,7 +201,7 @@ This suite tests partial scaling (PSA), an approximate stochastic method, on rea
 
 ### sens-net
 
-This suite tests forward sensitivity analysis of reaction networks (.net files) that BioNetGen generates from published BNGL models. This method computes the derivatives of a model's solution with respect to its parameters by solving extra equations along with the model. Sensitivities are computed for every independent parameter (auto) and, where the original study fitted fewer than 10 parameters, separately for those (fitted). 10 models, 15 tests (10 auto, 5 fitted). BNGsim was correct in 15 of 15. Full record: [bngsim-0.21.0-9396728b2e36](sens-net/bngsim-0.21.0-9396728b2e36/README.md).
+This suite tests forward sensitivity analysis of reaction networks (.net files) that BioNetGen generates from published BNGL models. This method computes the derivatives of a model's solution with respect to its parameters by solving extra equations along with the model. Sensitivities are computed for every independent parameter (auto) and, where the original study fitted fewer than 10 parameters, separately for those (fitted). 10 models, 15 tests (10 auto, 5 fitted). BNGsim was correct in 15 of 15. Full record: [bngsim-0.22.0-264b78b85774](sens-net/bngsim-0.22.0-264b78b85774/README.md).
 
 | model | setting | BNGsim | BioNetGen 2 (run_network) | COPASI | AMICI |
 |---|---|:-:|:-:|:-:|:-:|
@@ -222,7 +223,7 @@ This suite tests forward sensitivity analysis of reaction networks (.net files) 
 
 ### ode-antimony
 
-This suite tests ODE simulation of Antimony files converted from ode-net and ode-sbml models. Each model has two tests: BNGsim on the Antimony file against BNGsim on the original file (self-consistency), and BNGsim against the reference simulators (with references). 10 models, 20 tests (10 self-consistency, 10 with references). BNGsim was correct in 20 of 20. Full record: [bngsim-0.21.0-9396728b2e36](ode-antimony/bngsim-0.21.0-9396728b2e36/README.md).
+This suite tests ODE simulation of Antimony files converted from ode-net and ode-sbml models. Each model has two tests: BNGsim on the Antimony file against BNGsim on the original file (self-consistency), and BNGsim against the reference simulators (with references). 10 models, 20 tests (10 self-consistency, 10 with references). BNGsim was correct in 20 of 20. Full record: [bngsim-0.22.0-264b78b85774](ode-antimony/bngsim-0.22.0-264b78b85774/README.md).
 
 | model | BNGsim | libRoadRunner | COPASI | AMICI |
 |---|:-:|:-:|:-:|:-:|
@@ -239,7 +240,7 @@ This suite tests ODE simulation of Antimony files converted from ode-net and ode
 
 ### sens-sbml
 
-This suite tests forward sensitivity analysis of SBML models from the PEtab benchmark collection. 10 models, 10 tests. BNGsim was correct in 10 of 10. Full record: [bngsim-0.21.0-9396728b2e36](sens-sbml/bngsim-0.21.0-9396728b2e36/README.md).
+This suite tests forward sensitivity analysis of SBML models from the PEtab benchmark collection. 10 models, 10 tests. BNGsim was correct in 10 of 10. Full record: [bngsim-0.22.0-264b78b85774](sens-sbml/bngsim-0.22.0-264b78b85774/README.md).
 
 | model | BNGsim | libRoadRunner | AMICI |
 |---|:-:|:-:|:-:|
@@ -256,7 +257,7 @@ This suite tests forward sensitivity analysis of SBML models from the PEtab benc
 
 ### nf-xml-aggregation
 
-This suite tests network-free simulation of multivalent aggregation models, read from the BioNetGen XML files generated from published BNGL models. Network-free simulation applies the rules of a model directly, without generating its reaction network. Each model is tested with both of BNGsim's network-free methods: nf_reject, which uses the NFsim code built into BNGsim, and nf_exact, which uses the built-in RuleMonkey code. 10 models, 20 tests (10 nf_exact, 10 nf_reject). BNGsim was correct in 20 of 20. Full record: [bngsim-0.21.0-9396728b2e36](nf-xml-aggregation/bngsim-0.21.0-9396728b2e36/README.md).
+This suite tests network-free simulation of multivalent aggregation models, read from the BioNetGen XML files generated from published BNGL models. Network-free simulation applies the rules of a model directly, without generating its reaction network. Each model is tested with both of BNGsim's network-free methods: nf_reject, which uses the NFsim code built into BNGsim, and nf_exact, which uses the built-in RuleMonkey code. 10 models, 20 tests (10 nf_exact, 10 nf_reject). BNGsim was correct in 20 of 20. Full record: [bngsim-0.22.0-264b78b85774](nf-xml-aggregation/bngsim-0.22.0-264b78b85774/README.md).
 
 | model | setting | BNGsim | BioNetGen 2 (run_network) | BioNetGen 2 (NFsim) |
 |---|---|:-:|:-:|:-:|
@@ -283,7 +284,7 @@ This suite tests network-free simulation of multivalent aggregation models, read
 
 ### nf-xml-signaling
 
-This suite tests network-free simulation of signaling and gene circuit models, read from the BioNetGen XML files generated from published BNGL models. Each model is tested with both of BNGsim's network-free methods: nf_reject, which uses the NFsim code built into BNGsim, and nf_exact, which uses the built-in RuleMonkey code. 10 models, 20 tests (10 nf_exact, 10 nf_reject). BNGsim was correct in 20 of 20. Full record: [bngsim-0.21.0-9396728b2e36](nf-xml-signaling/bngsim-0.21.0-9396728b2e36/README.md).
+This suite tests network-free simulation of signaling and gene circuit models, read from the BioNetGen XML files generated from published BNGL models. Each model is tested with both of BNGsim's network-free methods: nf_reject, which uses the NFsim code built into BNGsim, and nf_exact, which uses the built-in RuleMonkey code. 10 models, 20 tests (10 nf_exact, 10 nf_reject). BNGsim was correct in 20 of 20. Full record: [bngsim-0.22.0-264b78b85774](nf-xml-signaling/bngsim-0.22.0-264b78b85774/README.md).
 
 | model | setting | BNGsim | BioNetGen 2 (run_network) | BioNetGen 2 (NFsim) |
 |---|---|:-:|:-:|:-:|
@@ -305,8 +306,8 @@ This suite tests network-free simulation of signaling and gene circuit models, r
 |  | nf_reject | ✓ | – | ✓ |
 | [Creamer 2012](https://raw.githubusercontent.com/wshlavacek/BNGL-Models/e1ea38cf2f14aad7d770188a142118ab61c02ace/models/erbb_receptor_signaling_creamer2012/erbb_receptor_signaling_creamer2012.bngl) | nf_exact | ✓ | – | ✓ |
 |  | nf_reject | ✓ | – | ✓ |
-| [Lipniacki 2008](https://raw.githubusercontent.com/wshlavacek/BNGL-Models/e1ea38cf2f14aad7d770188a142118ab61c02ace/models/tcr_signaling_bistability_lipniacki2008/tcr_signaling_bistability_lipniacki2008.bngl) | nf_exact | ✓ | ✓ | too slow |
-|  | nf_reject | ✓ | ✓ | too slow |
+| [Lipniacki 2008](https://raw.githubusercontent.com/wshlavacek/BNGL-Models/e1ea38cf2f14aad7d770188a142118ab61c02ace/models/tcr_signaling_bistability_lipniacki2008/tcr_signaling_bistability_lipniacki2008.bngl) | nf_exact | ✓ | ✓ | ✓ |
+|  | nf_reject | ✓ | ✓ | ✓ |
 
 ## Standards conformance
 
@@ -318,9 +319,9 @@ For sbml-semantic, BNGsim runs in its SBML Test Suite mode, which is not its def
 
 | test set | version | match | pass |
 |---|---|--:|--:|
-| [sbml-semantic](standards/sbml-semantic/bngsim-0.21.0-9396728b2e36-sbml-473e119d/README.md) | 3.4.0-36-g473e119dd (473e119d) | 1580 | 1580 |
-| [sens-conformance](standards/sens-conformance/bngsim-0.21.0-9396728b2e36/README.md) | 6 analytic oracles + 7 AMICI fixtures (5dd7069c) | 12 | 12 |
-| [dsmts](standards/dsmts/bngsim-0.21.0-9396728b2e36-dsmts-473e119d/README.md) | 3.4.0-36-g473e119dd (473e119d) | 39 | 39 |
+| [sbml-semantic](standards/sbml-semantic/bngsim-0.22.0-264b78b85774-sbml-473e119d/README.md) | 3.4.0-36-g473e119dd (473e119d) | 1580 | 1580 |
+| [sens-conformance](standards/sens-conformance/bngsim-0.22.0-264b78b85774/README.md) | 6 analytic oracles + 7 AMICI fixtures (5dd7069c) | 12 | 12 |
+| [dsmts](standards/dsmts/bngsim-0.22.0-264b78b85774-dsmts-473e119d/README.md) | 3.4.0-36-g473e119dd (473e119d) | 39 | 39 |
 
 ### sbml-semantic: support and supported pass
 
@@ -332,16 +333,16 @@ Pass and fail are measured here over the supported cases. Unsupported is the eng
 | BNGsim (defaults) | 1467 | 199 | 1464 | 3 | 99.8% |
 | libRoadRunner | 1383 | 283 | 1380 | 3 | 99.8% |
 | AMICI | 1195 | 471 | 1145 | 50 | 95.8% |
-| COPASI | 1308 | 358 | 1271 | 37 | 97.2% |
+| COPASI | 1308 | 358 | 1270 | 38 | 97.1% |
 
 ### discontinuity: BNGsim vs AMICI
 
-Each engine is judged against the suite's exact answer at every point, so this compares BNGsim and AMICI directly rather than reporting a conformance score. The [discontinuity page](standards/discontinuity/bngsim-0.21.0-9396728b2e36/README.md) gives every case and family. Right means the point matched the exact answer within the case's allowance; refused as owed means no answer exists and the engine refused as the case requires. A permitted refusal is one the suite allows where an answer exists but the engine may decline it, and it passes under the suite's own rules; an unsupported refusal declines a case that has an answer. Wrong (warned or silent), answered where none exists, solver failure, crashed and timeout are failures. Cannot express means the engine could not be given the case; reference failed and harness error say nothing about the engine. AMICI could be given 95 of the 102 cases: it cannot express 6, 1 did not finish building. BNGsim ran 102. On the 704 points per engine where the case owes a refusal, AMICI has no way to refuse, so a result there is answered where none exists rather than wrong. Only 93 of BNGsim's 102 cases and 92 of AMICI's 101 cases have time-course points; the others have none.
+Each engine is judged against the suite's exact answer at every point, so this compares BNGsim and AMICI directly rather than reporting a conformance score. The [discontinuity page](standards/discontinuity/bngsim-0.22.0-264b78b85774/README.md) gives every case and family. Right means the point matched the exact answer within the case's allowance; refused as owed means no answer exists and the engine refused as the case requires. A permitted refusal is one the suite allows where an answer exists but the engine may decline it, and it passes under the suite's own rules; an unsupported refusal declines a case that has an answer. Wrong (warned or silent), answered where none exists, solver failure, crashed and timeout are failures. Cannot express means the engine could not be given the case; reference failed and harness error say nothing about the engine. AMICI could be given 95 of the 102 cases: it cannot express 6, 1 did not finish building. BNGsim ran 102. On the 694 points per engine where the case owes a refusal, AMICI has no way to refuse, so a result there is answered where none exists rather than wrong. Only 93 of BNGsim's 102 cases and 92 of AMICI's 101 cases have time-course points; the others have none.
 
-| engine | cases | with points | points | right | refused as owed | wrong (warned) | wrong (silent) | refused (permitted) | refused (unsupported) | answered where none exists | solver failure | timeout | cannot express |
-|---|--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|
-| BNGsim | 102 | 93 | 15,326 | 11,774 (76.8%) | 200 | 144 | 746 | 946 | 412 | 310 | 545 | 249 | 0 |
-| AMICI | 101 | 92 | 15,324 | 11,431 (74.6%) | 0 | 1 | 1,261 | 0 | 0 | 540 | 1,775 | 160 | 156 |
+| engine | cases | with points | points | right | refused as owed | wrong (warned) | wrong (silent) | refused (permitted) | answered where none exists | solver failure | timeout | cannot express |
+|---|--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|
+| BNGsim | 102 | 93 | 15,590 | 14,115 (90.5%) | 694 | 8 | 1 | 772 | 0 | 0 | 0 | 0 |
+| AMICI | 101 | 92 | 15,588 | 11,430 (73.3%) | 0 | 1 | 1,302 | 0 | 500 | 2,039 | 160 | 156 |
 
 ## Outcome codes
 
