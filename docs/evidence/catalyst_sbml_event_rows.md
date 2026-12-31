@@ -43,11 +43,10 @@ default solver, 4.7e-11 with FBDF), and every other species is within 7.6e-6 (de
 
 SBML executes the assignments of an event with no delay at the instant its trigger becomes
 true; which side of that instant an output row taken exactly there shows, the spec does not
-say. The ssa-sbml suite leaves such rows out of every comparison as a convention
-([docs/DESIGN.md](../DESIGN.md), `bench.capabilities.ssa_sbml`), because there the references
-differ for reasons of their own (libRoadRunner's gillespie fires a time event at its next
-reaction). ode-sbml compares the row for every engine that reads the SBML, and on it BNGsim,
-libRoadRunner, COPASI and AMICI all report the state after the event.
+say. The ssa-sbml suite takes that side as a convention and leaves such rows out of every
+comparison, for every engine ([docs/DESIGN.md](../DESIGN.md), `bench.capabilities.ssa_sbml`).
+ode-sbml has no such rule for the engines that read the SBML: it compares the row, and on it
+BNGsim, libRoadRunner, COPASI and AMICI all report the state after the event.
 
 Catalyst's row is not a convention of its solver either. SciML's documentation of callbacks
 says that "for discontinuous changes like a modification to u to be handled correctly
