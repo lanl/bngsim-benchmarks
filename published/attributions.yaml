@@ -37,6 +37,7 @@ diffs:
       2.8e-5 of a species' peak) and give the first insulin dose, which AMICI does not
     evidence: https://github.com/lanl/bngsim-benchmarks/blob/616cca6eb9f78eaa139de92bffbf3265896a51a4/docs/core_suites.md#L179-L182
 
+
   # NFsim 1.14.3, the snapshots' standalone NFsim (BioNetGen 2.9.3). Each applies only
   # while a row's NFsim is 1.14.3; the release run's is 2.0.1. Where no other tool agrees
   # with BNGsim (Posner 2004, Mitra 2019, Creamer 2012, and Dolan 2015 and Rohrs 2018,
@@ -259,6 +260,10 @@ diffs:
   # the last digit on both members: the member 9 entries name it too. Member 4 needs no
   # BNGsim version, since COPASI agrees with BNGsim there and would disagree with a wrong
   # one.
+  # The bngsim 0.22.0 run (2026-12-31) ran the same two references (and Catalyst.jl, which
+  # agrees with BNGsim on member 4 and does not run member 9), and the same check says
+  # BNGsim 0.22.0's ensembles are 0.21.0's to the last digit on both members: the member 9
+  # entries name it too.
   - suite: ssa-sbml
     problem: mirna_positive_feedback_osteoarthritis_proctor2017
     setting: auto
@@ -277,7 +282,7 @@ diffs:
     setting: auto
     engine: roadrunner
     version: "2.12.0"
-    bngsim: ["0.20.0", "0.21.0"]
+    bngsim: ["0.20.0", "0.21.0", "0.22.0"]
     wrong: reference
     reason: >-
       libRoadRunner 2.12.0 still fires an event whose trigger is already true at t = 0
@@ -285,25 +290,27 @@ diffs:
       cells, the worst recovery at t = 432, where an independent exact SSA gives 0.065 and
       BNGsim 0.064. Its ensemble moves between runs of this one version while BNGsim's and
       COPASI's do not, which is that cause rather than a version difference: z 59.76 on the
-      0.20.0 snapshot and 59.84 on the 0.21.0 run, on the same 5 cells (2.11.0's was 59.93).
-      BNGsim 0.20.0's and 0.21.0's ensembles are 0.19.0's, which agrees with that SSA, p 0.10
-    evidence: https://github.com/lanl/bngsim-benchmarks/blob/main/docs/evidence/ssa_sbml_events.md#re-check-on-the-bngsim-0210-run
+      0.20.0 snapshot, 59.84 on the 0.21.0 run and 59.87 on the 0.22.0 run, on the same 5
+      cells (2.11.0's was 59.93). BNGsim 0.20.0's, 0.21.0's and 0.22.0's ensembles are
+      0.19.0's, which agrees with that SSA, p 0.10
+    evidence: https://github.com/lanl/bngsim-benchmarks/blob/main/docs/evidence/ssa_sbml_events.md#re-check-on-the-bngsim-0220-run
   - suite: ssa-sbml
     problem: telomere_uncapping_checkpoint_proctor2007
     setting: auto
     engine: copasi
     version: "4.49.313"
-    bngsim: ["0.20.0", "0.21.0"]
+    bngsim: ["0.20.0", "0.21.0", "0.22.0"]
     wrong: reference
     reason: >-
       COPASI 4.49.313 still fires an event when a count steps off a whole-number threshold
       on the false side, as 4.49.312 did: its ensemble's final means and variances, and its
       verdict against BNGsim (budscar at t = 39744, z 86.42974643176315, 2990 of 4284 tested
-      mean cells flagged), are 4.49.312's to the last digit, on the 0.21.0 run as on the
-      0.20.0 one; budscar at t = 43200 is 13.1 where an independent exact SSA gives 7.77,
-      BNGsim 7.76 and libRoadRunner 7.77, against the curators' 8 (BNGsim 0.20.0's and
-      0.21.0's ensembles are 0.19.0's, which agrees with that SSA, p 0.10)
-    evidence: https://github.com/lanl/bngsim-benchmarks/blob/main/docs/evidence/ssa_sbml_events.md#re-check-on-the-bngsim-0210-run
+      mean cells flagged), are 4.49.312's to the last digit, on the 0.21.0 and 0.22.0 runs
+      as on the 0.20.0 one; budscar at t = 43200 is 13.1 where an independent exact SSA
+      gives 7.77, BNGsim 7.76 and libRoadRunner 7.77, against the curators' 8 (BNGsim
+      0.20.0's, 0.21.0's and 0.22.0's ensembles are 0.19.0's, which agrees with that SSA,
+      p 0.10)
+    evidence: https://github.com/lanl/bngsim-benchmarks/blob/main/docs/evidence/ssa_sbml_events.md#re-check-on-the-bngsim-0220-run
 
 # Upstream issues, each linked from the rows it explains. A FILED issue (or comment) is
 # recorded in ../upstream/filed.yaml (`python3 tools/upstream_kits.py record`), which
