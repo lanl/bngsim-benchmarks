@@ -1,0 +1,36 @@
+{
+ "schema": 1,
+ "kit": "catalyst/sbml-event-post-state-not-saved",
+ "engine": "catalyst",
+ "repo": "sebapersson/SBMLImporter.jl",
+ "triage": "bug",
+ "found_on": "17.2.1",
+ "rows": [],
+ "covers": {
+  "about": "catalyst",
+  "suites": [
+   "ode-sbml"
+  ],
+  "problems": [
+   "glucose_phosphotransferase_system_nishio2008"
+  ]
+ },
+ "verify": {
+  "env": "bench",
+  "run": [
+   "bash",
+   "repro.sh"
+  ]
+ },
+ "confirmed": [
+  {
+   "version": "SBMLImporter 4.4.1 (Catalyst 17.2.1, OrdinaryDiffEqDefault 2.6.4, Julia 1.13.6)",
+   "date": "2026-12-31",
+   "env": "bench",
+   "platform": "Linux x86_64 compute node (ct)",
+   "reproduced": true,
+   "summary": "REPRODUCED: the event is applied at its time (toy X = 0.0, Glucose = 2.0e-9 right after it), but the saved row at that time holds the state before it (toy X(5) = 0.19024588490014283, Glucose(500) = 0.19999999999998044)"
+  }
+ ],
+ "filed": null
+}

@@ -361,6 +361,71 @@ The member 9 entries in [published/attributions.yaml](../../published/attributio
 BNGsim 0.21.0 alongside 0.20.0 on the strength of the first point above. No upstream filing
 is new: both causes were filed from the 0.19.0 run.
 
+## Re-check on the bngsim 0.22.0 run
+
+The bngsim 0.22.0 release run (harness f198ac8, 2026-12-31) ran the same two references
+again, libRoadRunner 2.12.0 and COPASI 4.49.313, and added Catalyst.jl 17.2.1. Member 9 is
+again the run's `needs_human` for this suite: Catalyst does not run it (SBMLImporter refuses
+its gated triggers, "Events with gated triggers (if, and, xor) are not supported", a crash
+on the reference-failure ledger), so every reference that does run there disagrees with
+BNGsim, and the member 9 entries hold only for the BNGsim versions they name. The same
+check, from the two runs' own records, with no new run:
+
+    python3 docs/evidence/same_ensembles.py \
+        /vast/projects/antigenaut/users/wish/bngsim-release/run-bngsim-0.21.0 \
+        /vast/projects/antigenaut/users/wish/bngsim-release/run-bngsim-0.22.0 \
+        mirna_positive_feedback_osteoarthritis_proctor2017
+    python3 docs/evidence/same_ensembles.py \
+        /vast/projects/antigenaut/users/wish/bngsim-release/run-bngsim-0.21.0 \
+        /vast/projects/antigenaut/users/wish/bngsim-release/run-bngsim-0.22.0 \
+        telomere_uncapping_checkpoint_proctor2007
+
+```
+mirna_positive_feedback_osteoarthritis_proctor2017
+  bngsim 0.21.0 -> 0.22.0: final means and variances the same
+  catalyst None -> 17.2.1: final means and variances DIFFERENT
+  copasi 4.49.313 -> 4.49.313: final means and variances the same
+  roadrunner 2.12.0 -> 2.12.0: final means and variances the same
+  catalyst vs bngsim:
+    old: (none)
+    new: PASS, worst miR variance at t = 5472.0, z 3.972877309620153, flagged 0 mean / 0 variance, p 0.02197802197802198
+  copasi vs bngsim:
+    old: PASS, worst miR_gene_TF1 mean at t = 4320.0, z 3.002299890495274, flagged 0 mean / 0 variance, p 0.43478260869565216
+    new: PASS, worst miR_gene_TF1 mean at t = 4320.0, z 3.002299890495274, flagged 0 mean / 0 variance, p 0.43478260869565216  (the same)
+  roadrunner vs bngsim:
+    old: DIFF, worst TF1_mRNA mean at t = 3744.0, z 6.411461357402222, flagged 1 mean / 0 variance, p 0.0005
+    new: DIFF, worst TF1_mRNA mean at t = 3744.0, z 6.411461357402222, flagged 1 mean / 0 variance, p 0.0005  (the same)
+telomere_uncapping_checkpoint_proctor2007
+  bngsim 0.21.0 -> 0.22.0: final means and variances the same
+  copasi 4.49.313 -> 4.49.313: final means and variances the same
+  roadrunner 2.12.0 -> 2.12.0: final means and variances DIFFERENT
+  copasi vs bngsim:
+    old: DIFF, worst budscar mean at t = 39744.0, z 86.42974643176315, flagged 2990 mean / 1266 variance, p 0.0005
+    new: DIFF, worst budscar mean at t = 39744.0, z 86.42974643176315, flagged 2990 mean / 1266 variance, p 0.0005  (the same)
+  roadrunner vs bngsim:
+    old: DIFF, worst recovery mean at t = 432.0, z 59.83597200362681, flagged 5 mean / 0 variance, p 0.0005
+    new: DIFF, worst recovery mean at t = 432.0, z 59.874918774391666, flagged 5 mean / 0 variance, p 0.0005
+```
+
+- **BNGsim 0.22.0 ran 0.21.0's ensembles**, on both members: final means and variances the
+  same to the last digit, from the same seeds. So the independent exact SSA's agreement with
+  BNGsim (p 0.14 on member 4, p 0.10 on member 9) holds for 0.22.0 too.
+- **COPASI 4.49.313, member 9**: ensemble unchanged, and its verdict against BNGsim is the
+  same to the last digit for the third run running (budscar at t = 39744, z
+  86.42974643176315, 2990 of 4284 tested mean cells flagged). It still fires on
+  whole-number thresholds.
+- **libRoadRunner 2.12.0, member 9**: its ensemble moved once more at the same version, to
+  z 59.87 (after 59.97, 59.76 and 59.84), on the same 5 cells, the worst `recovery` at
+  t = 432, while BNGsim's and COPASI's did not move: the trigger state `resetAll()` leaves
+  behind, as attributed.
+- **Member 4**: libRoadRunner's DIFF is unchanged to the last digit (TF1_mRNA at t = 3744, z
+  6.411461357402222, one cell); COPASI still agrees with BNGsim (p 0.43, unchanged), and so
+  does the new reference, Catalyst.jl's JumpProcesses ensemble (p 0.022, no cell flagged).
+
+The member 9 entries in [published/attributions.yaml](../../published/attributions.yaml) name
+BNGsim 0.22.0 alongside 0.20.0 and 0.21.0 on the strength of the first point. No upstream
+filing is new.
+
 ## Upstream
 
 - libRoadRunner, time events: [upstream/roadrunner/gillespie-time-event-late](../../upstream/roadrunner/gillespie-time-event-late/)
