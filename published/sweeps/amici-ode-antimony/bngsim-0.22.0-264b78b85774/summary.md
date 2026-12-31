@@ -1,0 +1,127 @@
+## amici-ode-antimony: BNGsim vs AMICI: plain ODE on the Antimony models of lanl/ssys
+
+117 of 117 models have a correctness result: PASS 116, REFERENCE_FAILED 1.
+Timed where both agreed: 116 models.
+- other/bngsim warm solve, geometric mean 2.15 (95% CI 2.1-2.21; 116 models)
+- other/bngsim pre-simulation, geometric mean 64 (95% CI 57.7-71; 116 models)
+
+| model | species | finding | bngsim pre-sim s | bngsim solve s | other pre-sim s | other solve s | timing |
+|---|---:|---|---:|---:|---:|---:|---|
+| ssys.test_models1.m01_exp_decay | 1 | PASS | 0.7495 | 0.001754 | 30.29 | 0.003504 | PASS |
+| ssys.test_models1.m02_logistic | 1 | PASS | 0.4125 | 0.0006701 | 26.25 | 0.00133 | PASS |
+| ssys.test_models1.m03_lotka_volterra | 2 | PASS | 0.3421 | 0.001984 | 25.4 | 0.004983 | PASS |
+| ssys.test_models1.m04_mass_action_branch | 4 | PASS | 0.2706 | 0.001481 | 26.39 | 0.003481 | PASS |
+| ssys.test_models1.m05_three_term_sum | 1 | PASS | 0.3351 | 0.001659 | 28.76 | 0.003767 | PASS |
+| ssys.test_models1.m06_feedback | 2 | PASS | 0.2431 | 0.001189 | 26.4 | 0.002704 | PASS |
+| ssys.test_models1.m07_sir | 3 | PASS | 0.245 | 0.002808 | 26.4 | 0.006862 | PASS |
+| ssys.test_models1.m08_bertalanffy | 1 | PASS | 0.2595 | 0.001751 | 26.29 | 0.003812 | PASS |
+| ssys.test_models1.m09_a_plus_b_to_c | 3 | PASS | 0.2393 | 0.001624 | 26.3 | 0.003749 | PASS |
+| ssys.test_models1.m10_van_der_pol | 2 | PASS | 1.241 | 0.004868 | 32.42 | 0.009374 | PASS |
+| ssys.test_models1.m11_monod_chemostat | 2 | PASS | 0.2938 | 0.002081 | 23.76 | 0.004938 | PASS |
+| ssys.test_models1.m12_toy_mass_action | 2 | PASS | 0.2548 | 0.001716 | 24.36 | 0.003822 | PASS |
+| ssys.test_models1.m13_composite_func_decomp | 1 | PASS | 0.7604 | 0.001706 | 30.02 | 0.003628 | PASS |
+| ssys.test_models1.m14_michaelis_menten_prod_deg | 1 | PASS | 0.2727 | 0.00177 | 24.11 | 0.003745 | PASS |
+| ssys.test_models1.m15_tryptophan_operon | 3 | PASS | 0.361 | 0.001877 | 25.55 | 0.004513 | PASS |
+| ssys.test_models1.m16_normal_dens | 2 | PASS | 0.3426 | 0.001965 | 23.94 | 0.004191 | PASS |
+| ssys.test_models1.m17_central_t | 2 | PASS | 0.2691 | 0.002138 | 24.5 | 0.004661 | PASS |
+| ssys.test_models1.m18_goodwin | 3 | PASS | 0.318 | 0.002389 | 24.54 | 0.005587 | PASS |
+| ssys.test_models1.m19_rm_predator_prey | 2 | PASS | 0.2752 | 0.002266 | 25.36 | 0.005132 | PASS |
+| ssys.test_models1.m20_briggs_haldane | 3 | PASS | 0.317 | 0.001918 | 25.29 | 0.004332 | PASS |
+| ssys.test_models1.m21_haldane_chemostat | 2 | PASS | 0.4092 | 0.0008713 | 28.23 | 0.001927 | PASS |
+| ssys.test_models1.m22_brusselator | 2 | PASS | 0.2653 | 0.00333 | 24.54 | 0.007482 | PASS |
+| ssys.test_models1.m23_mwc | 11 | PASS | 0.4508 | 0.002616 | 28.42 | 0.005883 | PASS |
+| ssys.test_models1.m24_scalarexplog | 1 | PASS | 1.341 | 0.0006616 | 22.62 | 0.001535 | PASS |
+| ssys.test_models1.m25_cstr | 2 | PASS | 0.3425 | 0.001421 | 24.39 | 0.003111 | PASS |
+| ssys.test_models1.m26_cos_growth | 2 | PASS | 1.271 | 0.002884 | 22.51 | 0.006524 | PASS |
+| ssys.test_models1.m27_spiral | 2 | PASS | 0.255 | 0.001829 | 25.72 | 0.003463 | PASS |
+| ssys.test_models1.m28_torus | 3 | PASS | 0.3241 | 0.002766 | 24.18 | 0.005532 | PASS |
+| ssys.test_models1.m29_time_varying_beta | 4 | REFERENCE_FAILED (amici: RuntimeError: AMICI simulation failed with status -4) |  |  |  |  | withheld: correctness REFERENCE_FAILED |
+| ssys.test_models2.s1987_4c_exp_composition | 1 | PASS | 1.344 | 0.001394 | 22.33 | 0.003487 | PASS |
+| ssys.test_models2.s1987_4d_sum_reduction | 1 | PASS | 0.321 | 0.001627 | 24 | 0.003262 | PASS |
+| ssys.test_models2.s1987_5_cstr | 2 | PASS | 0.3197 | 0.002054 | 24.5 | 0.006195 | PASS |
+| ssys.test_models2.s1987_a1_exponential | 1 | PASS | 0.2586 | 0.001309 | 24 | 0.002744 | PASS |
+| ssys.test_models2.s1987_a2_riccati | 1 | PASS | 0.2556 | 0.001394 | 23.96 | 0.002919 | PASS |
+| ssys.test_models2.s1987_a3_cos_growth | 1 | PASS | 1.215 | 0.001603 | 24.62 | 0.003759 | PASS |
+| ssys.test_models2.s1987_a4_logistic | 1 | PASS | 0.2764 | 0.001558 | 23.32 | 0.003255 | PASS |
+| ssys.test_models2.s1987_a5_spiral | 1 | PASS | 0.2722 | 0.0007027 | 23.43 | 0.001309 | PASS |
+| ssys.test_models2.s1987_b1_lotka_volterra | 2 | PASS | 0.2908 | 0.003908 | 23.99 | 0.008498 | PASS |
+| ssys.test_models2.s1987_b2_linear_chain | 3 | PASS | 0.2786 | 0.001833 | 24.94 | 0.00382 | PASS |
+| ssys.test_models2.s1987_b3_nonlinear_chain | 3 | PASS | 0.2643 | 0.001311 | 24.85 | 0.002911 | PASS |
+| ssys.test_models2.s1987_b4_torus | 3 | PASS | 0.3369 | 0.00181 | 24.49 | 0.002944 | PASS |
+| ssys.test_models2.s1987_b5_rigid_body | 3 | PASS | 0.2558 | 0.003013 | 24.32 | 0.007504 | PASS |
+| ssys.test_models2.s1987_b_binary | 3 | PASS | 0.2931 | 0.001214 | 25.56 | 0.0028 | PASS |
+| ssys.test_models2.s1987_c1_decay_chain | 10 | PASS | 0.3197 | 0.001098 | 24.83 | 0.00241 | PASS |
+| ssys.test_models2.s1987_c2_decay_chain2 | 10 | PASS | 0.2783 | 0.002294 | 24.93 | 0.004405 | PASS |
+| ssys.test_models2.s1987_c3_parabolic_pde | 10 | PASS | 0.3314 | 0.002249 | 24.31 | 0.004663 | PASS |
+| ssys.test_models2.s1987_c_implicit_de | 2 | PASS | 0.2599 | 0.0008358 | 24.01 | 0.002061 | PASS |
+| ssys.test_models2.s1987_d1_orbit_e0.1 | 4 | PASS | 0.3308 | 0.00298 | 24.59 | 0.007474 | PASS |
+| ssys.test_models2.s1987_d2_orbit_e0.3 | 4 | PASS | 0.3176 | 0.004036 | 23.68 | 0.00928 | PASS |
+| ssys.test_models2.s1987_d3_orbit_e0.5 | 4 | PASS | 0.3019 | 0.001772 | 24.84 | 0.003495 | PASS |
+| ssys.test_models2.s1987_d4_orbit_e0.7 | 4 | PASS | 0.315 | 0.001952 | 24.43 | 0.004131 | PASS |
+| ssys.test_models2.s1987_d5_orbit_e0.9 | 4 | PASS | 0.376 | 0.001693 | 24.83 | 0.00298 | PASS |
+| ssys.test_models2.s1987_e1_bessel | 2 | PASS | 0.3099 | 0.002494 | 24.5 | 0.006366 | PASS |
+| ssys.test_models2.s1987_e2_van_der_pol | 2 | PASS | 0.2493 | 0.004486 | 23.49 | 0.008771 | PASS |
+| ssys.test_models2.s1987_e3_duffing | 2 | PASS | 1.23 | 0.004169 | 23.12 | 0.009035 | PASS |
+| ssys.test_models2.s1987_e4_falling_body | 2 | PASS | 0.2645 | 0.0006669 | 23.81 | 0.001317 | PASS |
+| ssys.test_models2.s1987_e5_implicit | 2 | PASS | 0.2778 | 0.0009539 | 24.26 | 0.002159 | PASS |
+| ssys.test_models3.a2013_power_system_2machine | 4 | PASS | 1.289 | 0.003501 | 24.36 | 0.008255 | PASS |
+| ssys.test_models3.a2013_power_system_3machine | 4 | PASS | 1.328 | 0.003877 | 25.8 | 0.008581 | PASS |
+| ssys.test_models3.a2017_gompertz_recasting | 1 | PASS | 1.32 | 0.001936 | 25.29 | 0.004481 | PASS |
+| ssys.test_models3.dn2015_planetary_motion | 2 | PASS | 0.3625 | 0.001803 | 31.09 | 0.004029 | PASS |
+| ssys.test_models3.dn2015b_michaelis_menten | 1 | PASS | 0.3067 | 0.0008315 | 26.85 | 0.00169 | PASS |
+| ssys.test_models3.dn2015b_sinx_recasting | 1 | PASS | 1.217 | 0.001066 | 22.61 | 0.002344 | PASS |
+| ssys.test_models3.hbf1998_brusselator | 2 | PASS | 0.2705 | 0.00188 | 24.24 | 0.004566 | PASS |
+| ssys.test_models3.hbf1998_morse_oscillator | 2 | PASS | 0.275 | 0.00359 | 27.78 | 0.008585 | PASS |
+| ssys.test_models3.hbf1998_semiconductor_exciton | 2 | PASS | 0.3954 | 0.001976 | 24.76 | 0.004623 | PASS |
+| ssys.test_models3.hbf1998_three_wave | 3 | PASS | 0.3428 | 0.001832 | 27.91 | 0.002671 | PASS |
+| ssys.test_models3.i1988_metabolic_pathway | 9 | PASS | 1.347 | 0.00274 | 31.31 | 0.006842 | PASS |
+| ssys.test_models3.kpw2024_exponential_lifting | 1 | PASS | 0.2509 | 0.0006857 | 26.84 | 0.001511 | PASS |
+| ssys.test_models3.ms2007_fermentation_yeast | 5 | PASS | 1.306 | 0.004701 | 32.34 | 0.00747 | PASS |
+| ssys.test_models3.ms2007_mm_to_gma | 1 | PASS | 0.2498 | 0.001224 | 22.6 | 0.002603 | PASS |
+| ssys.test_models3.ms2007_tryptophan_operon | 3 | PASS | 1.198 | 0.001892 | 31.87 | 0.006912 | PASS |
+| ssys.test_models3.p2011_branched_sc | 4 | PASS | 0.3744 | 0.001621 | 25.69 | 0.001939 | PASS |
+| ssys.test_models3.p2011_linear_pathway_mm | 2 | PASS | 0.3228 | 0.001735 | 26.57 | 0.003846 | PASS |
+| ssys.test_models3.pp2005_cstr_arrhenius | 2 | PASS | 0.281 | 0.001626 | 25.5 | 0.003675 | PASS |
+| ssys.test_models3.pp2005_exponential_exact | 1 | PASS | 0.2768 | 0.001813 | 26.44 | 0.003702 | PASS |
+| ssys.test_models3.rv1990_central_chisquared | 3 | PASS | 0.3534 | 0.001379 | 25.42 | 0.003004 | PASS |
+| ssys.test_models3.rv1990_central_f | 3 | PASS | 0.3171 | 0.002176 | 24.75 | 0.004692 | PASS |
+| ssys.test_models3.rv1990_central_t_density | 3 | PASS | 0.3422 | 0.0007298 | 24.6 | 0.001402 | PASS |
+| ssys.test_models3.s1988_monod_chemostat | 2 | PASS | 0.2916 | 0.001952 | 24.5 | 0.004551 | PASS |
+| ssys.test_models3.s1993_mixed_terms | 2 | PASS | 0.3174 | 0.00194 | 25.29 | 0.004227 | PASS |
+| ssys.test_models3.s1993_sum_radical | 1 | PASS | 0.2785 | 0.001733 | 23.9 | 0.00368 | PASS |
+| ssys.test_models3.v1988a_endemic_infection | 3 | PASS | 0.2748 | 0.001648 | 23.9 | 0.003737 | PASS |
+| ssys.test_models3.v1988a_sin_exp_system | 2 | PASS | 1.315 | 0.001476 | 24.84 | 0.003562 | PASS |
+| ssys.test_models3.v1988a_weibull_growth | 1 | PASS | 0.2855 | 0.001827 | 24.28 | 0.004039 | PASS |
+| ssys.test_models3.v1988b_exponential_ode | 1 | PASS | 0.2767 | 0.001904 | 24.95 | 0.003636 | PASS |
+| ssys.test_models3.v1988b_gma_to_ssystem | 3 | PASS | 0.3443 | 0.00163 | 29.58 | 0.003061 | PASS |
+| ssys.test_models3.v1990_cooke_endemic | 3 | PASS | 0.2951 | 0.001547 | 23.52 | 0.003665 | PASS |
+| ssys.test_models3.v1990_endemic_exp_infection | 2 | PASS | 0.2892 | 0.0009826 | 24.21 | 0.002101 | PASS |
+| ssys.test_models3.v1990_kemper_endemic | 3 | PASS | 0.3011 | 0.0006719 | 25.86 | 0.001474 | PASS |
+| ssys.test_models3.v1992_blasius_equation | 3 | PASS | 0.2832 | 0.001235 | 24 | 0.003048 | PASS |
+| ssys.test_models3.v1992_log_ode | 3 | PASS | 1.373 | 0.002385 | 24.15 | 0.005591 | PASS |
+| ssys.test_models3.v1993_blue_sky | 2 | PASS | 1.339 | 0.003867 | 22.7 | 0.008477 | PASS |
+| ssys.test_models3.v1993_forced_oscillator | 2 | PASS | 1.326 | 0.00295 | 22.78 | 0.00779 | PASS |
+| ssys.test_models3.v1993_rossler_band | 3 | PASS | 0.2723 | 0.002136 | 24.37 | 0.004428 | PASS |
+| ssys.test_models3.v2005_bistable_gene | 4 | PASS | 0.3242 | 0.002264 | 27.36 | 0.004451 | PASS |
+| ssys.test_models3.z2022_pll_converter | 2 | PASS | 1.321 | 0.002145 | 23.39 | 0.005167 | PASS |
+| ssys.test_models4.bergman1989 | 3 | PASS | 0.2614 | 0.001802 | 29.54 | 0.003838 | PASS |
+| ssys.test_models4.de_young1992 | 4 | PASS | 0.3541 | 0.002462 | 26.93 | 0.0062 | PASS |
+| ssys.test_models4.dreisigmeyer2008 | 3 | PASS | 0.3437 | 0.001671 | 24.81 | 0.002407 | PASS |
+| ssys.test_models4.fink2000 | 3 | PASS | 0.3356 | 0.003181 | 27.17 | 0.006556 | PASS |
+| ssys.test_models4.gardner2000 | 2 | PASS | 0.3054 | 0.002386 | 23.38 | 0.004698 | PASS |
+| ssys.test_models4.goldbeter1996 | 3 | PASS | 0.3654 | 0.006223 | 27.2 | 0.01404 | PASS |
+| ssys.test_models4.kholodenko2000 | 8 | PASS | 0.4406 | 0.002179 | 26.74 | 0.004174 | PASS |
+| ssys.test_models4.krishna2006 | 3 | PASS | 0.2945 | 0.003133 | 24.35 | 0.004924 | PASS |
+| ssys.test_models4.lander2009 | 3 | PASS | 0.2846 | 0.001162 | 26.22 | 0.002693 | PASS |
+| ssys.test_models4.lev_bar-or2000 | 5 | PASS | 0.3546 | 0.002994 | 28.25 | 0.008131 | PASS |
+| ssys.test_models4.lipniacki2006 | 2 | PASS | 0.2776 | 0.0007543 | 23.21 | 0.001685 | PASS |
+| ssys.test_models4.mangan2003 | 2 | PASS | 0.3805 | 0.0008269 | 25.02 | 0.001618 | PASS |
+| ssys.test_models4.mcmillen2002 | 4 | PASS | 0.338 | 0.002386 | 25.21 | 0.00402 | PASS |
+| ssys.test_models4.mueller2006 | 6 | PASS | 1.573 | 0.002297 | 35.91 | 0.004779 | PASS |
+| ssys.test_models4.ozbudak2004 | 2 | PASS | 0.2398 | 0.001767 | 26.69 | 0.004344 | PASS |
+| ssys.test_models4.rosenfeld2002 | 2 | PASS | 0.2829 | 0.002089 | 23.88 | 0.004281 | PASS |
+| ssys.test_models4.samoilov2005 | 6 | PASS | 0.3232 | 0.002305 | 26.54 | 0.003225 | PASS |
+| ssys.test_models4.selkov1968 | 2 | PASS | 0.2852 | 0.0009822 | 24.78 | 0.002003 | PASS |
+| ssys.test_models4.weber2018 | 4 | PASS | 1.536 | 0.006903 | 26.99 | 0.01201 | PASS |
+| ssys.test_models4.xiong2018 | 3 | PASS | 0.3281 | 0.0008039 | 23.84 | 0.001825 | PASS |
+
