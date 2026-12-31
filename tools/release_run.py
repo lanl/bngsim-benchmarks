@@ -136,6 +136,8 @@ PYPI_ENGINES = (("libRoadRunner", "libroadrunner"), ("COPASI", "python-copasi"),
                 ("BASICO", "copasi-basico"), ("Antimony", "antimony"), ("PEtab", "petab"),
                 ("libSBML", "python-libsbml"))
 BIONETGEN_REPO = "RuleWorld/bionetgen"  # its releases bundle NFsim
+# The engines released on GitHub and not on PyPI, by their pin's name.
+GITHUB_ENGINES = {"bionetgen": BIONETGEN_REPO, "catalyst": "SciML/Catalyst.jl"}
 # AMICI pinned to a patched release on a fork (as it was, before 1.3.0) moves to an
 # upstream release only once that release carries every fix the patched build
 # backports (bench.env.AMICI_BACKPORTS; these at least). Pinned to a release (as now,
@@ -1261,11 +1263,11 @@ def amici_backports(env_py: str) -> tuple[int, ...]:
 
 
 def engine_pins(pixi_toml: str, pixi_lock: str, fetch_py: str,
-                env_py: str = "") -> dict[str, Any]:
+                env_py: str = "", julia_project: str = "") -> dict[str, Any]:
     """What the checkout runs of each reference engine ``check`` follows: the exact pin
     in pixi.toml (or, for a package it does not pin, the version pixi.lock locks), the
-    AMICI fork tag and the fixes it backports (src/bench/env.py), and BioNetGen's
-    version (src/bench/fetch.py). A target's pypi-dependencies override the common
+    AMICI fork tag and the fixes it backports (src/bench/env.py), BioNetGen's
+    version (src/bench/fetch.py) and Catalyst.jl's (src/bench/julia/Project.toml). A target's pypi-dependencies override the common
     ones, so a platform can take a different build where its wheels require it."""
     manifest = tomllib.loads(pixi_toml)
     deps = dict(manifest.get("pypi-dependencies") or {})
@@ -1297,6 +1299,10 @@ def engine_pins(pixi_toml: str, pixi_lock: str, fetch_py: str,
     m = re.search(r'^BIONETGEN_VERSION\s*=\s*"([^"]+)"', fetch_py, re.M)
     out["bionetgen"] = {"engine": "BioNetGen (with NFsim)", "version": m.group(1) if m else None,
                         "how": "src/bench/fetch.py"}
+    if julia_project:
+        pin = (tomllib.loads(julia_project).get("compat") or {}).get("Catalyst") or ""
+        out["catalyst"] = {"engine": "Catalyst.jl", "version": pin.lstrip("= ") or None,
+                           "how": "src/bench/julia/Project.toml"}
     return out
 
 
@@ -1322,11 +1328,12 @@ def engine_report(pins: dict[str, Any], fetch=None) -> list[dict[str, Any]]:
         row = {"package": pkg, **pin, "latest": None, "behind": False, "note": "",
                "error": None}
         try:
-            if pkg == "bionetgen":
-                tag = fetch(f"{GITHUB_API}/repos/{BIONETGEN_REPO}/releases/latest")["tag_name"]
+            if pkg in GITHUB_ENGINES:
+                repo = GITHUB_ENGINES[pkg]
+                tag = fetch(f"{GITHUB_API}/repos/{repo}/releases/latest")["tag_name"]
                 m = re.search(r"(\d+(?:\.\d+)+)", tag)
                 row["latest"] = m.group(1) if m else tag
-                row["note"] = f"GitHub release {tag} of {BIONETGEN_REPO}"
+                row["note"] = f"GitHub release {tag} of {repo}"
             else:
                 found = final_releases(fetch(PYPI_JSON.format(pkg)))
                 row["latest"] = found[-1] if found else None
@@ -1432,7 +1439,8 @@ def cmd_check(args: argparse.Namespace, releases=None, fetch=None) -> int:
         try:
             pins = engine_pins(toml, git_show(repo, ref, "pixi.lock") or "",
                                git_show(repo, ref, "src/bench/fetch.py") or "",
-                               git_show(repo, ref, "src/bench/env.py") or "")
+                               git_show(repo, ref, "src/bench/env.py") or "",
+                               git_show(repo, ref, "src/bench/julia/Project.toml") or "")
         except ValueError as exc:
             pins = {}
             print(f"release_run check: could not read the engine pins: {exc}", file=sys.stderr)
@@ -1536,6 +1544,7 @@ def _bump_script(partition: str, *, specs: bool = False) -> str:
         'echo "== pixi install"; pixi install --locked || exit 4',
         'echo "== precompile"; pixi run --frozen bench precompile > $S/precompile.txt 2>&1',
         'echo "== fetch-bionetgen"; pixi run --frozen bench fetch-bionetgen || exit 5',
+        'echo "== fetch-catalyst"; pixi run --frozen bench fetch-catalyst || exit 5',
         # The re-vendored suite's specs, before anything reads them.
         *([f'echo "== discontinuity specs"; pixi run --frozen python {BUILD_SPECS} || exit 6']
           if specs else []),
@@ -2621,6 +2630,7 @@ def _prepare_env(run: Run, args: argparse.Namespace, *, install: bool = True) ->
                   + ("done" if pre.returncode == 0 else "left modules uncompiled"))
     _provision_pybnf(run, install=install)
     run.run_bench(["fetch-bionetgen"], log="fetch-bionetgen.txt")
+    run.run_bench(["fetch-catalyst"], log="fetch-catalyst.txt")
     run.run_bench(["fetch-models", *run.suites], log="fetch-models.txt")
     doc = run.run_bench(["doctor"], check=False)
     (run.state / f"doctor-{part}.txt").write_text(doc.out + doc.err, encoding="utf-8")

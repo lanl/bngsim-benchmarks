@@ -4,8 +4,8 @@ interleaved timing are recorded.
 
 run_network and libRoadRunner are the independent implementations that serve as
 oracles; the cell count and network size are exact known answers. Needs bngsim,
-BioNetGen (`pixi run fetch-bionetgen`), libRoadRunner and network access to
-download the model.
+BioNetGen (`pixi run fetch-bionetgen`), Catalyst.jl (`pixi run fetch-catalyst`),
+libRoadRunner and network access to download the model.
 """
 
 from __future__ import annotations
@@ -20,7 +20,7 @@ from pathlib import Path
 import pytest
 from conftest import REPO
 
-from bench import cli
+from bench import cli, juliaenv
 from bench.capabilities import ode
 
 pytestmark = pytest.mark.integration
@@ -40,6 +40,8 @@ def _bionetgen_present() -> bool:
 def run_dir(tmp_path_factory):
     if not _bionetgen_present():
         pytest.skip("BioNetGen not installed; run `pixi run fetch-bionetgen`")
+    if juliaenv.installed():
+        pytest.skip(f"Catalyst.jl: {juliaenv.installed()}")
     pytest.importorskip("bngsim")
     out = tmp_path_factory.mktemp("integration")
     args = ["--problems", str(REPO / "problems"), "--results", str(out / "results"),

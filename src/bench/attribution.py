@@ -54,10 +54,11 @@ WRONG = ("reference", "convention")
 KINDS = ("crash", "did not converge", "too slow", "missing output", "wrong answer",
          "refuted", "DIFF (attributed)", "unsupported")
 # Configurations the harness adds beyond an engine's default or the method a
-# suite needs: AMICI's two direct Newton steady-state modes. Their results are
+# suite needs: AMICI's two direct Newton steady-state modes, and Catalyst.jl with
+# the stiff solver an expert would choose. Their results are
 # reported apart from the engine's headline totals (a suite's own settings, such
 # as run_network's N_c or AMICI's adjoint, are not extra: the suite asks for them).
-EXTRA_MODES = frozenset({"amici_newton", "amici_newton_only"})
+EXTRA_MODES = frozenset({"amici_newton", "amici_newton_only", "catalyst_fbdf"})
 
 # The engine a row's name belongs to: a reference variant (run_network@nc=10,
 # run_network_fd, fd_roadrunner, amici_adjoint, amici_gradient) is its engine's;
@@ -71,7 +72,9 @@ FAMILIES = {"run_network_fd": "run_network", "fd_roadrunner": "roadrunner",
             # failure is AMICI's (collapsed with its other modes), not a new tool's.
             "amici_newton": "amici", "amici_newton_only": "amici",
             # SciPy on BNGsim's equations and SciPy on the harness's: one solver.
-            "scipy_bngsim_rhs": "scipy"}
+            "scipy_bngsim_rhs": "scipy",
+            # Catalyst.jl's default solver and one expert setting: one tool.
+            "catalyst_fbdf": "catalyst"}
 BNGSIM_OWN = ("exact", "engine_free")
 # Engines the harness no longer runs. Records written by earlier runs still carry them;
 # the tables built from those records leave them out (``publish.snapshot_tables``).
@@ -91,7 +94,7 @@ VERSION_KEYS = {"run_network": "bionetgen"}
 # through, where there is one).
 LABELS = {"run_network": "run_network (BioNetGen {v})", "roadrunner": "libRoadRunner {v}",
           "copasi": "COPASI {v}", "amici": "AMICI {v}", "bng3": "BNG3 {v}", "nfsim": "NFsim {v}",
-          "scipy": "SciPy {v}", "bngsim": "BNGsim {v}"}
+          "scipy": "SciPy {v}", "catalyst": "Catalyst.jl {v}", "bngsim": "BNGsim {v}"}
 
 
 def family(engine: str | None) -> str:

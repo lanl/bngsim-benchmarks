@@ -54,7 +54,7 @@ def test_bng3_sweeps_cover_net_and_sbml_but_not_antimony():
                 if s.pair == "bng3" and s.corpus == "ssys"]
     assert "bng3" not in ode.ANTIMONY_REFERENCE_ENGINES
     # The core ODE suites already include BNG3 as an alternate simulator.
-    assert ode.engines_id().endswith("-bng3")
+    assert "bng3" in ode.engines_id().split("-")
 
 
 def test_bng3_jobs_name_the_engine_and_key_its_version(monkeypatch, tmp_path):

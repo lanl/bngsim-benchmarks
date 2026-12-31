@@ -14,11 +14,11 @@ Implemented so far:
 - Slurm submission as job arrays, `bench submit` (8);
 - the interleaved timing protocol (7);
 - one capability: ODE simulation of BNGL and SBML models, comparing BNGsim against
-  a registry of reference engines (`run_network`, libRoadRunner, COPASI, AMICI and
-  BioNetGen 3),
+  a registry of reference engines (`run_network`, libRoadRunner, COPASI, AMICI,
+  BioNetGen 3 and Catalyst.jl),
   on two core suites, `ode-net` and `ode-sbml` (section 3.2).
 - a second capability: exact stochastic simulation (SSA) of BNGL and SBML models,
-  comparing BNGsim's ensembles against `run_network`, libRoadRunner and COPASI, and
+  comparing BNGsim's ensembles against `run_network`, libRoadRunner, COPASI and Catalyst.jl, and
   against exact moments where a model has them (§5.3), on two provisional pilot
   models and the core suite `ssa-sbml` (section 3.2).
 - a third: partial scaling (PSA) of BNGL models, comparing BNGsim's PSA with
@@ -69,11 +69,11 @@ The suite is built so that anyone can run it:
 
 | Capability | Correctness reference | Cost comparison |
 |---|---|---|
-| ODE simulation, BNGL models | BioNetGen `run_network`; BioNetGen 3 (the same `.net`, through its `readFile` action); libRoadRunner (SBML exported from the generated network) | `run_network`; BioNetGen 3; libRoadRunner |
-| ODE simulation, SBML models | libRoadRunner; `run_network` and BioNetGen 3 on a network derived from the SBML, where it has a faithful BNGL form | libRoadRunner; AMICI; COPASI (core only); BioNetGen 3 |
+| ODE simulation, BNGL models | BioNetGen `run_network`; BioNetGen 3 (the same `.net`, through its `readFile` action); libRoadRunner (SBML exported from the generated network); Catalyst.jl (the same `.net`) | `run_network`; BioNetGen 3; libRoadRunner; Catalyst.jl |
+| ODE simulation, SBML models | libRoadRunner; `run_network` and BioNetGen 3 on a network derived from the SBML, where it has a faithful BNGL form; Catalyst.jl | libRoadRunner; AMICI; COPASI (core only); BioNetGen 3; Catalyst.jl |
 | ODE settings: dense, KLU, automatic; compiled vs interpreted | each other | forced dense and forced KLU vs automatic |
 | Re-simulation of a loaded model with new parameters | — | `run_network`, libRoadRunner, AMICI |
-| Exact stochastic simulation (SSA) | `run_network` SSA, libRoadRunner and COPASI (ensemble statistics, §5.3); exact moments of first-order networks; DSMTS analytic moments | `run_network` SSA; libRoadRunner; COPASI (core only) |
+| Exact stochastic simulation (SSA) | `run_network` SSA, libRoadRunner, COPASI and Catalyst.jl (ensemble statistics, §5.3); exact moments of first-order networks; DSMTS analytic moments | `run_network` SSA; libRoadRunner; COPASI (core only); Catalyst.jl |
 | Partial scaling (PSA) | exact SSA, as the critical population N_c varies; `run_network` PSA | `run_network` PSA; exact SSA |
 | Network-free simulation (BNGsim's `nf_reject` and `nf_exact`, two settings) | standalone NFsim driven by BNG2.pl through the protocol's own actions; exact SSA (`run_network`, BNGsim) on the generated network where it is finite (ensemble statistics, §5.5); BNGsim's two engines against each other (recorded) | standalone NFsim |
 | Forward sensitivities | AMICI; finite differences | AMICI; COPASI (core only) |
@@ -140,8 +140,8 @@ Each suite has its own models, rather than one shared set serving every feature:
   would be a compromise that serves none of them well.
 - **Each format is its own code path, with its own references.** bngsim reads `.net`,
   SBML and Antimony through separate readers, and the reference engines differ by
-  format: `run_network` and BioNetGen 3 read `.net`; COPASI, AMICI and libRoadRunner read SBML
-  (Antimony through libantimony, as tellurium reads it for libRoadRunner). One format
+  format: `run_network` and BioNetGen 3 read `.net`; COPASI, AMICI and libRoadRunner read SBML;
+  Catalyst.jl reads both (Antimony through libantimony, as tellurium reads it for libRoadRunner). One format
   per suite keeps every row of a suite against the
   same engines, and a slow or wrong reader shows up as that suite's result.
 
@@ -1041,6 +1041,10 @@ run re-runs the sweeps anyway, rather than expecting to re-score them.
   rep, and is labelled so rather than split. So has BioNetGen 3, in process: it reads
   its `.net` again in every solve, since it has no public way to keep a network it
   read and solve it again (a parameter change regenerates the network too).
+  Catalyst.jl's load is the same kind of number as the others', but Julia compiles a
+  model's code at its first solve, so read its first solve beside it. Starting Julia
+  and loading its packages is paid once per session, whatever the model, and is
+  recorded apart (`startup_seconds`), in neither.
 - **A timing is reported only beside a current correctness result that lets it run**
   (PASS or REFERENCE_FAILED, §5.2), or beside a DIFF every disagreement of which a
   reviewed attribution puts on the reference (published/attributions.yaml), where
@@ -1278,7 +1282,7 @@ Other commands:
   would cost;
 - `bench gather`: per-capability reports and a readable summary;
 - `bench rescore`: re-score stored correctness results after a verdict change (§6.4);
-- `bench fetch-bionetgen`, `bench fetch-models`, `bench doctor`: set up and check the
+- `bench fetch-bionetgen`, `bench fetch-catalyst`, `bench fetch-models`, `bench doctor`: set up and check the
   environment;
 - `bench submit`: the Slurm mode below;
 - `bench bundle`: a portable, checksummed result bundle and its validator

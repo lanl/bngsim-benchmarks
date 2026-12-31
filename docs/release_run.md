@@ -420,7 +420,7 @@ same name, from `origin/main`, it
    graders with the tag as well: those are adapted copies, so a change upstream is named
    in the commit for a person to carry over;
 3. on a correctness node: `pixi lock`, `pixi install --locked`, `bench precompile`,
-   `bench fetch-bionetgen`, the discontinuity suite's problem specs
+   `bench fetch-bionetgen`, `bench fetch-catalyst`, the discontinuity suite's problem specs
    (`tools/build_discontinuity_specs.py`), `bench doctor`, the unit tests, and
    `bench publish --index`, which records the PyPI lookup that finds the release as the
    newest (falling back to `--offline`);
@@ -471,7 +471,7 @@ refuses unless `origin/main` pins VERSION (`--commit` names another commit). The
    and run its environment, so a merge to main during the run cannot change what a
    later task runs. The results go in its `results/`; `status`,
    `publish` and `bench` itself find them there.
-2. `bench fetch-bionetgen`, then `tools/provision_pybnf.py` when `fit-net` is selected
+2. `bench fetch-bionetgen`, `bench fetch-catalyst`, then `tools/provision_pybnf.py` when `fit-net` is selected
    (its separate `.venv-pybnf`, without which `bench submit` refuses a fit-net job), and
    `bench fetch-models` for every suite, then `bench doctor`, which must say READY (its
    output: `release-run/doctor-<partition>.txt`).

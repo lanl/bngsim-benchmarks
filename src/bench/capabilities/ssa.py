@@ -1,15 +1,19 @@
 """Exact stochastic simulation (SSA) of BNGL models: BNGsim against reference engines.
 
 BNGsim's exact SSA (``Simulator(method="ssa")``) is the system under test. On one
-problem it is compared with every reference in ``REFERENCE_ENGINES``, each running
-Gillespie's direct method on the same generated network:
+problem it is compared with every reference in ``REFERENCE_ENGINES``, each sampling
+the same generated network exactly, by Gillespie's direct method except where noted:
 
 - **run_network** -- BioNetGen's binary, ``-p ssa``, a fresh process per trajectory
   the way BNG2.pl runs a ``simulate`` (reads the ``.net``);
 - **roadrunner** -- libRoadRunner's ``gillespie`` integrator, in process, on SBML
   exported from the same ``.net``;
 - **copasi** -- COPASI's direct method, in process through its own API, on the same
-  SBML, read with molecule-count semantics.
+  SBML, read with molecule-count semantics;
+- **catalyst** -- Catalyst.jl, in a Julia process of its own, on the same ``.net``, by
+  the exact method JumpProcesses.jl picks for the network's size: the direct method on a
+  small one, a rejection method (RSSA, RSSACR) on a larger
+  (``bench.capabilities.catalyst``).
 
 and, where the spec declares it, against the network's **exact moments**
 (``moments: linear``): a network whose every propensity is at most linear in the
@@ -53,9 +57,9 @@ SBML load and JIT, COPASI's import -- is measured once, cold, and reported besid
 run_network loads the ``.net`` inside every trajectory, so its load is in its time.
 
 Input formats: a BNGL model runs through the generated ``.net`` as above. An SBML
-model (the ssa-sbml suite) is read as it is -- BNGsim, roadrunner and COPASI load
-the pinned SBML, its amounts as molecule counts, and run_network reads a network
-derived from it where that is faithful for the jump process -- by
+model (the ssa-sbml suite) is read as it is -- BNGsim, roadrunner, COPASI and
+Catalyst.jl load the pinned SBML, its amounts as molecule counts, and run_network
+reads a network derived from it where that is faithful for the jump process -- by
 ``bench.capabilities.ssa_sbml``, through the same jobs, verdicts and timing.
 
 **Parts.** An engine's ensemble is independent of the others', so a correctness
@@ -102,6 +106,8 @@ from ._common import (
     run_isolated,
     threads,
 )
+from .catalyst import COLD_SECONDS as CATALYST_COLD_SECONDS
+from .catalyst import CatalystSSA
 
 CAPABILITY = "ssa"
 # Bump when this module's computation changes; every result it wrote goes stale.
@@ -145,7 +151,8 @@ SEED_BLOCK = 10_000_000
 # Fixed, not derived from the registry's order, so adding an engine never moves
 # another engine's seeds (and with them its recorded results). A new reference
 # takes the next free block here.
-ENGINE_SEED_BLOCKS = {"bngsim": 0, "run_network": 1, "roadrunner": 2, "copasi": 3}
+ENGINE_SEED_BLOCKS = {"bngsim": 0, "run_network": 1, "roadrunner": 2, "copasi": 3,
+                      "catalyst": 4}
 ANALYTIC = "analytic"
 # The kinds of exact moments a spec may declare (specs.py validates the same set):
 # ``linear`` (computed from a first-order .net) or, for an SBML model, a pinned
@@ -193,6 +200,7 @@ def jobs(problem: Problem) -> list[Job]:
         "reference_versions": {
             "roadrunner": env.roadrunner_identity().get("version"),
             "copasi": env.copasi_identity().get("version"),
+            **env.catalyst_versions(),
         },
     }
     if fmt == "sbml":
@@ -244,7 +252,8 @@ TIMEOUT_FACTOR = 4.0
 ENSEMBLE_BUDGET_CAP_SECONDS = 28800.0
 DEFAULT_EVENTS = 1000
 EVENT_SECONDS = 2e-6
-TRAJECTORY_SECONDS = {"bngsim": 1e-3, "run_network": 0.01, "roadrunner": 1e-3, "copasi": 1e-3}
+TRAJECTORY_SECONDS = {"bngsim": 1e-3, "run_network": 0.01, "roadrunner": 1e-3, "copasi": 1e-3,
+                      "catalyst": 1e-3}
 # A comparison that fails runs every relabelling: about 5 s, single-threaded, at
 # 10^4 replicates per engine on a 201-point, 4-species grid.
 VERDICT_SECONDS = 30.0
@@ -295,7 +304,8 @@ def ensemble_seconds(problem: Problem) -> dict[str, float]:
     """Planned seconds of each piece of the correctness job's ensembles (``chunks``):
     the job's parts."""
     per = trajectory_seconds(problem)
-    return {part: 10.0 + count * per[name]
+    return {part: 10.0 + (CATALYST_COLD_SECONDS if name == "catalyst" else 0.0)
+            + count * per[name]
             for name, pieces in chunks(problem, protocol(problem)).items()
             for part, _, count in pieces}
 
@@ -312,7 +322,7 @@ def planning_seconds(problem: Problem) -> tuple[float, float]:
     measured = max(tp["min_rounds"] * rnd, min(tp["budget_seconds"] + rnd, tp["max_rounds"] * rnd))
     # + BNGsim's cold ensemble and the warm-up rounds; the trial runs are one
     # trajectory each.
-    timing = 60.0 + (tp["warmup_rounds"] + 1) * rnd + measured
+    timing = 60.0 + CATALYST_COLD_SECONDS + (tp["warmup_rounds"] + 1) * rnd + measured
     return correctness, timing
 
 
@@ -771,6 +781,7 @@ REFERENCE_ENGINES: dict[str, type] = {
     RunNetworkSSA.NAME: RunNetworkSSA,
     RoadRunnerSSA.NAME: RoadRunnerSSA,
     CopasiSSA.NAME: CopasiSSA,
+    CatalystSSA.NAME: CatalystSSA,
 }
 
 BUILD_STAGE = {
@@ -778,6 +789,7 @@ BUILD_STAGE = {
     "run_network": "trajectories (subprocesses)",
     "roadrunner": "SBML load (LLVM JIT)",
     "copasi": "SBML import",
+    "catalyst": "Julia start + model load",
 }
 
 
@@ -1278,7 +1290,9 @@ def run_timing(job: Job, problem: Problem, ctx: dict[str, Any]) -> dict[str, Any
     info["references"] = references
 
     _progress(f"interleaved timing of {', '.join(engines)}, {k} trajectories per ensemble")
-    runs = {name: (lambda e=eng, s=seed_for(name, seed): e.ensemble(k, s))
+    # An engine in a process of its own times itself (``timing.SelfTimed``).
+    runs = {name: (lambda f=getattr(eng, "timed_ensemble", eng.ensemble),
+                   s=seed_for(name, seed): f(k, s))
             for name, eng in engines.items()}
     captures = {name: _summary for name in engines}
     reps = round_robin_interleaved(runs, captures=captures, **job.definition["timing"])

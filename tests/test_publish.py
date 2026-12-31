@@ -776,6 +776,10 @@ def test_the_committed_manifests_name_the_engines_their_suites_use():
             # BNG3 joined the ODE references in 0.20.0; older snapshots predate it.
             assert m["suite"] in {"ode-net", "ode-sbml"}, m["suite"]
             want = want | {"bng3"}
+        if "catalyst" in extra:
+            # Catalyst.jl joined the ODE and SSA references in 0.21.0.
+            assert m["suite"] in {"ode-net", "ode-sbml", "ssa-net", "ssa-sbml"}, m["suite"]
+            want = want | {"catalyst"}
         if "rulemonkey" in extra:
             # The harness no longer runs a standalone RuleMonkey; the network-free
             # snapshots published before that still name the one they ran.

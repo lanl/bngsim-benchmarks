@@ -517,8 +517,9 @@ def test_too_long_problems_stop_the_submission_unless_skipped(setup):
 
 
 def test_more_tasks_than_the_array_allows_are_refused(setup):
-    # 3 min less 20 s holds one toy problem (about 135 s of jobs) but not both.
-    cfg = cfg_with(max_array_size=1, time_limit="3", margin_seconds=10, startup_seconds=10)
+    # 20 min less 20 s holds one toy problem (about 14 min of jobs, 12 of them starting
+    # Catalyst's Julia six times) but not both.
+    cfg = cfg_with(max_array_size=1, time_limit="20", margin_seconds=10, startup_seconds=10)
     with pytest.raises(slurm.SubmitError, match="exceed max_array_size 1"):
         do_submit(setup, cfg)
 
@@ -756,7 +757,7 @@ def test_read_estimates_takes_seconds_or_records(tmp_path):
 def test_a_job_measured_longer_than_an_allocation_is_set_aside_as_long(setup):
     _, all_jobs, _ = setup
     corr = next(j for j in all_jobs if j.kind == CORRECTNESS and j.problem == "toy_model")
-    cfg = cfg_with(time_limit="10:00", margin_seconds=10, startup_seconds=10)
+    cfg = cfg_with(time_limit="40:00", margin_seconds=10, startup_seconds=10)
     sub = do_submit(setup, cfg, dry_run=True, skip_long=True,
                     estimates={corr.id: 2 * cfg.capacity_seconds})
     assert [u[0].problem for u in sub.packing.long] == ["toy_model"]
@@ -796,7 +797,7 @@ def test_peaks_go_beside_the_tasks_and_every_task_reads_them(setup, tmp_path):
 def test_cli_submit_reads_an_estimates_file(setup, monkeypatch, capsys):
     _, all_jobs, paths = setup
     config = paths["root"] / "slurm.yaml"
-    config.write_text(yaml.safe_dump({"time_limit": "10:00", "cpus_per_task": 8,
+    config.write_text(yaml.safe_dump({"time_limit": "40:00", "cpus_per_task": 8,
                                       "margin_seconds": 10, "startup_seconds": 10}))
     monkeypatch.setattr(slurm, "preflight", lambda problems, cache: None)
     monkeypatch.setattr(results, "fingerprints_now", lambda: FPS)

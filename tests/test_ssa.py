@@ -32,7 +32,7 @@ def ssa_spec(spec_data):
 # Specs, jobs and planning
 # --------------------------------------------------------------------------- #
 def test_engines_id_names_bngsim_against_every_reference():
-    assert ssa.engines_id() == "bngsim-vs-run_network-roadrunner-copasi"
+    assert ssa.engines_id() == "bngsim-vs-run_network-roadrunner-copasi-catalyst"
 
 
 def test_registry_emits_one_correctness_and_one_timing_job(ssa_spec, write_spec):
@@ -56,9 +56,12 @@ def test_registry_emits_one_correctness_and_one_timing_job(ssa_spec, write_spec)
 def test_reference_versions_key_only_this_capability(ssa_spec, write_spec, monkeypatch):
     monkeypatch.setattr(ssa.env, "roadrunner_identity", lambda: {"version": "9.9.9"})
     monkeypatch.setattr(ssa.env, "copasi_identity", lambda: {"version": "4.48.311"})
+    monkeypatch.setattr(ssa.env, "catalyst_versions", lambda: {
+        "catalyst": "17.2.1", "catalyst_environment": "abc"})
     correctness, _ = ssa.jobs(specs.load(write_spec(ssa_spec)))
     assert correctness.definition["reference_versions"] == {
-        "roadrunner": "9.9.9", "copasi": "4.48.311"}
+        "roadrunner": "9.9.9", "copasi": "4.48.311",
+        "catalyst": "17.2.1", "catalyst_environment": "abc"}
 
 
 def test_a_net_source_gets_no_jobs(ssa_spec, write_spec):
@@ -107,7 +110,9 @@ def test_planning_grows_with_replicates_and_events(ssa_spec, write_spec):
     ssa_spec["size"]["ssa_events"] = 10_000
     big = specs.load(write_spec(ssa_spec))
     (c_small, t_small), (c_big, t_big) = ssa.planning_seconds(small), ssa.planning_seconds(big)
-    assert c_big > 5 * c_small and t_big >= t_small > 0
+    # Beside what starting Catalyst's Julia costs, whatever the ensemble.
+    cold = ssa.CATALYST_COLD_SECONDS
+    assert c_big - cold > 5 * (c_small - cold) and t_big >= t_small > cold
     # The budget never drops below the floor nor exceeds the cap.
     assert ssa.engine_budget_seconds(small) == ssa.MIN_TIMEOUT_SECONDS
     huge = types.SimpleNamespace(size={"ssa_events": 10**8},
@@ -140,7 +145,7 @@ def test_the_ssa_net_suite_loads_and_declares_what_it_tests():
 # --------------------------------------------------------------------------- #
 def test_every_engine_draws_from_its_own_seed_block():
     firsts = [ssa.seed_for(name, 1) for name in ("bngsim", *ssa.REFERENCE_ENGINES)]
-    assert firsts == [1, 10_000_001, 20_000_001, 30_000_001]
+    assert firsts == [1, 10_000_001, 20_000_001, 30_000_001, 40_000_001]
     # The largest ensemble a spec may ask for never reaches the next block, and
     # the largest seed fits COPASI's C int.
     assert 10**6 < ssa.SEED_BLOCK

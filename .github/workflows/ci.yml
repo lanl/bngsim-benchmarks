@@ -19,7 +19,7 @@ jobs:
         # osx-arm64, so the suite installs on a Mac; CI just does not test it.
         os: [ubuntu-latest]
     runs-on: ${{ matrix.os }}
-    timeout-minutes: 30
+    timeout-minutes: 90
     steps:
       - uses: actions/checkout@v4
 
@@ -40,6 +40,17 @@ jobs:
 
       - name: Fetch BioNetGen
         run: pixi run fetch-bionetgen
+
+      # Julia and Catalyst.jl's packages, compiled for every CPU type as on the cluster:
+      # slow the first time, so kept between runs until the lock file changes.
+      - name: Cache Catalyst.jl
+        uses: actions/cache@v4
+        with:
+          path: .cache/julia
+          key: julia-${{ runner.os }}-${{ hashFiles('src/bench/julia/*.toml', 'src/bench/juliaenv.py') }}
+
+      - name: Fetch Catalyst.jl
+        run: pixi run fetch-catalyst
 
       - name: Integration test (one real ODE pilot run)
         run: pixi run test-integration

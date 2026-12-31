@@ -22,6 +22,7 @@
                                      the pinned model files' computed features
     bench staleness                  which published snapshots are out of date, and why
     bench fetch-bionetgen            download and check BioNetGen
+    bench fetch-catalyst             install the pinned Julia and Catalyst.jl
     bench fetch-models [PATTERN...]  download and check the pinned model files
     bench fetch-glibc                install a newer glibc loader (old-glibc Linux)
     bench doctor                     the environment a job would record
@@ -526,6 +527,13 @@ def cmd_fetch_bionetgen(args) -> int:
     return 0
 
 
+def cmd_fetch_catalyst(args) -> int:
+    from .fetch import fetch_catalyst
+
+    print(fetch_catalyst(args.cache))
+    return 0
+
+
 def cmd_precompile(args) -> int:
     """Compile the environment's Python to bytecode once, so no process compiles it
     at import (``env.precompile``)."""
@@ -785,6 +793,34 @@ def _check_bng3_loads(env) -> bool:
               f"{type(exc).__name__}: {exc}")
         return False
     print(f"OK   BNG3 {ident['version']} imports")
+    return True
+
+
+def _check_catalyst_loads(env) -> bool:
+    """Whether Catalyst.jl, a reference engine of the ODE and SSA suites, loads here.
+
+    ``bench fetch-catalyst`` installs it (pixi does not); a missing copy, or one that is
+    not what this checkout pins, is a broken environment, so this FAILs. The check
+    starts the process a job starts, which loads the packages as they were compiled at
+    install and refuses to compile any: its seconds are what a job's start-up costs.
+    """
+    import tempfile
+
+    ident = env.catalyst_identity()
+    if ident.get("error"):
+        print(f"FAIL Catalyst.jl: {ident['error']}")
+        return False
+    from .capabilities.catalyst import CatalystError, Process
+
+    with tempfile.TemporaryDirectory(prefix="bench-doctor-") as tmp:
+        try:
+            process = Process(Path(tmp))
+        except (CatalystError, OSError) as exc:
+            print(f"FAIL Catalyst.jl {ident['version']} does not start: {exc}")
+            return False
+        seconds = process.startup_seconds
+        process.close()
+    print(f"OK   Catalyst.jl {ident['version']} (Julia {ident['julia']}) starts in {seconds:.0f} s")
     return True
 
 
@@ -1163,6 +1199,7 @@ def cmd_doctor(args) -> int:
     ok = _check_copasi_loads(env) and ok
     ok = _check_amici_loads(env) and ok
     ok = _check_bng3_loads(env) and ok
+    ok = _check_catalyst_loads(env) and ok
     ok = _check_scipy_loads(env) and ok
     if not g.get("error"):
         ok = _check_nfsim_loads(env) and ok
@@ -1379,6 +1416,11 @@ def main(argv: list[str] | None = None) -> int:
     p = sub.add_parser("fetch-bionetgen", help="download and check BioNetGen")
     _common(p)
     p.set_defaults(fn=cmd_fetch_bionetgen)
+
+    p = sub.add_parser("fetch-catalyst",
+                       help="install the pinned Julia and Catalyst.jl's locked packages")
+    _common(p)
+    p.set_defaults(fn=cmd_fetch_catalyst)
 
     p = sub.add_parser("fetch-models",
                        help="download and check every model file the specs pin")

@@ -1709,8 +1709,11 @@ def fake_fetch(*, amici_has=(3566,), fail=(), latest=None):
 
 def test_engine_pins_read_the_checkouts_own_files():
     pins = rr.engine_pins((REPO / "pixi.toml").read_text(), (REPO / "pixi.lock").read_text(),
-                          (REPO / "src/bench/fetch.py").read_text())
+                          (REPO / "src/bench/fetch.py").read_text(),
+                          julia_project=(REPO / "src/bench/julia/Project.toml").read_text())
     from bench import fetch as bench_fetch
+    from bench import juliaenv
+    assert pins["catalyst"]["version"] == juliaenv.pinned()["version"]
     assert pins["bionetgen"]["version"] == bench_fetch.BIONETGEN_VERSION
     assert pins["amici"] == {"engine": "AMICI", "version": "1.3.0", "how": "pinned in pixi.toml"}
     assert pins["python-libsbml"]["how"] == "pinned in pixi.toml"

@@ -24,12 +24,12 @@ The newest bngsim release on PyPI is 0.21.0 (checked on 2026-12-25). We skipped 
 <summary>Why the results of 13 suites are out of date</summary>
 
 - fit-net (bngsim 0.21.0): BioNetGen is now 2.9.7 (snapshot: 2.9.6).
-- ode-net (bngsim 0.21.0): BioNetGen is now 2.9.7 (snapshot: 2.9.6).
-- ode-sbml (bngsim 0.21.0): BioNetGen is now 2.9.7 (snapshot: 2.9.6).
-- ssa-sbml (bngsim 0.21.0): BioNetGen is now 2.9.7 (snapshot: 2.9.6).
+- ode-net (bngsim 0.21.0): jobs changed (engines or settings): new jobs for all 10 members; jobs no longer defined for all 10 members.
+- ode-sbml (bngsim 0.21.0): jobs changed (engines or settings): new jobs for all 10 members; jobs no longer defined for all 10 members.
+- ssa-sbml (bngsim 0.21.0): jobs changed (engines or settings): new jobs for all 10 members; jobs no longer defined for all 10 members.
 - ss-net (bngsim 0.21.0): BioNetGen is now 2.9.7 (snapshot: 2.9.6).
 - ss-sbml (bngsim 0.21.0): BioNetGen is now 2.9.7 (snapshot: 2.9.6).
-- ssa-net (bngsim 0.21.0): BioNetGen is now 2.9.7 (snapshot: 2.9.6).
+- ssa-net (bngsim 0.21.0): jobs changed (engines or settings): new jobs for all 10 members; jobs no longer defined for all 10 members.
 - psa-net (bngsim 0.21.0): BioNetGen is now 2.9.7 (snapshot: 2.9.6).
 - sens-net (bngsim 0.21.0): BioNetGen is now 2.9.7 (snapshot: 2.9.6).
 - ode-antimony (bngsim 0.21.0): BioNetGen is now 2.9.7 (snapshot: 2.9.6).

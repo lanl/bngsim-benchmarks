@@ -29,6 +29,24 @@ jobs' `reference_versions`, so a BNG3 upgrade re-runs them. The pairwise
 whole-corpus versions of these checks are `bngsim-bng3-net` and `bngsim-bng3-sbml`
 ([sweeps.md](sweeps.md)).
 
+**Catalyst.jl is a reference in the ODE and SSA core suites.** `ode-net`, `ode-sbml`,
+`ssa-net` and `ssa-sbml` append it to their engine sets, so every member is checked
+against and timed beside Julia's reaction-network simulator. It reads the generated
+`.net` and the published SBML as they are, through Julia importers; a file an importer
+cannot read is Catalyst.jl's failure and the member stays. Three rules keep the
+comparison fair:
+
+- **Defaults meet defaults.** `catalyst` names no solver, and Julia picks one. The ODE
+  suites also run `catalyst_fbdf`, one documented expert setting (FBDF with a sparse
+  symbolic Jacobian and KLU), reported on the snapshot pages and not in the headline.
+  The two are one simulator when a disagreement is judged.
+- **No model is edited** to suit an importer.
+- **Julia's start-up is reported apart** (`startup_seconds`).
+
+It is in no whole-corpus sweep and not in `ode-antimony`: it reads no Antimony. The
+version and the lock file of the packages it runs with are part of those jobs'
+`reference_versions`, so moving either re-runs them.
+
 ## ode-net: ODE on the `.net` generated from published BNGL
 
 Members are ordered by network size. Positions 1, 3, 5, 7 and 9 also seed the Antimony

@@ -76,7 +76,7 @@ TIMING_COLUMNS = [
     "suite", "position", "problem", "setting", "species", "reactions", "outcome", "engine",
     "engine_version", "role", "quantity", "derived_from", "parameters", "k_fit", "status",
     "presim_seconds", "codegen_seconds", "codegen_from", "codegen_built_on", "load_seconds",
-    "netgen_seconds", "xml_seconds",
+    "startup_seconds", "netgen_seconds", "xml_seconds",
     "backend", "linear_solver", "jacobian", "integrator", "first_solve_seconds",
     "first_solve_from", "sim_median_seconds", "sim_ci_low_seconds", "sim_ci_high_seconds",
     "rounds", "reproducible", "trajectories", "points_timed", "points", "error",
@@ -564,6 +564,8 @@ def timing_rows(suite: str, problem: specs.Problem, rec: dict[str, Any],
                      "codegen_from": p.get("codegen_from"),
                      "codegen_built_on": p.get("codegen_built_on"),
                      "load_seconds": p.get("load_seconds"),
+                     # An engine in a process of its own: starting it, in no other cost.
+                     "startup_seconds": p.get("startup_seconds"),
                      "netgen_seconds": p.get("netgen_seconds"),
                      "xml_seconds": p.get("xml_seconds"),
                      # The pre-sim's, else the engine's own config's (a PSA variant's).
@@ -908,12 +910,12 @@ def snapshot_extra_tables(path: Path) -> dict[str, list[dict]]:
 # Engines every manifest names, from each record's environment.
 ENGINES = ("bionetgen", "roadrunner", "copasi", "amici")
 # Engines a manifest names only where the suite uses them, after ENGINES.
-USED_ENGINES = ("nfsim", "bng3", "scipy", "antimony", "petab")
+USED_ENGINES = ("nfsim", "bng3", "catalyst", "scipy", "antimony", "petab")
 
 
 def _used_engines(rec: dict[str, Any]) -> dict[str, Any]:
     """The USED_ENGINES one record's job used, with the version it ran: NFsim (the
-    binary BioNetGen bundles), BNG3 and SciPy where the job's engines name them,
+    binary BioNetGen bundles), BNG3, Catalyst.jl and SciPy where the job's engines name them,
     Antimony where its input was converted with it, PEtab where its definition keys on
     it."""
     parts = str(rec.get("job_id") or "").split("/")
@@ -926,6 +928,8 @@ def _used_engines(rec: dict[str, Any]) -> dict[str, Any]:
         out["nfsim"] = (environment.get("nfsim") or {}).get("version")
     if "bng3" in named:
         out["bng3"] = (environment.get("bng3") or {}).get("version")
+    if "catalyst" in named:
+        out["catalyst"] = (environment.get("catalyst") or {}).get("version")
     if any(attribution.family(n) == "scipy" for n in named):
         out["scipy"] = (environment.get("scipy") or {}).get("version")
     conversion = definition.get("input")

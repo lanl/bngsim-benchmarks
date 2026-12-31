@@ -419,6 +419,8 @@ def _presim(m: dict[str, Any]) -> dict[str, dict[str, Any]]:
             "load_seconds": rv.get("load_seconds"),
             "role": roles.get(name),
         }
+        if rv.get("startup_seconds") is not None:
+            out[name]["startup_seconds"] = rv["startup_seconds"]
         out[name].update(codegen_from(rv))
     return out
 
@@ -517,6 +519,8 @@ def _presim_cells(d: dict[str, Any] | None) -> tuple[str, str]:
     shared = input_seconds(d)
     if shared:
         text += f"; shared input, not in it: {shared[0]} {_sec(shared[1])}"
+    if isinstance((d or {}).get("startup_seconds"), (int, float)):
+        text += f"; its process's start-up, not in it: {_sec(d['startup_seconds'])}"
     return _sec(_presim_total(d)), text
 
 

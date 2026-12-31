@@ -11,7 +11,9 @@ Two tables, each generated from the job records:
     cores.csv           one row per (N_p, core count) of the sharded points: the groups
                         combined as ``bench gather`` combines them
                         (``sens_np_shard.combined``), beside AMICI's adjoint and the
-                        point's own 1-core time (``bngsim_gradient`` at that N_p)
+                        point's own 1-core time (``bngsim_gradient`` at that N_p);
+                        where a node was slow (``SLOW_NODE``), which, and the time of
+                        the others
 
 The README and the two figures are generated from the manifest and these tables.
 """
@@ -19,6 +21,7 @@ The README and the two figures are generated from the manifest and these tables.
 from __future__ import annotations
 
 import math
+import statistics
 from typing import Any
 
 from . import plots, specs, summary
@@ -47,8 +50,16 @@ CORES_COLUMNS = [
     "adjoint_s", "adjoint_min_s", "adjoint_max_s", "adjoint_core_s", "adjoint_groups",
     "sharded_over_adjoint", "agreement", "agreement_groups",
     "parallel_cores", "parallel_sharded_s", "parallel_adjoint_cores", "parallel_adjoint_s",
+    "slow_groups", "others_min_s", "others_max_s", "others_s",
     "not_combined",
 ]
+# A node whose group took more than this many times the median node's time is slow, and
+# the page names it: a time on several nodes is the slowest node's, so one slow node sets
+# it. In the study of bngsim 0.20.0 one node of 5 took 1.33 times the median, and no
+# other core count had one past 1.09.
+SLOW_NODE = 1.2
+# The fewest nodes that say which one is slow: of two, either may be the odd one.
+SLOW_NODE_MIN_GROUPS = 3
 # How the README and figures name each row.
 ROW_NAMES = {
     "bngsim_gradient": "BNGsim, forward (staggered)",
@@ -174,6 +185,25 @@ def _bngsim_seconds(rows: list[dict[str, Any]], n_p: int, row: str) -> float | N
     return None
 
 
+def _slow_nodes(numbers: list[int], fields: list[dict[str, Any]]) -> dict[str, Any]:
+    """The groups whose node was slow (``SLOW_NODE``), the range of the other groups'
+    own times, and those groups' time combined (``others_s``); nothing where none was.
+    A group's own time is the table's statistic on its rounds alone."""
+    if len(fields) < SLOW_NODE_MIN_GROUPS:
+        return {}
+    own = [sens_np.sum_of_medians({"wall": sens_np_shard.combine([f["rounds"]])},
+                                  n_boot=1)["wall"]["seconds"] for f in fields]
+    limit = SLOW_NODE * statistics.median(own)
+    slow = [g for g, s in zip(numbers, own, strict=True) if s > limit]
+    if not slow:
+        return {}
+    others = [s for s in own if s <= limit]
+    rest = [f for f, s in zip(fields, own, strict=True) if s <= limit]
+    return {"slow_groups": " ".join(map(str, slow)),
+            "others_min_s": min(others), "others_max_s": max(others),
+            "others_s": sens_np_shard.combined(rest)["wall"]["seconds"]}
+
+
 def cores_rows(entries: list[dict[str, Any]], records: dict[str, dict[str, Any]],
                cost: list[dict[str, Any]]) -> list[dict[str, Any]]:
     """One row per (N_p, core count): its groups combined where every group passed and
@@ -230,6 +260,7 @@ def cores_rows(entries: list[dict[str, Any]], records: dict[str, dict[str, Any]]
             "parallel_sharded_s": c["parallel"]["wall"]["seconds"],
             "parallel_adjoint_cores": conditions[0],
             "parallel_adjoint_s": c["parallel"]["adjoint"],
+            **_slow_nodes([g for g, _, _ in mine], fields),
         })
         out.append(row)
     return out
@@ -585,6 +616,7 @@ def _cores_section(m: dict[str, Any], rows: list[dict[str, str]],
                           _s(r["adjoint_s"]), _ratio(r["sharded_over_adjoint"]),
                           _n(r["sharded_core_s"]), _e(r["agreement"])])
             groups = int(float(r["groups"]))
+            notes += _slow_note(r, groups)
             for key, what in (("adjoint_groups", "AMICI's time"),
                               ("agreement_groups", "the largest difference")):
                 have = _number(r[key])
@@ -600,6 +632,24 @@ def _cores_section(m: dict[str, Any], rows: list[dict[str, str]],
         lines += ["", " ".join(notes)]
     lines += _cpus_note(m)
     return lines
+
+
+def _slow_note(r: dict[str, str], groups: int) -> list[str]:
+    """What the page says under Table 2 of a core count with slow nodes: which they were,
+    and the time of the others. These numbers do not say whether a node or its parameters
+    made the time long, so the page says only that the node took longer."""
+    slow = r["slow_groups"].split()
+    if not slow:
+        return []
+    one = len(slow) == 1
+    others_s, one_core = _number(r["others_s"]), _number(r["one_core_s"])
+    return [f"On {_n(r['cores'])} cores, {'one' if one else len(slow)} of the {groups} "
+            f"nodes ({'group' if one else 'groups'} {_and(slow)}) took more than "
+            f"{SLOW_NODE:g} times as long as the median node, which makes that time high. "
+            f"The other nodes took {_s(r['others_min_s'])} to {_s(r['others_max_s'])} s "
+            f"each, and {_s(others_s)} s combined in the same way"
+            + (f" ({_ratio(one_core / others_s)}× over 1 core)."
+               if one_core and others_s else ".")]
 
 
 def _cpus_note(m: dict[str, Any]) -> list[str]:
