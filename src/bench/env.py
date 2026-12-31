@@ -415,6 +415,27 @@ def import_bng3():
     return bionetgen
 
 
+def catalyst_identity() -> dict[str, Any]:
+    """Catalyst.jl as this checkout pins it (``juliaenv.pinned``): its version, Julia's,
+    each package the project names (the solvers among them) and the lock file's sha256;
+    ``error`` where the pinned copy is not installed."""
+    from . import juliaenv
+
+    ident = dict(juliaenv.pinned())
+    problem = juliaenv.installed()
+    return {**ident, "error": problem} if problem else ident
+
+
+def catalyst_versions(project: Path | None = None) -> dict[str, str]:
+    """What a job that runs Catalyst.jl is keyed on (its ``reference_versions``): its
+    version, and the lock file that fixes the solvers it runs with and Julia itself.
+    Read from ``project``'s lock file, this checkout's by default."""
+    from . import juliaenv
+
+    pinned = juliaenv.pinned(project or juliaenv.PROJECT)
+    return {"catalyst": pinned["version"], "catalyst_environment": pinned["environment"]}
+
+
 @lru_cache(maxsize=1)
 def antimony_identity() -> dict[str, Any]:
     """Version of libantimony (the ``antimony`` package), which converts an
@@ -1049,6 +1070,7 @@ def environment() -> dict[str, Any]:
         "copasi": copasi_identity(),
         "amici": amici_identity(),
         "bng3": bng3_identity(),
+        "catalyst": catalyst_identity(),
         "nfsim": nfsim_identity(),
         "scipy": scipy_identity(),
         "loader": glibc_identity(),

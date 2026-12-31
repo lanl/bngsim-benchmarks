@@ -38,7 +38,7 @@ AMICI_PIN = ("The environment pins AMICI 1.3.0, its latest release (see pixi.tom
              "row names the AMICI it was recorded on; a row recorded on an earlier one "
              "(1.1.0, or 1.2.0 with backported fixes) stands until its suite is rerun.")
 # The engines as their failures are grouped, in this order; any other after, by name.
-ORDER = ("run_network", "nfsim", "roadrunner", "copasi", "amici", "bng3")
+ORDER = ("run_network", "nfsim", "roadrunner", "copasi", "amici", "bng3", "catalyst")
 
 
 def _issues(text: str | None) -> list[str]:
@@ -227,7 +227,8 @@ def markdown(led: dict[str, Any]) -> str:
     pinned = ", ".join(f"{name} {v}" for name, v in (
         ("BioNetGen (run_network, NFsim)", (pins.get("bionetgen") or {}).get("version")),
         ("libRoadRunner", pins.get("roadrunner")), ("COPASI", pins.get("copasi")),
-        ("AMICI", pins.get("amici")), ("BNG3", pins.get("bng3"))) if v)
+        ("AMICI", pins.get("amici")), ("BNG3", pins.get("bng3")),
+        ("Catalyst.jl", pins.get("catalyst"))) if v)
     total = sum(e["failures"] for e in led["engines"])
     unfiled = sum(e["not_filed"] for e in led["engines"])
     check = sum(e["to_check"] for e in led["engines"])

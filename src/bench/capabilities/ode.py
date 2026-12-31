@@ -16,6 +16,9 @@ reference ODE engine in ``REFERENCE_ENGINES``:
   ``simulate``) executed in-process, and integrating it with its own (``native``)
   CVODE; never its optional BNGsim backend. Every run reads the ``.net`` again:
   its Python API keeps no network loaded from a ``.net`` (``Bng3ODE``).
+- **catalyst**, **catalyst_fbdf** -- Catalyst.jl, in a Julia process of its own, reading
+  the same ``.net``: with the solver Julia picks by itself, and with one expert setting
+  (``bench.capabilities.catalyst``).
 
 Further SBML-reading references drop in the same way, with the same
 warm/run/config contract; nothing else changes when one is added. Adding one
@@ -76,7 +79,7 @@ there is recorded and dropped as well.
 
 **Column alignment** is the one real correctness risk, and it is self-checking:
 run_network and BNG3 read the same ``.net`` as BNGsim, so their columns share that
-order by construction; an SBML engine's columns are aligned to BNGsim's ``species_names``
+order by construction; Catalyst.jl's are found by the names in it; an SBML engine's columns are aligned to BNGsim's ``species_names``
 by a species-name -> SBML-id map (not by position), guarding on an equal count.
 If an alignment were wrong, the verdict would fail.
 
@@ -85,8 +88,8 @@ interpreted right-hand side) to bngsim, as a user gets it.
 
 **SBML models** (the ode-sbml suite) take a second path through the same
 registry, with no network generation and no export: BNGsim reads the pinned
-SBML with ``Model.from_sbml``, and roadrunner, COPASI and AMICI read the same
-file. Their protocol is the model's SED-ML time course, which may start its
+SBML with ``Model.from_sbml``, and roadrunner, COPASI, AMICI and Catalyst.jl read
+the same file. Their protocol is the model's SED-ML time course, which may start its
 output (``output_start``) after the integration starts (``t_start``). What is
 compared is each **state species** of the SBML, by its SBML id: every species
 the SBML neither declares ``constant`` nor sets by an assignment rule (those are
@@ -146,7 +149,7 @@ from typing import Any
 
 import numpy as np
 
-from .. import amici_cache, env, fetch
+from .. import amici_cache, attribution, env, fetch
 from ..jobs import CORRECTNESS, TIMING, Job
 from ..specs import Problem
 from ..timing import absolute_time_stats, round_robin_interleaved
@@ -186,6 +189,8 @@ from ._common import engine_role as _engine_role
 from ._common import outcome as _outcome
 from ._common import reproducibility as _reproducibility
 from ._common import threads as _threads
+from .catalyst import COLD_SECONDS as CATALYST_COLD_SECONDS
+from .catalyst import CatalystFbdfODE, CatalystFbdfSBML, CatalystODE, CatalystSBML
 
 CAPABILITY = "ode"
 # Bump when this module's computation changes; every result it wrote goes stale.
@@ -551,6 +556,7 @@ def jobs(problem: Problem) -> list[Job]:
             "copasi": env.copasi_identity().get("version"),
             "amici": env.amici_version(),
             "bng3": env.bng3_version(),
+            **env.catalyst_versions(),
         },
     }
     if fmt == "sbml":
@@ -560,6 +566,10 @@ def jobs(problem: Problem) -> list[Job]:
     # job whose protocol sets one carries it (a .net protocol cannot).
     base.update(amici_budget_key(proto))
     est_c, est_t = planning_seconds(problem)
+    # Catalyst's two set-ups each start Julia and compile the model, once in the
+    # correctness job and twice in the timing (the isolated trial, then the timed one).
+    est_c += 2 * CATALYST_COLD_SECONDS
+    est_t += 4 * CATALYST_COLD_SECONDS
     # The per-engine budgets bound the engines; the job timeout is the backstop for
     # what they do not cover (netgen, export, the sparse check), so it leaves room
     # for every engine to use its whole budget.
@@ -1226,14 +1236,16 @@ class Bng3ODE:
                 **sedml_settings(self.proto, BNG3_SEDML)}
 
 
-# The reference engines BNGsim is compared against, in a fixed order. run_network
-# and bng3 build from the ``.net``; roadrunner, copasi and amici from the SBML.
+# The reference engines BNGsim is compared against, in a fixed order. run_network,
+# bng3 and catalyst build from the ``.net``; roadrunner, copasi and amici from the SBML.
 REFERENCE_ENGINES: dict[str, type] = {
     RunNetworkODE.NAME: RunNetworkODE,
     RoadRunnerODE.NAME: RoadRunnerODE,
     CopasiODE.NAME: CopasiODE,
     AmiciODE.NAME: AmiciODE,
     Bng3ODE.NAME: Bng3ODE,
+    CatalystODE.NAME: CatalystODE,
+    CatalystFbdfODE.NAME: CatalystFbdfODE,
 }
 
 
@@ -2143,6 +2155,8 @@ SBML_REFERENCE_ENGINES: dict[str, type] = {
     CopasiSBML.NAME: CopasiSBML,
     AmiciSBML.NAME: AmiciSBML,
     Bng3SBML.NAME: Bng3SBML,
+    CatalystSBML.NAME: CatalystSBML,
+    CatalystFbdfSBML.NAME: CatalystFbdfSBML,
 }
 
 
@@ -2591,6 +2605,8 @@ BUILD_STAGE = {
     "copasi": "SBML load",
     "amici": "SBML import + C++ compile",
     "bng3": "read .net + solve (in-process)",
+    "catalyst": "Julia start + model load",
+    "catalyst_fbdf": "Julia start + model load",
     "scipy": "read .net + write its equations in NumPy",
     "scipy_bngsim_rhs": "BNGsim load + first Jacobian",
 }
@@ -3054,19 +3070,22 @@ def refute(verdicts: dict[str, Any], refs: dict[str, np.ndarray], configs: dict[
     with it: each of them judged against it by the same gate (the vendored verdict AND
     the per-species check), on its own trajectory. Its verdict then records
     ``refuted_by`` (those references) and ``vs_refuters`` (how far it is from each).
+    Two set-ups of one simulator (Catalyst's) read the model with the same code, so
+    they count as one: neither supports nor refutes the other, and both together are
+    one of the ``REFUTE_MIN``.
     Every ODE reference reads the model with code of its own, independent of BNGsim's;
     the cross-format check's reference is BNGsim itself, so it never takes part."""
     atol = float(proto["atol"])
     names = [n for n in verdicts if n in refs and n not in CROSS_FORMAT_ENGINES.values()]
     agree = [n for n in names if verdicts[n].get("passed")]
+    family = attribution.family
     for name in names:
         v = verdicts[name]
-        if v.get("passed") or len([n for n in agree if n != name]) < REFUTE_MIN:
+        others = [n for n in names if family(n) != family(name)]
+        if v.get("passed") or len({family(n) for n in agree if n in others}) < REFUTE_MIN:
             continue
         against: dict[str, Any] = {}
-        for other in names:
-            if other == name:
-                continue
+        for other in others:
             boundary = sorted({t for c in (configs.get(other), configs.get(name))
                                for t in (c or {}).get("boundary_times") or []})
             pair = _reference_verdict(refs[other], refs[name], atol,
@@ -3075,8 +3094,8 @@ def refute(verdicts: dict[str, Any], refs: dict[str, np.ndarray], configs: dict[
             against[other] = {"passed": bool(pair.get("passed")),
                               "max_err_over_peak": pair.get("max_err_over_peak"),
                               "worst": (pair.get("species_check") or {}).get("worst")}
-        refuters = sorted(n for n in agree if n != name and not against[n]["passed"])
-        if len(refuters) >= REFUTE_MIN and not any(a["passed"] for a in against.values()):
+        refuters = sorted(n for n in agree if n in others and not against[n]["passed"])
+        if len({family(n) for n in refuters}) >= REFUTE_MIN and not any(a["passed"] for a in against.values()):
             v["refuted_by"] = refuters
             v["vs_refuters"] = {n: against[n] for n in refuters}
 

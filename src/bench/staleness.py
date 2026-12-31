@@ -118,6 +118,10 @@ def pins(root: Path) -> dict[str, Any]:
         out[name] = m.group(1) if m else None
     out["bionetgen"] = {"version": fetch.BIONETGEN_VERSION,
                         "sha256": sorted(fetch.BIONETGEN_SHA256.values())}
+    # Catalyst.jl and the lock file its solvers and Julia come from.
+    julia = Path(root) / "src" / "bench" / "julia"
+    out.update(env.catalyst_versions(julia) if (julia / "Manifest.toml").exists()
+               else {"catalyst": None, "catalyst_environment": None})
     # The fitting suite's separate interpreter, from its requirements file and
     # the bngsim build this repository pins (VENDOR.json).
     req = Path(root) / "fitting" / "pybnf-requirements.txt"

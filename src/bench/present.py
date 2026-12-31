@@ -69,14 +69,14 @@ FIGURE_DIR, FOREST = "figures", "speedups.svg"
 # engine is a column by its family (``attribution.family``); PyBioNetFit's legacy
 # backend runs BioNetGen's run_network, so fit-net's comparison is in that column.
 COLUMNS = {c: S.SIMULATORS[c] for c in ("run_network", "roadrunner", "copasi", "amici",
-                                          "nfsim", "bng3", "scipy")}
+                                          "nfsim", "bng3", "catalyst", "scipy")}
 COLUMN_OF = {"bionetgen": "run_network"}
 # Any simulator can be the one compared against (the HTML report's "compare against"):
 # BNGsim, or a reference by its column.
 BNGSIM = "bngsim"
 NAMES = {BNGSIM: "BNGsim", **COLUMNS}
 # Configurations beyond an engine's default that a suite adds (AMICI's Newton modes in
-# ss-*), BNGsim's own alternatives (its Newton mode, its simultaneous sensitivity
+# ss-*, Catalyst.jl's FBDF in ode-*), BNGsim's own alternatives (its Newton mode, its simultaneous sensitivity
 # corrector, its finite differences) and the building block of a finite difference (a
 # plain solve): the snapshot pages report them; the headline compares defaults.
 EXTRA_ENGINES = frozenset(attribution.EXTRA_MODES) | {"bngsim_newton", "bngsim_simultaneous",
@@ -921,6 +921,9 @@ KEY = {
     "BioNetGen 3": ("bng3", "BioNetGen 3 (the bionetgen 3 package) with its own ODE solver "
                             "(CVODE), on the same .net file",
                     "in the same process, reading the .net file again for every run"),
+    "Catalyst.jl": ("catalyst", "Julia's reaction-network simulator (ODE, SSA), with the "
+                                "solver Julia picks by itself",
+                    "in a Julia process of its own, the model kept loaded between runs"),
     "libRoadRunner": ("roadrunner", "an SBML simulator (ODE, SSA, steady state)", IN_PROCESS),
     "COPASI": ("copasi", "an SBML simulator (ODE, SSA, steady state), run through BASICO",
                IN_PROCESS),

@@ -632,6 +632,10 @@ def preflight(problems: list[Problem], cache_dir: Path) -> None:
         raise SubmitError(f"bngsim is not usable here: {b.get('error') or 'no build commit'}")
     if g.get("error"):
         raise SubmitError(f"BioNetGen: {g['error']} (run `pixi run fetch-bionetgen`)")
+    if any({"ode", "ssa"} & set(p.capabilities) for p in problems):
+        catalyst = env.catalyst_identity()
+        if catalyst.get("error"):
+            raise SubmitError(f"Catalyst.jl: {catalyst['error']}")
     if any("fit" in p.capabilities for p in problems):
         pybnf = env.pybnf_identity()
         if pybnf.get("error"):

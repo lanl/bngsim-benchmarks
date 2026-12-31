@@ -1,5 +1,5 @@
-"""Downloads, each pinned by sha256: the BioNetGen distribution, a glibc loader
-for old-glibc Linux hosts, and model files.
+"""Downloads, each pinned by sha256: the BioNetGen distribution, Julia with
+Catalyst.jl, a glibc loader for old-glibc Linux hosts, and model files.
 
 Nothing a job reads is taken on trust from the network or from a local checkout:
 every file is identified by its sha256, and a download that does not match is
@@ -137,6 +137,69 @@ def fetch_bionetgen(cache_dir: str | Path) -> Path:
         encoding="utf-8",
     )
     return dest
+
+
+# --------------------------------------------------------------------------- #
+# Julia and Catalyst.jl
+# --------------------------------------------------------------------------- #
+def fetch_catalyst(cache_dir: str | Path) -> Path:
+    """Install the pinned Julia and Catalyst.jl's locked packages into
+    ``<cache_dir>/julia``, compiled for every CPU jobs may run on (``bench.juliaenv``).
+
+    Returns the root ``$BENCH_JULIA_HOME`` should name. A copy that is already the
+    pinned one is reused. The packages come from Julia's package server, each checked
+    by Julia against the source hash the lock file gives.
+    """
+    from . import juliaenv
+
+    root = (Path(cache_dir) / "julia").resolve()
+    if juliaenv.installed(root) is None:
+        return root
+    root.mkdir(parents=True, exist_ok=True)
+    marker = root / juliaenv.MARKER
+    marker.unlink(missing_ok=True)
+    url, want = juliaenv.build()
+    julia = juliaenv.julia_bin(root)
+    done = root / f"julia-{juliaenv.JULIA_VERSION}" / FETCH_MARKER
+    if not (done.exists() and julia.exists()):
+        tarball = root / Path(url).name
+        _download(url, tarball, timeout=1800)
+        got = sha256_file(tarball)
+        if got != want:
+            tarball.unlink(missing_ok=True)
+            raise SystemExit(f"sha256 mismatch for {url}\n  expected {want}\n  got      {got}")
+        shutil.rmtree(done.parent, ignore_errors=True)
+        with tarfile.open(tarball) as tf:
+            # Checked against the pin above, and rooted at julia-<version>/. "tar", not
+            # "data": Julia's own tree has links "data" refuses, and needs its modes.
+            tf.extractall(root, filter="tar")
+        tarball.unlink(missing_ok=True)
+        _clear_macos_quarantine(done.parent)
+        done.write_text(json.dumps({"url": url, "sha256": want}, indent=2) + "\n",
+                        encoding="utf-8")
+    env = {k: v for k, v in os.environ.items() if not k.startswith("JULIA_")}
+    env.update(JULIA_DEPOT_PATH=f"{juliaenv.depot(root)}{os.pathsep}",
+               JULIA_PROJECT=str(juliaenv.PROJECT))
+    if platform.system() == "Linux" and platform.machine() in juliaenv.CPU_TARGETS:
+        env["JULIA_CPU_TARGET"] = juliaenv.CPU_TARGETS[platform.machine()]
+    # The one setting a caller may choose: how many packages to compile at once, which a
+    # shared login node may limit.
+    if os.environ.get("JULIA_NUM_PRECOMPILE_TASKS"):
+        env["JULIA_NUM_PRECOMPILE_TASKS"] = os.environ["JULIA_NUM_PRECOMPILE_TASKS"]
+    # instantiate installs exactly the lock file's versions, and changes no file of the
+    # project's; what does not compile stops it here, not in a job.
+    code = "using Pkg; Pkg.instantiate(); Pkg.precompile(; strict = true)"
+    proc = subprocess.run([str(julia), "--startup-file=no", "--history-file=no", "-e", code],
+                          env=env, check=False)
+    if proc.returncode != 0:
+        raise SystemExit(f"Julia could not install Catalyst.jl's packages (exit "
+                         f"{proc.returncode}); its messages are above")
+    pinned = juliaenv.pinned()
+    marker.write_text(json.dumps({"julia": juliaenv.JULIA_VERSION, "julia_sha256": want,
+                                  "catalyst": pinned["version"],
+                                  "manifest_sha256": pinned["manifest_sha256"]}, indent=2) + "\n",
+                      encoding="utf-8")
+    return root
 
 
 # --------------------------------------------------------------------------- #

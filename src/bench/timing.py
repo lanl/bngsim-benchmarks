@@ -20,9 +20,21 @@ from __future__ import annotations
 
 import time
 from collections.abc import Callable
+from dataclasses import dataclass
 from typing import Any
 
 import numpy as np
+
+
+@dataclass(frozen=True)
+class SelfTimed:
+    """What an engine in a process of its own returns: its result, and the seconds that
+    process measured around the solve alone, with its own monotonic clock. The
+    interleave takes those seconds instead of its own, which would add the messages to
+    and from the process: Catalyst.jl's user calls it from Julia and sends none."""
+
+    seconds: float
+    value: Any = None
 
 
 def round_robin_interleaved(
@@ -63,6 +75,8 @@ def round_robin_interleaved(
     the measurement; what it extracts, and what is done with it, is the caller's
     business (this module knows nothing of trajectories).
 
+    An engine that returns a ``SelfTimed`` is timed by the seconds in it.
+
     Returns ``{"rounds": n, "warmup_rounds": w, "order": "A B C",
     "engines": {name: {"seconds": [...], "warmup_seconds": [...], "outputs"?: [...]}},
     "stop": {...}}``. Every engine has exactly ``rounds`` measurements, so the arrays
@@ -89,7 +103,8 @@ def round_robin_interleaved(
     def once(fn: Callable[[], Any]) -> tuple[float, Any]:
         t0 = clock()
         value = fn()
-        return clock() - t0, value
+        dt = clock() - t0
+        return (value.seconds, value.value) if isinstance(value, SelfTimed) else (dt, value)
 
     # Warm-up rounds, rotating the start so a warm-up is not always one engine. Their
     # times are kept apart (``warmup_seconds``), never in the statistics: an engine's

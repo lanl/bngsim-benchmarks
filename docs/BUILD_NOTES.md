@@ -40,6 +40,7 @@ untouched; this is additive.
 | **run_network** (BioNetGen) | no aarch64 prebuilt; **build from 2.9.3 source** | moderate CMake | no |
 | **AMICI** | no wheels anywhere; **built from source** on every platform: the environment pins the 1.3.0 release's PyPI sdist (x86-64 and aarch64 alike) | moderate (SUNDIALS vendored); needs a C/C++ toolchain | no |
 | **BioNetGen 3** (BNG3) | **prebuilt `manylinux_2_28` wheels on x86-64 _and_ aarch64** (`bionetgen==3.0.0a1` on PyPI; not yet tried on aarch64 here) | none | no |
+| **Catalyst.jl** | Julia's official binaries for x86-64 _and_ aarch64, and packages that are Julia source (not yet tried on aarch64 here) | `pixi run fetch-catalyst` compiles them, several minutes | no (Julia brings its own) |
 | **COPASI** (via BASICO) | **prebuilt `manylinux_2_28` wheels on x86-64 _and_ aarch64** (`python-copasi`); `copasi-basico` is pure Python | none — no build on any platform | no |
 | **libRoadRunner** | **no aarch64 wheel and no sdist on PyPI**; **built from source (done)** | moderate CMake | yes — satisfied by a prebuilt conda-forge LLVM |
 
@@ -687,6 +688,46 @@ A reference ODE engine on both ODE suites (`Bng3ODE` and `Bng3SBML` in
   apart.
 - **No PSA reference.** BNG3's Python wrapper does not pass `seed` to its PSA or PLA
   methods in 3.0.0a1, so a run cannot be reproduced; it is not used as one.
+
+## Catalyst.jl
+
+A reference engine of the ODE and SSA core suites (`bench.capabilities.catalyst`). It is
+a Julia package, so pixi does not install it: `pixi run fetch-catalyst` downloads the
+Julia release `src/bench/juliaenv.py` pins by sha256, installs the packages
+`src/bench/julia/Manifest.toml` locks, and compiles them, all under `.cache/julia`
+(`$BENCH_JULIA_HOME`). Run it on a node with network access; jobs need none.
+
+- **Its own process.** libRoadRunner and Julia each carry an LLVM, and Julia installs
+  signal handlers, so Julia is never loaded into the Python process. Each engine runs
+  `src/bench/julia/worker.jl` and sends it one request a line. A solve is timed inside
+  Julia, so neither the messages nor the copying of results is in a time.
+- **Compiled for every node type.** Julia's compiled packages are specific to a CPU, and
+  one checkout serves several node types, so they are compiled for the CPU list Julia's
+  own releases use. A job runs with `--compiled-modules=strict`: a package with no usable
+  compiled copy is an error, not minutes of compiling inside a job. `bench doctor` starts
+  the process on the node it runs on, which checks this.
+- **Nothing shared is written.** A job's Julia writes to a depot in the job's scratch and
+  only reads the installed one.
+- **Most of its one-time cost is the first solve.** Julia compiles a model's code when it
+  first runs, so a job spends a minute or two on Catalyst before its first result. The
+  estimates `bench submit` packs tasks by allow for it (`catalyst.COLD_SECONDS`).
+- **Species names and units.** The `.net` importer shortens species names; its own map
+  gives the full ones. It turns a species BioNetGen holds fixed (`$`) into a parameter,
+  which the worker reads as a constant column. SBMLImporter holds some species as amounts
+  and others as concentrations, by what the file gives each one's initial value as; the
+  ODE path divides an amount by its compartment's size.
+- **An event that changes a parameter leaves it changed** in the problem the next solve
+  starts from. The worker solves such a model from a fresh copy each time, and does not
+  time the copying.
+- **What the importers do not read**, at the pinned versions: a `.net` with an observable
+  that matches no species (ReactionNetworkImporters 1.5.5 stops with a `BoundsError`), and
+  an SBML event whose trigger combines conditions with *and* or *or* (SBMLImporter 4.4.1
+  says so). Such a member records Catalyst.jl as failed, with that message.
+- **An event delay is ignored without a warning** by SBMLImporter 4.4.1: the event fires
+  when its trigger does. No core-suite member has a delay other than zero.
+
+To move to newer packages, edit `[compat]` in `src/bench/julia/Project.toml`, resolve with
+the pinned Julia, and commit both files. That re-runs the four suites.
 
 ## SciPy
 
