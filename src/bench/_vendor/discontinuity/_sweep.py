@@ -36,7 +36,7 @@ import _judge as J
 import bngsim
 import numpy as np
 from _case import Case, Offset, Point, SteadyState
-from _reference import NoReference, ReferenceUnavailable, window_peak
+from _reference import NoReference, ReferenceUnavailable, at_crossing, window_peak
 
 #: The refusals bngsim declares: a run that declines loudly is not a wrong
 #: answer.
@@ -373,7 +373,8 @@ def run_point(
 
     A point the reference says owes a refusal (``Owed``) passes when the run
     raises it, and is DIFF when the run returns: there is no number to judge.
-    A steady state must also report ``converged=True``."""
+    One whose columns are one-sided (``Permitted.one_sided``) is DIFF when the
+    run returns them with no warning. A steady state must also report ``converged=True``."""
     ref = case.reference
     values = case.values(p.row)
     window = case.window(values)
@@ -440,6 +441,8 @@ def run_point(
     if owed is not None:
         named = f"{refusal.__name__} ({owed.code})" if owed.code else refusal.__name__
         return _set(row, "DIFF", f"returned where {named} was expected: {owed.reason}")
+    if permit is not None and permit.one_sided and "OneSidedSensitivityWarning" not in seen:
+        return _set(row, "DIFF", f"returned with no OneSidedSensitivityWarning: {permit.reason}")
     if not isinstance(p.grid, SteadyState):
         moved = grid_mismatch(request, res.times, window)
         if moved:
@@ -474,6 +477,10 @@ def run_point(
         if strict:
             raise
         return _reference_failed(row, "solve", e)
+    # The contract's choice of a side (D1) is bngsim's own: another engine's rows
+    # may take either.
+    another = options is not None and options.engine is not None
+    exact = () if another else case.exact_instants(values, crossings)
     v = J.judge(
         sol,
         x,
@@ -486,6 +493,7 @@ def run_point(
         k_state=case.judge.k_state,
         k_sens=case.judge.k_sens,
         window_peak=peak,
+        right_only=at_crossing(sol.times, exact),
     )
     row.extra.update(
         {
@@ -656,11 +664,13 @@ def spec_states(
     mids = {(a + b) / 2 for a, b in zip(inner, inner[1:], strict=False) if b > a}
     request["sample_times"] = sorted(set(request["sample_times"]) | mids)
     # Only the states are read, so what the run warns of (a late switch's
-    # round-off steps, #1836) is not the check's to report.
+    # round-off steps, #1836) is not the check's to report. On the previous engine,
+    # which passes a branch that is not finite on its own surface (log_surface),
+    # where the default one owes a refusal and gives no states.
     try:
         with warnings.catch_warnings():
             warnings.simplefilter("ignore")
-            res = bngsim.Simulator(model, method="ode").run(
+            res = bngsim.Simulator(model, method="ode", switches="live").run(
                 t_span=window,
                 rtol=SPEC_RTOL,
                 atol=SPEC_RTOL * 1e-2,
