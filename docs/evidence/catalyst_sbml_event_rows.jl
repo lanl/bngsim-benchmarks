@@ -9,7 +9,10 @@
 #   callbacks applied (stepped with init/step!);
 # - the output rows around the event, as the benchmark solves it;
 # - the saved steps around the event when every step is saved;
-# - the same output rows with the event time given as a tstop.
+# - the same output rows with the event time given as a tstop;
+# - the same output rows with the importer's callback rebuilt with save_positions
+#   (false, true) -- the state after the assignment saved -- and the row the harness
+#   would read there (the last saved point at the output time).
 # Run it with the harness's pinned Julia and packages; see catalyst_sbml_event_rows.md.
 using Catalyst, SBMLImporter, OrdinaryDiffEqDefault, SciMLBase
 import ModelingToolkitBase as MTK
@@ -69,4 +72,14 @@ for (path, sym, t_ev, t_end, rtol, atol) in (
                tstops = [t_ev])
     println("  saveat = the output grid, tstops = [", t_ev, "] (", s3.retcode, "):")
     show_around(s3, sym, t_ev)
+    saved = CallbackSet(events.continuous_callbacks...,
+                        (DiscreteCallback(c.condition, c.affect!; initialize = c.initialize,
+                                          finalize = c.finalize, save_positions = (false, true))
+                         for c in events.discrete_callbacks)...)
+    s4 = solve(prob; saveat = grid, reltol = rtol, abstol = atol, callback = saved)
+    println("  saveat = the output grid, the callback with save_positions = (false, true) (",
+            s4.retcode, ", ", length(s4.t), " saved points):")
+    show_around(s4, sym, t_ev; before = 3)
+    println("    the harness's row at t = ", t_ev, " (the last saved point there): ", sym, " = ",
+            s4[sym][searchsortedlast(s4.t, t_ev)])
 end

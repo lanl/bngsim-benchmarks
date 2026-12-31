@@ -1,6 +1,6 @@
 # Event callback doesn't save the state after the assignment, so the output row at the event time has the pre-event value
 
-When an SBML event fires at an output time, the solution saved at that time holds the state from *before* the event's assignments. `load_SBML` builds the event as a `DiscreteCallback` with `save_positions = (false, false)`. The integrator stops at the event time and applies the assignment there, but the only point saved at that time is the state on arriving, before the callback runs. With `saveat`, that is the row you get back. In SBML, the state at the trigger time of an event with no delay is the one after its assignments, and libRoadRunner, COPASI and AMICI all report it that way.
+When an SBML event fires at an output time, the solution saved at that time holds the state from *before* the event's assignments. `load_SBML` builds the event as a `DiscreteCallback` with `save_positions = (false, false)`. The integrator stops at the event time and applies the assignment there, but the only point saved at that time is the state on arriving, before the callback runs. With `saveat`, that is the row you get back. SBML executes an event's assignments at the instant its trigger becomes true; libRoadRunner, COPASI and AMICI all report the assigned state in that row.
 
 SBMLImporter 4.4.1, Catalyst 17.2.1, OrdinaryDiffEqDefault 2.6.4, Julia 1.13.6, Linux x86_64.
 
@@ -32,7 +32,7 @@ REPRODUCED: the event is applied at its time (toy X = 0.0, Glucose = 2.0e-9 righ
 
 ## Expected
 
-The row at t = 5 has X = 0, and the row at t = 500 has Glucose = 2e-9. That's the state the integrator itself holds right after the step that lands on the event time. Saving after the affect (`save_positions = (false, true)`) would give it. `(true, true)` would keep the pre-event point too, if you want both sides.
+The solution should have the state after the assignment at the event time: X = 0 at t = 5, Glucose = 2e-9 at t = 500. That's the state the integrator holds right after the step that lands on the event time. The SciML callback docs say "for discontinuous changes like a modification to u to be handled correctly (without error), one should set save_positions=(true,true)", which is also the `DiscreteCallback` default. With the importer's callback rebuilt with `(false, true)` or `(true, true)` (same condition and affect), `saveat` keeps its pre-event row at t = 5 and adds a second point at t = 5 with X = 0 after it, so the last point at the event time is the post-event state.
 
 <!-- kit notes (not part of the issue; `tools/upstream_kits.py file` leaves this out)
 Ledger row (after the 0.22.0 snapshot is published): ode-sbml glucose_phosphotransferase_system_nishio2008 auto

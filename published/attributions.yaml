@@ -38,9 +38,10 @@ diffs:
     evidence: https://github.com/lanl/bngsim-benchmarks/blob/616cca6eb9f78eaa139de92bffbf3265896a51a4/docs/core_suites.md#L179-L182
 
   # The bngsim 0.22.0 run (2026-12-31), ode-sbml member 8: Catalyst.jl 17.2.1, the new
-  # reference, with its default solver and with FBDF. Every other reference agrees with
-  # BNGsim there (libRoadRunner, COPASI, AMICI, and run_network and BioNetGen 3 on the
-  # derived network), so these need no BNGsim version.
+  # reference, with its default solver and with FBDF. libRoadRunner, COPASI and AMICI agree
+  # with BNGsim there, at t = 500 too, so these need no BNGsim version. (run_network and
+  # BioNetGen 3, on the derived network, give the pre-event 0.2 at t = 500 as well; that row
+  # is left out of their verdicts as the conversion's convention, docs/core_suites.md.)
   - suite: ode-sbml
     problem: glucose_phosphotransferase_system_nishio2008
     setting: auto
@@ -51,10 +52,12 @@ diffs:
       Catalyst.jl reports the state from before an SBML event at the output time the event
       fires: SBMLImporter 4.4.1 makes the event (time >= 500 sets Glucose to 2e-9) a
       DiscreteCallback with save_positions (false, false), so the solver stops at t = 500
-      and assigns there but never saves the state after it, and the t = 500 row holds
-      Glucose at 0.2 where libRoadRunner, COPASI, AMICI and BNGsim give the assigned 2e-9
-      (SBML's value at the trigger time). That row of that species is the whole DIFF: from
-      t = 501 on Glucose agrees, and every other species is within 1e-5 of its peak. A
+      and assigns there but never saves the state after it (SciML's callback docs ask for
+      (true, true), the default, for a change like this one), and the t = 500 row holds
+      Glucose at 0.2 where libRoadRunner, COPASI, AMICI and BNGsim, which read the same SBML,
+      give the assigned 2e-9. That row of that species is the whole DIFF: from t = 501 on
+      Glucose agrees, and every other species is within 1e-5 of its peak. With the callback
+      saving the state after its assignment, Catalyst's t = 500 row is 2e-9 too; a
       two-species model shows the same (X at t = 5 is the 0.190 from before the assignment,
       not 0)
     evidence: https://github.com/lanl/bngsim-benchmarks/blob/main/docs/evidence/catalyst_sbml_event_rows.md
@@ -66,8 +69,8 @@ diffs:
     wrong: reference
     reason: >-
       The same as Catalyst.jl's default solver: SBMLImporter 4.4.1's event callback does not
-      save the state after the assignment, so the t = 500 row holds Glucose at 0.2 where the
-      other references and BNGsim give the assigned 2e-9; from t = 501 on Glucose agrees,
+      save the state after the assignment, so the t = 500 row holds Glucose at 0.2 where
+      libRoadRunner, COPASI, AMICI and BNGsim give the assigned 2e-9; from t = 501 on Glucose agrees,
       and every other species is within 1.1e-5 of its peak. The solver does not enter into
       it
     evidence: https://github.com/lanl/bngsim-benchmarks/blob/main/docs/evidence/catalyst_sbml_event_rows.md

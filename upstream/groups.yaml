@@ -401,7 +401,7 @@ groups:
     title: "the .net reader stops with a BoundsError on three large BioNetGen networks"
     repo: "SciML/ReactionNetworkImporters.jl"
     triage: "needs-check"
-    reason: "first seen in the bngsim 0.22.0 run on ode-net (Zhang 2023, Fröhlich 2023, Imoto 2026): loading the .net BNG2.pl writes stops with BoundsError: attempt to access 2-element Vector{SubString{String}} at index [3], where BNGsim, run_network and BioNetGen 3 read the same file; not yet reproduced with Catalyst alone, so which line of the files it fails on is open"
+    reason: "first seen in the bngsim 0.22.0 run on ode-net (Zhang 2023, Fröhlich 2023, Imoto 2026): loading the .net BNG2.pl writes stops with BoundsError: attempt to access 2-element Vector{SubString{String}} at index [3], where BNGsim and run_network read the same files (BioNetGen 3 reads Zhang 2023's and Imoto 2026's, and fails on Fröhlich 2023's, bng3/net-compartment-species-pattern); not yet reproduced with Catalyst alone, so which line of the files it fails on is open"
     match:
       engine: "catalyst"
       kinds: ["crash"]
@@ -432,4 +432,5 @@ groups:
     reason: "first seen in the bngsim 0.22.0 run on ssa-net (Munsky 2012, two-state gene expression): no result within the 1800 s per-engine budget, stopped in the ensemble of 10000, where BNGsim and the other references finished; not yet timed with Catalyst alone, so whether this is the aggregator JumpProcesses picks or our protocol is open"
     match:
       engine: "catalyst"
+      suites: ["ssa-net"]
       kinds: ["too slow"]
