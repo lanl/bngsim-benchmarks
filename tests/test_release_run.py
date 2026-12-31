@@ -3730,3 +3730,50 @@ def test_publish_regenerates_and_commits_the_upstream_plan(tmp_path, monkeypatch
     shell.handlers.insert(0, (lambda a: a[-1] == "plan", lambda a, kw: rr.Done(1, "", "bad")))
     rr.plan_upstream(base, pub)
     assert rr.git(pub, "rev-list", "--count", "HEAD") == "2"
+
+
+# --------------------------------------------------------------------------- #
+# State files are replaced in one step (#341)
+# --------------------------------------------------------------------------- #
+def test_write_atomic_replaces_a_longer_file_whole(tmp_path):
+    # The 0.22.0 run's report.json: a shorter report written over a longer one must
+    # not keep the old one's tail.
+    path = tmp_path / "report.json"
+    path.write_text(json.dumps({"rows": ["x" * 500] * 4}, indent=1) + "\n", encoding="utf-8")
+    rr.write_atomic(path, json.dumps({"rows": []}, indent=1) + "\n")
+    assert json.loads(path.read_text(encoding="utf-8")) == {"rows": []}
+    assert [p.name for p in tmp_path.iterdir()] == ["report.json"]
+
+
+def test_write_atomic_leaves_the_old_file_when_the_write_fails(tmp_path, monkeypatch):
+    path = tmp_path / "REPORT.md"
+    path.write_text("old\n", encoding="utf-8")
+
+    def refuse(src, dst):
+        raise OSError(28, "No space left on device")
+
+    monkeypatch.setattr(rr.os, "replace", refuse)
+    with pytest.raises(OSError):
+        rr.write_atomic(path, "new\n")
+    assert path.read_text(encoding="utf-8") == "old\n"
+    assert [p.name for p in tmp_path.iterdir()] == ["REPORT.md"]
+
+
+def test_write_atomic_temp_files_are_the_writers_own(tmp_path, monkeypatch):
+    # Two writers of one file (a job's collect and a person's `report`, on two nodes)
+    # never write into the same temporary file.
+    seen = []
+    real = rr.os.replace
+
+    def spy(src, dst):
+        seen.append(Path(src).name)
+        real(src, dst)
+
+    monkeypatch.setattr(rr.os, "replace", spy)
+    path = tmp_path / "RUN.json"
+    rr.write_atomic(path, "{}\n")
+    monkeypatch.setattr(rr.os, "getpid", lambda: 4242)
+    monkeypatch.setattr(rr.socket, "gethostname", lambda: "cn338")
+    rr.write_atomic(path, "{}\n")
+    assert seen[0] != seen[1]
+    assert seen[1] == ".RUN.json.cn338.4242.tmp"

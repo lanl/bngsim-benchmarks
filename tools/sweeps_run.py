@@ -167,10 +167,7 @@ class SweepRun:
         return self
 
     def save(self) -> None:
-        path = self.path / MANIFEST
-        tmp = path.with_suffix(".json.tmp")
-        tmp.write_text(json.dumps(self.manifest, indent=2) + "\n", encoding="utf-8")
-        os.replace(tmp, path)
+        rr.write_atomic(self.path / MANIFEST, json.dumps(self.manifest, indent=2) + "\n")
 
     def event(self, what: str) -> None:
         self.manifest.setdefault("events", []).append({"at": now(), "what": what})
@@ -235,7 +232,7 @@ def estimates_file(run: SweepRun, role: str, kind: str) -> Path | None:
         return None
     path = run.state / f"estimates-{role}-r{run.round}.json"
     path.parent.mkdir(parents=True, exist_ok=True)
-    path.write_text(json.dumps(est, indent=1) + "\n", encoding="utf-8")
+    rr.write_atomic(path, json.dumps(est, indent=1) + "\n")
     return path
 
 
@@ -991,7 +988,7 @@ def cmd_collect(args: argparse.Namespace) -> int:
         lines += needs_a_person(run.path / REPORTS, run.sweeps)
         if summary.is_file():
             lines += [summary.read_text(encoding="utf-8")]
-    (run.state / "REPORT.md").write_text("\n".join(lines) + "\n", encoding="utf-8")
+    rr.write_atomic(run.state / "REPORT.md", "\n".join(lines) + "\n")
     run.manifest["collected"] = now()
     run.event(f"collect (round {run.round}): report {run.state / 'REPORT.md'}"
               + (f"; bench sweep gather FAILED (exit {gather.returncode})"
