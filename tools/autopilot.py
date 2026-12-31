@@ -442,7 +442,7 @@ def mail_once(args: argparse.Namespace, version: str, key: str, subject: str,
         return
     if mail(args, version, subject, body):
         mailed[key] = rr.now()
-        (sd / "mailed.json").write_text(json.dumps(mailed, indent=1) + "\n", encoding="utf-8")
+        rr.write_atomic(sd / "mailed.json", json.dumps(mailed, indent=1) + "\n")
     else:
         log(args, version, kind="mail-failed", key=key)
 

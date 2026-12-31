@@ -271,7 +271,7 @@ def mail_once(args: argparse.Namespace, key: str, subject: str, body: str) -> No
         check=False).returncode == 0
     if sent:
         mailed[key] = rr.now()
-        (sd / "mailed.json").write_text(json.dumps(mailed, indent=1) + "\n", encoding="utf-8")
+        rr.write_atomic(sd / "mailed.json", json.dumps(mailed, indent=1) + "\n")
     else:
         log(args, kind="mail-failed", key=key)
 
@@ -293,7 +293,7 @@ def forget_errors(args: argparse.Namespace) -> None:
     mailed = rr.read_json(path) or {}
     kept = {k: t for k, t in mailed.items() if not k.startswith("error")}
     if kept != mailed:
-        path.write_text(json.dumps(kept, indent=1) + "\n", encoding="utf-8")
+        rr.write_atomic(path, json.dumps(kept, indent=1) + "\n")
 
 
 def run_refresh(args: argparse.Namespace, version: str) -> None:

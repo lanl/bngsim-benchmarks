@@ -621,9 +621,7 @@ def probe_node_type(model: str, partition: str, cfg: dict[str, Any], home: Path)
         saved = {}
     saved[model] = {"node_type": nt, "partition": partition, "read": now()}
     home.mkdir(parents=True, exist_ok=True)
-    tmp = path.with_suffix(".json.tmp")
-    tmp.write_text(json.dumps(saved, indent=2, sort_keys=True) + "\n", encoding="utf-8")
-    os.replace(tmp, path)
+    write_atomic(path, json.dumps(saved, indent=2, sort_keys=True) + "\n")
     return nt
 
 
@@ -935,10 +933,7 @@ def write_node_limits(src: Path, dst: Path, names: tuple[str, ...],
         head = [f"# Written by {writer} at {now()}: {name} of the run worktree, with",
                 f"# max_concurrent from this track's share of QOS {data.get('qos')} "
                 f"({limits[name] if limits[name] is not None else 'not limited'}).", ""]
-        tmp = dst / f"{name}.tmp"
-        tmp.write_text("\n".join(head) + yaml.safe_dump(data, sort_keys=False),
-                       encoding="utf-8")
-        os.replace(tmp, dst / name)
+        write_atomic(dst / name, "\n".join(head) + yaml.safe_dump(data, sort_keys=False))
     return list(configs)
 
 
@@ -1142,10 +1137,7 @@ class Run:
         return self
 
     def save(self) -> None:
-        path = self.path / MANIFEST
-        tmp = path.with_suffix(f".json.{os.getpid()}.tmp")  # one per writer
-        tmp.write_text(json.dumps(self.manifest, indent=2) + "\n", encoding="utf-8")
-        os.replace(tmp, path)
+        write_atomic(self.path / MANIFEST, json.dumps(self.manifest, indent=2) + "\n")
 
     def event(self, what: str) -> None:
         self.manifest.setdefault("events", []).append({"at": now(), "what": what})
@@ -1196,6 +1188,22 @@ def read_json(path: Path) -> dict[str, Any] | None:
     except (OSError, ValueError):
         return None
     return data if isinstance(data, dict) else None
+
+
+def write_atomic(path: Path, text: str) -> None:
+    """Replace ``path`` with ``text`` in one step, so a reader on any node sees the old
+    file or the new one and never part of either. A run's state files are written by
+    jobs on one node and read by jobs, ticks and people on others, on a shared
+    filesystem; rewritten in place, a reader can catch one half written, and the
+    bngsim 0.22.0 run's report.json was found as its new report followed by the tail of
+    the older, longer one (#341). The text goes to a file of this writer's own beside
+    it (host and pid, so two writers never share one), which is renamed over it."""
+    tmp = path.with_name(f".{path.name}.{socket.gethostname()}.{os.getpid()}.tmp")
+    try:
+        tmp.write_text(text, encoding="utf-8")
+        os.replace(tmp, path)
+    finally:
+        tmp.unlink(missing_ok=True)
 
 
 def _sweeps_run():
@@ -1960,7 +1968,7 @@ def estimates_file(run: "Run", role: str, kind: str) -> Path | None:
                                                         "mostly_new")}}
     path = run.state / f"estimates-{role}-r{run.round}.json"
     path.parent.mkdir(parents=True, exist_ok=True)
-    path.write_text(json.dumps(est, indent=1) + "\n", encoding="utf-8")
+    write_atomic(path, json.dumps(est, indent=1) + "\n")
     return path
 
 
@@ -2295,9 +2303,9 @@ def own_config(run: Run, config: Path) -> Path:
     data = {k: v for k, v in load_yaml(config).items() if k != "max_concurrent"}
     path = run.state / f"own-{config.name}"
     path.parent.mkdir(parents=True, exist_ok=True)
-    path.write_text(f"# Written by tools/release_run.py: {config.name} with no max_concurrent, "
-                    "for the models with a node of their own.\n"
-                    + yaml.safe_dump(data, sort_keys=False), encoding="utf-8")
+    write_atomic(path, f"# Written by tools/release_run.py: {config.name} with no max_concurrent, "
+                       "for the models with a node of their own.\n"
+                       + yaml.safe_dump(data, sort_keys=False))
     return path
 
 
@@ -3233,8 +3241,8 @@ def report_markdown(rep: dict[str, Any]) -> str:
 def write_report(run: Run) -> dict[str, Any]:
     rep = build_report(run)
     run.state.mkdir(parents=True, exist_ok=True)
-    (run.state / "report.json").write_text(json.dumps(rep, indent=1) + "\n", encoding="utf-8")
-    (run.state / "REPORT.md").write_text(report_markdown(rep), encoding="utf-8")
+    write_atomic(run.state / "report.json", json.dumps(rep, indent=1) + "\n")
+    write_atomic(run.state / "REPORT.md", report_markdown(rep))
     return rep
 
 
@@ -3473,18 +3481,10 @@ def record_cost(manifest_path: Path, cost: dict[str, Any]) -> bool:
     if old > cost["total"]["allocations"]:
         return False
     data["cost"] = cost
-    import tempfile
-
     try:
-        fd, tmp = tempfile.mkstemp(prefix=f".{manifest_path.name}.", suffix=".tmp",
-                                   dir=manifest_path.parent)
-        with os.fdopen(fd, "w", encoding="utf-8") as fh:
-            fh.write(json.dumps(data, indent=2) + "\n")
-        os.replace(tmp, manifest_path)
+        write_atomic(manifest_path, json.dumps(data, indent=2) + "\n")
     except OSError as exc:
         say(f"the cost is not recorded in {manifest_path.name}: {exc.strerror or exc}")
-        with contextlib.suppress(OSError, UnboundLocalError):
-            os.unlink(tmp)
         return False
     return True
 
