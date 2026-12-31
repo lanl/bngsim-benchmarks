@@ -3740,9 +3740,12 @@ def test_write_atomic_replaces_a_longer_file_whole(tmp_path):
     # not keep the old one's tail.
     path = tmp_path / "report.json"
     path.write_text(json.dumps({"rows": ["x" * 500] * 4}, indent=1) + "\n", encoding="utf-8")
+    old = path.stat().st_ino
     rr.write_atomic(path, json.dumps({"rows": []}, indent=1) + "\n")
     assert json.loads(path.read_text(encoding="utf-8")) == {"rows": []}
     assert [p.name for p in tmp_path.iterdir()] == ["report.json"]
+    # A new file renamed over the old one, never the old one rewritten in place.
+    assert path.stat().st_ino != old
 
 
 def test_write_atomic_leaves_the_old_file_when_the_write_fails(tmp_path, monkeypatch):
@@ -3777,3 +3780,26 @@ def test_write_atomic_temp_files_are_the_writers_own(tmp_path, monkeypatch):
     rr.write_atomic(path, "{}\n")
     assert seen[0] != seen[1]
     assert seen[1] == ".RUN.json.cn338.4242.tmp"
+
+
+def test_the_manifest_and_the_report_go_through_write_atomic(tmp_path, monkeypatch):
+    # The call sites of #341: RUN.json, report.json and REPORT.md, which jobs, ticks and
+    # people on other nodes read.
+    from types import SimpleNamespace
+
+    seen = []
+    real = rr.write_atomic
+
+    def spy(path, text):
+        seen.append(Path(path).name)
+        real(path, text)
+
+    monkeypatch.setattr(rr, "write_atomic", spy)
+    monkeypatch.setattr(rr, "build_report", lambda run: {"suites": {}})
+    monkeypatch.setattr(rr, "report_markdown", lambda rep: "# report\n")
+    run = SimpleNamespace(path=tmp_path, state=tmp_path / "release-run",
+                          manifest={"version": "0.0.0"})
+    rr.Run.save(run)
+    rr.write_report(run)
+    assert seen == ["RUN.json", "report.json", "REPORT.md"]
+    assert json.loads((tmp_path / "release-run" / "report.json").read_text()) == {"suites": {}}

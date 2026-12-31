@@ -2303,9 +2303,9 @@ def own_config(run: Run, config: Path) -> Path:
     data = {k: v for k, v in load_yaml(config).items() if k != "max_concurrent"}
     path = run.state / f"own-{config.name}"
     path.parent.mkdir(parents=True, exist_ok=True)
-    path.write_text(f"# Written by tools/release_run.py: {config.name} with no max_concurrent, "
-                    "for the models with a node of their own.\n"
-                    + yaml.safe_dump(data, sort_keys=False), encoding="utf-8")
+    write_atomic(path, f"# Written by tools/release_run.py: {config.name} with no max_concurrent, "
+                       "for the models with a node of their own.\n"
+                       + yaml.safe_dump(data, sort_keys=False))
     return path
 
 
@@ -3481,18 +3481,10 @@ def record_cost(manifest_path: Path, cost: dict[str, Any]) -> bool:
     if old > cost["total"]["allocations"]:
         return False
     data["cost"] = cost
-    import tempfile
-
     try:
-        fd, tmp = tempfile.mkstemp(prefix=f".{manifest_path.name}.", suffix=".tmp",
-                                   dir=manifest_path.parent)
-        with os.fdopen(fd, "w", encoding="utf-8") as fh:
-            fh.write(json.dumps(data, indent=2) + "\n")
-        os.replace(tmp, manifest_path)
+        write_atomic(manifest_path, json.dumps(data, indent=2) + "\n")
     except OSError as exc:
         say(f"the cost is not recorded in {manifest_path.name}: {exc.strerror or exc}")
-        with contextlib.suppress(OSError, UnboundLocalError):
-            os.unlink(tmp)
         return False
     return True
 

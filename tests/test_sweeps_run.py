@@ -788,3 +788,20 @@ def test_a_unit_too_long_for_both_configs_is_named_when_the_split_is_on(tmp_path
     sw = json.loads((run / sr.MANIFEST).read_text())
     assert any(c["units"] == [["huge/t"]] for c in sw["cannot_fit"])
     assert not any("TypeError" in e["what"] for e in sw["events"])
+
+
+def test_the_sweeps_manifest_goes_through_write_atomic(tmp_path, monkeypatch):
+    # #341: SWEEPS.json is replaced in one step (it used one shared .json.tmp name).
+    from types import SimpleNamespace
+
+    seen = []
+    real = sr.rr.write_atomic
+
+    def spy(path, text):
+        seen.append(Path(path).name)
+        real(path, text)
+
+    monkeypatch.setattr(sr.rr, "write_atomic", spy)
+    sr.SweepRun.save(SimpleNamespace(path=tmp_path, manifest={"version": "0.0.0"}))
+    assert seen == [sr.MANIFEST]
+    assert json.loads((tmp_path / sr.MANIFEST).read_text()) == {"version": "0.0.0"}
