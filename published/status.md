@@ -1,8 +1,8 @@
 # Status
 
-These are the results for bngsim 0.21.0, published 2026-12-25. This is the newest release on PyPI (checked 2026-12-25). 13 suites are out of date: something they depend on has changed since they were run, such as a newer version of a simulator; the table says what for each.
+These are the results for bngsim 0.21.0, published 2026-12-25. bngsim 0.22.0 is on PyPI (checked 2026-12-31); its results will replace these when they are published. 13 suites are out of date: something they depend on has changed since they were run, such as a newer version of a simulator; the table says what for each.
 
-The newest bngsim release on PyPI is 0.21.0 (checked on 2026-12-25). We skipped 0.17.3 on purpose ([skipped-releases.json](skipped-releases.json)), so no results are out of date because of it.
+The newest bngsim release on PyPI is 0.22.0 (checked on 2026-12-31). We skipped 0.17.3 on purpose ([skipped-releases.json](skipped-releases.json)), so no results are out of date because of it.
 
 | suite | models | tests | bngsim, published | BNGsim's result | status |
 |---|--:|---|---|---|---|
@@ -23,19 +23,19 @@ The newest bngsim release on PyPI is 0.21.0 (checked on 2026-12-25). We skipped 
 <details>
 <summary>Why the results of 13 suites are out of date</summary>
 
-- fit-net (bngsim 0.21.0): BioNetGen is now 2.9.7 (snapshot: 2.9.6).
-- ode-net (bngsim 0.21.0): jobs changed (engines or settings): new jobs for all 10 members; jobs no longer defined for all 10 members.
-- ode-sbml (bngsim 0.21.0): jobs changed (engines or settings): new jobs for all 10 members; jobs no longer defined for all 10 members.
-- ssa-sbml (bngsim 0.21.0): jobs changed (engines or settings): new jobs for all 10 members; jobs no longer defined for all 10 members.
-- ss-net (bngsim 0.21.0): BioNetGen is now 2.9.7 (snapshot: 2.9.6).
-- ss-sbml (bngsim 0.21.0): BioNetGen is now 2.9.7 (snapshot: 2.9.6).
-- ssa-net (bngsim 0.21.0): jobs changed (engines or settings): new jobs for all 10 members; jobs no longer defined for all 10 members.
-- psa-net (bngsim 0.21.0): BioNetGen is now 2.9.7 (snapshot: 2.9.6).
-- sens-net (bngsim 0.21.0): BioNetGen is now 2.9.7 (snapshot: 2.9.6).
-- ode-antimony (bngsim 0.21.0): BioNetGen is now 2.9.7 (snapshot: 2.9.6).
-- sens-sbml (bngsim 0.21.0): BioNetGen is now 2.9.7 (snapshot: 2.9.6).
-- nf-xml-aggregation (bngsim 0.21.0): BioNetGen is now 2.9.7 (snapshot: 2.9.6).
-- nf-xml-signaling (bngsim 0.21.0): BioNetGen is now 2.9.7 (snapshot: 2.9.6).
+- fit-net (bngsim 0.21.0): bngsim 0.22.0 is on PyPI (snapshot: 0.21.0); the environment pins bngsim 0.22.0 (snapshot: 0.21.0); PyBNF interpreter changed: all 10 members; BioNetGen is now 2.9.7 (snapshot: 2.9.6); vendored verdict code is now v0.22.0 (264b78b85774) (snapshot: v0.21.0 (9396728b2e36)).
+- ode-net (bngsim 0.21.0): bngsim 0.22.0 is on PyPI (snapshot: 0.21.0); the environment pins bngsim 0.22.0 (snapshot: 0.21.0); jobs changed (engines or settings): new jobs for all 10 members; jobs no longer defined for all 10 members.
+- ode-sbml (bngsim 0.21.0): bngsim 0.22.0 is on PyPI (snapshot: 0.21.0); the environment pins bngsim 0.22.0 (snapshot: 0.21.0); jobs changed (engines or settings): new jobs for all 10 members; jobs no longer defined for all 10 members.
+- ssa-sbml (bngsim 0.21.0): bngsim 0.22.0 is on PyPI (snapshot: 0.21.0); the environment pins bngsim 0.22.0 (snapshot: 0.21.0); jobs changed (engines or settings): new jobs for all 10 members; jobs no longer defined for all 10 members.
+- ss-net (bngsim 0.21.0): bngsim 0.22.0 is on PyPI (snapshot: 0.21.0); the environment pins bngsim 0.22.0 (snapshot: 0.21.0); BioNetGen is now 2.9.7 (snapshot: 2.9.6); vendored verdict code is now v0.22.0 (264b78b85774) (snapshot: v0.21.0 (9396728b2e36)).
+- ss-sbml (bngsim 0.21.0): bngsim 0.22.0 is on PyPI (snapshot: 0.21.0); the environment pins bngsim 0.22.0 (snapshot: 0.21.0); BioNetGen is now 2.9.7 (snapshot: 2.9.6); vendored verdict code is now v0.22.0 (264b78b85774) (snapshot: v0.21.0 (9396728b2e36)).
+- ssa-net (bngsim 0.21.0): bngsim 0.22.0 is on PyPI (snapshot: 0.21.0); the environment pins bngsim 0.22.0 (snapshot: 0.21.0); jobs changed (engines or settings): new jobs for all 10 members; jobs no longer defined for all 10 members.
+- psa-net (bngsim 0.21.0): bngsim 0.22.0 is on PyPI (snapshot: 0.21.0); the environment pins bngsim 0.22.0 (snapshot: 0.21.0); BioNetGen is now 2.9.7 (snapshot: 2.9.6); vendored verdict code is now v0.22.0 (264b78b85774) (snapshot: v0.21.0 (9396728b2e36)).
+- sens-net (bngsim 0.21.0): bngsim 0.22.0 is on PyPI (snapshot: 0.21.0); the environment pins bngsim 0.22.0 (snapshot: 0.21.0); BioNetGen is now 2.9.7 (snapshot: 2.9.6); vendored verdict code is now v0.22.0 (264b78b85774) (snapshot: v0.21.0 (9396728b2e36)).
+- ode-antimony (bngsim 0.21.0): bngsim 0.22.0 is on PyPI (snapshot: 0.21.0); the environment pins bngsim 0.22.0 (snapshot: 0.21.0); BioNetGen is now 2.9.7 (snapshot: 2.9.6); vendored verdict code is now v0.22.0 (264b78b85774) (snapshot: v0.21.0 (9396728b2e36)).
+- sens-sbml (bngsim 0.21.0): bngsim 0.22.0 is on PyPI (snapshot: 0.21.0); the environment pins bngsim 0.22.0 (snapshot: 0.21.0); BioNetGen is now 2.9.7 (snapshot: 2.9.6); vendored verdict code is now v0.22.0 (264b78b85774) (snapshot: v0.21.0 (9396728b2e36)).
+- nf-xml-aggregation (bngsim 0.21.0): bngsim 0.22.0 is on PyPI (snapshot: 0.21.0); the environment pins bngsim 0.22.0 (snapshot: 0.21.0); BioNetGen is now 2.9.7 (snapshot: 2.9.6); vendored verdict code is now v0.22.0 (264b78b85774) (snapshot: v0.21.0 (9396728b2e36)).
+- nf-xml-signaling (bngsim 0.21.0): bngsim 0.22.0 is on PyPI (snapshot: 0.21.0); the environment pins bngsim 0.22.0 (snapshot: 0.21.0); BioNetGen is now 2.9.7 (snapshot: 2.9.6); vendored verdict code is now v0.22.0 (264b78b85774) (snapshot: v0.21.0 (9396728b2e36)).
 
 </details>
 
