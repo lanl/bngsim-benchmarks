@@ -25,12 +25,12 @@ verdict recorded beside it.
 
 **Arbitration** of a DIFF (``bench.arbitration``): a fresh draw of both ensembles
 from new seeds (a disagreement that does not recur is a false alarm of the test);
-standalone NFsim 2.0.2 through BNG2.pl, the tiebreaker; and, where the model's network
+standalone NFsim 2.0.3 through BNG2.pl, the tiebreaker; and, where the model's network
 is finite (it carries a ``generate_network``), exact SSA on it by run_network, the
 one arbiter independent of both. Each is compared with each side by the same test.
 
 **bngsim-nfsim** runs the same jobs with BNGsim's ``nf_reject`` (the NFsim it embeds)
-as the system and standalone NFsim 2.0.2, driven by BNG2.pl as the nf suites drive it,
+as the system and standalone NFsim 2.0.3, driven by BNG2.pl as the nf suites drive it,
 as the other engine: a reference, so EXCEPTION means BNGsim's NFsim failed and
 REFERENCE_FAILED standalone NFsim. A DIFF is arbitrated by a fresh draw and by exact
 SSA on the finite network where there is one; BNGsim's own ``nf_exact`` runs beside
@@ -89,7 +89,7 @@ LINEAGE = {"nfsim": "standalone NFsim, as BioNetGen runs it: the code nf_reject 
            "nf_exact": "BNGsim's RuleMonkey: BNGsim's own other network-free method"}
 REPRO_TOL = nf.REPRO_TOL
 # The standalone engine timed beside the pair: the nf capability's NFsim reference
-# (NFsim 2.0.2 as BNG2.pl drives it).
+# (NFsim 2.0.3 as BNG2.pl drives it).
 STANDALONE = ("nfsim",)
 # Planning only: seconds per trajectory by lanl/bngsim's cost tier of the model.
 TIER_TRAJECTORY_SECONDS = {"original": 0.05, "fast": 0.05, "slow": 0.5, "glacial": 5.0}

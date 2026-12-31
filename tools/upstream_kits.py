@@ -57,7 +57,7 @@ ENVS = {
     "bng": {"manifest": os.environ.get("UPSTREAM_KITS_BENCH_MANIFEST",
                                        str(HOME / "bngsim-benchmarks" / "pixi.toml")),
             "BNGPATH": os.environ.get("UPSTREAM_KITS_BNGPATH", str(
-                HOME / "wt" / "scratch" / "upstream-kits" / "bng-loader" / "BioNetGen-2.9.6"))},
+                HOME / "wt" / "scratch" / "upstream-kits" / "bng-loader" / "BioNetGen-2.9.7"))},
     # A plain virtual environment with an engine release newer than the bench pins had
     # (COPASI 4.49.313 / BASICO 0.93, which the bench environment now pins too).
     "copasi-latest": {"python": os.environ.get("UPSTREAM_KITS_COPASI_PYTHON", str(
@@ -68,15 +68,15 @@ CT = os.environ.get("UPSTREAM_KITS_CT", str(HOME / "wt" / "bin" / "ct"))
 # Where a cluster run works (shared by the node it runs on; never a node-local /tmp).
 SCRATCH = HOME / "wt" / "scratch" / "upstream-kits" / "run"
 # The pinned engine each kind of kit's requirements start from (``make``).
-BNG_RELEASE = ("https://github.com/RuleWorld/bionetgen/releases/tag/BioNetGen-2.9.6\n"
+BNG_RELEASE = ("https://github.com/RuleWorld/bionetgen/releases/tag/BioNetGen-2.9.7\n"
                "# (unpack the macOS tarball and set BNGPATH to its directory)\n")
 REQUIREMENTS = {
     "amici": "amici==1.2.0\n",
     "copasi": "copasi-basico==0.93\npython-copasi==4.49.313\n",
     "roadrunner": "libroadrunner==2.12.0\n",
     "bngsim": "bngsim==0.18.0\n",
-    "run_network": "# BioNetGen 2.9.6 (run_network 3.0): " + BNG_RELEASE,
-    "nfsim": "# BioNetGen 2.9.6 (NFsim 2.0.2): " + BNG_RELEASE,
+    "run_network": "# BioNetGen 2.9.7 (run_network 3.0): " + BNG_RELEASE,
+    "nfsim": "# BioNetGen 2.9.7 (NFsim 2.0.3): " + BNG_RELEASE,
 }
 ENV_OF = {"run_network": "bng", "nfsim": "bng"}
 KIT_NOTES = "<!-- kit notes"
@@ -297,10 +297,10 @@ def _scaffold_repro(engine: str) -> tuple[str, str]:
     if engine in ("run_network", "nfsim"):
         return "repro.sh", "\n".join([
             "#!/bin/sh",
-            "# WHAT IT SHOWS. Needs BioNetGen 2.9.6: set BNGPATH to its directory.",
+            "# WHAT IT SHOWS. Needs BioNetGen 2.9.7: set BNGPATH to its directory.",
             "set -eu",
             'here=$(cd "$(dirname "$0")" && pwd)',
-            ': "${BNGPATH:?set BNGPATH to the BioNetGen 2.9.6 directory}"',
+            ': "${BNGPATH:?set BNGPATH to the BioNetGen 2.9.7 directory}"',
             'echo "BioNetGen $(cat "$BNGPATH/VERSION")"',
             "# Fetch the pinned model and check its sha256, then run the engine as the job did.",
             'echo "REPRODUCED: ..."   # or NOT REPRODUCED: ...',

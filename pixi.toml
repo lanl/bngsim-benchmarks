@@ -169,7 +169,7 @@ scipy-openblas64 = "==0.3.30.0.1"
 [activation.env]
 # The BioNetGen distribution `pixi run fetch-bionetgen` installs. Jobs use this
 # copy, not one found elsewhere on the machine, and record its sha256.
-BNGPATH = "$PIXI_PROJECT_ROOT/.cache/bionetgen/BioNetGen-2.9.6"
+BNGPATH = "$PIXI_PROJECT_ROOT/.cache/bionetgen/BioNetGen-2.9.7"
 # The Julia that `pixi run fetch-catalyst` installs, with Catalyst.jl's locked packages
 # (src/bench/julia/Manifest.toml): a reference engine of the ODE and SSA suites, and
 # not a Python package, so pixi does not install it. Jobs use this copy only.
@@ -218,7 +218,7 @@ CC = "$PIXI_PROJECT_ROOT/.pixi/envs/default/bin/x86_64-conda-linux-gnu-gcc"
 CXX = "$PIXI_PROJECT_ROOT/.pixi/envs/default/bin/x86_64-conda-linux-gnu-g++"
 
 [tasks]
-fetch-bionetgen = { cmd = "bench fetch-bionetgen", description = "Download BioNetGen 2.9.6 and check its sha256" }
+fetch-bionetgen = { cmd = "bench fetch-bionetgen", description = "Download BioNetGen 2.9.7 and check its sha256" }
 fetch-catalyst = { cmd = "bench fetch-catalyst", description = "Install the pinned Julia (sha256-checked) and Catalyst.jl's locked packages, compiled" }
 fetch-models = { cmd = "bench fetch-models", description = "Download every model file the problem specs pin and check its sha256" }
 fetch-glibc = { cmd = "bench fetch-glibc", description = "Install a newer glibc loader so run_network loads on old-glibc Linux hosts" }

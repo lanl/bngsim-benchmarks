@@ -16,8 +16,8 @@ The model seeds the three drugs as fixed species, held at their doses:
     $RAFi1(raf)@cell                               RAFi1_0        # nM
 
 BioNetGen writes a compartment's fixed species with the `$` after the compartment prefix.
-In the network BNG2.pl (BioNetGen 2.9.5; re-checked on 2.9.6, which generates the
-same 2709 species and 27457 reactions) generates from the pinned model:
+In the network BNG2.pl (BioNetGen 2.9.5; re-checked on 2.9.6 and 2.9.7, which
+generate the same 2709 species and 27457 reactions) generates from the pinned model:
 
     9 @cell::$RAFi1(raf) RAFi1_0
    10 @cell::$RAFi2(raf) RAFi2_0

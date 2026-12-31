@@ -20,7 +20,7 @@ Everything below needs only `git`, `gh` and Python 3; nothing here posts anythin
    python3 -m venv ~/kit-venv && . ~/kit-venv/bin/activate
    python -m pip install -r $kit/requirements.txt
    mkdir -p ~/kit-run && cd ~/kit-run      # the repro downloads its model here
-   python $kit/repro.py                    # or: BNGPATH=/path/to/BioNetGen-2.9.6 sh $kit/repro.sh
+   python $kit/repro.py                    # or: BNGPATH=/path/to/BioNetGen-2.9.7 sh $kit/repro.sh
    cd -
    ```
 
