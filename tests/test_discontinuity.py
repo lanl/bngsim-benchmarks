@@ -514,14 +514,13 @@ def test_a_slice_runs_on_both_engines(tmp_path, monkeypatch):
     # 1 ulp off, #1799); everything else is right on both engines.
     assert all(D.classify(r) == "right" or r["known"] for r in rows["bngsim"]), rows["bngsim"]
     assert {D.classify(r) for r in rows["amici"]} == {"right"}, rows["amici"]
-    # AMICI cannot be given a table function; bngsim says its columns are wrong.
+    # AMICI cannot be given a table function. bngsim 0.20.0 and 0.21.0 dropped the
+    # table's jump from the switch time's column and said so
+    # (notice:sens.crossing_jump_dropped); 0.22.0 gets the column right (#1797).
     table = {e: D.read_rows(D.rows_path(args.results, e, "table_step_switch_time"))
              for e in D.ENGINES}
     assert {D.classify(r) for r in table["amici"]} == {"cannot_express"}
-    wrong = [r for r in table["bngsim"] if r["outcome"] == "DIFF"]
-    assert wrong and all(D.classify(r) == "wrong_warned" for r in wrong)
-    # bngsim 0.21.0 names why: the jump at the crossing is dropped from the
-    # sensitivities (0.20.0 gave the more general rhs_difference_quotient notice).
-    assert all("notice:sens.crossing_jump_dropped" in r["warned_by"] for r in wrong)
+    assert table["bngsim"]
+    assert all(D.classify(r) == "right" or r["known"] for r in table["bngsim"]), table["bngsim"]
     rec_ = json.loads((Path(args.results) / "record.json").read_text())
     assert set(rec_["counts"]) == set(D.ENGINES)

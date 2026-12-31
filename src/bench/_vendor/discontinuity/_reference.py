@@ -6,13 +6,13 @@ times, each as a band ``[lo, hi]`` (a point reference has ``lo == hi``; a
 validated enclosure does not), the crossing times, and the reference's own
 accuracy floor.
 
-**Both sides of a crossing.** A sample taken exactly at a crossing time has
-two right answers: the columns jump there (and a species does at an event),
-so the value depends on which side is reported. Which side bngsim owes is
-for the contract to fix (#1916). Until then each solution gives both limits
-at such a time, ``*_left`` and the plain fields (the right-hand limit), and
-the judge accepts either and records which one bngsim gave. Away from a
-crossing the two are the same.
+**Both sides of a crossing.** At a crossing time the columns jump (and a
+species does at an event), so the value of a sample taken exactly there depends
+on which side is reported. Each solution gives both limits at such a time,
+``*_left`` and the plain fields (the right-hand limit). The contract (D1) owes
+the right-hand one where the crossing's instant is known to the bit, and
+accepts either where the run locates the crossing itself; the judge records
+which one bngsim gave. Away from a crossing the two are the same.
 
 **Independence.** No reference imports bngsim (a frame test checks this in
 a clean interpreter), and bngsim must never import one: the phase-3 engine's
@@ -186,6 +186,9 @@ class Permitted:
     #: Text the refusal's message must hold, where its class alone is too broad
     #: (a refusal that is a plain SimulationError, as #1548's rest is).
     match: str = ""
+    #: Whether the values are one-sided derivatives, for the parameter increasing, that a run
+    #: must warn of where it returns them (the contract's D20).
+    one_sided: bool = False
 
 
 #: ``permits(params, sens) -> Permitted | None``.
@@ -377,9 +380,12 @@ class NoReference:
     why: str
     invariants: tuple[Invariant, ...] = ()
     expect_refusal: type[BaseException] | str | None = None
-    #: A refusal owed by a point with columns only (``expect_refusal`` is owed by
-    #: every point): where the species can be checked but the columns have no
-    #: value, as on a slide whose Filippov blend is not unique (#1915).
+    #: The stable code ``expect_refusal`` must carry as well, where its class alone
+    #: is too broad (``Owed.code``).
+    refusal_code: str = ""
+    #: The refusal owed by a point with columns, in place of ``expect_refusal``. On
+    #: its own it is owed by those points only: the species can be checked where the
+    #: columns have no value.
     columns_refusal: type[BaseException] | str | None = None
     kind: str = field(default="none", init=False)
 
@@ -387,10 +393,10 @@ class NoReference:
         return ()
 
     def owed(self, params: dict, sens: Sequence[str]) -> Owed | None:
-        if self.expect_refusal is not None:
-            return Owed(self.why, self.expect_refusal)
         if sens and self.columns_refusal is not None:
             return Owed(self.why, self.columns_refusal)
+        if self.expect_refusal is not None:
+            return Owed(self.why, self.expect_refusal, self.refusal_code)
         return None
 
     def check_case(self, case) -> None:
