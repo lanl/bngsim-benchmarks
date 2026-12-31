@@ -40,7 +40,7 @@ def test_bng3_is_a_reference_on_the_net_and_sbml_paths_and_not_on_antimony():
     assert ode.SBML_REFERENCE_ENGINES["bng3"] is ode.Bng3SBML
     # It reads no Antimony; the cross-format check covers the .net.
     assert "bng3" not in ode.ANTIMONY_REFERENCE_ENGINES
-    assert ode.engines_id().endswith("-bng3")
+    assert "bng3" in ode.engines_id().split("-")
     assert ode.Bng3ODE.INPUT == "net" and ode.Bng3SBML.INPUT == "derived"
 
 

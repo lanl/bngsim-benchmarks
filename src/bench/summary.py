@@ -145,7 +145,7 @@ REFERENCE_ANCHOR = "#" + REFERENCE_SECTION.lower().replace(",", "").replace(" ",
 ENGINE_NAMES = {"bionetgen": "BioNetGen 2 distribution", "roadrunner": "libRoadRunner",
                 "copasi": "COPASI", "amici": "AMICI",
                 "bng3": "BioNetGen 3 (BNG3)", "nfsim": "NFsim", "scipy": "SciPy",
-                "antimony": "Antimony", "petab": "PEtab"}
+                "catalyst": "Catalyst.jl", "antimony": "Antimony", "petab": "PEtab"}
 
 
 def _fit_engine_label(engine: str, capability: str = "") -> str:
@@ -537,10 +537,10 @@ ORACLES = ("analytic",)
 # BNGsim (present.KEY says what each is and how it is run).
 SIMULATORS = {"run_network": "BioNetGen 2 (run_network)", "roadrunner": "libRoadRunner",
               "copasi": "COPASI", "amici": "AMICI", "nfsim": "BioNetGen 2 (NFsim)",
-              "bng3": "BioNetGen 3", "scipy": "SciPy",
+              "bng3": "BioNetGen 3", "catalyst": "Catalyst.jl", "scipy": "SciPy",
               "bionetgen": "PyBioNetFit + BioNetGen 2"}
 SIMULATOR_ORDER = ("run_network", "roadrunner", "copasi", "amici", "nfsim", "bng3",
-                   "scipy", "bionetgen")
+                   "catalyst", "scipy", "bionetgen")
 
 
 def _reference_result(row: dict[str, str]) -> str | None:
@@ -1794,7 +1794,8 @@ def _objective(value: Any) -> str:
 COLUMNS = {"run_network": "run_network", "roadrunner": "RoadRunner", "copasi": "COPASI",
            "amici": "AMICI", "amici_newton": "AMICI (Newton)",
            "amici_newton_only": "AMICI (Newton only)", "amici_adjoint": "AMICI (adjoint)",
-           "nfsim": "NFsim", "bng3": "BNG3",
+           "nfsim": "NFsim", "bng3": "BNG3", "catalyst": "Catalyst.jl",
+           "catalyst_fbdf": "Catalyst.jl (FBDF, KLU)",
            "roadrunner_central_fd": "RoadRunner (central FD)",
            "run_network_central_fd": "run_network (central FD)"}
 # The fitting suite times PyBioNetFit on two backends, BNGsim and legacy BioNetGen.

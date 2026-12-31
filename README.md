@@ -10,9 +10,9 @@ The repository holds the harness that runs BNGsim and other simulators on publis
 models, checks that their answers agree, times the answers that pass, and publishes
 the results so that anyone can re-run them. The other simulators, called reference
 engines, are BioNetGen 2 (`run_network` and NFsim), BioNetGen 3 (BNG3), libRoadRunner,
-COPASI and AMICI. One suite also uses PyBioNetFit (PyBNF), a parameter-fitting tool,
-not a simulator: it runs the same fits with BNGsim and with BioNetGen as the simulator
-underneath, to compare the two.
+COPASI, AMICI and Catalyst.jl. One suite also uses PyBioNetFit (PyBNF), a
+parameter-fitting tool, not a simulator: it runs the same fits with BNGsim and with
+BioNetGen as the simulator underneath, to compare the two.
 
 ## Results
 
@@ -48,11 +48,11 @@ the specs are in
 
 | suite | what BNGsim does | checked against |
 |---|---|---|
-| `ode-net` | ODE simulation of the reaction network (`.net`) that BioNetGen generates from published BNGL | run_network, libRoadRunner, COPASI, AMICI, BNG3 |
+| `ode-net` | ODE simulation of the reaction network (`.net`) that BioNetGen generates from published BNGL | run_network, libRoadRunner, COPASI, AMICI, BNG3, Catalyst.jl |
 | `ode-sbml` | ODE simulation of curated BioModels SBML, read as it is | the same |
 | `ode-antimony` | ODE simulation of Antimony converted from `ode-net` and `ode-sbml` models | libRoadRunner, COPASI, AMICI, and BNGsim on the original file |
 | `ss-net`, `ss-sbml` | steady states, usually over a dose scan | run_network, libRoadRunner, COPASI, AMICI (with and without its Newton solver) |
-| `ssa-net`, `ssa-sbml` | exact stochastic simulation (Gillespie's algorithm) | run_network, libRoadRunner, COPASI |
+| `ssa-net`, `ssa-sbml` | exact stochastic simulation (Gillespie's algorithm) | run_network, libRoadRunner, COPASI, Catalyst.jl |
 | `psa-net` | partial scaling (PSA), an approximate stochastic method, at a grid of population levels N_c | run_network's PSA; its error is measured against BNGsim's exact SSA |
 | `sens-net` | forward sensitivities | AMICI, COPASI, run_network finite differences |
 | `sens-sbml` | forward sensitivities of models from the PEtab benchmark collection | AMICI, libRoadRunner finite differences |
@@ -90,22 +90,24 @@ are:
 | BNG3 | BNGL, BNG-NET | the same `.net` as run_network |
 | libRoadRunner | SBML; Antimony through libantimony | SBML |
 | COPASI | SBML; its own `.cps` | SBML |
+| Catalyst.jl | BNG-NET and SBML, through Julia importers | the same `.net` as run_network, or the published SBML |
 | AMICI | SBML; also PySB and PEtab | SBML, which it compiles to C++; for `sens-sbml`, a PEtab problem |
 | PyBNF (a fitting tool, not a simulator) | a BNGL or SBML model with a `.conf` file | the BNGL model of a published fitting job, simulated by BNGsim or by BioNetGen |
 
 How a model reaches each engine, by where it comes from:
 
-| model comes from | BNGsim | run_network, BNG3 | libRoadRunner, COPASI, AMICI | NFsim |
+| model comes from | BNGsim, Catalyst.jl | run_network, BNG3 | libRoadRunner, COPASI, AMICI | NFsim |
 |---|---|---|---|---|
 | published BNGL (`-net` suites) | `.net` | `.net` | SBML written from the `.net` by BNGsim | – |
-| published BNGL (`nf-xml` suites) | BNG-XML | `.net`, for exact SSA where the network is finite (run_network only) | – | BNG-XML |
+| published BNGL (`nf-xml` suites) | BNG-XML (BNGsim only) | `.net`, for exact SSA where the network is finite (run_network only) | – | BNG-XML |
 | published SBML (`-sbml` suites) | SBML | `.net` derived from the SBML, where that is faithful | SBML | – |
-| Antimony (`ode-antimony`) | Antimony | – | SBML converted from the Antimony by libantimony | – |
+| Antimony (`ode-antimony`) | Antimony (BNGsim only) | – | SBML converted from the Antimony by libantimony | – |
 
 The conversions are these:
 
 1. **BNGL to BNG-NET.** BNG2.pl runs `generate_network` on a copy of the model with its
-   own actions removed. BNGsim, run_network and BNG3 all read the resulting `.net`.
+   own actions removed. BNGsim, run_network, BNG3 and Catalyst.jl all read
+   the resulting `.net`.
 2. **BNG-NET to SBML.** BNGsim's converter (`bngsim.convert.write_sbml`) writes the
    `.net` as SBML, which libRoadRunner, COPASI and AMICI read. Because BNGsim writes
    this file, agreement between these engines and BNGsim also checks the conversion.
@@ -224,6 +226,10 @@ pixi run fetch-bionetgen
 ```
 
 ```bash
+pixi run fetch-catalyst
+```
+
+```bash
 pixi run fetch-models
 ```
 
@@ -235,7 +241,10 @@ pixi run doctor
 reference engines, each at the version pinned in [`pixi.toml`](pixi.toml). AMICI
 compiles from source; see [docs/BUILD_NOTES.md](docs/BUILD_NOTES.md).
 `fetch-bionetgen` downloads BioNetGen 2.9.6, which bundles NFsim 2.0.2, and checks
-its sha256. On a Linux host whose glibc is
+its sha256. `fetch-catalyst` installs Julia, checked the same way, and Catalyst.jl with
+the packages it runs with, at the versions
+[`src/bench/julia/Manifest.toml`](src/bench/julia/Manifest.toml) locks; it takes a few
+gigabytes, and several minutes to compile. On a Linux host whose glibc is
 too old for `run_network`, `pixi run fetch-glibc` installs a newer loader.
 
 `precompile` compiles the environment's Python to bytecode, as pip does when it
@@ -296,7 +305,8 @@ time unless `--timing-workers` says otherwise, and only after their correctness 
 passed.
 
 `pixi run test` runs the unit tests in seconds. `pixi run test-integration` runs real
-simulations end to end; it needs `fetch-bionetgen` first.
+simulations end to end; it needs `fetch-bionetgen` and `fetch-catalyst`
+first.
 
 The `fit-net` jobs run PyBNF in its own pinned interpreter; see
 [docs/fitting.md](docs/fitting.md).

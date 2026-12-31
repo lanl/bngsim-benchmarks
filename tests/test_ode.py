@@ -91,10 +91,13 @@ def test_reference_versions_are_part_of_the_ode_freshness_key(spec_data, write_s
     monkeypatch.setattr(ode.env, "copasi_identity", lambda: {"version": "4.48.311"})
     monkeypatch.setattr(ode.env, "amici_identity", lambda: {"version": "1.1.0"})
     monkeypatch.setattr(ode.env, "bng3_identity", lambda: {"version": "3.0.0a1"})
+    monkeypatch.setattr(ode.env, "catalyst_versions", lambda: {
+        "catalyst": "17.2.1", "catalyst_environment": "abc"})
     problem = specs.load(write_spec(spec_data))
     correctness, _ = ode.jobs(problem)
     assert correctness.definition["reference_versions"] == {
         "roadrunner": "9.9.9", "copasi": "4.48.311", "amici": "1.1.0", "bng3": "3.0.0a1",
+        "catalyst": "17.2.1", "catalyst_environment": "abc",
     }
     assert "reference_versions" in correctness.canonical()
 
@@ -1478,6 +1481,19 @@ def test_a_disagreement_another_reference_shares_is_not_refuted(monkeypatch, tmp
         "c": _scaled_reference(1.2), "d": _scaled_reference(1.2)})
     assert rec["outcome"] == "DIFF"
     assert not any("refuted_by" in v for v in rec["verdicts"].values())
+
+
+def test_two_set_ups_of_one_simulator_count_as_one(monkeypatch, tmp_path):
+    # Catalyst.jl's two set-ups read a file with the same importer. Both wrong together,
+    # they are still refuted by two others; both right, they are one refuter, not two.
+    good, bad = _fake_reference(), _scaled_reference(1.2)
+    rec = _run_with(monkeypatch, tmp_path, {"rn": good, "rr": good,
+                                            "catalyst": bad, "catalyst_fbdf": bad})
+    assert rec["outcome"] == "REFERENCE_FAILED"
+    assert rec["verdicts"]["catalyst"]["refuted_by"] == ["rn", "rr"]
+    rec = _run_with(monkeypatch, tmp_path, {"am": bad, "catalyst": good, "catalyst_fbdf": good})
+    assert rec["outcome"] == "DIFF"
+    assert "refuted_by" not in rec["verdicts"]["am"]
 
 
 def test_a_verdict_scored_before_refutation_is_rescored_to_reference_failed(monkeypatch,

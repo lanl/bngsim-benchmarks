@@ -316,14 +316,16 @@ def engine_role(name: str) -> str:
     """How an engine is timed, for the human-readable timing record (``gather``
     reads it). Derived from the engine name so it never drifts from a registry:
     run_network is a fresh subprocess per run; BNG3 runs in-process but reads the
-    ``.net`` in every run; every other reference (and BNGsim) is an in-process
-    library timed warm."""
+    ``.net`` in every run; Catalyst.jl is timed warm inside its own Julia process;
+    every other reference (and BNGsim) is an in-process library timed warm."""
     if name == "bngsim":
         return "warm, in-process (system under test)"
     if name == "run_network":
         return "fresh subprocess"
     if name == "bng3":
         return READS_INPUT_EACH_RUN
+    if name.startswith("catalyst"):
+        return "warm, in its own Julia process"
     return "warm, in-process"
 
 

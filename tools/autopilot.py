@@ -330,7 +330,8 @@ def engines_behind(repo: Path, ref: str, fetch=None) -> list[str] | None:
         pins = rr.engine_pins(rr.git_show(repo, ref, "pixi.toml") or "",
                               rr.git_show(repo, ref, "pixi.lock") or "",
                               rr.git_show(repo, ref, "src/bench/fetch.py") or "",
-                              rr.git_show(repo, ref, "src/bench/env.py") or "")
+                              rr.git_show(repo, ref, "src/bench/env.py") or "",
+                              rr.git_show(repo, ref, "src/bench/julia/Project.toml") or "")
         rows = rr.engine_report(pins, fetch)
     except Exception as exc:  # noqa: BLE001 - said, and treated as not known
         rr.say(f"the reference engines could not be compared: {exc}")

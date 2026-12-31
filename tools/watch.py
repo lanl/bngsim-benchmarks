@@ -210,7 +210,8 @@ def look(args: argparse.Namespace, *, releases=None, fetch=None) -> Look:
     try:
         pins = rr.engine_pins(toml, rr.git_show(repo, ref, "pixi.lock") or "",
                               rr.git_show(repo, ref, "src/bench/fetch.py") or "",
-                              rr.git_show(repo, ref, "src/bench/env.py") or "")
+                              rr.git_show(repo, ref, "src/bench/env.py") or "",
+                              rr.git_show(repo, ref, "src/bench/julia/Project.toml") or "")
         behind = [f"{r['engine']} {r.get('latest')}" for r in rr.engine_report(pins, fetch)
                   if r["behind"]]
     except Exception as exc:  # noqa: BLE001 - an engine lookup must not stop the watch

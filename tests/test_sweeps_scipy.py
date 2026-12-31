@@ -71,7 +71,8 @@ def test_scipy_is_in_no_suite():
     assert set(ode.pair_engines()) == {"scipy", "scipy_bngsim_rhs"}
     assert not set(ode.pair_engines()) & {*ode.REFERENCE_ENGINES, *ode.SBML_REFERENCE_ENGINES,
                                           *ode.ANTIMONY_REFERENCE_ENGINES}
-    assert ode.engines_id() == "bngsim-vs-run_network-roadrunner-copasi-amici-bng3"
+    assert ode.engines_id() == ("bngsim-vs-run_network-roadrunner-copasi-amici-bng3-"
+                                "catalyst-catalyst_fbdf")
 
 
 def test_scipy_jobs_key_scipys_version_and_the_equations_the_harness_writes(

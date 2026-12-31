@@ -885,6 +885,9 @@ def _prepare_env(run: SweepRun, args: argparse.Namespace) -> None:
     bench = bench_cmd(run.manifest)
     rr.SHELL.run([*bench, "fetch-bionetgen"], cwd=run.path, env=rr.clean_env(),
                  log=run.state / "logs" / "fetch-bionetgen.txt")
+    # No sweep runs Catalyst.jl, but doctor checks every engine the environment has.
+    rr.SHELL.run([*bench, "fetch-catalyst"], cwd=run.path, env=rr.clean_env(),
+                 log=run.state / "logs" / "fetch-catalyst.txt")
     doc = rr.SHELL.run([*bench, "doctor"], cwd=run.path, env=rr.clean_env(), check=False)
     (run.state / "doctor.txt").write_text(doc.out + doc.err, encoding="utf-8")
     ready = bool(re.search(r"^READY$", doc.out, re.M))

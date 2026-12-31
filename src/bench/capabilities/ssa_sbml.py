@@ -64,6 +64,7 @@ import numpy as np
 from .. import env, fetch, netfile
 from ..specs import Problem
 from . import ode
+from .catalyst import CatalystSSASBML
 from .ssa import BngsimSSA, CopasiSSA, RoadRunnerSSA, RunNetworkSSA, _grid, replicate_stack, times
 
 # Bump when the SBML path's computation changes (in every SBML ssa job's
@@ -453,6 +454,8 @@ def build_reference(name: str, prep: dict[str, Any], *, out_prefix: Path, timeou
                                  log_path=Path(out_prefix).parent / "roadrunner.log")
     if name == "copasi":
         return CopasiSSA(prep["sbml"], prep["species_names"], prep["name_to_id"], prep["proto"])
+    if name == "catalyst":
+        return CatalystSSASBML(prep["sbml"], prep["species_names"], prep["proto"])
     raise KeyError(f"no SBML adapter for reference {name!r}")
 
 
