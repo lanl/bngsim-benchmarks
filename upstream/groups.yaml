@@ -387,3 +387,49 @@ groups:
       engine: "bng3"
       kinds: ["did not converge"]
       error: "CVODE failed with flag -1 after reaching the internal step budget"
+  # First published by the bngsim 0.22.0 run, which added Catalyst.jl 17.2.1 to ode-net,
+  # ode-sbml, ssa-net and ssa-sbml (its default solver, and FBDF in the ODE suites).
+  - id: "catalyst/sbml-event-post-state-not-saved"
+    title: "an SBML event's output row holds the state from before its assignment: the event callback saves neither side"
+    repo: "sebapersson/SBMLImporter.jl"
+    triage: "bug"
+    match:
+      engine: "catalyst"
+      suites: ["ode-sbml"]
+      problems: ["glucose_phosphotransferase_system_nishio2008"]
+  - id: "catalyst/net-reader-bounds-error"
+    title: "the .net reader stops with a BoundsError on three large BioNetGen networks"
+    repo: "SciML/ReactionNetworkImporters.jl"
+    triage: "needs-check"
+    reason: "first seen in the bngsim 0.22.0 run on ode-net (Zhang 2023, Fröhlich 2023, Imoto 2026): loading the .net BNG2.pl writes stops with BoundsError: attempt to access 2-element Vector{SubString{String}} at index [3], where BNGsim, run_network and BioNetGen 3 read the same file; not yet reproduced with Catalyst alone, so which line of the files it fails on is open"
+    match:
+      engine: "catalyst"
+      kinds: ["crash"]
+      error: "BoundsError: attempt to access 2-element Vector"
+  - id: "catalyst/sbml-gated-triggers-unsupported"
+    title: "SBML import refuses events whose trigger is an if, and or xor"
+    repo: "sebapersson/SBMLImporter.jl"
+    triage: "expected-behavior"
+    reason: "SBMLImporter 4.4.1 refuses these models on purpose, with its own SBMLSupport error (Events with gated triggers (if, and, xor) are not supported): a declared limit of its SBML support, not a wrong result. Seen in the bngsim 0.22.0 run on ode-sbml (Hat 2016) and ssa-sbml (Proctor 2007)"
+    match:
+      engine: "catalyst"
+      kinds: ["crash"]
+      error: "Events with gated triggers"
+  - id: "catalyst/jump-system-non-reaction-equations"
+    title: "an SBML model with non-reaction equations cannot be simulated as a pure jump system"
+    repo: "SciML/Catalyst.jl"
+    triage: "needs-check"
+    reason: "first seen in the bngsim 0.22.0 run on ssa-sbml (Elowitz 2000, Passos 2010, Proctor 2010): Catalyst refuses to build a JumpProblem from the imported ReactionSystem because it holds ODE, SDE or algebraic equations (1 to 10 of them) and points to HybridProblem; not yet checked whether these are the models' own rules, which a pure jump system cannot hold, or equations the importer adds"
+    match:
+      engine: "catalyst"
+      suites: ["ssa-sbml"]
+      kinds: ["crash"]
+      error: "Cannot convert ReactionSystem with ODE, SDE, or algebraic equations to a pure Jump system"
+  - id: "catalyst/ssa-ensemble-budget"
+    title: "an exact-SSA ensemble of 10,000 trajectories does not finish in the 1800 s per-engine budget"
+    repo: "SciML/JumpProcesses.jl"
+    triage: "needs-check"
+    reason: "first seen in the bngsim 0.22.0 run on ssa-net (Munsky 2012, two-state gene expression): no result within the 1800 s per-engine budget, stopped in the ensemble of 10000, where BNGsim and the other references finished; not yet timed with Catalyst alone, so whether this is the aggregator JumpProcesses picks or our protocol is open"
+    match:
+      engine: "catalyst"
+      kinds: ["too slow"]
