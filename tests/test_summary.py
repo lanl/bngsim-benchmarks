@@ -1470,13 +1470,43 @@ def test_a_head_to_head_set_shows_both_engines_points_not_a_fallback_score():
 
 
 def test_the_published_discontinuity_row_shows_its_points_and_failures():
+    """The published discontinuity set gets the head-to-head table, built from
+    its own index counts: each engine's cases, points and right share, every
+    class it has, and its refusals split into permitted and unsupported columns.
+    It checks the rule, not one release's numbers, so a results PR stays green."""
     idx = json.loads((PUBLISHED / summary.INDEX_JSON).read_text())
-    lines = "\n".join(summary._standards_section(idx["standards"]))
-    # 946 of BNGsim's 1,358 refusals are permitted by the suite and pass under
-    # its rules; only 412 are unsupported. They must not share a column.
-    assert ("| BNGsim | 102 | 93 | 15,326 | 11,774 (76.8%) | 200 | 144 | 746 | 946 | 412 | "
-            "310 | 545 | 249 | 0 |") in lines
-    assert ("| AMICI | 101 | 92 | 15,324 | 11,431 (74.6%) | 0 | 1 | 1,261 | 0 | 0 | 540 | "
-            "1,775 | 160 | 156 |") in lines
-    # The old fallback: 18 case-job outcomes in both columns, and no failures.
-    assert "| 18 | 18 |" not in lines
+    entry = next(e for e in idx["standards"] if e["name"] == "discontinuity")
+    counts = entry["counts"]
+    classes, split = counts["classes"], counts["refused_split"]
+    lines = summary._standards_section(idx["standards"])
+    start = lines.index("### discontinuity: BNGsim vs AMICI")
+    table = []
+    for line in lines[start + 1:]:
+        if line.startswith("|"):
+            table.append([c.strip() for c in line.strip("|").split("|")])
+        elif table:
+            break
+    header, rows = table[0], {r[0]: dict(zip(table[0], r)) for r in table[2:]}
+    assert header[:5] == ["engine", "cases", "with points", "points", "right"]
+    # Not the old fallback: one job-outcome count in both a match and a pass column.
+    assert "match" not in header and "pass" not in header
+    # Refusals never share one column: the suite's permitted ones pass under its rules.
+    assert "refused" not in header
+    labels = dict(summary._HEAD_TO_HEAD_CLASSES)
+    assert set(rows) == {summary._engine_name(x) for x in classes}
+    for engine, c in classes.items():
+        row = rows[summary._engine_name(engine)]
+        n = counts["points_by_engine"][engine]
+        assert row["cases"] == f"{counts['cases_by_engine'][engine]:,}"
+        assert row["with points"] == f"{counts['cases_with_points_by_engine'][engine]:,}"
+        assert row["points"] == f"{n:,}"
+        assert row["right"] == f"{c.get('right', 0):,} ({100 * c.get('right', 0) / n:.1f}%)"
+        for kind in ("permitted", "unsupported"):
+            value = split[engine][kind]
+            assert row.get(f"refused ({kind})", "0") == f"{value:,}"
+        assert split[engine]["permitted"] + split[engine]["unsupported"] == c.get("refused", 0)
+        for key, value in c.items():
+            if key not in ("right", "refused"):
+                assert row[labels[key]] == f"{value:,}"
+        # Every point is in exactly one class.
+        assert sum(c.values()) == n

@@ -1,0 +1,1828 @@
+{
+ "capability": "sens_shard",
+ "engines": "bngsim-shard",
+ "environment": {
+  "amici": {
+   "version": "1.3.0"
+  },
+  "bionetgen": {
+   "fetched": true,
+   "sha256": "5b9976f2afe842e66f46f24d660f56b49221f479d78a06f5e04c7703afb5d1b4",
+   "version": "2.9.7"
+  },
+  "bng3": {
+   "version": "3.0.0a1"
+  },
+  "bngsim": {
+   "build_commit": "264b78b85774",
+   "codegen_compiler": {
+    "command": "x86_64-conda-linux-gnu-gcc",
+    "version": "x86_64-conda-linux-gnu-gcc (conda-forge gcc 15.3.0-7) 15.3.0"
+   },
+   "features": {
+    "antimony": true,
+    "antimony_import": true,
+    "bngl": true,
+    "codegen": true,
+    "cross_compartment_sensitivities": true,
+    "effective_ic_sensitivity": true,
+    "event_sensitivities": true,
+    "klu": true,
+    "klu_ordering": true,
+    "lapack_dense": false,
+    "libsbml": true,
+    "mir": true,
+    "nfsim": true,
+    "output_sensitivities": true,
+    "per_species_atol": true,
+    "pysb": false,
+    "rulemonkey": true,
+    "sbml_import": true,
+    "sbml_psa": true,
+    "sbml_ssa": true,
+    "tracking_atol": true,
+    "vivarium": false
+   },
+   "stale": false,
+   "version": "0.22.0"
+  },
+  "catalyst": {
+   "environment": "19536152f581",
+   "julia": "1.13.6",
+   "manifest_sha256": "19536152f581c6d38a637356d209bf9b368b4fbc77c5e5365200655a55541146",
+   "packages": {
+    "Catalyst": "17.2.1",
+    "JSON": "1.15.0",
+    "JumpProcesses": "10.3.0",
+    "LinearAlgebra": "1.13.0",
+    "LinearSolve": "5.26.14",
+    "ModelingToolkitBase": "1.86.6",
+    "OrdinaryDiffEqBDF": "2.8.3",
+    "OrdinaryDiffEqDefault": "2.6.4",
+    "Random": "1.11.0",
+    "ReactionNetworkImporters": "1.5.5",
+    "SBMLImporter": "4.4.1",
+    "SciMLBase": "3.64.0",
+    "SparseArrays": "1.13.0"
+   },
+   "version": "17.2.1"
+  },
+  "copasi": {
+   "basico": "0.93",
+   "version": "4.49.313"
+  },
+  "harness": {
+   "bench": "0.1.0",
+   "forced_env": {
+    "BNGSIM_CODEGEN_JIT": "cc",
+    "BNGSIM_CODEGEN_STRICT": "1"
+   },
+   "parity_core": {
+    "commit": "264b78b857745b780c6c74e037ce900d12062dc4",
+    "ref": "v0.22.0",
+    "upstream": "lanl/bngsim"
+   }
+  },
+  "harness_source": {
+   "commit": "f198ac83b0142dca765d633e52814ed6519c8607",
+   "dirty": false,
+   "source_sha256": "42f62b9904ea59d2f3b9e8259260567c496bfd98def72cd65569a6b2d883f2ef"
+  },
+  "host": {
+   "boost": null,
+   "cpu_model": "Intel(R) Xeon(R) CPU E5-2695 v4 @ 2.10GHz",
+   "governor": "performance",
+   "logical_cpus": 72,
+   "machine": "x86_64",
+   "microcode": "0xb000038",
+   "no_turbo": "0",
+   "release": "4.18.0-553.184.1.el8_10.x86_64",
+   "system": "Linux",
+   "usable_cpus": 72
+  },
+  "loader": {
+   "glibc_version": "2.34",
+   "libstdcxx_version": "3.4.29",
+   "rpms": [
+    "9049801a0f9865ffbdb16835c2345c46c00b671582377ae7f7cf1a9a8798bfb5",
+    "c2396f89268ca7d21f0571bfd38ad33657b4a845e446d8662d41c432f1c194de"
+   ],
+   "swapped": true,
+   "tag": "rocky-9.5"
+  },
+  "nfsim": {
+   "bundled_with": "BioNetGen 2.9.7",
+   "path": "./.cache/bionetgen/BioNetGen-2.9.7/bin/NFsim",
+   "sha256": "a2e9b3b9327fcef5b4b708ace42502dc5a18d39b404de18d1a5a43586f310560",
+   "version": "2.0.3"
+  },
+  "node_type": "Intel(R) Xeon(R) CPU E5-2695 v4 @ 2.10GHz | x86_64 | Linux",
+  "python": "3.12.16",
+  "python_bytecode": {
+   "packages": {
+    "COPASI": {
+     "compiled": 1,
+     "modules": 1
+    },
+    "amici": {
+     "compiled": 79,
+     "modules": 79
+    },
+    "basico": {
+     "compiled": 25,
+     "modules": 25
+    },
+    "bngsim": {
+     "compiled": 112,
+     "modules": 112
+    },
+    "numpy": {
+     "compiled": 407,
+     "modules": 407
+    },
+    "roadrunner": {
+     "compiled": 31,
+     "modules": 31
+    },
+    "scipy": {
+     "compiled": 905,
+     "modules": 905
+    },
+    "sympy": {
+     "compiled": 1532,
+     "modules": 1532
+    }
+   },
+   "pycache_prefix": null,
+   "writes": true
+  },
+  "roadrunner": {
+   "version": "2.12.0"
+  },
+  "scipy": {
+   "version": "2.0.0rc1"
+  },
+  "text_encoding": "utf-8"
+ },
+ "job_id": "sens_shard/nfkb_reduced_onoff_jaruszewiczblonska2023/bngsim-shard/auto/timing",
+ "key": "9717d0ebb82381a9db96ec2a5ad74dbfb23a193dedc9e771968463bdf9e6d152",
+ "key_parts": {
+  "environment": {
+   "bionetgen": {
+    "sha256": "5b9976f2afe842e66f46f24d660f56b49221f479d78a06f5e04c7703afb5d1b4",
+    "version": "2.9.7"
+   },
+   "bngsim": {
+    "build_commit": "264b78b85774",
+    "version": "0.22.0"
+   },
+   "harness": {
+    "bench": "0.1.0",
+    "forced_env": {
+     "BNGSIM_CODEGEN_JIT": "cc",
+     "BNGSIM_CODEGEN_STRICT": "1"
+    },
+    "parity_core": {
+     "commit": "264b78b857745b780c6c74e037ce900d12062dc4",
+     "ref": "v0.22.0",
+     "upstream": "lanl/bngsim"
+    }
+   },
+   "loader": {
+    "glibc_version": "2.34",
+    "libstdcxx_version": "3.4.29",
+    "tag": "rocky-9.5"
+   },
+   "node_type": "Intel(R) Xeon(R) CPU E5-2695 v4 @ 2.10GHz | x86_64 | Linux"
+  },
+  "job": {
+   "definition": {
+    "fixed_species": "$ at the start of a species name or after its header's ::/2",
+    "harness": "sens_shard/1/sens/4",
+    "protocol": {
+     "atol": 1e-10,
+     "fd_atol": 1e-12,
+     "fd_rtol": 1e-10,
+     "fd_step": 0.001,
+     "fitted": [
+      "k_deg",
+      "k_1",
+      "k_3",
+      "k_2",
+      "a_3",
+      "delta",
+      "epsilon",
+      "c_deg",
+      "c_4a",
+      "a_2",
+      "c_5a",
+      "i_1a",
+      "c_3a"
+     ],
+     "n_steps": 144,
+     "netgen": "generate_network({overwrite=>1})",
+     "parameters": "fitted",
+     "rtol": 1e-08,
+     "t_end": 43200
+    },
+    "setting": {
+     "codegen": "auto",
+     "linear_solver": "auto",
+     "sensitivity_method": "staggered"
+    },
+    "shard": {
+     "baseline": "plain",
+     "chunk_rule": "ceil(N_p/requested)",
+     "deduplicate": true,
+     "n_workers_rule": "n_chunks",
+     "requested_workers": [
+      1,
+      2,
+      3,
+      4,
+      5,
+      6
+     ],
+     "serial_reference": "coupled"
+    },
+    "source_sha256": "629bd88d72b09fee4bb395d5bb817df7d227020d9f4c657abb473e08113e4228",
+    "timing": {
+     "budget_seconds": 120.0,
+     "max_rounds": 20,
+     "min_rounds": 5,
+     "warmup_rounds": 1
+    },
+    "timing_check": 3
+   },
+   "id": "sens_shard/nfkb_reduced_onoff_jaruszewiczblonska2023/bngsim-shard/auto/timing"
+  }
+ },
+ "kind": "timing",
+ "measurements": {
+  "band_s": 0.03129152941983193,
+  "base": {
+   "atol": "ExactAtol (scalar, held exactly)",
+   "codegen_backend": "cc",
+   "codegen_seconds": 0.4247376041021198,
+   "jacobian": "analytical",
+   "linear_solver": "dense",
+   "load_seconds": 0.0021402279380708933,
+   "solver_stats": {
+    "klu_ordering": -1,
+    "linear_solver": 0,
+    "n_dense_blas_factorizations": 0,
+    "n_err_test_fails": 24,
+    "n_jac_evals": 103,
+    "n_jac_formations": 16,
+    "n_jac_rhs_evals": 0,
+    "n_nonlin_conv_fails": 0,
+    "n_nonlin_iters": 1008,
+    "n_rhs_evals": 1013,
+    "n_roundoff_steps": 0,
+    "n_sens_err_test_fails": 0,
+    "n_sens_nonlin_conv_fails": 0,
+    "n_steps": 851,
+    "solves": 1,
+    "steady_state_reached": 0
+   }
+  },
+  "base_solve_s": 0.0033369135344401,
+  "best": {
+   "chunk_size": 5,
+   "cpu_ci_high": 0.05086003650000004,
+   "cpu_ci_low": 0.05008122999999998,
+   "cpu_s": 0.05022123849999982,
+   "n_chunks": 3,
+   "n_workers": 3,
+   "requested_workers": [
+    3
+   ],
+   "wall_ci_high": 0.021500849863514304,
+   "wall_ci_low": 0.020918005029670894,
+   "wall_s": 0.02102839050348848
+  },
+  "cpu_times": {
+   "base": {
+    "ci_high": 0.0032973314999997783,
+    "ci_low": 0.0032811255000000372,
+    "confidence": 0.95,
+    "median_seconds": 0.003294520999999939,
+    "rounds": 20
+   },
+   "serial": {
+    "ci_high": 0.03455737599999997,
+    "ci_low": 0.03409957550000042,
+    "confidence": 0.95,
+    "median_seconds": 0.034284822500000534,
+    "rounds": 20
+   },
+   "shard_1": {
+    "ci_high": 0.03687910999999966,
+    "ci_low": 0.03629409000000017,
+    "confidence": 0.95,
+    "median_seconds": 0.03647220249999972,
+    "rounds": 20
+   },
+   "shard_2": {
+    "ci_high": 0.04413598799999985,
+    "ci_low": 0.043567296499999575,
+    "confidence": 0.95,
+    "median_seconds": 0.04374999749999997,
+    "rounds": 20
+   },
+   "shard_3": {
+    "ci_high": 0.05086003650000004,
+    "ci_low": 0.05008122999999998,
+    "confidence": 0.95,
+    "median_seconds": 0.05022123849999982,
+    "rounds": 20
+   },
+   "shard_4": {
+    "ci_high": 0.058314573000000536,
+    "ci_low": 0.05734412249999998,
+    "confidence": 0.95,
+    "median_seconds": 0.05754993450000079,
+    "rounds": 20
+   },
+   "shard_5": {
+    "ci_high": 0.06669191800000096,
+    "ci_low": 0.06521368950000017,
+    "confidence": 0.95,
+    "median_seconds": 0.06599697199999977,
+    "rounds": 20
+   }
+  },
+  "engine_roles": {
+   "base": "warm, in-process",
+   "serial": "warm, in-process",
+   "shard_1": "warm, in-process",
+   "shard_2": "warm, in-process",
+   "shard_3": "warm, in-process",
+   "shard_4": "warm, in-process",
+   "shard_5": "warm, in-process"
+  },
+  "netgen_seconds": 0.7988252940122038,
+  "network": {
+   "observables": 7,
+   "reactions": 15,
+   "species": 7
+  },
+  "one_shard_wall_s": 0.036811997182667255,
+  "parameters": {
+   "convention": "fitted",
+   "excluded": {},
+   "k_fit": 13,
+   "n": 13,
+   "names": [
+    "k_deg",
+    "k_1",
+    "k_3",
+    "k_2",
+    "a_3",
+    "delta",
+    "epsilon",
+    "c_deg",
+    "c_4a",
+    "a_2",
+    "c_5a",
+    "i_1a",
+    "c_3a"
+   ],
+   "scales": {},
+   "selection": "fitted",
+   "shard_plan": [
+    {
+     "chunk_size": 13,
+     "n_chunks": 1,
+     "n_workers": 1,
+     "requested_workers": [
+      1
+     ]
+    },
+    {
+     "chunk_size": 7,
+     "n_chunks": 2,
+     "n_workers": 2,
+     "requested_workers": [
+      2
+     ]
+    },
+    {
+     "chunk_size": 5,
+     "n_chunks": 3,
+     "n_workers": 3,
+     "requested_workers": [
+      3
+     ]
+    },
+    {
+     "chunk_size": 4,
+     "n_chunks": 4,
+     "n_workers": 4,
+     "requested_workers": [
+      4
+     ]
+    },
+    {
+     "chunk_size": 3,
+     "n_chunks": 5,
+     "n_workers": 5,
+     "requested_workers": [
+      5,
+      6
+     ]
+    }
+   ]
+  },
+  "repetitions": {
+   "cpu": {
+    "base": [
+     0.0032944910000001215,
+     0.0032679820000005577,
+     0.0031658309999995637,
+     0.003212242000000032,
+     0.0033084240000000875,
+     0.0032491869999997647,
+     0.003294550999999757,
+     0.003308164999999974,
+     0.0032958520000008207,
+     0.0033060850000001807,
+     0.0032842349999988585,
+     0.0032974919999997354,
+     0.003281179000000023,
+     0.0032985710000001944,
+     0.0032969049999991284,
+     0.0033062089999997823,
+     0.003288182999998668,
+     0.0032756239999987002,
+     0.003297170999999821,
+     0.0032810720000000515
+    ],
+    "serial": [
+     0.03497753200000009,
+     0.034043993999999245,
+     0.03409516700000026,
+     0.03399884700000033,
+     0.03410398400000059,
+     0.03432803500000059,
+     0.03445151199999952,
+     0.033717155999999804,
+     0.03424161000000048,
+     0.03423894400000016,
+     0.03441052400000011,
+     0.035282820000000825,
+     0.03438276900000048,
+     0.03388424099999909,
+     0.03591731899999928,
+     0.03466324000000043,
+     0.035141916000000606,
+     0.035034840000001566,
+     0.03394241799999875,
+     0.03419478800000064
+    ],
+    "shard_1": [
+     0.03687075399999973,
+     0.03603661500000044,
+     0.036431074999999424,
+     0.036084396000000574,
+     0.03606940099999978,
+     0.03641102700000065,
+     0.03591819199999957,
+     0.03673603600000064,
+     0.037382839000001056,
+     0.03622722699999947,
+     0.03688746599999959,
+     0.03646465699999979,
+     0.035925866999999556,
+     0.03736967499999899,
+     0.03719571699999946,
+     0.03651083799999988,
+     0.036479747999999645,
+     0.03997787900000027,
+     0.03636095300000086,
+     0.037496415999999755
+    ],
+    "shard_2": [
+     0.04425352199999999,
+     0.04432200399999964,
+     0.0437769509999999,
+     0.043723044000000044,
+     0.04292356900000005,
+     0.04360169100000011,
+     0.04276420100000067,
+     0.04307371800000048,
+     0.04353290199999904,
+     0.04383696800000081,
+     0.04454687600000007,
+     0.04434366200000106,
+     0.04583075699999917,
+     0.04337377300000078,
+     0.043921724000000495,
+     0.043675329999999235,
+     0.0427466729999999,
+     0.04361334000000028,
+     0.04567624599999931,
+     0.04401845399999971
+    ],
+    "shard_3": [
+     0.05345954900000027,
+     0.0512554810000001,
+     0.049988936000000095,
+     0.04886379900000026,
+     0.05118999999999918,
+     0.05010225200000029,
+     0.05085869199999937,
+     0.04934894099999987,
+     0.04998423400000007,
+     0.05138372100000055,
+     0.05120974899999986,
+     0.050212401999999656,
+     0.050861381000000705,
+     0.0505250230000005,
+     0.050230074999999985,
+     0.05018745199999941,
+     0.049444951999999986,
+     0.050209430000000665,
+     0.05006020799999966,
+     0.05029516799999989
+    ],
+    "shard_4": [
+     0.06194397099999982,
+     0.059346910000000364,
+     0.05643227199999945,
+     0.05950564500000066,
+     0.057327038000000385,
+     0.058200158,
+     0.05699765600000006,
+     0.0577197070000004,
+     0.05736120699999958,
+     0.05627984300000044,
+     0.057151649999999776,
+     0.05750705700000047,
+     0.05824975900000062,
+     0.05741439800000059,
+     0.058953465000000094,
+     0.057057604000000595,
+     0.0575928120000011,
+     0.058314573000000536,
+     0.060319386999999836,
+     0.0574034999999995
+    ],
+    "shard_5": [
+     0.06787479400000063,
+     0.06654181199999964,
+     0.07022543300000006,
+     0.06800750499999975,
+     0.06532425700000033,
+     0.06427087599999926,
+     0.06879194099999975,
+     0.06669408400000165,
+     0.06497496799999958,
+     0.06668975200000027,
+     0.06494634199999894,
+     0.06510312200000001,
+     0.0663603970000004,
+     0.06464370499999994,
+     0.06685319099999987,
+     0.0658480130000001,
+     0.06614593099999944,
+     0.06580965600000077,
+     0.06428519399999999,
+     0.06538173500000077
+    ]
+   },
+   "rounds": 20,
+   "wall": {
+    "base": [
+     0.0033313429448753595,
+     0.003321342868730426,
+     0.0032203560695052147,
+     0.0032781900372356176,
+     0.0033723327796906233,
+     0.003291203873232007,
+     0.0033331909216940403,
+     0.003364256815984845,
+     0.003331208834424615,
+     0.0033498560078442097,
+     0.0033364540431648493,
+     0.0033375548664480448,
+     0.0033417108934372663,
+     0.003337373025715351,
+     0.0033547182101756334,
+     0.003357226960361004,
+     0.003348088823258877,
+     0.0033150839153677225,
+     0.0033419879619032145,
+     0.0033342030365020037
+    ],
+    "serial": [
+     0.03527891216799617,
+     0.034340316196903586,
+     0.03437688294798136,
+     0.03426747606135905,
+     0.034392205998301506,
+     0.03509857994504273,
+     0.03476931992918253,
+     0.0340107548981905,
+     0.034542497945949435,
+     0.03454765793867409,
+     0.03473316691815853,
+     0.03559906408190727,
+     0.03470922796986997,
+     0.03418572316877544,
+     0.0362206578720361,
+     0.034985566046088934,
+     0.03546374407596886,
+     0.03532014205120504,
+     0.03422225918620825,
+     0.03449053503572941
+    ],
+    "shard_1": [
+     0.03716496401466429,
+     0.03631555614992976,
+     0.03675382491201162,
+     0.03637443482875824,
+     0.03684469102881849,
+     0.036698601208627224,
+     0.036220962181687355,
+     0.03704281011596322,
+     0.03769504022784531,
+     0.03654177300632,
+     0.03719540499150753,
+     0.03678543004207313,
+     0.03620039694942534,
+     0.03768190904520452,
+     0.03751063998788595,
+     0.036816815147176385,
+     0.036807179218158126,
+     0.04031433491036296,
+     0.03665207396261394,
+     0.037819755962118506
+    ],
+    "shard_2": [
+     0.02471487200818956,
+     0.024638497037813067,
+     0.024297702126204967,
+     0.024373862892389297,
+     0.023926706053316593,
+     0.024223034968599677,
+     0.02384654595516622,
+     0.024287266889587045,
+     0.024475354002788663,
+     0.024631681153550744,
+     0.02473989804275334,
+     0.02491733501665294,
+     0.02553281793370843,
+     0.024074736982584,
+     0.024464878952130675,
+     0.024563435930758715,
+     0.02384577109478414,
+     0.024286142084747553,
+     0.025482083903625607,
+     0.02459243801422417
+    ],
+    "shard_3": [
+     0.02364201401360333,
+     0.022050444036722183,
+     0.02099616709165275,
+     0.02067400887608528,
+     0.02157945604994893,
+     0.021032246062532067,
+     0.021490040933713317,
+     0.02061491901986301,
+     0.020861964905634522,
+     0.02151165879331529,
+     0.021727474173530936,
+     0.020913704996928573,
+     0.02165945991873741,
+     0.02139356196857989,
+     0.02091788104735315,
+     0.02087015495635569,
+     0.02091812901198864,
+     0.021024534944444895,
+     0.021071137860417366,
+     0.020929411053657532
+    ],
+    "shard_4": [
+     0.024993956089019775,
+     0.022247575223445892,
+     0.02121874107979238,
+     0.02204298204742372,
+     0.021729959873482585,
+     0.021400155033916235,
+     0.020603145007044077,
+     0.02162972604855895,
+     0.021727039944380522,
+     0.020853165071457624,
+     0.021502259885892272,
+     0.021068284986540675,
+     0.021722638979554176,
+     0.021600910928100348,
+     0.022145759081467986,
+     0.02114978083409369,
+     0.021053587086498737,
+     0.02179419295862317,
+     0.022322171833366156,
+     0.020951607963070273
+    ],
+    "shard_5": [
+     0.02324618585407734,
+     0.022658830042928457,
+     0.025159599957987666,
+     0.02434182306751609,
+     0.022752032848075032,
+     0.021378864999860525,
+     0.023686836939305067,
+     0.021551968064159155,
+     0.022673978935927153,
+     0.02338491496630013,
+     0.02155712409876287,
+     0.022073220927268267,
+     0.02234270703047514,
+     0.021567595191299915,
+     0.02311521815136075,
+     0.022007314022630453,
+     0.02179071819409728,
+     0.021428260952234268,
+     0.021692467853426933,
+     0.022085713921114802
+    ]
+   },
+   "warmup_rounds": 1
+  },
+  "reproducibility": {
+   "base": {
+    "checks": [
+     {
+      "passed": true,
+      "trajectory": 0.0
+     },
+     {
+      "passed": true,
+      "trajectory": 0.0
+     },
+     {
+      "passed": true,
+      "trajectory": 0.0
+     },
+     {
+      "passed": true,
+      "trajectory": 0.0
+     },
+     {
+      "passed": true,
+      "trajectory": 0.0
+     },
+     {
+      "passed": true,
+      "trajectory": 0.0
+     },
+     {
+      "passed": true,
+      "trajectory": 0.0
+     },
+     {
+      "passed": true,
+      "trajectory": 0.0
+     },
+     {
+      "passed": true,
+      "trajectory": 0.0
+     },
+     {
+      "passed": true,
+      "trajectory": 0.0
+     },
+     {
+      "passed": true,
+      "trajectory": 0.0
+     },
+     {
+      "passed": true,
+      "trajectory": 0.0
+     },
+     {
+      "passed": true,
+      "trajectory": 0.0
+     },
+     {
+      "passed": true,
+      "trajectory": 0.0
+     },
+     {
+      "passed": true,
+      "trajectory": 0.0
+     },
+     {
+      "passed": true,
+      "trajectory": 0.0
+     },
+     {
+      "passed": true,
+      "trajectory": 0.0
+     },
+     {
+      "passed": true,
+      "trajectory": 0.0
+     },
+     {
+      "passed": true,
+      "trajectory": 0.0
+     },
+     {
+      "passed": true,
+      "trajectory": 0.0
+     }
+    ],
+    "passed": true
+   },
+   "serial": {
+    "checks": [
+     {
+      "max_error": 0.0,
+      "passed": true,
+      "trajectory": 0.0
+     },
+     {
+      "max_error": 0.0,
+      "passed": true,
+      "trajectory": 0.0
+     },
+     {
+      "max_error": 0.0,
+      "passed": true,
+      "trajectory": 0.0
+     },
+     {
+      "max_error": 0.0,
+      "passed": true,
+      "trajectory": 0.0
+     },
+     {
+      "max_error": 0.0,
+      "passed": true,
+      "trajectory": 0.0
+     },
+     {
+      "max_error": 0.0,
+      "passed": true,
+      "trajectory": 0.0
+     },
+     {
+      "max_error": 0.0,
+      "passed": true,
+      "trajectory": 0.0
+     },
+     {
+      "max_error": 0.0,
+      "passed": true,
+      "trajectory": 0.0
+     },
+     {
+      "max_error": 0.0,
+      "passed": true,
+      "trajectory": 0.0
+     },
+     {
+      "max_error": 0.0,
+      "passed": true,
+      "trajectory": 0.0
+     },
+     {
+      "max_error": 0.0,
+      "passed": true,
+      "trajectory": 0.0
+     },
+     {
+      "max_error": 0.0,
+      "passed": true,
+      "trajectory": 0.0
+     },
+     {
+      "max_error": 0.0,
+      "passed": true,
+      "trajectory": 0.0
+     },
+     {
+      "max_error": 0.0,
+      "passed": true,
+      "trajectory": 0.0
+     },
+     {
+      "max_error": 0.0,
+      "passed": true,
+      "trajectory": 0.0
+     },
+     {
+      "max_error": 0.0,
+      "passed": true,
+      "trajectory": 0.0
+     },
+     {
+      "max_error": 0.0,
+      "passed": true,
+      "trajectory": 0.0
+     },
+     {
+      "max_error": 0.0,
+      "passed": true,
+      "trajectory": 0.0
+     },
+     {
+      "max_error": 0.0,
+      "passed": true,
+      "trajectory": 0.0
+     },
+     {
+      "max_error": 0.0,
+      "passed": true,
+      "trajectory": 0.0
+     }
+    ],
+    "passed": true
+   },
+   "shard_1": {
+    "checks": [
+     {
+      "max_error": 0.0,
+      "passed": true,
+      "trajectory": 0.0
+     },
+     {
+      "max_error": 0.0,
+      "passed": true,
+      "trajectory": 0.0
+     },
+     {
+      "max_error": 0.0,
+      "passed": true,
+      "trajectory": 0.0
+     },
+     {
+      "max_error": 0.0,
+      "passed": true,
+      "trajectory": 0.0
+     },
+     {
+      "max_error": 0.0,
+      "passed": true,
+      "trajectory": 0.0
+     },
+     {
+      "max_error": 0.0,
+      "passed": true,
+      "trajectory": 0.0
+     },
+     {
+      "max_error": 0.0,
+      "passed": true,
+      "trajectory": 0.0
+     },
+     {
+      "max_error": 0.0,
+      "passed": true,
+      "trajectory": 0.0
+     },
+     {
+      "max_error": 0.0,
+      "passed": true,
+      "trajectory": 0.0
+     },
+     {
+      "max_error": 0.0,
+      "passed": true,
+      "trajectory": 0.0
+     },
+     {
+      "max_error": 0.0,
+      "passed": true,
+      "trajectory": 0.0
+     },
+     {
+      "max_error": 0.0,
+      "passed": true,
+      "trajectory": 0.0
+     },
+     {
+      "max_error": 0.0,
+      "passed": true,
+      "trajectory": 0.0
+     },
+     {
+      "max_error": 0.0,
+      "passed": true,
+      "trajectory": 0.0
+     },
+     {
+      "max_error": 0.0,
+      "passed": true,
+      "trajectory": 0.0
+     },
+     {
+      "max_error": 0.0,
+      "passed": true,
+      "trajectory": 0.0
+     },
+     {
+      "max_error": 0.0,
+      "passed": true,
+      "trajectory": 0.0
+     },
+     {
+      "max_error": 0.0,
+      "passed": true,
+      "trajectory": 0.0
+     },
+     {
+      "max_error": 0.0,
+      "passed": true,
+      "trajectory": 0.0
+     },
+     {
+      "max_error": 0.0,
+      "passed": true,
+      "trajectory": 0.0
+     }
+    ],
+    "passed": true
+   },
+   "shard_2": {
+    "checks": [
+     {
+      "max_error": 0.0,
+      "passed": true,
+      "trajectory": 0.0
+     },
+     {
+      "max_error": 0.0,
+      "passed": true,
+      "trajectory": 0.0
+     },
+     {
+      "max_error": 0.0,
+      "passed": true,
+      "trajectory": 0.0
+     },
+     {
+      "max_error": 0.0,
+      "passed": true,
+      "trajectory": 0.0
+     },
+     {
+      "max_error": 0.0,
+      "passed": true,
+      "trajectory": 0.0
+     },
+     {
+      "max_error": 0.0,
+      "passed": true,
+      "trajectory": 0.0
+     },
+     {
+      "max_error": 0.0,
+      "passed": true,
+      "trajectory": 0.0
+     },
+     {
+      "max_error": 0.0,
+      "passed": true,
+      "trajectory": 0.0
+     },
+     {
+      "max_error": 0.0,
+      "passed": true,
+      "trajectory": 0.0
+     },
+     {
+      "max_error": 0.0,
+      "passed": true,
+      "trajectory": 0.0
+     },
+     {
+      "max_error": 0.0,
+      "passed": true,
+      "trajectory": 0.0
+     },
+     {
+      "max_error": 0.0,
+      "passed": true,
+      "trajectory": 0.0
+     },
+     {
+      "max_error": 0.0,
+      "passed": true,
+      "trajectory": 0.0
+     },
+     {
+      "max_error": 0.0,
+      "passed": true,
+      "trajectory": 0.0
+     },
+     {
+      "max_error": 0.0,
+      "passed": true,
+      "trajectory": 0.0
+     },
+     {
+      "max_error": 0.0,
+      "passed": true,
+      "trajectory": 0.0
+     },
+     {
+      "max_error": 0.0,
+      "passed": true,
+      "trajectory": 0.0
+     },
+     {
+      "max_error": 0.0,
+      "passed": true,
+      "trajectory": 0.0
+     },
+     {
+      "max_error": 0.0,
+      "passed": true,
+      "trajectory": 0.0
+     },
+     {
+      "max_error": 0.0,
+      "passed": true,
+      "trajectory": 0.0
+     }
+    ],
+    "passed": true
+   },
+   "shard_3": {
+    "checks": [
+     {
+      "max_error": 0.0,
+      "passed": true,
+      "trajectory": 0.0
+     },
+     {
+      "max_error": 0.0,
+      "passed": true,
+      "trajectory": 0.0
+     },
+     {
+      "max_error": 0.0,
+      "passed": true,
+      "trajectory": 0.0
+     },
+     {
+      "max_error": 0.0,
+      "passed": true,
+      "trajectory": 0.0
+     },
+     {
+      "max_error": 0.0,
+      "passed": true,
+      "trajectory": 0.0
+     },
+     {
+      "max_error": 0.0,
+      "passed": true,
+      "trajectory": 0.0
+     },
+     {
+      "max_error": 0.0,
+      "passed": true,
+      "trajectory": 0.0
+     },
+     {
+      "max_error": 0.0,
+      "passed": true,
+      "trajectory": 0.0
+     },
+     {
+      "max_error": 0.0,
+      "passed": true,
+      "trajectory": 0.0
+     },
+     {
+      "max_error": 0.0,
+      "passed": true,
+      "trajectory": 0.0
+     },
+     {
+      "max_error": 0.0,
+      "passed": true,
+      "trajectory": 0.0
+     },
+     {
+      "max_error": 0.0,
+      "passed": true,
+      "trajectory": 0.0
+     },
+     {
+      "max_error": 0.0,
+      "passed": true,
+      "trajectory": 0.0
+     },
+     {
+      "max_error": 0.0,
+      "passed": true,
+      "trajectory": 0.0
+     },
+     {
+      "max_error": 0.0,
+      "passed": true,
+      "trajectory": 0.0
+     },
+     {
+      "max_error": 0.0,
+      "passed": true,
+      "trajectory": 0.0
+     },
+     {
+      "max_error": 0.0,
+      "passed": true,
+      "trajectory": 0.0
+     },
+     {
+      "max_error": 0.0,
+      "passed": true,
+      "trajectory": 0.0
+     },
+     {
+      "max_error": 0.0,
+      "passed": true,
+      "trajectory": 0.0
+     },
+     {
+      "max_error": 0.0,
+      "passed": true,
+      "trajectory": 0.0
+     }
+    ],
+    "passed": true
+   },
+   "shard_4": {
+    "checks": [
+     {
+      "max_error": 0.0,
+      "passed": true,
+      "trajectory": 0.0
+     },
+     {
+      "max_error": 0.0,
+      "passed": true,
+      "trajectory": 0.0
+     },
+     {
+      "max_error": 0.0,
+      "passed": true,
+      "trajectory": 0.0
+     },
+     {
+      "max_error": 0.0,
+      "passed": true,
+      "trajectory": 0.0
+     },
+     {
+      "max_error": 0.0,
+      "passed": true,
+      "trajectory": 0.0
+     },
+     {
+      "max_error": 0.0,
+      "passed": true,
+      "trajectory": 0.0
+     },
+     {
+      "max_error": 0.0,
+      "passed": true,
+      "trajectory": 0.0
+     },
+     {
+      "max_error": 0.0,
+      "passed": true,
+      "trajectory": 0.0
+     },
+     {
+      "max_error": 0.0,
+      "passed": true,
+      "trajectory": 0.0
+     },
+     {
+      "max_error": 0.0,
+      "passed": true,
+      "trajectory": 0.0
+     },
+     {
+      "max_error": 0.0,
+      "passed": true,
+      "trajectory": 0.0
+     },
+     {
+      "max_error": 0.0,
+      "passed": true,
+      "trajectory": 0.0
+     },
+     {
+      "max_error": 0.0,
+      "passed": true,
+      "trajectory": 0.0
+     },
+     {
+      "max_error": 0.0,
+      "passed": true,
+      "trajectory": 0.0
+     },
+     {
+      "max_error": 0.0,
+      "passed": true,
+      "trajectory": 0.0
+     },
+     {
+      "max_error": 0.0,
+      "passed": true,
+      "trajectory": 0.0
+     },
+     {
+      "max_error": 0.0,
+      "passed": true,
+      "trajectory": 0.0
+     },
+     {
+      "max_error": 0.0,
+      "passed": true,
+      "trajectory": 0.0
+     },
+     {
+      "max_error": 0.0,
+      "passed": true,
+      "trajectory": 0.0
+     },
+     {
+      "max_error": 0.0,
+      "passed": true,
+      "trajectory": 0.0
+     }
+    ],
+    "passed": true
+   },
+   "shard_5": {
+    "checks": [
+     {
+      "max_error": 0.0,
+      "passed": true,
+      "trajectory": 0.0
+     },
+     {
+      "max_error": 0.0,
+      "passed": true,
+      "trajectory": 0.0
+     },
+     {
+      "max_error": 0.0,
+      "passed": true,
+      "trajectory": 0.0
+     },
+     {
+      "max_error": 0.0,
+      "passed": true,
+      "trajectory": 0.0
+     },
+     {
+      "max_error": 0.0,
+      "passed": true,
+      "trajectory": 0.0
+     },
+     {
+      "max_error": 0.0,
+      "passed": true,
+      "trajectory": 0.0
+     },
+     {
+      "max_error": 0.0,
+      "passed": true,
+      "trajectory": 0.0
+     },
+     {
+      "max_error": 0.0,
+      "passed": true,
+      "trajectory": 0.0
+     },
+     {
+      "max_error": 0.0,
+      "passed": true,
+      "trajectory": 0.0
+     },
+     {
+      "max_error": 0.0,
+      "passed": true,
+      "trajectory": 0.0
+     },
+     {
+      "max_error": 0.0,
+      "passed": true,
+      "trajectory": 0.0
+     },
+     {
+      "max_error": 0.0,
+      "passed": true,
+      "trajectory": 0.0
+     },
+     {
+      "max_error": 0.0,
+      "passed": true,
+      "trajectory": 0.0
+     },
+     {
+      "max_error": 0.0,
+      "passed": true,
+      "trajectory": 0.0
+     },
+     {
+      "max_error": 0.0,
+      "passed": true,
+      "trajectory": 0.0
+     },
+     {
+      "max_error": 0.0,
+      "passed": true,
+      "trajectory": 0.0
+     },
+     {
+      "max_error": 0.0,
+      "passed": true,
+      "trajectory": 0.0
+     },
+     {
+      "max_error": 0.0,
+      "passed": true,
+      "trajectory": 0.0
+     },
+     {
+      "max_error": 0.0,
+      "passed": true,
+      "trajectory": 0.0
+     },
+     {
+      "max_error": 0.0,
+      "passed": true,
+      "trajectory": 0.0
+     }
+    ],
+    "passed": true
+   }
+  },
+  "serial": {
+   "analytic_sensitivity_rhs": true,
+   "atol": "ExactAtol (scalar, held exactly)",
+   "codegen_backend": "cc",
+   "codegen_cache_hit": false,
+   "codegen_seconds": 1.8182361440267414,
+   "jacobian": "analytical",
+   "linear_solver": "dense",
+   "load_seconds": 0.001961256843060255,
+   "sensitivity_method": "staggered",
+   "sensitivity_rhs_decline": null,
+   "solver_stats": {
+    "klu_ordering": -1,
+    "linear_solver": 0,
+    "n_dense_blas_factorizations": 0,
+    "n_err_test_fails": 2,
+    "n_jac_evals": 115,
+    "n_jac_formations": 22,
+    "n_jac_rhs_evals": 0,
+    "n_nonlin_conv_fails": 0,
+    "n_nonlin_iters": 1302,
+    "n_rhs_evals": 2582,
+    "n_roundoff_steps": 0,
+    "n_sens_err_test_fails": 19,
+    "n_sens_nonlin_conv_fails": 0,
+    "n_steps": 1256,
+    "solves": 1,
+    "steady_state_reached": 0
+   }
+  },
+  "serial_coupled_s": 0.03462844295427203,
+  "shard_plan": [
+   {
+    "chunk_size": 13,
+    "n_chunks": 1,
+    "n_workers": 1,
+    "requested_workers": [
+     1
+    ]
+   },
+   {
+    "chunk_size": 7,
+    "n_chunks": 2,
+    "n_workers": 2,
+    "requested_workers": [
+     2
+    ]
+   },
+   {
+    "chunk_size": 5,
+    "n_chunks": 3,
+    "n_workers": 3,
+    "requested_workers": [
+     3
+    ]
+   },
+   {
+    "chunk_size": 4,
+    "n_chunks": 4,
+    "n_workers": 4,
+    "requested_workers": [
+     4
+    ]
+   },
+   {
+    "chunk_size": 3,
+    "n_chunks": 5,
+    "n_workers": 5,
+    "requested_workers": [
+     5,
+     6
+    ]
+   }
+  ],
+  "shard_points": [
+   {
+    "chunk_size": 13,
+    "cpu_ci_high": 0.03687910999999966,
+    "cpu_ci_low": 0.03629409000000017,
+    "cpu_s": 0.03647220249999972,
+    "n_chunks": 1,
+    "n_workers": 1,
+    "requested_workers": [
+     1
+    ],
+    "wall_ci_high": 0.03718018450308591,
+    "wall_ci_low": 0.03667533758562058,
+    "wall_s": 0.036811997182667255
+   },
+   {
+    "chunk_size": 7,
+    "cpu_ci_high": 0.04413598799999985,
+    "cpu_ci_low": 0.043567296499999575,
+    "cpu_s": 0.04374999749999997,
+    "n_chunks": 2,
+    "n_workers": 2,
+    "requested_workers": [
+     2
+    ],
+    "wall_ci_high": 0.024638497037813067,
+    "wall_ci_low": 0.0242867044871673,
+    "wall_s": 0.02447011647745967
+   },
+   {
+    "chunk_size": 5,
+    "cpu_ci_high": 0.05086003650000004,
+    "cpu_ci_low": 0.05008122999999998,
+    "cpu_s": 0.05022123849999982,
+    "n_chunks": 3,
+    "n_workers": 3,
+    "requested_workers": [
+     3
+    ],
+    "wall_ci_high": 0.021500849863514304,
+    "wall_ci_low": 0.020918005029670894,
+    "wall_s": 0.02102839050348848
+   },
+   {
+    "chunk_size": 4,
+    "cpu_ci_high": 0.058314573000000536,
+    "cpu_ci_low": 0.05734412249999998,
+    "cpu_s": 0.05754993450000079,
+    "n_chunks": 4,
+    "n_workers": 4,
+    "requested_workers": [
+     4
+    ],
+    "wall_ci_high": 0.02179419295862317,
+    "wall_ci_low": 0.021184260956943035,
+    "wall_s": 0.02161531848832965
+   },
+   {
+    "chunk_size": 3,
+    "cpu_ci_high": 0.06669191800000096,
+    "cpu_ci_low": 0.06521368950000017,
+    "cpu_s": 0.06599697199999977,
+    "n_chunks": 5,
+    "n_workers": 5,
+    "requested_workers": [
+     5,
+     6
+    ],
+    "wall_ci_high": 0.02293362549971789,
+    "wall_ci_low": 0.021741593023762107,
+    "wall_s": 0.02221421047579497
+   }
+  ],
+  "shards": {
+   "shard_1": {
+    "codegen_backend": "cc",
+    "codegen_cache_hit": true,
+    "codegen_seconds": 0.01982296397909522,
+    "load_seconds": 0.0019979439675807953,
+    "sensitivity_method": "staggered",
+    "solver_stats": {
+     "klu_ordering": -1,
+     "linear_solver": 0,
+     "n_dense_blas_factorizations": 0,
+     "n_err_test_fails": 2,
+     "n_jac_evals": 115,
+     "n_jac_formations": 22,
+     "n_jac_rhs_evals": 0,
+     "n_nonlin_conv_fails": 0,
+     "n_nonlin_iters": 1302,
+     "n_rhs_evals": 2582,
+     "n_roundoff_steps": 0,
+     "n_sens_err_test_fails": 19,
+     "n_sens_nonlin_conv_fails": 0,
+     "n_steps": 1256,
+     "steady_state_reached": 0
+    }
+   },
+   "shard_2": {
+    "codegen_backend": "cc",
+    "codegen_cache_hit": true,
+    "codegen_seconds": 0.01945422007702291,
+    "load_seconds": 0.0018814541399478912,
+    "sensitivity_method": "staggered",
+    "solver_stats": {
+     "klu_ordering": -1,
+     "linear_solver": 0,
+     "n_dense_blas_factorizations": 0,
+     "n_err_test_fails": 2,
+     "n_jac_evals": 112,
+     "n_jac_formations": 22,
+     "n_jac_rhs_evals": 0,
+     "n_nonlin_conv_fails": 0,
+     "n_nonlin_iters": 1261,
+     "n_rhs_evals": 2499,
+     "n_roundoff_steps": 0,
+     "n_sens_err_test_fails": 17,
+     "n_sens_nonlin_conv_fails": 0,
+     "n_steps": 1216,
+     "steady_state_reached": 0
+    }
+   },
+   "shard_3": {
+    "codegen_backend": "cc",
+    "codegen_cache_hit": true,
+    "codegen_seconds": 0.02167236991226673,
+    "load_seconds": 0.0019810469821095467,
+    "sensitivity_method": "staggered",
+    "solver_stats": {
+     "klu_ordering": -1,
+     "linear_solver": 0,
+     "n_dense_blas_factorizations": 0,
+     "n_err_test_fails": 2,
+     "n_jac_evals": 110,
+     "n_jac_formations": 22,
+     "n_jac_rhs_evals": 0,
+     "n_nonlin_conv_fails": 0,
+     "n_nonlin_iters": 1245,
+     "n_rhs_evals": 2460,
+     "n_roundoff_steps": 0,
+     "n_sens_err_test_fails": 15,
+     "n_sens_nonlin_conv_fails": 0,
+     "n_steps": 1195,
+     "steady_state_reached": 0
+    }
+   },
+   "shard_4": {
+    "codegen_backend": "cc",
+    "codegen_cache_hit": true,
+    "codegen_seconds": 0.01982426200993359,
+    "load_seconds": 0.0019176709465682507,
+    "sensitivity_method": "staggered",
+    "solver_stats": {
+     "klu_ordering": -1,
+     "linear_solver": 0,
+     "n_dense_blas_factorizations": 0,
+     "n_err_test_fails": 3,
+     "n_jac_evals": 116,
+     "n_jac_formations": 21,
+     "n_jac_rhs_evals": 0,
+     "n_nonlin_conv_fails": 0,
+     "n_nonlin_iters": 1197,
+     "n_rhs_evals": 2349,
+     "n_roundoff_steps": 0,
+     "n_sens_err_test_fails": 23,
+     "n_sens_nonlin_conv_fails": 0,
+     "n_steps": 1124,
+     "steady_state_reached": 0
+    }
+   },
+   "shard_5": {
+    "codegen_backend": "cc",
+    "codegen_cache_hit": true,
+    "codegen_seconds": 0.019649613881483674,
+    "load_seconds": 0.0019175228662788868,
+    "sensitivity_method": "staggered",
+    "solver_stats": {
+     "klu_ordering": -1,
+     "linear_solver": 0,
+     "n_dense_blas_factorizations": 0,
+     "n_err_test_fails": 3,
+     "n_jac_evals": 113,
+     "n_jac_formations": 20,
+     "n_jac_rhs_evals": 0,
+     "n_nonlin_conv_fails": 0,
+     "n_nonlin_iters": 1206,
+     "n_rhs_evals": 2379,
+     "n_roundoff_steps": 0,
+     "n_sens_err_test_fails": 21,
+     "n_sens_nonlin_conv_fails": 0,
+     "n_steps": 1147,
+     "steady_state_reached": 0
+    }
+   }
+  },
+  "speedup_vs_serial": 1.6467471891644483,
+  "times": {
+   "base": {
+    "ci_high": 0.0033450383925810456,
+    "ci_low": 0.0033312758896499872,
+    "confidence": 0.95,
+    "cpu_ci_high": 0.0032973314999997783,
+    "cpu_ci_low": 0.0032811255000000372,
+    "cpu_median_seconds": 0.003294520999999939,
+    "median_seconds": 0.0033369135344401,
+    "rounds": 20
+   },
+   "serial": {
+    "ci_high": 0.03504207299556583,
+    "ci_low": 0.03438454447314143,
+    "confidence": 0.95,
+    "cpu_ci_high": 0.03455737599999997,
+    "cpu_ci_low": 0.03409957550000042,
+    "cpu_median_seconds": 0.034284822500000534,
+    "median_seconds": 0.03462844295427203,
+    "rounds": 20
+   },
+   "shard_1": {
+    "ci_high": 0.03718018450308591,
+    "ci_low": 0.03667533758562058,
+    "confidence": 0.95,
+    "cpu_ci_high": 0.03687910999999966,
+    "cpu_ci_low": 0.03629409000000017,
+    "cpu_median_seconds": 0.03647220249999972,
+    "median_seconds": 0.036811997182667255,
+    "rounds": 20
+   },
+   "shard_2": {
+    "ci_high": 0.024638497037813067,
+    "ci_low": 0.0242867044871673,
+    "confidence": 0.95,
+    "cpu_ci_high": 0.04413598799999985,
+    "cpu_ci_low": 0.043567296499999575,
+    "cpu_median_seconds": 0.04374999749999997,
+    "median_seconds": 0.02447011647745967,
+    "rounds": 20
+   },
+   "shard_3": {
+    "ci_high": 0.021500849863514304,
+    "ci_low": 0.020918005029670894,
+    "confidence": 0.95,
+    "cpu_ci_high": 0.05086003650000004,
+    "cpu_ci_low": 0.05008122999999998,
+    "cpu_median_seconds": 0.05022123849999982,
+    "median_seconds": 0.02102839050348848,
+    "rounds": 20
+   },
+   "shard_4": {
+    "ci_high": 0.02179419295862317,
+    "ci_low": 0.021184260956943035,
+    "confidence": 0.95,
+    "cpu_ci_high": 0.058314573000000536,
+    "cpu_ci_low": 0.05734412249999998,
+    "cpu_median_seconds": 0.05754993450000079,
+    "median_seconds": 0.02161531848832965,
+    "rounds": 20
+   },
+   "shard_5": {
+    "ci_high": 0.02293362549971789,
+    "ci_low": 0.021741593023762107,
+    "confidence": 0.95,
+    "cpu_ci_high": 0.06669191800000096,
+    "cpu_ci_low": 0.06521368950000017,
+    "cpu_median_seconds": 0.06599697199999977,
+    "median_seconds": 0.02221421047579497,
+    "rounds": 20
+   }
+  }
+ },
+ "memory": {
+  "ran_alone": true,
+  "rss_children_bytes": 239988736,
+  "rss_self_bytes": 246247424,
+  "scratch_bytes": 73728
+ },
+ "outcome": "PASS",
+ "peak_rss_bytes": 246247424,
+ "pinned_cpu": null,
+ "problem": "nfkb_reduced_onoff_jaruszewiczblonska2023",
+ "schema": 1,
+ "setting": "auto",
+ "started": "2026-12-31T13:11:31.378229+00:00",
+ "wall_seconds": 11.349780860822648,
+ "whole_node": true
+}

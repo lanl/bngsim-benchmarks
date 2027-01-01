@@ -1,0 +1,843 @@
+{
+ "capability": "sens",
+ "engines": "bngsim-vs-amici-fd_roadrunner",
+ "environment": {
+  "amici": {
+   "version": "1.3.0"
+  },
+  "bionetgen": {
+   "fetched": true,
+   "sha256": "5b9976f2afe842e66f46f24d660f56b49221f479d78a06f5e04c7703afb5d1b4",
+   "version": "2.9.7"
+  },
+  "bng3": {
+   "version": "3.0.0a1"
+  },
+  "bngsim": {
+   "build_commit": "264b78b85774",
+   "codegen_compiler": {
+    "command": "x86_64-conda-linux-gnu-gcc",
+    "version": "x86_64-conda-linux-gnu-gcc (conda-forge gcc 15.3.0-7) 15.3.0"
+   },
+   "features": {
+    "antimony": true,
+    "antimony_import": true,
+    "bngl": true,
+    "codegen": true,
+    "cross_compartment_sensitivities": true,
+    "effective_ic_sensitivity": true,
+    "event_sensitivities": true,
+    "klu": true,
+    "klu_ordering": true,
+    "lapack_dense": false,
+    "libsbml": true,
+    "mir": true,
+    "nfsim": true,
+    "output_sensitivities": true,
+    "per_species_atol": true,
+    "pysb": false,
+    "rulemonkey": true,
+    "sbml_import": true,
+    "sbml_psa": true,
+    "sbml_ssa": true,
+    "tracking_atol": true,
+    "vivarium": false
+   },
+   "stale": false,
+   "version": "0.22.0"
+  },
+  "catalyst": {
+   "environment": "19536152f581",
+   "julia": "1.13.6",
+   "manifest_sha256": "19536152f581c6d38a637356d209bf9b368b4fbc77c5e5365200655a55541146",
+   "packages": {
+    "Catalyst": "17.2.1",
+    "JSON": "1.15.0",
+    "JumpProcesses": "10.3.0",
+    "LinearAlgebra": "1.13.0",
+    "LinearSolve": "5.26.14",
+    "ModelingToolkitBase": "1.86.6",
+    "OrdinaryDiffEqBDF": "2.8.3",
+    "OrdinaryDiffEqDefault": "2.6.4",
+    "Random": "1.11.0",
+    "ReactionNetworkImporters": "1.5.5",
+    "SBMLImporter": "4.4.1",
+    "SciMLBase": "3.64.0",
+    "SparseArrays": "1.13.0"
+   },
+   "version": "17.2.1"
+  },
+  "copasi": {
+   "basico": "0.93",
+   "version": "4.49.313"
+  },
+  "harness": {
+   "bench": "0.1.0",
+   "forced_env": {
+    "BNGSIM_CODEGEN_JIT": "cc",
+    "BNGSIM_CODEGEN_STRICT": "1"
+   },
+   "parity_core": {
+    "commit": "264b78b857745b780c6c74e037ce900d12062dc4",
+    "ref": "v0.22.0",
+    "upstream": "lanl/bngsim"
+   }
+  },
+  "harness_source": {
+   "commit": "f198ac83b0142dca765d633e52814ed6519c8607",
+   "dirty": false,
+   "source_sha256": "42f62b9904ea59d2f3b9e8259260567c496bfd98def72cd65569a6b2d883f2ef"
+  },
+  "host": {
+   "boost": null,
+   "cpu_model": "Intel(R) Xeon(R) CPU E5-2695 v4 @ 2.10GHz",
+   "governor": "performance",
+   "logical_cpus": 72,
+   "machine": "x86_64",
+   "microcode": "0xb000038",
+   "no_turbo": "0",
+   "release": "4.18.0-553.184.1.el8_10.x86_64",
+   "system": "Linux",
+   "usable_cpus": 72
+  },
+  "loader": {
+   "glibc_version": "2.34",
+   "libstdcxx_version": "3.4.29",
+   "rpms": [
+    "9049801a0f9865ffbdb16835c2345c46c00b671582377ae7f7cf1a9a8798bfb5",
+    "c2396f89268ca7d21f0571bfd38ad33657b4a845e446d8662d41c432f1c194de"
+   ],
+   "swapped": true,
+   "tag": "rocky-9.5"
+  },
+  "nfsim": {
+   "bundled_with": "BioNetGen 2.9.7",
+   "path": "./.cache/bionetgen/BioNetGen-2.9.7/bin/NFsim",
+   "sha256": "a2e9b3b9327fcef5b4b708ace42502dc5a18d39b404de18d1a5a43586f310560",
+   "version": "2.0.3"
+  },
+  "node_type": "Intel(R) Xeon(R) CPU E5-2695 v4 @ 2.10GHz | x86_64 | Linux",
+  "python": "3.12.16",
+  "python_bytecode": {
+   "packages": {
+    "COPASI": {
+     "compiled": 1,
+     "modules": 1
+    },
+    "amici": {
+     "compiled": 79,
+     "modules": 79
+    },
+    "basico": {
+     "compiled": 25,
+     "modules": 25
+    },
+    "bngsim": {
+     "compiled": 112,
+     "modules": 112
+    },
+    "numpy": {
+     "compiled": 407,
+     "modules": 407
+    },
+    "roadrunner": {
+     "compiled": 31,
+     "modules": 31
+    },
+    "scipy": {
+     "compiled": 905,
+     "modules": 905
+    },
+    "sympy": {
+     "compiled": 1532,
+     "modules": 1532
+    }
+   },
+   "pycache_prefix": null,
+   "writes": true
+  },
+  "roadrunner": {
+   "version": "2.12.0"
+  },
+  "scipy": {
+   "version": "2.0.0rc1"
+  },
+  "text_encoding": "utf-8"
+ },
+ "job_id": "sens/insulin_signalling_oxidative_stress_smith2013_petab/bngsim-vs-amici-fd_roadrunner/auto/correctness",
+ "key": "5d46fe9b3ce04e9d64c1b2c79cf7d5c97efa853c61f4dbf1679f056752ae8a54",
+ "key_parts": {
+  "environment": {
+   "bionetgen": {
+    "sha256": "5b9976f2afe842e66f46f24d660f56b49221f479d78a06f5e04c7703afb5d1b4",
+    "version": "2.9.7"
+   },
+   "bngsim": {
+    "build_commit": "264b78b85774",
+    "version": "0.22.0"
+   },
+   "harness": {
+    "bench": "0.1.0",
+    "forced_env": {
+     "BNGSIM_CODEGEN_JIT": "cc",
+     "BNGSIM_CODEGEN_STRICT": "1"
+    },
+    "parity_core": {
+     "commit": "264b78b857745b780c6c74e037ce900d12062dc4",
+     "ref": "v0.22.0",
+     "upstream": "lanl/bngsim"
+    }
+   }
+  },
+  "job": {
+   "definition": {
+    "harness": "sens/bngsim-vs-amici-fd_roadrunner/4",
+    "input": {
+     "format": "sbml",
+     "harness": "2"
+    },
+    "petab_sha256": {
+     "conditions": "df29fa4bb7a572b9c35c31a13bbc2a1a9931d5f8a00188253c37d2a9aeba0844",
+     "measurements": "6493591b5f70714f3690fce3d865b9cc8597b158d22d7ff139b819b4761a13d4",
+     "observables": "a0d68a70b44a9bed59605aed37c768a7f0dbf9a0d0a7b89d36140485aef62f6b",
+     "parameters": "96987d2b8a5a926e727a6fd76bcd72ce1a175b2f6a83d0003803e49f80b9dc81",
+     "yaml": "371cb2e0c7b78eb5d3e0fae59cc853c992657edcda98861221647549df742aba"
+    },
+    "protocol": {
+     "atol": 1e-10,
+     "fd_atol": 1e-12,
+     "fd_rtol": 1e-10,
+     "fd_step": 0.001,
+     "llh_reference": -888198.436541014,
+     "parameters": [
+      "k1",
+      "kminus1",
+      "k30f",
+      "k30r",
+      "k35f",
+      "k7",
+      "kminus7a",
+      "kminus7b",
+      "k8",
+      "kminus8",
+      "k42f",
+      "k42r",
+      "k43f",
+      "k43r",
+      "k32f",
+      "k32r"
+     ],
+     "preeq_max_time": 1000000.0,
+     "rtol": 1e-08
+    },
+    "reference_versions": {
+     "amici": "1.3.0",
+     "petab": "0.11.0",
+     "roadrunner": "2.12.0"
+    },
+    "setting": {
+     "codegen": "auto",
+     "configurations": {
+      "bngsim": {
+       "sensitivity_method": "staggered"
+      },
+      "bngsim_simultaneous": {
+       "sensitivity_method": "simultaneous"
+      }
+     },
+     "linear_solver": "auto"
+    },
+    "source_sha256": "a21f1453e81ceb8595a072cccb57ccb3c5ae1437074044640fdce1b45bced069",
+    "verdict": {
+     "fd_resolved": 0.1,
+     "floor_atol": 100.0,
+     "floor_rel": 0.001,
+     "gradient_tol": 0.001,
+     "llh_atol": 0.001,
+     "llh_rtol": 1e-06,
+     "metric": "semi-scaled column error/1",
+     "outcome_rule": 3,
+     "tol": 0.001
+    }
+   },
+   "id": "sens/insulin_signalling_oxidative_stress_smith2013_petab/bngsim-vs-amici-fd_roadrunner/auto/correctness"
+  }
+ },
+ "kind": "correctness",
+ "measurements": {
+  "bngsim": {
+   "analytic_sensitivity_rhs": true,
+   "atol": "float (per-species ceiling)",
+   "codegen_backend": "cc",
+   "codegen_seconds": 14.98236697097309,
+   "cold_seconds": 26.970511886989698,
+   "gradient": [
+    -1716048941.7446005,
+    2.3552947894329135,
+    -1120813.4371455885,
+    17875389.2603681,
+    -70.6728089259772,
+    -21024.2485883817,
+    1402714147.5133374,
+    -139012175028.83362,
+    -104840315272.57251,
+    177823.98164751497,
+    2396441046.001606,
+    -231071996194.11557,
+    49778753.52938072,
+    -3625139865.1338515,
+    89072997.09384313,
+    -127125204.77863722
+   ],
+   "gradient_magnitude": [
+    2954379630.104569,
+    4.054866530200227,
+    1462418.1037705755,
+    23239388.568116594,
+    163.01887398781312,
+    25432.075170015,
+    1694131510.3286881,
+    143521330746.93427,
+    118364917679.00536,
+    197919.970235813,
+    2496125680.9000874,
+    240301304558.5955,
+    52577739.591251254,
+    3831082347.948564,
+    91610503.29409099,
+    130623496.9065351
+   ],
+   "input": "sbml (Model.from_sbml)",
+   "jacobian": "analytical",
+   "linear_solver": "KLU",
+   "llh": -888198.4384575625,
+   "llh_without_log_jacobian": -888198.4384575625,
+   "load_seconds": 0.7566940891556442,
+   "sens_deriv_budget": {
+    "BNGSIM_SENS_DERIV_BUDGET_S": "inf"
+   },
+   "sensitivity_method": "staggered",
+   "sensitivity_rhs_decline": null,
+   "solve_seconds": 11.22714006411843,
+   "solver_stats": {
+    "klu_ordering": 0,
+    "linear_solver": 1,
+    "n_dense_blas_factorizations": 0,
+    "n_err_test_fails": 136,
+    "n_jac_evals": 6012,
+    "n_jac_formations": 768,
+    "n_jac_rhs_evals": 0,
+    "n_nonlin_conv_fails": 0,
+    "n_nonlin_iters": 44155,
+    "n_rhs_evals": 86673,
+    "n_roundoff_steps": 0,
+    "n_sens_err_test_fails": 861,
+    "n_sens_nonlin_conv_fails": 6,
+    "n_steps": 41437,
+    "solves": 35,
+    "steady_state_reached": 0
+   },
+   "steady_solver_stats": null
+  },
+  "configurations": {
+   "bngsim_simultaneous": {
+    "max_error": 5.842199127725148e-08,
+    "max_error_observables": 5.842199127725148e-08,
+    "max_error_species": 5.7772888694847836e-08,
+    "n_columns": 1808,
+    "n_failed": 0,
+    "n_floored": 281,
+    "n_judged": 1808,
+    "params_judged": [
+     "k1",
+     "k30f",
+     "k30r",
+     "k32f",
+     "k32r",
+     "k35f",
+     "k42f",
+     "k42r",
+     "k43f",
+     "k43r",
+     "k7",
+     "k8",
+     "kminus1",
+     "kminus7a",
+     "kminus7b",
+     "kminus8"
+    ],
+    "passed": true,
+    "tol": 0.001,
+    "trajectory_max_err_over_peak": 2.2246514786771835e-08,
+    "worst": {
+     "condition": "figure2B__0_0__3em08",
+     "error": 5.842199127725148e-08,
+     "floored": false,
+     "output": "observable:Cell_Bound_Ins__2B",
+     "parameter": "kminus1",
+     "time": 15.0
+    }
+   }
+  },
+  "coverage": {
+   "n_columns": 1808,
+   "n_judged": 1527,
+   "n_significant": 1527,
+   "unjudged": []
+  },
+  "engine_budget_seconds": 3600.0,
+  "network": {
+   "events": 3,
+   "species": 133,
+   "state_species": 104
+  },
+  "parameters": {
+   "excluded": {
+    "sc_BINS": "not an SBML parameter (an observable, noise or condition-table parameter: it never reaches the state)",
+    "sc_FOXO1": "not an SBML parameter (an observable, noise or condition-table parameter: it never reaches the state)",
+    "sc_GLUT_2B": "not an SBML parameter (an observable, noise or condition-table parameter: it never reaches the state)",
+    "sc_GLUT_3B_120": "not an SBML parameter (an observable, noise or condition-table parameter: it never reaches the state)",
+    "sc_GLUT_3B_240": "not an SBML parameter (an observable, noise or condition-table parameter: it never reaches the state)",
+    "sc_PI3K": "not an SBML parameter (an observable, noise or condition-table parameter: it never reaches the state)",
+    "sc_PIRS": "not an SBML parameter (an observable, noise or condition-table parameter: it never reaches the state)",
+    "sc_PTP": "not an SBML parameter (an observable, noise or condition-table parameter: it never reaches the state)",
+    "sc_SOD2": "not an SBML parameter (an observable, noise or condition-table parameter: it never reaches the state)"
+   },
+   "n": 16,
+   "names": [
+    "k1",
+    "kminus1",
+    "k30f",
+    "k30r",
+    "k35f",
+    "k7",
+    "kminus7a",
+    "kminus7b",
+    "k8",
+    "kminus8",
+    "k42f",
+    "k42r",
+    "k43f",
+    "k43r",
+    "k32f",
+    "k32r"
+   ],
+   "scales_in_petab": {
+    "k1": "log10",
+    "k30f": "log10",
+    "k30r": "log10",
+    "k32f": "log10",
+    "k32r": "log10",
+    "k35f": "log10",
+    "k42f": "log10",
+    "k42r": "log10",
+    "k43f": "log10",
+    "k43r": "log10",
+    "k7": "log10",
+    "k8": "log10",
+    "kminus1": "log10",
+    "kminus7a": "log10",
+    "kminus7b": "log10",
+    "kminus8": "log10"
+   },
+   "selection": "estimated SBML parameters"
+  },
+  "petab": {
+   "condition_columns": {
+    "E2F1": "species",
+    "Ins": "species",
+    "extracellular_ROS": "species",
+    "indicator_foxo": "parameter",
+    "indicator_jnk": "parameter",
+    "k4": "parameter",
+    "k_irs1_basal_syn": "parameter",
+    "kminus4": "parameter",
+    "t_ins": "parameter"
+   },
+   "conditions": 35,
+   "estimated": 25,
+   "measurement_times": 50,
+   "measurements": 62,
+   "observables": 9,
+   "with_preequilibration": 0
+  },
+  "problem_checks": {
+   "gradient_vs_amici": {
+    "max_rel_difference": 2.824816841588134e-09,
+    "n_parameters": 16,
+    "passed": true,
+    "semi_scaled_peak": 389234.0900807341,
+    "semi_scaled_size": 401859.7260914159,
+    "tol": 0.001,
+    "worst_parameter": "kminus7b"
+   },
+   "llh_vs_amici": {
+    "abs_difference": 0.00041766325011849403,
+    "allowed": 0.8891984388752256,
+    "bngsim": -888198.4384575625,
+    "passed": true,
+    "reference": -888198.4388752257
+   },
+   "llh_vs_amici_benchmark_reference": {
+    "abs_difference": 0.0019165484700351954,
+    "allowed": 0.8891984365410139,
+    "bngsim": -888198.4384575625,
+    "passed": true,
+    "reference": -888198.436541014
+   },
+   "llh_vs_fd_roadrunner_nominal": {
+    "abs_difference": 0.0005206582136452198,
+    "allowed": 0.8891984389782206,
+    "bngsim": -888198.4384575625,
+    "passed": true,
+    "reference": -888198.4389782207
+   }
+  },
+  "references": {
+   "amici": {
+    "codegen_build": {
+     "built": "2026-12-16T08:10:48+00:00",
+     "compile_seconds": 54.72146815061569,
+     "cpu_model": "Intel(R) Xeon(R) CPU E5-2695 v4 @ 2.10GHz",
+     "harness_seconds": 2.2583926250226796,
+     "key": "0512fcf726167340e60eddf2601ace70",
+     "key_seconds": 2.2583926250226796,
+     "label": "model_Smith_BMCSystBiol2013.xml",
+     "parallelism": {
+      "amici_import_nprocs": "1",
+      "amici_parallel_compile": "",
+      "logical_cpus": 72,
+      "pinned_cpu": "22",
+      "usable_cpus": 1
+     }
+    },
+    "codegen_cache_hit": true,
+    "codegen_seconds": 54.72146815061569,
+    "codegen_seconds_source": "cache",
+    "cold_seconds": 10.089861665153876,
+    "covered": [
+     true,
+     true,
+     true,
+     true,
+     true,
+     true,
+     true,
+     true,
+     true,
+     true,
+     true,
+     true,
+     true,
+     true,
+     true,
+     true
+    ],
+    "gradient": [
+     -1716048946.6841578,
+     2.3552947961998223,
+     -1120813.438312877,
+     17875389.285563767,
+     -70.67280906428594,
+     -21024.24852944243,
+     1402714146.6631153,
+     -139012174623.41214,
+     -104840315087.27843,
+     177823.98150073094,
+     2396441038.30579,
+     -231071995173.50003,
+     49778753.25735884,
+     -3625139841.820579,
+     89072996.62471089,
+     -127125203.87883909
+    ],
+    "harness_observables_vs_amici_max_rel": 2.7086250043729224e-16,
+    "importer": "amici.importers.petab.v1 (petab 0.11.0)",
+    "integrator": "CVODES BDF, forward sensitivities",
+    "integrator_settings": {
+     "linear_multistep_method": "BDF",
+     "linear_solver": "KLU",
+     "max_steps": 100000,
+     "nonlinear_solver_iteration": "newton"
+    },
+    "llh": -888198.4388752257,
+    "load_seconds": 0.5139511758461595,
+    "not_differentiated": {},
+    "sensitivities": "on the PEtab parameter scale, put back on a linear one",
+    "solve_seconds": 8.290555011946708,
+    "solver_stats": {
+     "n_err_test_fails": 1132,
+     "n_nonlin_conv_fails": 22,
+     "n_rhs_evals": 46262,
+     "n_steps": 38509,
+     "solves": 35
+    },
+    "steady_solver_stats": null,
+    "version": "1.3.0"
+   },
+   "fd_roadrunner": {
+    "cold_seconds": 45.83388845901936,
+    "covered": [
+     true,
+     true,
+     true,
+     true,
+     true,
+     true,
+     true,
+     true,
+     true,
+     true,
+     true,
+     true,
+     true,
+     true,
+     true,
+     true
+    ],
+    "fd_atol": 1e-12,
+    "fd_rtol": 1e-10,
+    "fd_step": 0.001,
+    "gradient": [
+     -1716049004.5524719,
+     2.3552944948981867,
+     -1120813.5143395427,
+     17875390.34034967,
+     -70.67281053356531,
+     -21024.25038385055,
+     1402714175.0993612,
+     -139012243972.87854,
+     -104840322799.16895,
+     177823.99597884016,
+     2396441072.8458643,
+     -231072103866.64682,
+     49778682.96930106,
+     -3625140204.9534554,
+     89072997.33640854,
+     -127125245.31714438
+    ],
+    "integrator": "cvode",
+    "integrator_settings": {
+     "absolute_tolerance": 1e-12,
+     "initial_time_step": 0.0,
+     "maximum_adams_order": 12,
+     "maximum_bdf_order": 5,
+     "maximum_num_steps": 1000000,
+     "maximum_time_step": 0.0,
+     "minimum_time_step": 0.0,
+     "multiple_steps": false,
+     "name": "cvode",
+     "relative_tolerance": 1e-10,
+     "stiff": true,
+     "variable_step_size": false
+    },
+    "llh": -888198.4389782207,
+    "load_seconds": 0.4981293410528451,
+    "method": "central differences at h and h/2",
+    "output": "SBML semantics (amount if hasOnlySubstanceUnits, else concentration)",
+    "version": "2.12.0"
+   }
+  },
+  "species_in_amount": [
+   "InR",
+   "Ins_InR",
+   "Ins_InR_P",
+   "Ins_2_InR_P",
+   "cytoplasm_InR",
+   "cytoplasm_Ins_2_InR_P",
+   "cytoplasm_Ins_InR_P",
+   "PTP1B",
+   "IRS1_TyrP_PI3K",
+   "PI345P3",
+   "PIP2",
+   "Akt",
+   "Akt_P2",
+   "PKC",
+   "PKC_P",
+   "AS160",
+   "AS160_P",
+   "cytoplasm_GLUT4",
+   "cellsurface_GLUT4",
+   "PTEN",
+   "PP2A",
+   "PTP1B_ox",
+   "PTEN_ox",
+   "ROS",
+   "GSH",
+   "GSSG",
+   "cytoplasm_SOD2",
+   "NOX_inact",
+   "NOX",
+   "NOX_deact",
+   "IRS1",
+   "IRS1_TyrP",
+   "IRS1_PolySerP",
+   "IRS1_TyrP_PolySerP",
+   "PI3K",
+   "JNK_P",
+   "IKK_P",
+   "JNK",
+   "IKK",
+   "DUSP",
+   "DUSP_ox",
+   "degr_Foxo1",
+   "cytoplasm_Foxo1_Pa0_Pd0_Pe0_pUb0",
+   "nucleus_Foxo1_Pa0_Pd0_Pe0_pUb0",
+   "dnabound_Foxo1_Pa0_Pd0_Pe0_pUb0",
+   "cytoplasm_Foxo1_Pa0_Pd0_Pe0_pUb1",
+   "nucleus_Foxo1_Pa0_Pd0_Pe0_pUb1",
+   "dnabound_Foxo1_Pa0_Pd0_Pe0_pUb1",
+   "cytoplasm_Foxo1_Pa0_Pd0_Pe1_pUb0",
+   "nucleus_Foxo1_Pa0_Pd0_Pe1_pUb0",
+   "dnabound_Foxo1_Pa0_Pd0_Pe1_pUb0",
+   "cytoplasm_Foxo1_Pa0_Pd0_Pe1_pUb1",
+   "nucleus_Foxo1_Pa0_Pd0_Pe1_pUb1",
+   "dnabound_Foxo1_Pa0_Pd0_Pe1_pUb1",
+   "cytoplasm_Foxo1_Pa0_Pd1_Pe0_pUb0",
+   "nucleus_Foxo1_Pa0_Pd1_Pe0_pUb0",
+   "dnabound_Foxo1_Pa0_Pd1_Pe0_pUb0",
+   "cytoplasm_Foxo1_Pa0_Pd1_Pe0_pUb1",
+   "nucleus_Foxo1_Pa0_Pd1_Pe0_pUb1",
+   "dnabound_Foxo1_Pa0_Pd1_Pe0_pUb1",
+   "cytoplasm_Foxo1_Pa0_Pd1_Pe1_pUb0",
+   "nucleus_Foxo1_Pa0_Pd1_Pe1_pUb0",
+   "dnabound_Foxo1_Pa0_Pd1_Pe1_pUb0",
+   "cytoplasm_Foxo1_Pa0_Pd1_Pe1_pUb1",
+   "nucleus_Foxo1_Pa0_Pd1_Pe1_pUb1",
+   "dnabound_Foxo1_Pa0_Pd1_Pe1_pUb1",
+   "cytoplasm_Foxo1_Pa1_Pd0_Pe0_pUb0",
+   "nucleus_Foxo1_Pa1_Pd0_Pe0_pUb0",
+   "dnabound_Foxo1_Pa1_Pd0_Pe0_pUb0",
+   "cytoplasm_Foxo1_Pa1_Pd0_Pe0_pUb1",
+   "nucleus_Foxo1_Pa1_Pd0_Pe0_pUb1",
+   "dnabound_Foxo1_Pa1_Pd0_Pe0_pUb1",
+   "cytoplasm_Foxo1_Pa1_Pd0_Pe1_pUb0",
+   "nucleus_Foxo1_Pa1_Pd0_Pe1_pUb0",
+   "dnabound_Foxo1_Pa1_Pd0_Pe1_pUb0",
+   "cytoplasm_Foxo1_Pa1_Pd0_Pe1_pUb1",
+   "nucleus_Foxo1_Pa1_Pd0_Pe1_pUb1",
+   "dnabound_Foxo1_Pa1_Pd0_Pe1_pUb1",
+   "cytoplasm_Foxo1_Pa1_Pd1_Pe0_pUb0",
+   "nucleus_Foxo1_Pa1_Pd1_Pe0_pUb0",
+   "dnabound_Foxo1_Pa1_Pd1_Pe0_pUb0",
+   "cytoplasm_Foxo1_Pa1_Pd1_Pe0_pUb1",
+   "nucleus_Foxo1_Pa1_Pd1_Pe0_pUb1",
+   "dnabound_Foxo1_Pa1_Pd1_Pe0_pUb1",
+   "cytoplasm_Foxo1_Pa1_Pd1_Pe1_pUb0",
+   "nucleus_Foxo1_Pa1_Pd1_Pe1_pUb0",
+   "dnabound_Foxo1_Pa1_Pd1_Pe1_pUb0",
+   "cytoplasm_Foxo1_Pa1_Pd1_Pe1_pUb1",
+   "nucleus_Foxo1_Pa1_Pd1_Pe1_pUb1",
+   "dnabound_Foxo1_Pa1_Pd1_Pe1_pUb1",
+   "nucleus_RNA_InR",
+   "cytoplasm_RNA_InR",
+   "nucleus_RNA_SOD2",
+   "cytoplasm_RNA_SOD2",
+   "E2F1",
+   "SGK",
+   "CDK2",
+   "AMPK",
+   "CBPP300",
+   "SIRT1",
+   "E3",
+   "USP7",
+   "SCF",
+   "Proteasome"
+  ]
+ },
+ "memory": {
+  "rss_children_bytes": 312811520,
+  "rss_self_bytes": 259280896,
+  "scratch_bytes": 1089536
+ },
+ "not_applicable": {
+  "copasi": "COPASI is not wired for PEtab conditions on the SBML path"
+ },
+ "outcome": "PASS",
+ "peak_rss_bytes": 312811520,
+ "pinned_cpu": 35,
+ "problem": "insulin_signalling_oxidative_stress_smith2013_petab",
+ "schema": 1,
+ "setting": "auto",
+ "started": "2026-12-31T06:24:43.395729+00:00",
+ "verdicts": {
+  "amici": {
+   "max_error": 5.056987880384319e-08,
+   "max_error_observables": 5.0142852189309985e-08,
+   "max_error_species": 5.056987880384319e-08,
+   "n_columns": 1808,
+   "n_failed": 0,
+   "n_floored": 281,
+   "n_judged": 1808,
+   "params_judged": [
+    "k1",
+    "k30f",
+    "k30r",
+    "k32f",
+    "k32r",
+    "k35f",
+    "k42f",
+    "k42r",
+    "k43f",
+    "k43r",
+    "k7",
+    "k8",
+    "kminus1",
+    "kminus7a",
+    "kminus7b",
+    "kminus8"
+   ],
+   "passed": true,
+   "tol": 0.001,
+   "trajectory_max_err_over_peak": 1.1892136019685898e-08,
+   "worst": {
+    "condition": "figure3B__60_0__0_0",
+    "error": 5.056987880384319e-08,
+    "floored": false,
+    "output": "cytoplasm_Foxo1_Pa0_Pd0_Pe0_pUb1",
+    "parameter": "k32r",
+    "time": 120.0
+   }
+  },
+  "fd_roadrunner": {
+   "max_error": 0.00010178296333805509,
+   "max_error_observables": 2.018597872225034e-06,
+   "max_error_species": 0.00010178296333805509,
+   "n_columns": 1808,
+   "n_failed": 0,
+   "n_floored": 281,
+   "n_judged": 1808,
+   "params_judged": [
+    "k1",
+    "k30f",
+    "k30r",
+    "k32f",
+    "k32r",
+    "k35f",
+    "k42f",
+    "k42r",
+    "k43f",
+    "k43r",
+    "k7",
+    "k8",
+    "kminus1",
+    "kminus7a",
+    "kminus7b",
+    "kminus8"
+   ],
+   "passed": true,
+   "tol": 0.001,
+   "trajectory_max_err_over_peak": 1.2839112060941714e-08,
+   "worst": {
+    "condition": "figure2B__0_0__1em06",
+    "error": 0.00010178296333805509,
+    "floored": true,
+    "output": "NOX_deact",
+    "parameter": "kminus8",
+    "time": 15.0
+   }
+  }
+ },
+ "wall_seconds": 103.60551793407649,
+ "whole_node": false
+}
